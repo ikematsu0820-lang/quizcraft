@@ -31,7 +31,9 @@ App.RuleCard = {
         let miss = true; // 誤答の点を出すか
 
         // ---- 正解の点 ----
-        if (L) {
+        if (c.sudden) { // サドンデスの間（sudden.js）: 点は動かない
+            gain.push(['正解', '勝ち残り']); miss = false;
+        } else if (L) {
             L.v.forEach((v, i) => gain.push([L.safe.includes(i + 1) ? `${i + 1}段・保証` : `${i + 1}段`, String(v), i === (at.level || 0)]));
             miss = false;
         } else if (solo && !RE.AUTO_JUDGE_TYPES.includes(q.type)) {
@@ -214,15 +216,14 @@ App.RuleCard = {
             if (c.ngWin !== 'burst') { add('超えたら', c.ngBust === 'reset' ? '0に戻る' : 'アウト'); add('ストップ', c.ngStop === 'off' ? 'できない' : 'できる'); }
         } else if (mode === 'buzz') {
             const end = c.buzzWrongAction === 'end' && !ctx.wbContinue;
-            add('誤答後', end ? '終了' : '続行');
+            add('誤答後', RE.afterWrong(c, ctx));
             const pen = c.buzzPenalty === 'reset_all' ? 'none' : (c.buzzPenalty || 'otetski');
             if (pen === 'rest') add('誤答者', `${parseInt(c.buzzRestCount) || 1}問休み`);
             else if (!end) add('誤答者', ctx.isAssoc && c.assocRetry === 'hint' ? '次のヒントで復活' : pen === 'none' ? '答え直しあり' : pen === 'time_ban' ? `${parseInt(c.buzzPenaltyTime) || 3}秒停止` : '答え直しなし');
             if (RE.wrongGiveN(c, q)) add('相手に点', `誤答${RE.wrongGiveN(c, q)}回`);
             if (!end && (c.buzzRequeue === 'reset' || c.buzzPenalty === 'reset_all')) add('ほかの人', '全員押し直し');
             if (ctx.wbContinue) add('正解後', parseInt(c.wbWinCount) ? `${parseInt(c.wbWinCount)}人正解まで続ける` : '正解者は抜けて続ける');
-        } else if (mode === 'turn' && RE.can('turnWrong', ctx).ok) add('誤答後', RE.turnWrongNext(c, ctx.firstType) ? '次の人へ' : '終了');
-        else if (mode === 'turn' && ctx.isMulti) add('誤答後', '次の人へ');
+        } else if (mode === 'turn') add('誤答後', RE.afterWrong(c, ctx));
         else if (mode === 'nominate' && ctx.isMulti && c.multiKeep) add('指名した人', '時間内は何個でも');
         else if (mode === 'nominate' && !k.isPanel && !ctx.isMulti) add('外したら', c.stealOnMiss ? '早押しで横取り' : '次の指名');
         if (k.isPanel) {
@@ -255,7 +256,7 @@ App.RuleCard = {
         } else {
             add('勝利条件', gt === 'timerace' ? 'タイムレース' : gt === 'territory' ? 'パネルの枚数' : '得点制');
             if (gt === 'score' && c.tieBreak === 'time') add('1位同点', '合計時間');
-            if (gt === 'score' && c.tieBreak === 'sudden') add('1位同点', `サドンデス ${Math.max(1, parseInt(c.suddenCount) || 1)}問`);
+            if (gt === 'score' && c.tieBreak === 'sudden') add('1位同点', window.App.Sudden.NAME);
         }
         if (RE.partialMissMatters(c, ctx) && c.partialMiss === true) add('部分点の人', 'ミスに数える');
 

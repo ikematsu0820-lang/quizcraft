@@ -245,18 +245,10 @@ App.RulePanel = {
                 const nx = h.nextElementSibling;
                 if (t === use.get(k) || (this.SAME_HEAD[k] || []).includes(t) || !nx || nx.matches('.rp-head')) h.remove();
             });
-            let head = w.querySelector(':scope > .rp-sec-head');
-            if (!head) {
-                head = document.createElement('button');
-                head.type = 'button';
-                head.className = 'rp-sec-head';
-                head.onclick = () => this.fold(k, w.classList.contains('rp-shut'));
-                w.prepend(head);
-            }
-            head.textContent = use.get(k) || '';
+            window.App.Fold.head(w, 'rules', k, use.get(k) || '', 'rp-sec-head');
             if (body) body.classList.toggle('rp-card', pc);
             // 「2問×1点では届かない」の知らせが入っている見出しは、たたんで隠さない
-            this.fold(k, this._open.has(k) || !!w.querySelector('#rp-win-short'));
+            this.fold(k, window.App.Fold.isOpen('rules', k) || !!w.querySelector('#rp-win-short'));
             const filled = !!(use.has(k) && body && body.querySelector('input, select, button, .rp-row, .rp-check'));
             w.dataset.rpSec = filled ? k : '';
         });
@@ -264,18 +256,13 @@ App.RulePanel = {
 
     // 見出しは▾で開け閉め。最初は全部たたむ（2026-12-31 持ち主「🔽みたいなので、縮めておいて」）。スマホのシートもPCの右の欄も同じ
     //   （2027-01-01 持ち主「こうやって、縮めるのスマホバージョンでもやってほしいな」。開け閉めを画面で分けない — 試験 rule_fold）。
-    //   開けた見出しは、別のセットを開くまで覚える（host_creator.js resetPanels で空に）。1つ開けても、ほかは閉じない
-    _open: new Set(),
+    //   開け閉めと、どれが開いているかは fold.js の1か所（デザインと同じ物）
     onPc: function () {
         const D = window.App.CreatorDesktop, root = document.getElementById('creator-inline-rules');
         return !!(D && D.isDesktop() && root && root.closest('#cp-right'));
     },
     fold: function (key, open) {
-        const w = this.secWrap(key);
-        if (!w) return;
-        if (open) this._open.add(key); else this._open.delete(key);
-        w.classList.toggle('rp-shut', !open);
-        w.querySelector(':scope > .rp-sec-head')?.setAttribute('aria-expanded', String(!!open));
+        window.App.Fold.set(this.secWrap(key), 'rules', key, open);
     },
     // PC: 行の形をそろえる — 単位は数の箱の中、誤答の行（host_config.js）も名前と操作の1行に
     pcRows: function (root) {
@@ -549,6 +536,12 @@ App.RulePanel = {
         this.pickChanged();
         // 上の遊び方の札も、変えたその場で合わせる（「賭ける」にしても「同じ点」のままだった）
         try { window.App.PlayStyle && window.App.PlayStyle.updateChip(); } catch (e) { /* noop */ }
+    },
+
+    // 「1位同点」を替えたら、問題一覧の「サドンデス」の見出しも出し入れする
+    sdList: function () {
+        const C = window.App.Creator, v = document.getElementById('creator-view');
+        if (C && C.renderList && v && !v.classList.contains('hidden')) C.renderList();
     },
 
     // 文字を打っている間は描き直さず、遊び方の文だけ更新する
@@ -1085,11 +1078,11 @@ App.RulePanel = {
         } else if (RE.can('turnWrong', ctx).ok) {
             const a = RE.turnWrongNext(conf, ctx.qType) ? 'next' : 'end';
             basic = this.row('誤答後', this.select('rp-turn-wrong', [
-                { v: 'end', t: '終了' },
-                { v: 'next', t: '次の人へ' },
+                { v: 'end', t: RE.AFTER_WRONG.end },
+                { v: 'next', t: RE.AFTER_WRONG.pass },
             ], a));
         } else if (conf.mode === 'turn' && (ctx.isMulti || ctx.isDobon)) {
-            basic = `<p class="rp-fixed"><b>${ctx.isDobon ? '終了' : '次の人へ'}</b></p>`;
+            basic = `<p class="rp-fixed"><b>${ctx.isDobon ? RE.AFTER_WRONG.end : RE.AFTER_WRONG.pass}</b></p>`;
         }
 
         // 連想の早押しで外した人（W3 2026-12-20 持ち主: ルールで選べる）— 「誤答者」の選択の中の「次のヒントで復活」で選ぶ（2026-12-24 確認 3）
@@ -1294,11 +1287,10 @@ App.RulePanel = {
 
         const check = (id, label, on) => `<label class="rp-check"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><span>${label}</span></label>`;
         if (gt === 'score') {
-            // 同点の扱い — 同じ順位／解答時間の合計／サドンデス（G13: 最後の◯問を取っておき、1位が同点の時だけ同点の人に出す）
+            // 同点の扱い — 同じ順位／解答時間の合計／サドンデス（同点の人だけで、1人に決まるまで。同点用の問題は一覧の一番下 — sudden.js）
             const tieOpts = [{ v: 'none', t: '同順位' }].concat(RE.can('tieBreakTime', ctx).ok ? [{ v: 'time', t: '合計時間' }] : []).concat([{ v: 'sudden', t: 'サドンデス' }]);
             const tb = tieOpts.some(o => o.v === conf.tieBreak) ? conf.tieBreak : 'none';
             adv = this.row('1位同点', this.select('rp-tie', tieOpts, tb));
-            if (tb === 'sudden') adv += this.row('サドンデス用', this.num('rp-sudden-n', Math.max(1, parseInt(conf.suddenCount) || 1), '問', { min: 1 }));
         } else if (gt === 'survival') {
             basic = this.row('脱落', this.num('rp-lives', conf.survivalLives || 1, '回ミス', { min: 1 }));
             const endN = Number(conf.survivalEndCount) || 0;
@@ -1331,7 +1323,7 @@ App.RulePanel = {
             ${this.row('解答者の画面', this.select('rp-score-view', [{ v: 'score', t: '得点のみ' }, { v: 'score_rank', t: '得点と順位' }, { v: 'none', t: 'なし' }], conf.playerScoreView || 'score'))}`)}`;
         // 1人プレイの決まり（ミス上限・クリア・段）は、出題の時にソロ挑戦を選ぶ所へ移した（host_studio.js loadProgramList）
         box.querySelectorAll('[data-rp="gameType"]').forEach(b => {
-            b.onclick = () => { if (conf.gameType !== b.dataset.val) { conf.gameType = b.dataset.val; this.changed(); } };
+            b.onclick = () => { if (conf.gameType !== b.dataset.val) { conf.gameType = b.dataset.val; this.changed(); this.sdList(); } };
         });
         const bind = (id, fn) => { const el = box.querySelector('#' + id); if (el) el.onchange = () => { fn(el.value); this.soft(); }; };
         bind('rp-lives', v => { conf.survivalLives = Math.max(1, parseInt(v) || 1); });
@@ -1350,8 +1342,7 @@ App.RulePanel = {
         const tie = box.querySelector('#rp-sp-tie');
         if (tie) tie.onchange = () => { conf.tieBreak = tie.checked ? 'time' : 'none'; this.soft(); };
         const tsel = box.querySelector('#rp-tie');
-        if (tsel) tsel.onchange = () => { conf.tieBreak = tsel.value; if (tsel.value === 'sudden' && !(parseInt(conf.suddenCount) > 0)) conf.suddenCount = 1; this.changed(); };
-        bind('rp-sudden-n', v => { conf.suddenCount = Math.max(1, parseInt(v) || 1); });
+        if (tsel) tsel.onchange = () => { conf.tieBreak = tsel.value; this.changed(); this.sdList(); };
     },
 
     // ---------------------------------------------------------

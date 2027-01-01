@@ -2042,7 +2042,7 @@ body.pl-venue #question-text-disp { display: none !important; }
 #player-lobby-msg .pl-lobby-lamp { margin-top: auto; margin-bottom: 4vh; }
 #player-game-view .prep-display-box { margin: 18vh auto 0 !important; padding: 0 !important; background: none !important; border: none !important; box-shadow: none !important; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 #player-game-view .prep-kicker { font-size: 15px; font-weight: 700; color: var(--pl-gold2, #e8c76f); letter-spacing: 0.5em; padding-left: 0.5em; }
-#player-game-view .prep-qnum { color: #f4f4f5 !important; font-size: clamp(52px, 17vw, 76px) !important; font-weight: 900; letter-spacing: 0.06em; line-height: 1.1; text-shadow: none !important; }
+#player-game-view .prep-qnum { color: #f4f4f5 !important; font-size: max(28px, min(clamp(52px, 17vw, 76px), 82vw / var(--n, 1))) !important; font-weight: 900; letter-spacing: 0.06em; line-height: 1.1; text-shadow: none !important; }
 #player-game-view .turn-order-list-container { width: 100%; max-width: 440px; margin: 24px auto 0; background: none; border: none; box-shadow: none; }
 
 /* 早押しボタン — 本物の早押しボタンのような丸いボタン（2026-12-22。前は横長の「PUSH!」）
