@@ -523,7 +523,7 @@ App.Themes = {
         const x = L(a), y = L(b);
         return x === null || y === null ? null : (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
     },
-    // 読めない組み合わせは、字を白か黒に（2027-01-01 持ち主）。「自由に作る」で色を選ぶたびに、その色が入る組だけ通す（host_design.js）
+    // 読めない組み合わせは、字を白か黒に（2027-01-01 持ち主）。「形と色」で色を選ぶたびに、その色が入る組だけ通す（host_design.js）
     //   値そのものを直すので、色の欄・モニター・解答者の画面でいつも同じ色。選んだ字の色は want… に残し、板を替えて読めるようになったら戻す
     READ: [['qBgColor', 'qTextColor'], ['qTitleBgColor', 'qTitleColor'], ['cBgColor', 'cTextColor'], ['revealBgColor', 'revealTextColor'], ['pbBg', 'pbText'], ['pbOk', 'pbOkText'],
         ['bridgeBgColor', 'bridgeTextColor'], ['titleBgColor', 'titleColor'], ['resultBgColor', 'resultNameColor'], ['resultBgColor', 'resultLabelColor'], ['qBgColor', 'tfx_fill']],
@@ -544,7 +544,7 @@ App.Themes = {
     },
 
     // 見た目の値（1つの表）— テーマを選ぶ・自分で作った見た目を残す・名前を付けてほかのセットで使う、のどれもここを見る
-    //   HAND … 「自由に作る」だけで変える値（テーマを選ぶと空に戻る）。PICK … テーマの側でも選べる値と動き（変えても「自分で作った」とは数えない）
+    //   HAND … 「形と色」だけで変える値（テーマを選ぶと空に戻る）。PICK … テーマの側でも選べる値と動き（変えても「自分で作った」とは数えない）
     HAND: ['ownQ', 'ownC', 'numColor', 'tagColor', 'wrongColor', 'qTitleColor', 'qTitleBgColor', 'qTitleBorderColor', 'titleColor', 'titleBgColor', 'resultBgColor', 'resultNameColor', 'resultLabelColor', 'tfxQ', 'tfxC', 'tfxB', 'qNumBadge', 'cPrefixColor',
         'tfx_stroke', 'tfx_strokeColor', 'tfx_shadow', 'tfx_shadowColor', 'tfx_fill'],
     MADE: ['mainBgColor', 'qTextColor', 'qBgColor', 'qBorderColor', 'cTextColor', 'cBgColor', 'cBorderColor', 'revealTextColor', 'revealBorderColor', 'revealBgColor', 'pbBg', 'pbText', 'pbBorder', 'pbOk', 'pbOkText', 'pbDone', 'pbDoneText',
