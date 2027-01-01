@@ -1,0 +1,4 @@
+card_game: 設定 61 | 変わらない numColor | 試す値がない playerTheme
+sort: 設定 58 | 変わらない revealTextColor | 試す値がない playerTheme
+design keys NG
+exit 1

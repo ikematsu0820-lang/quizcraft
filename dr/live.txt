@@ -1,0 +1,7 @@
+choice: 出していない設定 11
+sort: 出していない設定 12
+card_game: 出していない設定 12
+slide_two: 出していない設定 27
+rank_hb: 出していない設定 12
+design live ok
+exit 0

@@ -1,0 +1,2 @@
+num fields ok（107か所）
+exit 0

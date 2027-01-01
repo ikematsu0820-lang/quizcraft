@@ -1,0 +1,2 @@
+judge early ok
+exit 0

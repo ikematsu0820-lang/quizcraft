@@ -1,0 +1,26 @@
+NG 小さいスマホ 前のセット: テーマで値が変わる ["data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22300%22%20height%3D%22100%22%3E%3Crect%20width%3D%22300%22%20height%3D%22100%22%20fill%3D%22%23e11d48%22%2F%3E%3C%2Fsvg%3E","bl","l","","br","off"]
+NG 小さいスマホ 前のセット: 色の組で値が変わる ["data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22300%22%20height%3D%22100%22%3E%3Crect%20width%3D%22300%22%20height%3D%22100%22%20fill%3D%22%23e11d48%22%2F%3E%3C%2Fsvg%3E","bl","l","","br","off"]
+NG 小さいスマホ 前のセット: 残したデザインで値が変わる ["data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22300%22%20height%3D%22100%22%3E%3Crect%20width%3D%22300%22%20height%3D%22100%22%20fill%3D%22%23e11d48%22%2F%3E%3C%2Fsvg%3E","bl","l","","br","off"]
+NG 小さいスマホ 前のセット: 「やめる」で値が変わる ["data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22300%22%20height%3D%22100%22%3E%3Crect%20width%3D%22300%22%20height%3D%22100%22%20fill%3D%22%23e11d48%22%2F%3E%3C%2Fsvg%3E","bl","l","","br","off"]
+NG 小さいスマホ ロゴを外した後・テーマ: 出ている物 theme:playerTheme=off（決まりは theme:cornerText,theme:playerTheme=off）
+NG 小さいスマホ ロゴを外した後・形と色: 出ている物 back:playerTheme=off（決まりは back:cornerText,back:playerTheme=off）
+NG 小さいスマホ [data-old-off="cornerText"] が無い
+NG 小さいスマホ cornerText: 聞かずに外す
+NG スマホ 前のセット: テーマで値が変わる ["data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22300%22%20height%3D%22100%22%3E%3Crect%20width%3D%22300%22%20height%3D%22100%22%20fill%3D%22%23e11d48%22%2F%3E%3C%2Fsvg%3E","bl","l","","br","off"]
+NG スマホ 前のセット: 色の組で値が変わる ["data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22300%22%20height%3D%22100%22%3E%3Crect%20width%3D%22300%22%20height%3D%22100%22%20fill%3D%22%23e11d48%22%2F%3E%3C%2Fsvg%3E","bl","l","","br","off"]
+NG スマホ 前のセット: 残したデザインで値が変わる ["data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22300%22%20height%3D%22100%22%3E%3Crect%20width%3D%22300%22%20height%3D%22100%22%20fill%3D%22%23e11d48%22%2F%3E%3C%2Fsvg%3E","bl","l","","br","off"]
+NG PC 前のセット: テーマで値が変わる ["data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22300%22%20height%3D%22100%22%3E%3Crect%20width%3D%22300%22%20height%3D%22100%22%20fill%3D%22%23e11d48%22%2F%3E%3C%2Fsvg%3E","bl","l","","br","off"]
+NG PC 前のセット: 色の組で値が変わる ["data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22300%22%20height%3D%22100%22%3E%3Crect%20width%3D%22300%22%20height%3D%22100%22%20fill%3D%22%23e11d48%22%2F%3E%3C%2Fsvg%3E","bl","l","","br","off"]
+NG スマホ 前のセット: 「やめる」で値が変わる ["data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22300%22%20height%3D%22100%22%3E%3Crect%20width%3D%22300%22%20height%3D%22100%22%20fill%3D%22%23e11d48%22%2F%3E%3C%2Fsvg%3E","bl","l","","br","off"]
+NG PC 前のセット: 残したデザインで値が変わる ["data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22300%22%20height%3D%22100%22%3E%3Crect%20width%3D%22300%22%20height%3D%22100%22%20fill%3D%22%23e11d48%22%2F%3E%3C%2Fsvg%3E","bl","l","","br","off"]
+NG スマホ ロゴを外した後・テーマ: 出ている物 theme:playerTheme=off（決まりは theme:cornerText,theme:playerTheme=off）
+NG PC 前のセット: 「やめる」で値が変わる ["data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22300%22%20height%3D%22100%22%3E%3Crect%20width%3D%22300%22%20height%3D%22100%22%20fill%3D%22%23e11d48%22%2F%3E%3C%2Fsvg%3E","bl","l","","br","off"]
+NG スマホ ロゴを外した後・形と色: 出ている物 back:playerTheme=off（決まりは back:cornerText,back:playerTheme=off）
+NG スマホ [data-old-off="cornerText"] が無い
+NG スマホ cornerText: 聞かずに外す
+NG PC ロゴを外した後・テーマ: 出ている物 theme:playerTheme=off（決まりは theme:cornerText,theme:playerTheme=off）
+NG PC ロゴを外した後・形と色: 出ている物 back:playerTheme=off（決まりは back:cornerText,back:playerTheme=off）
+NG PC [data-old-off="cornerText"] が無い
+NG PC cornerText: 聞かずに外す
+old decor: 合わない所 24
+exit 1
