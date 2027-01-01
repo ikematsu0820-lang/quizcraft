@@ -1,5 +1,5 @@
 // 見張り: 画面に何を見せるかはデザイン（2027-01-01 持ち主「見せ方もデザインではないか？」）。http で開く
-//   1. どの形式でも、ルールに「見せ方」の見出しも「解答者の画面」の欄もない。デザインの「正解発表」に1つだけあり、「テーマ」「自由に作る」のどちらからも同じ所（スマホ・PC）
+//   1. どの形式でも、ルールに「見せ方」の見出しも「解答者の画面」の欄もない。デザインの「正解発表」に1つだけあり、「テーマ」「形と色」のどちらからも同じ所（スマホ・PC）
 //   2. 司会者の段が変わる「答えの見せ方」は、ルールの最初の見出し（解答など）にある
 //   3. 開いただけでは値を書かない。選んだ値は、側の切り替え・テーマ・色の組・残したデザインで変わらず、保存して開き直しても同じ。前のセットの値もそのまま選ばれて見える
 //   4. 解答者の画面（上の帯・入った点）と、順位を配る司会者が、選んだ値のとおりに動く
@@ -39,7 +39,7 @@ if (direct.length) bad.push(`値を直に読んでいる: ${direct}`);
       if (!r.heads.length || r.heads.includes('見せ方') || r.left) ng(`${t}: ルールに見せ方が残る（${r.heads}）`);
       if (r.at && r.at !== r.heads[0] && r.at !== '解答') ng(`${t}: 「答えの見せ方」が「${r.at}」にある`);
       await panel('design');
-      for (const side of ['off', 'on']) { const s = await open(side); if (s.length !== 1 || s[0].k !== 'reveal' || s[0].name !== '解答者の画面' || s[0].now !== '得点のみ' || s[0].out) ng(`${t} ${side === 'on' ? '自由に作る' : 'テーマ'}: ${JSON.stringify(s)}`); }
+      for (const side of ['off', 'on']) { const s = await open(side); if (s.length !== 1 || s[0].k !== 'reveal' || s[0].name !== '解答者の画面' || s[0].now !== '得点のみ' || s[0].out) ng(`${t} ${side === 'on' ? '形と色' : 'テーマ'}: ${JSON.stringify(s)}`); }
       if (await val() !== undefined) ng(`${t}: 開いただけで値が入る（${await val()}）`);
     }
     // 2. 一斉にすると「解答」に出る
@@ -48,7 +48,7 @@ if (direct.length) bad.push(`値を直に読んでいる: ${direct}`);
     // 3. 選んだ値は見た目を替えても変わらない
     await panel('design'); await open('off'); await set('none'); if (await val() !== 'none') ng(`選んでも入らない（${await val()}）`);
     const still = async (what) => { await p.waitForTimeout(150); if (await val() !== 'none') ng(`${what}で ${await val()} に変わる`); };
-    await open('on'); await still('「自由に作る」'); if ((await open('on'))[0]?.now !== 'なし') ng('「自由に作る」で見える値がちがう'); await p.evaluate(() => { document.querySelector('[data-free="off"]').click(); document.querySelector('.design-subtab-btn[data-tab="theme"]').click(); }); await p.waitForTimeout(150); if (!await p.evaluate(() => document.querySelectorAll('[data-theme-id]').length)) ng('テーマの一覧が開かない');
+    await open('on'); await still('「形と色」'); if ((await open('on'))[0]?.now !== 'なし') ng('「形と色」で見える値がちがう'); await p.evaluate(() => { document.querySelector('[data-free="off"]').click(); document.querySelector('.design-subtab-btn[data-tab="theme"]').click(); }); await p.waitForTimeout(150); if (!await p.evaluate(() => document.querySelectorAll('[data-theme-id]').length)) ng('テーマの一覧が開かない');
     for (const id of await p.evaluate(() => [...document.querySelectorAll('[data-theme-id]')].map(x => x.dataset.themeId))) { await p.evaluate((i) => document.querySelector(`[data-theme-id="${i}"]`).click(), id); await p.waitForTimeout(40); if (await val() !== 'none') ng(`テーマ ${id} で変わる`); }
     await p.evaluate(() => document.querySelector('[data-palette="1"]')?.click()); await still('色の組');
     await p.evaluate(() => { const T = App.Themes, d = App.Data.currentDesign; App.MyLooks._who = App.MyLooks.who(); App.MyLooks._all = { x1: { name: '残した物', at: 1, d: T.lookOf(Object.assign(T.apply({}, 'pop'), { qSkin: 'telop' })) } }; App.Creator.renderActivePanelContent('design'); }); await p.waitForTimeout(200);
