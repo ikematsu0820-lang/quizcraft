@@ -7,7 +7,7 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
@@ -27,8 +27,8 @@ jobs:
           (cd /tmp/before && python3 -m http.server 8766 >/dev/null 2>&1 &)
           sleep 1
           r() { n=$1; shift; (timeout 280 env "$@"; echo "exit $?") > mk/$n.txt 2>&1; }
-          r score_view node dev/tests/score_view.js
-          timeout 200 node dev/tests/mk_shots.js > mk/shots.txt 2>&1 || true
+          echo 'score_view rule_card rules_tab rule_fold right_panel free_build host_pts sudden_death sudden_list ask_style creator_settings carry_next creator_reset rules_look panel_rules player_survival final_reveal slideshow' | tr ' ' '\n' | xargs -P 4 -I{} sh -c '(timeout 280 node dev/tests/{}.js; echo "exit $?") > mk/{}.txt 2>&1' || true
+          r dk1 ONLY=card_sum,choice,free node dev/tests/design_keys.js
       - if: always()
         run: |
           git config user.name "mk-audit" && git config user.email "mk-audit@users.noreply.github.com"
