@@ -85,7 +85,7 @@ App.HostConsole = {
             pts.id = 'hc-pts';
             pts.className = 'hc-pts hidden';
             pts.innerHTML = `<div class="hc-pts-who"></div><div class="hc-pts-val hc-pts-own"></div>
-                <div class="hc-pts-in"><label class="hc-pts-n"><input type="number" id="hc-pts-n" min="0" max="${window.App.RuleEngine.HOST_PT_MAX}" data-zero="1" data-np-label="その場の点" data-np-unit="点" aria-label="その場の点" autocomplete="off"><span>点</span></label><div class="hc-pts-val hc-pts-pair"></div></div>`;
+                <div class="hc-pts-in"><label class="hc-pts-n"><input type="number" id="hc-pts-n" class="qc-num" min="0" max="${window.App.RuleEngine.HOST_PT_MAX}" data-zero="1" data-np-label="その場の点" data-np-unit="点" aria-label="その場の点" autocomplete="off"><span>点</span></label><div class="hc-pts-val hc-pts-pair"></div></div>`;
             const num = pts.querySelector('#hc-pts-n');
             num.oninput = () => this.typePts(num.value);
             num.onchange = () => { this.typePts(num.value); num.value = this.ptsTyped() || ''; };
