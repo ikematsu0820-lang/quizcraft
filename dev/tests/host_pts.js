@@ -44,6 +44,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     const host = await p.evaluate(() => [window.App.Data.currentConfig.scoreType, !!document.getElementById('rp-deduct'), /点の札|その場の点/.test(document.getElementById('creator-inline-rules').textContent)].join('/'));
     await p.screenshot({ path: `${OUT}/host-pts-rules.png` });
     const sudden = await p.evaluate(() => JSON.stringify([{}, { scoreType: 'host' }, { hostPts: [10] }].map(c => window.App.RuleEngine.hostGive({ ...c, sudden: true }))));
+    // サドンデスの間（sudden.js）は点が動かないので、どのルールでも出さない
+    const sudden = await p.evaluate(() => JSON.stringify([{}, { scoreType: 'host' }, { hostPts: [10] }].map(c => window.App.RuleEngine.hostGive({ ...c, sudden: true }))));
     out.push(`rules=${has} ${seen.join(' ')} host=${host} サドンデス=${sudden}`);
     await p.close();
   }
