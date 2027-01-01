@@ -1,0 +1,42 @@
+name: Design fold audit
+on:
+  push:
+    branches: ['claude/audit-design-fold']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk >/dev/null
+      - env:
+          PLAYWRIGHT: ${{ github.workspace }}/node_modules/playwright
+        run: |
+          mkdir -p df
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          git worktree add /tmp/before origin/dev -f >/dev/null
+          mkdir /tmp/mut; cp -r *.js *.css index.html /tmp/mut/; (cd /tmp/mut && [ -d /tmp/before/sfx ] && cp -r /tmp/before/sfx .)
+          sed -i "s|f.addEventListener('click', () => { at = f; }, true);|f.addEventListener('click', () => { at = f; }, true); f.addEventListener('click', e => { if (e.target.matches('.fold-head')) container.querySelectorAll('.ds-fold').forEach(o => { if (o !== f) App.Fold.set(o, 'design', o.dataset.tab, false); }); }, true);|" /tmp/mut/host_design.js
+          sleep 1
+          node dev/tests/df_shots.js > df/shots.txt 2>&1 || true
+          r() { n=$1; shift; (timeout 290 env "$@"; echo "exit $?") > df/$n.txt 2>&1; }
+          r same0 HALF=0 SHOT=df/s node dev/tests/fold_same.js & r same1 HALF=1 node dev/tests/fold_same.js & A=$!
+          wait %2 %3
+          r mut HALF=0 ROOT=/tmp/mut node dev/tests/fold_same.js & r rule0 HALF=0 node dev/tests/rule_fold.js & wait %4 %5
+          r right node dev/tests/right_panel.js & r free node dev/tests/free_build.js & r snd node dev/tests/sound_look.js & wait %6 %7 %8
+          r sps node dev/tests/sound_per_set.js & r pop CASE=create node dev/tests/popup_motion.js & r hov node dev/tests/hover_guard.js & wait %9 %10 %11
+          ls df/s | head -100 > df/list.txt; cd df/s && ls | grep -v '^choice\|^free-\|^panel' | xargs -r rm -f
+      - if: always()
+        run: |
+          git config user.name "df-audit" && git config user.email "df-audit@users.noreply.github.com"
+          git checkout --orphan "dfout"
+          git rm -rq --cached . && git add -f df && git commit -qm "df audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-df-${GITHUB_SHA::7}"
