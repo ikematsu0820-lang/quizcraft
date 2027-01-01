@@ -30,6 +30,8 @@ jobs:
           r() { n=$1; shift; (timeout 280 env "$@"; echo "exit $?") > df/$n.txt 2>&1; }
           r mut ONLY=free node dev/tests/fold_same.js &
           r stale ONLY=free ROOT=/tmp/mut2 node dev/tests/fold_same.js &
+          (python3 -m http.server 8765 >/dev/null 2>&1 &)
+          r hov node dev/tests/hover_guard.js &
           wait
       - if: always()
         run: |
