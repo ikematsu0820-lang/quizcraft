@@ -126,7 +126,10 @@ const only = (process.env.LP_ONLY || '').split(',').filter(Boolean);
       const over = [...d.querySelectorAll('#viewer-pick, #viewer-answerer-chip, .tv-answer-chip')].filter(e => e.getClientRects().length).map(e => [e.id || 'clock', box(e)]);
       return { H, rows: rows.map(e => ({ b: box(e), f: parseFloat(w.getComputedStyle(e).fontSize) })), over };
     });
-    await g.p.waitForTimeout(700); const a = await look(); await g.shot('m', 'before'); await g.buzz('赤'); await g.p.waitForTimeout(1500); const b = await look(); await g.shot('m', 'monitor');
+    // 決まった秒だけ待つと、混んでいる時にまだ描き終わっていない所を測る。見たい物がそろって、続けて3回同じになるまで待つ（最大15秒）
+    const settle = async (ready) => { let was = '', same = 0, r; for (let i = 0; i < 50 && same < 2; i++) { await g.p.waitForTimeout(300); r = await look(); const now = JSON.stringify([r.rows, r.over.map(x => x[0])]); same = ready(r) && now === was ? same + 1 : 0; was = now; } return r; };
+    const a = await settle(r => r.rows.length === n); await g.shot('m', 'before'); await g.buzz('赤'); const b = await settle(r => r.rows.length === n && r.over.length); await g.shot('m', 'monitor');
+    if (!b.over.length) g.say('押した後に、解答中の札が出ない');
     if (a.rows.length !== n || b.rows.length !== n) g.say(`見えるヒント ${a.rows.length}→${b.rows.length}`);
     if (JSON.stringify(a.rows) !== JSON.stringify(b.rows)) g.say('押した時にヒントが動いた');
     const hit = new Set(); b.over.forEach(([k, r]) => b.rows.forEach((x, i) => { if (r[0] < x.b[2] && x.b[0] < r[2] && r[1] < x.b[3] && x.b[1] < r[3]) hit.add(`${k}×${i + 1}`); }));

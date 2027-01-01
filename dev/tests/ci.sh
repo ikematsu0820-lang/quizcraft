@@ -3,8 +3,14 @@
 #   ・どの試験も、画面のエラー（ERR）が1つでも出たら失敗
 #   ・いくつかの試験は、結果の文字も確かめる（早押しで次の人に解答権が移る、全員が答えたら締め切る など）
 #   使い方: リポジトリの一番上で  bash dev/tests/ci.sh
+#   ・何台かに分けて流す時は  CI_PART=2/4 bash dev/tests/ci.sh（4台の2台目の分だけ）。分け方は下の run の並びから ci_split.js が決めるので、
+#     試験を足す時は、今までどおり run の行を1つ足すだけでよい（docs/ARCHITECTURE.md「全部の試験の流し方」）
 set -u
 cd "$(dirname "$0")/../.."
+if [ -n "${CI_LIST:-}" ]; then # 流さずに、番号と試験の名前だけを並べる（ci_split.js が使う）
+  n=0; run() { n=$((n+1)); printf '%04d %s\n' $n "$1"; }
+else
+MINE=$(node dev/tests/ci_split.js "${CI_PART:-1/1}") || exit 1 # この台で流す番号
 python3 -m http.server 8765 >/dev/null 2>&1 &
 SERVER=$!
 disown $SERVER 2>/dev/null # 試験の数え方・最後の wait に入れない
@@ -12,8 +18,8 @@ sleep 1
 fail=0
 # 同時に流す数（CI_JOBS で変えられる。既定は CPU の数、多くても4）— 1本ずつだと40分かかっていた
 JOBS=${CI_JOBS:-$(nproc 2>/dev/null || echo 2)}; [ "$JOBS" -gt 4 ] && JOBS=4
-OUT=$(mktemp -d); n=0
-trap 'kill $SERVER 2>/dev/null; rm -rf "$OUT"' EXIT
+OUT=$(mktemp -d); SEC=$(mktemp -d); n=0
+trap 'kill $SERVER 2>/dev/null; rm -rf "$OUT" "$SEC"' EXIT
 one() { # 試験の名前 [出てほしい文字]
   local t=$1; local want=${2:-}
   local out; out=$(timeout 300 node "dev/tests/$t.js" 2>&1)
@@ -24,10 +30,12 @@ one() { # 試験の名前 [出てほしい文字]
   echo "OK  $t"
 }
 run() { # 前に付けた CASE=… などは、そのまま同時に流す試験へ渡る
-  n=$((n+1))
+  n=$((n+1)); local id; id=$(printf %04d $n)
+  case " $MINE " in *" $id "*) ;; *) return 0 ;; esac
   while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do wait -n 2>/dev/null || sleep 0.2; done
-  one "$@" > "$OUT/$(printf %04d $n)" &
+  { local s=$SECONDS; one "$@" > "$OUT/$id"; echo $((SECONDS-s)) > "$SEC/$id"; } &
 }
+fi
 run style_guard
 run player_writes "player writes ok"
 run set_save_diff "diff all ok"
@@ -337,5 +345,15 @@ run set_menu "set menu ok"
 run pc_split_rows "split rows: 1280 choice=2/2 割合=21 | 1280 choice左=2/2 割合=21 | 1280 sort=9/9 割合=21 | 1280 multi=4/4 割合=21 | 1920 choice=2/2 割合=21 | 1920 choice左=2/2 割合=21 | 1920 sort=9/9 割合=21 | 1920 multi=4/4 割合=21 | 390 choice=2/2 割合=21 | 390 choice左=2/2 割合=21 | 390 sort=9/9 割合=21"
 run pc_panel49 "panel49 12801: 49マス 固まらない 切れ=0 長い文=折り返す 巻き位置=同じ | 1280多: 49マス 固まらない 切れ=0 長い文=折り返す 巻き位置=同じ | 19201: 49マス 固まらない 切れ=0 長い文=折り返す 巻き位置=同じ | 1920多: 49マス 固まらない 切れ=0 長い文=折り返す 巻き位置=同じ"
 wait
+[ -n "${CI_LIST:-}" ] && exit 0
 for f in "$OUT"/*; do cat "$f"; grep -q "^NG" "$f" && fail=1; done
+# 分けて流した時は、番号・秒・結果を書き出す（ci_gather.js が全部の台の分を集めて、流れていない試験が無いか見る）。
+# 落ちた試験が多すぎて大きくなったら、残りは1行目だけ（全部はこの台の記録に出ている）
+if [ -n "${CI_REPORT:-}" ]; then
+  : > "$CI_REPORT"
+  for f in "$OUT"/*; do
+    i=${f##*/}; max=26; [ "$(wc -c < "$CI_REPORT")" -gt 60000 ] && max=1
+    { echo "@@ $i $(cat "$SEC/$i")"; head -$max "$f" | cut -c1-600 | sed "s,^,| ,"; } >> "$CI_REPORT"
+  done
+fi
 exit $fail
