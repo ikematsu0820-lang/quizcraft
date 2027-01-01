@@ -1,0 +1,4 @@
+390 player-q-photo.player-q-photo hidden 0+0 | question-text-disp.player-q-text new-q 0+0 | player-input-container. 144+664 | answer-timer-disp.timer-disp 828+0 | player-quiz-area. 130+698
+375 player-q-photo.player-q-photo hidden 0+0 | question-text-disp.player-q-text new-q 0+0 | player-input-container. 137+557 | answer-timer-disp.timer-disp 714+0 | player-quiz-area. 123+591
+844 player-q-photo.player-q-photo hidden 0+0 | question-text-disp.player-q-text new-q 0+0 | player-input-container. 246+128 | answer-timer-disp.timer-disp 246+128 | player-quiz-area. 246+128
+dobon blank ok
