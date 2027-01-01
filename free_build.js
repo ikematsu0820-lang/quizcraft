@@ -1,7 +1,7 @@
 /* =========================================================
- * free_build.js — デザインの「テーマ／自由に作る」（2027-01-01 持ち主「フリーで作れるものがあった方がいい」→「全部はい」）
+ * free_build.js — デザインの「テーマ／形と色」（2027-01-01 持ち主「フリーで作れるものがあった方がいい」→「全部はい」）
  *
- * ・「テーマ」は選ぶだけ。「自由に作る」は形・色・文字・配置・背景を1つずつ組む
+ * ・「テーマ」は選ぶだけ。「形と色」は形・色・文字・配置・背景を1つずつ組む
  * ・見た目そのものの値は theme_presets.js の LOOK_KEYS の1つの表だけ。モニターは値だけで描き、どちらの側で作ったかは見ない
  *     （切り替えただけでは見た目は変わらない。design.free は、どちらの側で開くかだけ 'on'・'off'）
  * ・自分で作った見た目は、テーマを選んでも消えない: design.own に残り、「テーマ」の一覧から戻せる
@@ -15,7 +15,10 @@ App.FreeBuild = {
     Q: [['round', '丸い板'], ['square', '四角い板'], ['slant', '斜めの札'], ['sticker', '貼り札'], ['tate', '縦の札'], ['chalk', '線の囲み'], ['pixel', 'ドットの窓'], ['telop', 'テロップ帯'], ['board', 'ボード'], ['caption', '写真と字幕'], ['plain', '枠だけ']],
     C: [['round', '丸い記号'], ['soft', '丸い板'], ['square', '四角い板'], ['slant', '斜めの札'], ['pixel', 'ドットの窓'], ['panel', '放送パネル'], ['button', 'カラーボタン'], ['capsule', 'カプセル'], ['card', 'カード'], ['plain', '枠だけ']],
 
-    // どちらの側で開くか。選んでいない前のセットは、細かく変えてあれば「自由に作る」
+    // 2つの側の名前。画面に出す所は、どこもここを見る（2027-01-01 持ち主。前の名前は「新しいセット」の「フリー」と紛れるので替えた）
+    NAME: { off: 'テーマ', on: '形と色' },
+
+    // どちらの側で開くか。選んでいない前のセットは、細かく変えてあれば「形と色」
     on: function (d) { return d.free === 'on' || (d.free !== 'off' && App.Themes.isModified(d)); },
 
     // 今の形（印を付けるタイル）
@@ -54,7 +57,7 @@ App.FreeBuild = {
     // シートの一番上の切り替え
     modeHtml: function (d) {
         const f = this.on(d), b = (v, t) => `<button type="button" role="radio" aria-checked="${f === v}" class="${f === v ? 'on' : ''}" data-free="${v ? 'on' : 'off'}">${t}</button>`;
-        return `<div class="ds-seg lk-mode" role="radiogroup" aria-label="デザインの作り方">${b(false, 'テーマ')}${b(true, '自由に作る')}</div>`;
+        return `<div class="ds-seg lk-mode" role="radiogroup" aria-label="デザインの作り方">${b(false, this.NAME.off)}${b(true, this.NAME.on)}</div>`;
     },
     wireMode: function (box, d, redraw) {
         box.querySelectorAll('[data-free]').forEach(b => { b.onclick = () => { if ((b.dataset.free === 'on') === this.on(d)) return; d.free = b.dataset.free; redraw(); }; });
