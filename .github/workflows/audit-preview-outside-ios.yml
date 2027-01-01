@@ -2,33 +2,10 @@
 name: preview outside audit
 on:
   push:
-    branches: ['claude/audit-preview-outside']
+    branches: ['claude/audit-preview-outside-ios']
 permissions:
   contents: write
 jobs:
-  web:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v4
-        with: { node-version: 20 }
-      - run: |
-          npm install --no-save playwright@1.63.0
-          npx playwright install --with-deps chromium
-          sudo apt-get install -y fonts-noto-cjk >/dev/null
-      - env: { PLAYWRIGHT: playwright }
-        run: |
-          mkdir -p po/shots
-          python3 -m http.server 8765 >/dev/null 2>&1 &
-          git fetch -q --depth=1 origin dev; mkdir old; git archive FETCH_HEAD | tar x -C old
-          sleep 1
-          SHOT=$PWD/po/shots timeout 500 node dev/tests/preview_outside.js > po/after.txt 2>&1 || echo "EXIT $?" >> po/after.txt
-          APP_URL=http://127.0.0.1:8765/old/index.html timeout 500 node dev/tests/preview_outside.js > po/before.txt 2>&1 || echo "EXIT $?" >> po/before.txt
-          for t in pc_thumb; do timeout 300 node dev/tests/$t.js > po/$t.txt 2>&1 || echo "EXIT $?" >> po/$t.txt; done
-          git config user.name audit && git config user.email audit@users.noreply.github.com
-          git checkout -q --orphan out && git rm -rq --cached . && git add -f po && git commit -qm "web ${GITHUB_SHA::7}"
-          git push -qf origin "HEAD:refs/heads/claude/out-preview-outside"
   ios:
     runs-on: macos-26
     timeout-minutes: 50
