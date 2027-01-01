@@ -21,10 +21,8 @@ jobs:
         run: |
           mkdir -p wa
           r() { n=$1; shift; (timeout 280 env "$@"; echo "exit $?") > wa/$n.txt 2>&1; }
-          P=''; r aw1 node dev/tests/after_wrong.js & P="$P $!"; r ask node dev/tests/ask_style.js & P="$P $!"; r tab node dev/tests/rules_tab.js & P="$P $!"; r lobby node dev/tests/lobby_fit.js & P="$P $!"
-          wait $P || true; P=''
-          r fold node dev/tests/rule_fold.js & P="$P $!"; r card node dev/tests/rule_card.js & P="$P $!"; r style node dev/tests/style_guard.js & P="$P $!"; r ui node dev/tests/ui_guard.js & P="$P $!"
-          wait $P || true
+          git worktree add /tmp/before origin/dev -f >/dev/null
+          for i in 1 2 3; do r after$i node dev/tests/scene_match.js & A=$!; r before$i node /tmp/before/dev/tests/scene_match.js & wait $A $! || true; done
       - if: always()
         run: |
           git config user.name "wa-audit" && git config user.email "wa-audit@users.noreply.github.com"
