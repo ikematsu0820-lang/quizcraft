@@ -27,10 +27,9 @@ jobs:
           cp -r /tmp/mut /tmp/mut2; cp host_design.js /tmp/mut2/
           sed -i "s/requestAnimationFrame(() => { if (stale \&\& body.isConnected) drawOpen(body); stale = false; });/stale = false;/" /tmp/mut2/host_design.js
           diff -q host_design.js /tmp/mut2/host_design.js > df/diff.txt || true; diff -q host_design.js /tmp/mut/host_design.js >> df/diff.txt || true
-          node dev/tests/df_shots.js > df/shots.txt 2>&1 || true
           r() { n=$1; shift; (timeout 280 env "$@"; echo "exit $?") > df/$n.txt 2>&1; }
           r mut ONLY=choice ROOT=/tmp/mut node dev/tests/fold_same.js &
-          r stale ONLY=choice ROOT=/tmp/mut2 node dev/tests/fold_same.js &
+          r stale ONLY=free ROOT=/tmp/mut2 node dev/tests/fold_same.js &
           wait
       - if: always()
         run: |

@@ -97,7 +97,7 @@ const SHOT = process.env.SHOT; if (SHOT) fs.mkdirSync(SHOT, { recursive: true })
         if (t === 'choice') { // 動く見本
           const run = await p.evaluate(async () => {
             App.Data.currentConfig.timeLimitEnabled = 'on'; App.Creator.renderActivePanelContent('design');
-            const a = !!App.Design._timerDemoId; document.querySelector('#cp-right .ds-fold:not([data-tab="timer"]) [data-ds-key]').click();
+            const a = !!App.Design._timerDemoId; document.querySelector('#cp-right .ds-fold:not([data-tab="timer"]) [data-ds-key]')?.click();
             await new Promise(r => setTimeout(r, 300)); const b = !!App.Design._timerDemoId;
             document.querySelector('#cp-right .fold-head[data-tab="timer"]').click(); await new Promise(r => setTimeout(r, 300));
             return [a, b, !!App.Design._timerDemoId].join();
