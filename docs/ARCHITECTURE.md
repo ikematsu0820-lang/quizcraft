@@ -60,6 +60,7 @@
 | スマホかPCかの判定（767px以下がスマホ・1100px以上が広いPC） | `App.Device.isPhone()`, `isWide()` | device.js |
 | 作る側・出す側の見た目（最後に読むCSS。旧 style_refine / style_script / style_shell をまとめた） | — | style_app.css |
 | タイマーの見た目 | `App.TimerView` | timer_view.js |
+| 部屋の状態（status）への書き込みを、1つの場面につき1回にまとめる（進行の関数の一覧は host_studio.js・panel_board.js の最後） | `App.RoomStatus`（`together` / `bundle` / `flush`） | room_status.js |
 | 第○問の演出 | `App.BridgeView` | bridge_view.js |
 
 CSS:
