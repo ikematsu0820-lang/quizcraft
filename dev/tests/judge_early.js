@@ -24,7 +24,8 @@ const who = (p) => p.evaluate(() => { const S = App.Studio; return `${S._pb ? S.
     await p.waitForTimeout(900);
     if (await p.evaluate(() => getComputedStyle(document.querySelector('.hc-judge-btns')).opacity) !== '1') ng.push('薄いまま');
     if (await p.isVisible('.qd-ov')) { ng.push(`窓が残った「${await p.innerText('.qd-ov')}」`); await p.screenshot({ path: `${OUT}/judge-early-ov-${name}.png` }); return ng.map(x => `NG ${W} ${name}: ${x}`); }
-    await p.click('.hc-judge-ng'); await p.waitForTimeout(100); await p.click('.hc-judge-ng'); await p.waitForTimeout(700); // 2度押しは1人分だけ
+    // 2度押しは1人分だけ。続けて1回の命令で押す（別々に押すと、混んでいる時に0.4秒より空いて、2度押しでなくなる）
+    await p.dblclick('.hc-judge-ng', { delay: 30 }); await p.waitForTimeout(700);
     const judged = await who(p);
     if (judged === first) ng.push('待っても効かない');
     if (/^p2/.test(judged)) ng.push(`2度押しで次の人まで✕ ${judged}`);
