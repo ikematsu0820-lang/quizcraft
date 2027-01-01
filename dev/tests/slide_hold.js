@@ -33,7 +33,21 @@ const PAGE = () => {
   };
   window.__bar = () => { const v = document.getElementById('creator-view'); return [...v.querySelectorAll('.cs-newbar button, .cm-bottom-bar button')].filter(b => b.getClientRects().length && !b.closest('.cs-fabs')).map(b => b.textContent.trim()).join('・'); };
   // 動きの間を1コマずつ
-  window.__rec = () => { const fr = [], t0 = performance.now(); window.__fr = fr; window.__on = true; const t = () => { if (!window.__on) return; fr.push({ t: Math.round(performance.now() - t0), at: window.__look(), bar: window.__bar(), in: !!document.querySelector('#creator-view.qc-enter'), x: [...document.querySelectorAll('.view, #cs-screen .cs-epage')].some(e => { if (!e.getClientRects().length) return false; const x = Math.abs(e.getBoundingClientRect().left); return x > 4 && x < innerWidth - 4; }) }); requestAnimationFrame(t); }; requestAnimationFrame(t); };
+  //   混んでいると1コマが何百ミリ秒も空き、動き（0.3秒ほど）が丸ごと間に落ちる。画面の動きが付いた時に、その動きを始めから終わりまで10か所に動かしてそれぞれ測る（時計に頼らない）。コマごとの測りも今までどおり
+  const shape = (t) => ({ t, at: window.__look(), bar: window.__bar(), in: !!document.querySelector('#creator-view.qc-enter'), x: [...document.querySelectorAll('.view, #cs-screen .cs-epage')].some(e => { if (!e.getClientRects().length) return false; const x = Math.abs(e.getBoundingClientRect().left); return x > 4 && x < innerWidth - 4; }) });
+  const MOVE = '.view, .cs-epage, .cs-ghost-list', done = new WeakSet();
+  const moving = () => document.getAnimations().filter(a => a.effect && a.effect.target && !a.effect.pseudoElement && a.effect.target.matches(MOVE) && a.effect.getKeyframes().some(k => k.transform || k.translate || k.left));
+  const seek = () => {
+    if (!window.__on) return;
+    const now = moving().filter(a => !done.has(a) && a.playState !== 'finished'); if (!now.length) return;
+    const was = now.map(a => { done.add(a); return a.currentTime; }), T = now.map(a => a.effect.getComputedTiming());
+    for (let k = 0; k < 10; k++) { now.forEach((a, i) => { a.currentTime = T[i].delay + T[i].duration * (k + 0.5) / 10; }); window.__fr.push(shape(`動きの${k * 10 + 5}%・${Math.round(T[0].duration * (k + 0.5) / 10)}`)); }
+    now.forEach((a, i) => { a.currentTime = was[i] || 0; });
+  };
+  new MutationObserver(seek).observe(document, { subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+  window.__rec = () => { const fr = [], t0 = performance.now(); window.__fr = fr; window.__on = true; const t = () => { if (!window.__on) return; fr.push(shape(Math.round(performance.now() - t0))); requestAnimationFrame(t); }; requestAnimationFrame(t); };
+  // 止まったか: 画面の動きが残っておらず、続けて3コマ同じ
+  window.__still = () => new Promise(res => { const t0 = performance.now(); let was = '', n = 0; const f = () => { const now = JSON.stringify(window.__look()); n = !moving().some(a => a.playState !== 'finished') && !document.querySelector('.view.qc-enter, .view.qc-leave') && now === was ? n + 1 : 0; was = now; if (n >= 3 || performance.now() - t0 > 8000) res(n >= 3); else requestAnimationFrame(f); }; requestAnimationFrame(f); });
 };
 (async () => {
   const b = await (WK ? pw.webkit : pw.chromium).launch(!WK && fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
@@ -64,6 +78,7 @@ const PAGE = () => {
       await p.evaluate(() => window.__rec());
       const shot = OUT ? (async () => { await p.waitForTimeout(110); await p.screenshot({ path: `${OUT}/${name}-${what}-途中.png` }); })() : null;
       await act(); await shot; await p.waitForTimeout(ms);
+      if (!(await p.evaluate(() => window.__still()))) bad.push(`${name} ${what}: 8秒たっても止まらない`);
       const { after, fr, bar } = await p.evaluate(() => ({ after: window.__look(), on: window.__on = false, fr: window.__fr, bar: window.__bar() }));
       const tail = (k) => k.replace(/^\S+ /, '');
       [before, after].forEach(o => Object.keys(o).forEach(k => { if (k.startsWith('creator-view')) known[tail(k)] = o[k]; }));
@@ -154,13 +169,7 @@ const PAGE = () => {
   if (types.length < 10) bad.push(`形式が ${types.length} しか見つからない`);
   const only = process.env.ONLY; const jobs = types.map((t, i) => [t, () => format(t, types[(i + 1) % types.length])]).concat([['ほか', others]]).filter(([n]) => !only || n === only);
   await Promise.all(Array.from({ length: +process.env.PAR || 3 }, async () => { for (let j; (j = jobs.shift());) {
-    // 混んでいてコマが足りず測れなかった時だけ、その形式を測り直す（ずれは測り直しても消えないので、そのまま落ちる）
-    for (let n = 1; ; n++) {
-      try { await j[1](); } catch (e) { bad.push(`${j[0]}: 止まった ${e.message.split('\n')[0]}`); }
-      const mine = bad.filter(x => x.startsWith(j[0] + ' ') || x.startsWith(j[0] + ':'));
-      if (n >= 3 || !mine.some(x => /測れない|横に動いていない/.test(x)) || mine.some(x => /止まっている時/.test(x))) break;
-      bad = bad.filter(x => !mine.includes(x));
-    }
+    try { await j[1](); } catch (e) { bad.push(`${j[0]}: 止まった ${e.message.split('\n')[0]}`); }
   } }));
   await b.close();
   bad.forEach(x => console.log('NG', x));
