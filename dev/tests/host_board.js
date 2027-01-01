@@ -1,6 +1,7 @@
 // 確認用: 司会者の盤 — マスの大きさと場所は、取る前・選んだ時・取った後・✕の後・「1つ戻る」の後で変わらない（2027-01-01 持ち主「司会者画面が伸びるのが嫌だな」）
 //   1対1（表 なし・見出し・問題文、点つき、見出しの画像）・はさみ・ジャンル×点・多答（口頭・手書き） × スマホ・小さいスマホ・PC。長い答え・長い名前も
-//   落とすもの: マスの大きさや場所が変わる・段の高さがそろわない・答えが切れる・取った人の名前が見えない。出力: 全部よければ「host board ok」。SHOTDIR を付けると写真も
+//   マスを押す時（下の帯に〇✕が無い時。答えで開く盤は✕だけの時）は、全部の段が下の帯の上に入る（2027-01-01 持ち主「7段を1画面に」。とても長い答えの盤と、小さいスマホの多答の7段は、盤を動かして見る）
+//   落とすもの: 段が1画面に入らない・マスの大きさや場所が変わる・段の高さがそろわない・答えが切れる・取った人の名前が見えない。出力: 全部よければ「host board ok」。SHOTDIR を付けると写真も
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out', process.env.SHOTDIR || ''); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
@@ -46,8 +47,11 @@ const question = (R, C, o) => {
           const by = t.querySelector('.pbc-by'); if (s.by && (!by || !by.textContent.includes(s.by) || by.getBoundingClientRect().height < 8)) out.push(`${k + 1}番の取った人が見えない`);
           [...t.children].forEach((c, i) => [...t.children].slice(i + 1).forEach(d => { const x = c.getBoundingClientRect(), y = d.getBoundingClientRect(); if (x.width && y.width && x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1) out.push(`${k + 1}番の中で重なる ${c.className}・${d.className}`); }));
         });
+        const gb = g.getBoundingClientRect(), bar = document.querySelector('#host-control-view .studio-bottom-bar').getBoundingClientRect(), pb = App.Studio._pb, picking = !pb.finished && (pb.say || pb.sel === null);
+        if (bar.left < gb.right && bar.right > gb.left && picking && gb.bottom > bar.top + 1) out.push(`段が1画面に入らない ${Math.round(gb.bottom - bar.top)}px`);
         return { box, out: [...new Set(out)], h: box[0][3] };
       });
+      if (LONG === o.names && R === 7 || h < 700 && o.say) r.out = r.out.filter(t => !/1画面/.test(t));
       r.out.slice(0, 3).forEach(t => no(`${step}: ${t}`));
       if (!first) first = r.box; else { const k = r.box.findIndex((x, i) => x.some((v, j) => Math.abs(v - first[i][j]) > 1)); if (k >= 0) no(`${step}: マスが変わる ${k + 1}番目 ${first[k]} → ${r.box[k]}`); }
       if (process.env.SHOTDIR) await p.screenshot({ path: `${OUT}/${tag.replace(/ /g, '-')}-${step}.png` });

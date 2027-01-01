@@ -2419,7 +2419,7 @@ function renderResultScreen(p) {
     // 部分点（並べ替え・順位予想で一部合った）— 「不正解」とは出さず、合った物は取り消し線にしない（2026-12-19 持ち主の通し試し）
     const partial = p.lastResult === 'lose' && Number(p.partialHits) > 0;
     // 流れる4択の早い者勝ち: 取った誤答のカード（正解を取った人も、その分の点が引かれている）
-    const REg = window.App.RuleEngine, grabMiss = REg.grabOn(roomConfig, currentQuestion) ? REg.flowTaken(p.lastAnswer).filter(i => !REg.flowCorrects(currentQuestion).includes(i)) : null;
+    const REg = window.App.RuleEngine, grabMiss = REg.grabOn(roomConfig, currentQuestion) ? REg.flowMarks(currentQuestion, p.lastAnswer).filter(x => !x.ok).map(x => x.i) : null;
     let myAnsText = p.lastAnswer || "(未解答)";
     if (p.lastAnswer !== null) {
         if (currentQuestion.sides) myAnsText = window.App.Flow.twoList(currentQuestion, p.lastAnswer, !!p.lastResult);
@@ -2482,9 +2482,10 @@ function renderResultScreen(p) {
         // 外れた人には✕と+0点（前は差だけで、当たったのか外れたのか分からなかった 2026-12-22 夜）
         const miss = p.lastResult === 'lose';
         const zero = miss && !PL.loss() ? PL.zero() : '';
+        const diffT = `${nearD}${nearIsDate ? '日' : ''}`; // 超えて失格した人は、「不正解」と同じ赤い言葉が主役で、差は小さく（差の数が一番大きいと、いい結果に見えた 2027-01-01 持ち主）
         // 差0は判定が届く前でも「ピタリ！」（前は発表の瞬間に約1秒「差 0」の画面が出てから「ピタリ！」に変わった 2026-12-30 朝）
         if (nearD === 0 && !miss) judgeHtml = `${PL.stamp('good')}${badge('badge-correct', 'ピタリ！')}${p.lastResult === 'win' ? PL.gain(p) : ''}`;
-        else judgeHtml = `${miss ? PL.stamp('bad') : p.lastResult === 'win' ? PL.stamp('good') : ''}<div class="pl-diff-k">${REn.nearOut(roomConfig, currentQuestion, p.lastAnswer) ? '失格・差' : '差'}</div>${badge('badge-partial pl-diff', `${nearD}${nearIsDate ? '日' : ''}`)}${line}${miss ? PL.loss() || zero : PL.gain(p)}`;
+        else judgeHtml = `${miss ? PL.stamp('bad') : p.lastResult === 'win' ? PL.stamp('good') : ''}${REn.nearOut(roomConfig, currentQuestion, p.lastAnswer) ? `${badge('badge-wrong', '失格')}<div class="pl-diff-s">差 ${diffT}</div>` : `<div class="pl-diff-k">差</div>${badge('badge-partial pl-diff', diffT)}`}${line}${miss ? PL.loss() || zero : PL.gain(p)}`;
     } else if (partial) {
         const n = Number(p.partialHits) || 0;
         const total = currentQuestion.sides ? currentQuestion.c.length : currentQuestion.type === 'sort' ? String(p.lastAnswer || '').replace(/[^A-Z]/g, '').length : 0;

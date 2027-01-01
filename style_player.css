@@ -1908,6 +1908,7 @@ body.pl-venue #question-text-disp { display: none !important; }
 .pl-chip.is-gold { background: rgba(232, 199, 111, 0.16); color: var(--pl-gold2, #e8c76f); }
 #player-speed-badge { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 4px auto; }
 .pl-diff-k { font-size: 14px; font-weight: 700; color: var(--pl-dim, #a1a1aa); letter-spacing: 0.3em; }
+.pl-diff-s { font-size: 16px; font-weight: 700; color: var(--pl-dim, #a1a1aa); }
 #player-game-view .result-badge.pl-diff { font-family: var(--pl-num, sans-serif); font-size: 84px; font-weight: 600; letter-spacing: 0.02em; line-height: 1; }
 .pl-numline { position: relative; width: 100%; max-width: 320px; height: 78px; margin: 6px auto 0; }
 .pl-numline .nl-bar { position: absolute; top: 48px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--pl-good, #22c55e), var(--pl-bad, #ef4444)); }
@@ -2286,13 +2287,13 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
 }
 /* 数字予想の結果（スマホの横向き）: 印・差・数直線・点を縦に積むと上と下が切れたので、印と差を横に並べる（2027-01-01） */
 @media (orientation: landscape) and (max-height: 540px) {
-    #player-game-view .result-judge:has(> .pl-diff) { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; justify-items: center; gap: 2px 20px; }
-    #player-game-view .result-judge:has(> .pl-diff) > * { grid-column: 1 / -1; }
-    #player-game-view .result-judge > .pl-stamp:has(~ .pl-diff) { grid-column: 1; grid-row: 1 / span 2; width: 64px; height: 64px; }
-    #player-game-view .result-judge > .pl-stamp ~ :is(.pl-diff-k, .pl-diff) { grid-column: 2; }
+    #player-game-view .result-judge:has(> :is(.pl-diff, .pl-diff-s)) { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; justify-items: center; gap: 2px 20px; }
+    #player-game-view .result-judge:has(> :is(.pl-diff, .pl-diff-s)) > * { grid-column: 1 / -1; }
+    #player-game-view .result-judge > .pl-stamp:has(~ :is(.pl-diff, .pl-diff-s)) { grid-column: 1; grid-row: 1 / span 2; width: 64px; height: 64px; }
+    #player-game-view .result-judge > .pl-stamp ~ :is(.pl-diff-k, .pl-diff, .badge-wrong:has(~ .pl-diff-s), .pl-diff-s) { grid-column: 2; }
     #player-game-view .result-judge > .result-badge.pl-diff { font-size: 60px; }
     #player-game-view .result-judge > .pl-numline { height: 66px; margin: 0; }
-    #player-game-view .result-judge > .pl-diff ~ .pl-gain b { font-size: 34px; }
+    #player-game-view .result-judge > :is(.pl-diff, .pl-diff-s) ~ .pl-gain b { font-size: 34px; }
 }
 /* 選んだキーの白い輪が端で切れないように */
 #player-game-view .player-choice-list { padding: 5px; }
@@ -2317,7 +2318,7 @@ body.pl-mon #player-lobby-msg .pl-lobby-lamp { margin-top: 20px; }
 #player-panelboard .pbs-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
 #player-panelboard .pbs-top { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 /* マス目は大きく（2026-12-26 案Y — 前は小さな点の地図で押しにくかった）。開いた数は右上に小さく */
-#player-panelboard .pbs-map { position: relative; display: grid; gap: 4px; width: min(100%, var(--pbs-w, 380px), 46vh); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#player-panelboard .pbs-map { position: relative; display: grid; gap: 4px; width: min(100%, var(--pbs-w, 380px), var(--pbs-vh, 46vh), var(--pbs-fit, 100%)); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 #player-panelboard .pbs-dot { aspect-ratio: 1; border-radius: 7px; background: #2a2a31; }
 #player-panelboard .pbs-dot.can-aim { background: #34343d; }
 /* 狙い: 金の枠（押したマス・司会の画面から届いた印） */
@@ -2326,7 +2327,6 @@ body.pl-mon #player-lobby-msg .pl-lobby-lamp { margin-top: 20px; }
 #player-panelboard .pbs-dot.on { background: var(--own, var(--pl-gold2, #e8c76f)); }
 #player-panelboard .pbs-dot.is-blank { background: transparent; }
 /* 開いたマスを押した時: そのマスに白い輪、上にふきだしで答え、下の一覧の行も明るく（2026-12-23） */
-#player-panelboard .pbs-dot.is-pick { box-shadow: 0 0 0 2px #f4f4f5; }
 /* 開いたマスを押した時の答えは、マス目のすぐ下の帯に（前はマスの上のふきだし） */
 #player-panelboard .pbs-tip { display: flex; align-items: baseline; gap: 10px; padding: 10px 14px; box-sizing: border-box; border-radius: 12px; background: linear-gradient(90deg, rgba(232, 199, 111, 0.3), rgba(232, 199, 111, 0.08)); color: #f4f4f5; cursor: pointer; animation: pbsTip 0.12s ease-out; }
 #player-panelboard .pbs-tip i { color: var(--pl-gold2, #e8c76f); opacity: 1; }
@@ -2427,17 +2427,23 @@ body.pl-mon #player-lobby-msg .pl-lobby-lamp { margin-top: 20px; }
 /* 終わってから開いた、だれも取っていないマス（多答も同じ）— 取った人の色・金と間違えない明るい灰色 */
 #player-panelboard .is-open:not(.own, .ok, .closed) { background: #5b5b66; }
 /* 答えを出しているマス */
-#player-panelboard .pbp-panel.is-pick { box-shadow: inset 0 0 0 3px var(--own-text, #f4f4f5); }
-#player-panelboard .pbp-panel.ok.is-pick:not(.own) { box-shadow: inset 0 0 0 3px #2a1a00; }
+/* 枠はどの形・どの人の色でも白。黄色や灰色の上でも見えるよう、内側に細い影（前は人の色に合わせた字の色で、黄色のマスだけ黒い枠だった 2027-01-01 持ち主） */
+#player-panelboard .is-open.is-pick { box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px rgba(0, 0, 0, 0.4); }
 #player-panelboard .pbp-ans { position: relative; height: 56px; }
 #player-panelboard .pbp-ans > .pbs-tip { position: absolute; top: auto; left: 0; right: 0; bottom: 0; z-index: 2; width: auto; align-items: center; min-height: 56px; max-width: 640px; margin: 0 auto; padding: 6px 14px; background: #2b2820; }
 #player-panelboard .pbp-ans > .pbs-tip b { font-size: 18px; }
 #player-panelboard .pbp-foot > .pbp-legend { min-height: 30px; margin-top: 8px; box-sizing: border-box; }
+/* 多答（縦向き）: 今開いた答え（一覧の一番上、2行まで）が切れずに入るよう、マス目は残りの高さに合わせる（--pbs-fit、panel_board.js placePbMap。前は下の端で切れた 2027-01-01 持ち主）。押した答えは、今開いた答えの場所に入れ替わりで出す */
+@media (orientation: portrait) {
+    body:not(.pl-mon) #player-panelboard.is-say:not(.is-write) .pbs-tip { flex: none; min-height: 70px; align-items: center; padding: 10px 18px; }
+    body:not(.pl-mon) #player-panelboard.is-say:not(.is-write) .pbs-tip + .pbs-list > .is-new { display: none; }
+}
+:is(#player-panelboard, #pbp-below) .pbs-row.is-new.is-long b { font-size: 20px; }
 /* 小さいスマホの早押しの多答: 開いた答えの一覧が入るよう、マス目を少し小さく */
-@media (orientation: portrait) and (max-height: 740px) { #player-panelboard:has(> .pbp-seat):not(.is-write) .pbs-map { width: min(100%, var(--pbs-w, 380px), 36vh); } }
+@media (orientation: portrait) and (max-height: 740px) { #player-panelboard:has(> .pbp-seat):not(.is-write) .pbs-map { --pbs-vh: 36vh; } }
 @media (orientation: portrait) and (max-height: 560px) { /* リハーサルの小さな枠: 盤を小さくし、押した答えは一覧の上に重ねて出す（下に隠れて読めなかった） */
-    #player-panelboard:not(.is-write) .pbs-map { width: min(100%, var(--pbs-w, 380px), 32vh); }
-    #player-panelboard:has(> .pbp-seat):not(.is-write) .pbs-map { width: min(100%, var(--pbs-w, 380px), 24vh); }
+    #player-panelboard:not(.is-write) .pbs-map { --pbs-vh: 32vh; }
+    #player-panelboard:has(> .pbp-seat):not(.is-write) .pbs-map { --pbs-vh: 24vh; }
     #player-panelboard:not(.is-write) .pbs-wrap { position: relative; }
     #player-panelboard:not(.is-write) .pbs-wrap > .pbs-tip { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; background: #2b2820; }
 }

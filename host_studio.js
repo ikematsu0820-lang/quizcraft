@@ -4668,7 +4668,7 @@ App.Studio = {
                     const foot = document.createElement('div');
                     foot.className = 'mans-foot';
                     const who = (App.Data.players || {})[this.turnOrder && this.turnOrder[this.turnIndex]] || null;
-                    foot.innerHTML = `<span class="mans-who">${who ? `${String(who.name || '').replace(/</g, '&lt;')} さんの番 ／ ` : ''}答えを押して正解</span><button type="button" class="mans-ng" aria-label="不正解">✕</button>`;
+                    foot.innerHTML = `<span class="mans-who">${who ? `${String(who.name || '').replace(/</g, '&lt;')} さんの番` : ''}</span><button type="button" class="mans-ng" aria-label="不正解">✕</button>`;
                     foot.querySelector('.mans-ng').onclick = (e) => {
                         e.stopPropagation();
                         const ng = document.querySelector('#hc-judge .hc-judge-ng') || document.querySelector('[data-desk-judge="0"]');
@@ -5056,7 +5056,7 @@ App.Studio = {
                 const locked = !single && !!p.lastResult;
                 return `<div class="kbj-row${r === 'win' ? ' ok' : r === 'lose' ? ' ng' : ''}">
                     <span class="kbj-name">${esc(p.name || '---')}</span>
-                    <span class="kbj-ans">${esc(p.lastAnswer)}${near && diff(p) !== Infinity ? `<small class="kbj-diff">${out(p) ? '失格・' : ''}差 ${esc(+diff(p).toFixed(4))}${esc(RE.isNearDate(q) ? '日' : '')}</small>` : ''}</span>
+                    <span class="kbj-ans">${esc(p.lastAnswer)}${near && diff(p) !== Infinity ? `<small class="kbj-diff">${out(p) ? '<b>失格</b>' : ''}差 ${esc(+diff(p).toFixed(4))}${esc(RE.isNearDate(q) ? '日' : '')}</small>` : ''}</span>
                     <button type="button" class="kbj-b kbj-ok${r === 'win' ? ' on' : ''}" data-kbj="${p.id}" data-ok="1" ${locked ? 'disabled' : ''}>〇</button>
                     <button type="button" class="kbj-b kbj-ng${r === 'lose' ? ' on' : ''}" data-kbj="${p.id}" data-ok="0" ${locked ? 'disabled' : ''}>✕</button>
                 </div>`;
@@ -5179,13 +5179,19 @@ App.Studio = {
                 + (this._deskSelected === p.id ? ' is-sel' : '');
             // カードのドボンは「セーフ／ドボン」（〇✕だと司会者の画面だけ言葉が違った 2026-12-25 朝）
             const dobRow = this._isDoutQ(q);
-            let mark = res === 'win' ? (dobRow ? 'セーフ ' : '〇 ') : part ? '△ ' : res === 'lose' ? (dobRow ? 'ドボン ' : '✕ ') : '';
+            const takes = grab && answered ? RE.flowMarks(q, p.lastAnswer) : []; // 早い者勝ち: 〇✕は人ではなく、取ったカードに付ける
+            let mark = takes.length ? '' : res === 'win' ? (dobRow ? 'セーフ ' : '〇 ') : part ? '△ ' : res === 'lose' ? (dobRow ? 'ドボン ' : '✕ ') : '';
             if (multiTurnQ) mark = p._wins ? `〇${p._wins > 1 ? p._wins : ''} ` : p._loses ? '✕ ' : ''; // まとめた行は〇の数
             btn.innerHTML = (mark ? `<span class="dr-mark">${mark}</span>` : '') + `<span class="dr-name">${this._esc(p.name || '---')}</span>`;
             const sa = answered ? shortAns(p) : '';
             if (sa) btn.dataset.ans = sa.length > 24 ? sa.slice(0, 24) + '…' : sa;
             // 択一 — 名前の横に選んだ記号
-            if (answered && q && q.type === 'choice' && p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '') {
+            if (takes.length) {
+                const t = document.createElement('span');
+                t.className = 'dr-takes';
+                t.innerHTML = takes.map(x => `<span class="dr-tag ${x.ok ? 'is-ok' : 'is-ng'}">${this._esc(App.ChoiceTag(q, x.i))}<i>${x.ok ? '〇' : '✕'}</i></span>`).join('');
+                btn.appendChild(t);
+            } else if (answered && q && q.type === 'choice' && p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '') {
                 const arr = Array.isArray(p.lastAnswer) ? p.lastAnswer : [p.lastAnswer];
                 const sym = q.sides ? this._twoTag(q, p.lastAnswer) : arr.map(a => { const i = parseInt(a); return isNaN(i) ? a : App.ChoiceTag(q, i); }).join('・');
                 const t = document.createElement('span');
@@ -5230,14 +5236,15 @@ App.Studio = {
             const anyAnswered = sortedPlayers.some(p => hasAns(p) && !resultOf(p));
             // 発表のあとも「解答待ち」に戻って見えないよう、判定が済んだ人がいれば結果の数を出す
             const rowsAll = this._answerRows(sortedPlayers); // 順番・指名は前の周の判定も数える
-            const nWin = rowsAll.filter(p => resultOf(p) === 'win').length;
+            const cards = grab ? rowsAll.flatMap(p => RE.flowMarks(q, p.lastAnswer)) : null; // 早い者勝ちは、取ったカードの枚数で数える（取らなかった人は数えない）
+            const nWin = cards ? cards.filter(x => x.ok).length : rowsAll.filter(p => resultOf(p) === 'win').length;
             // 部分点（並べ替え）は不正解と分けて数える（前は✕の数に入っていた 2026-12-20）
             const isPart = (p) => resultOf(p) === 'lose' && Number(p.partialHits) > 0;
             const nPart = rowsAll.filter(isPart).length;
             // 答えを送らなかった人は「無解答」— 正解の発表で✕が付いても不正解には数えない（前は不正解に入っていた 2026-12-20）
             const silent = (p) => this.currentStepId >= 3 && !voiced && p.isAlive !== false && !p.cleared && !hasAns(p);
-            const nLose = rowsAll.filter(p => resultOf(p) === 'lose' && !isPart(p) && !(!p._hist && silent(p))).length;
-            const nNone = sortedPlayers.filter(silent).length;
+            const nLose = cards ? cards.length - nWin : rowsAll.filter(p => resultOf(p) === 'lose' && !isPart(p) && !(!p._hist && silent(p))).length;
+            const nNone = cards ? 0 : sortedPlayers.filter(silent).length;
             const dobT = this._isDoutQ(q); // カードのドボン: 「セーフ／ドボン」で数える（2026-12-21 持ち主）
             // 結果の数は見出しの右に（説明の文は出さない）
             const sum = !anyAnswered && ((nWin + nLose + nPart) > 0 || this.currentStepId >= 4)

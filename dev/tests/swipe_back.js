@@ -4,6 +4,7 @@
 //     ・書きかけがある時は、‹ と同じ確かめが出て、「やめる」でそのまま（全部の形式）
 //     ・index.html の ‹ のある画面が、表か NOT（出さない理由）のどちらにもない時は落ちる
 //     ・数字の欄の上から始めても、数字の盤は開かない（押した時は開く）
+//     ・動かしている途中、下に戻る先の画面が見えていて、戻った後と同じ中身・同じ場所（2027-01-01 持ち主「黒ではなく前の画面を見せる」）
 //   動いている間の高さは slide_hold.js が見る
 const path = require('path'); const fs = require('fs');
 const ROOT = path.resolve(__dirname, '../..');
@@ -13,6 +14,14 @@ const NOT = {
   'respondent-view': '入口（右上は「ホーム」で、‹ ではない）', 'viewer-login-view': '入口（同じ）',
 };
 const bad = [];
+// 下に敷いてある画面（戻る先の画面・1つ上の一覧の写し・書く画面の下の問題一覧）と、戻った後の画面
+const UNDER = () => {
+  const txt = (v) => v.innerText.replace(/\s+/g, ''), top = (v) => ((v.querySelector(':scope > .view-body') || {}).scrollTop || 0);
+  const v = document.querySelector('.qc-under, .qc-peek, .cs-ghost-list') || (document.body.classList.contains('cs-on') && App.CreatorScript.pageOpen ? document.getElementById('cs-screen') : null);
+  window.__under = v && v.matches('.qc-under, .qc-peek') ? v.id : ''; if (!v) return { id: '' };
+  const r = v.getBoundingClientRect(); return { id: r.width > 300 && r.height > 600 && getComputedStyle(v).visibility !== 'hidden' ? v.id || '一覧' : '', text: txt(v), top: top(v) };
+};
+const AFTER = () => { const v = [...document.querySelectorAll('.view')].find(v => !v.classList.contains('hidden')); return { same: v.id === window.__under, text: v.innerText.replace(/\s+/g, ''), top: ((v.querySelector(':scope > .view-body') || {}).scrollTop || 0) }; };
 (async () => {
   const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
   const open = async (name) => {
@@ -24,7 +33,13 @@ const bad = [];
     await p.evaluate(() => { App.State.currentShowId = 'S'; App.Ui.showView('select-type-view'); }); await p.waitForTimeout(450);
     const cdp = await ctx.newCDPSession(p);
     const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
-    const swipe = async (dx, dy = 0, at = [40, 430]) => { await touch('touchStart', ...at); for (let i = 1; i <= 8; i++) { await touch('touchMove', at[0] + dx * i / 8, at[1] + dy * i / 8); await p.waitForTimeout(16); } await touch('touchEnd'); await p.waitForTimeout(520); };
+    const swipe = async (dx, dy = 0, at = [40, 430]) => { await touch('touchStart', ...at); for (let i = 1; i <= 8; i++) { await touch('touchMove', at[0] + dx * i / 8, at[1] + dy * i / 8); await p.waitForTimeout(16); }
+      const under = dx > 200 ? await p.evaluate(UNDER) : null;
+      await touch('touchEnd'); await p.waitForTimeout(520);
+      if (under && !under.id) bad.push(`${name}: スワイプの途中、下に何も無い`);
+      if (under && under.id) { const s = await p.evaluate(AFTER); if (s.same && (s.text !== under.text || Math.abs(s.top - under.top) > 1)) bad.push(`${name}: 途中で下に見えた ${under.id} が、戻った後と違う（${under.top}→${s.top}「${under.text.slice(0, 30)}」→「${s.text.slice(0, 30)}」）`); }
+      // 混んでいると片付けが遅れるので、少し待つ。残ったままなら落ちる
+      if (!await p.waitForFunction(() => !document.querySelector('.qc-under, .qc-peek, .qc-drag, .cs-ghost-list, [data-peek]'), null, { timeout: 3000 }).then(() => true, () => false)) bad.push(`${name}: 下に敷いた画面が残る`); };
     const where = () => p.evaluate(() => { const v = [...document.querySelectorAll('.view')].find(v => !v.classList.contains('hidden')); return v.id !== 'creator-view' ? v.id : (document.body.classList.contains('cs-on') ? App.CreatorScript.pageOpen : App.CreatorMobile.screen === 'edit') ? '書く画面' : '一覧'; });
     const must = async (what, want) => { const s = await where(); if (s !== want) { bad.push(`${name} ${what}: ${want} のはずが ${s}`); return false; } return true; };
     const press = (sel) => p.evaluate((s) => [...document.querySelectorAll(s)].find(b => b.getClientRects().length).click(), sel);
@@ -57,6 +72,7 @@ const bad = [];
   };
   const others = async () => {
     const { ctx, p, swipe, must, press } = await open('ほか');
+    await p.evaluate(() => App.Dashboard.enter()); await p.waitForTimeout(450); // メニューの中身（番組ID など）は、メニューに入った時に入る
     const miss = await p.evaluate((NOT) => { const has = App.SwipeBack.BACK.map(r => r.id); return [...document.querySelectorAll('.view')].filter(v => v.querySelector('.header-back-btn, .qc-back') && !has.includes(v.id) && !NOT[v.id]).map(v => v.id); }, NOT);
     if (miss.length) bad.push(`‹ があるのにスワイプで戻れない画面: ${miss.join('・')}（qc_shell.js の BACK か、この試験の NOT に）`);
     for (const id of ['select-type-view', 'saved-items-view', 'public-sets-view', 'sound-library-view']) {

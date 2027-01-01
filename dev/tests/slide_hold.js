@@ -2,6 +2,7 @@
 //   動く画面の中の position: fixed は、端末の画面でなく動く画面を基準にする。qc_shell.js の ViewMove が、動く間だけ箱をそろえる
 //   「新しいセット」に並ぶ全部の形式で（カードを足せば、ここでも自動で見る）、入る・書く画面へ・スワイプ（途中でやめる／戻る）・‹ を、1コマずつ測る。ほかの画面どうしの行き来も。
 //     ・固定（fixed）と張り付き（sticky）の部品と見出しの上の端が、動く前か止まった後の場所から1pxもずれない（下に敷く一覧の写しも）
+//     ・スワイプの下に見えている前の画面も、その画面を最後に見た時と同じ高さ
 //     ・入ってくる1コマ目から、下の帯のボタンが止まった後と同じ（前に開いた形式の帯が見えない）
 //   MODE=plain … そのまま / MODE=iphone … iPhone のように 100vh・100dvh が見えている高さより大きい端末（CSS の値を読み替えて作る）
 //   使い方: MODE=iphone node dev/tests/slide_hold.js（ONLY=形式の名前、SHOT=フォルダ で動いている途中の写真も残す、PRE=1 は直す前も測れるように落とさない）
@@ -20,10 +21,10 @@ const PAGE = () => {
     const o = {};
     [...document.querySelectorAll('.view, .cs-ghost-list')].forEach(v => {
       if (!v.getClientRects().length) return;
-      const ghost = v.classList.contains('cs-ghost-list') ? '写し ' : '';
+      const ghost = v.classList.contains('cs-ghost-list') ? '写し ' : v.classList.contains('qc-under') ? '下の ' : '';
       const walk = (n) => { for (const e of n.children) {
         const c = getComputedStyle(e); if (c.display === 'none') continue;
-        if (/^(fixed|sticky)$/.test(c.position) || e.matches('.view-header, .cs-head, #cm-edit-head, .cs-dialbtn')) o[ghost + (ghost ? '' : v.id + ' ') + key(e)] = +e.getBoundingClientRect().top.toFixed(1);
+        if (/^(fixed|sticky)$/.test(c.position) || e.matches('.view-header, .cs-head, #cm-edit-head, .cs-dialbtn')) o[ghost + (ghost === '写し ' ? '' : v.id + ' ') + key(e)] = +e.getBoundingClientRect().top.toFixed(1);
         walk(e);
       } };
       walk(v);
@@ -56,6 +57,8 @@ const PAGE = () => {
     }, [type, x, y]) : cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
     // 動かす前・動いている間・止まった後を比べる
     const known = {}; // 一覧の写しは、最後に見た一覧と比べる
+    const seen = {}; // スワイプの下の前の画面は、その画面を最後に見た時と比べる
+    const keep = async () => Object.assign(seen, await p.evaluate(() => window.__look()));
     const watch = async (what, act, { ms = 520, enter } = {}) => {
       const before = await p.evaluate(() => window.__look());
       await p.evaluate(() => window.__rec());
@@ -64,14 +67,16 @@ const PAGE = () => {
       const { after, fr, bar } = await p.evaluate(() => ({ after: window.__look(), on: window.__on = false, fr: window.__fr, bar: window.__bar() }));
       const tail = (k) => k.replace(/^\S+ /, '');
       [before, after].forEach(o => Object.keys(o).forEach(k => { if (k.startsWith('creator-view')) known[tail(k)] = o[k]; }));
+      Object.assign(seen, before);
       const off = {};
       fr.forEach(f => Object.entries(f.at).forEach(([k, y]) => {
         looks++;
         const g = k.startsWith('写し ');
-        const ok = (g ? [known[tail(k)]] : [before[k], after[k]]).filter(v => v !== undefined);
+        const ok = (g ? [known[tail(k)]] : k.startsWith('下の ') ? [seen[tail(k)]] : [before[k], after[k]]).filter(v => v !== undefined);
         if (!ok.length) { if (!off[k]) off[k] = [f.t, '止まっている時には無い']; return; }
         const d = Math.min(...ok.map(v => Math.abs(v - y))); if (d > 1 && !(off[k] && off[k][2] >= d)) off[k] = [f.t, `${y}px（止まっている時 ${ok.join('/')}px）`, d];
       }));
+      Object.assign(seen, after);
       Object.entries(off).forEach(([k, [t, w]]) => bad.push(`${name} ${what}: ${k} が ${w} ${t}ms`));
       if (enter && fr.length) { const odd = fr.find(f => f.in && f.bar !== bar); if (odd) bad.push(`${name} ${what}: 下の帯が途中で替わる ${odd.t}ms「${odd.bar}」→「${bar}」`); }
       if (fr.length < 4) bad.push(`${name} ${what}: コマが ${fr.length} しか測れない`);
@@ -80,7 +85,7 @@ const PAGE = () => {
     };
     const drag = async (x1, up = true) => { await touch('touchStart', 40, 420); for (let i = 1; i <= 8; i++) { await touch('touchMove', 40 + (x1 - 40) * i / 8, 420); await p.waitForTimeout(22); } if (up) await touch('touchEnd'); };
     const back = async (sel) => p.evaluate((s) => document.querySelector(s).click(), sel);
-    return { ctx, p, watch, drag, back };
+    return { ctx, p, watch, drag, back, keep };
   };
   const state = (p) => p.evaluate(() => { const v = [...document.querySelectorAll('.view')].find(v => !v.classList.contains('hidden')); return v.id === 'creator-view' ? ((document.body.classList.contains('cs-on') ? App.CreatorScript.pageOpen : App.CreatorMobile.screen === 'edit') ? '書く画面' : '一覧') : v.id; });
   const must = async (o, name, what, want) => { const s = await state(o.p); if (s !== want) bad.push(`${name} ${what}: ${want} のはずが ${s}`); return s === want; };
@@ -120,8 +125,8 @@ const PAGE = () => {
 
   // ---------- 長い一覧を途中まで動かしてから・画面どうし ----------
   const others = async () => {
-    const o = await open('ほか'), { p, watch, drag, back } = o;
-    const long = (qs, conf) => p.evaluate(([qs, conf]) => { App._creatorFrom = 'saved-items-view'; App.Dashboard.openSavedItems(); App.Creator.loadSet('L', { title: '長い', createdAt: 1767000000000, config: conf, questions: qs }); }, [qs, conf]);
+    const o = await open('ほか'), { p, watch, drag, back, keep } = o;
+    const long = async (qs, conf) => { await p.evaluate(() => App.Dashboard.openSavedItems()); await p.waitForTimeout(600); await keep(); return p.evaluate(([qs, conf]) => { App._creatorFrom = 'saved-items-view'; App.Dashboard.openSavedItems(); App.Creator.loadSet('L', { title: '長い', createdAt: 1767000000000, config: conf, questions: qs }); }, [qs, conf]); };
     const N = (f) => Array.from({ length: 30 }, (_, i) => f(i));
     for (const [n, qs] of [['一問一答30問', N(i => ({ type: 'free_oral', q: `問題${i + 1}`, correct: ['答え'] }))], ['択一30問', N(i => ({ type: 'choice_single', q: `問題${i + 1}`, c: ['あ', 'い'], correct: [0] }))]]) {
       await long(qs, { mode: 'normal' }); await p.waitForTimeout(700);

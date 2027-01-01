@@ -356,6 +356,10 @@ App.CreatorScript = {
         return arr(q.correct).map((a, k) => ({ s: a, on: !k }));
     },
 
+    // 札の中身（スマホのカード・PCの一覧・まとめ作成の下書きで同じ）: 順番のある答えは番号から
+    //   札の色や枚数は画面ごとに違ってよいが、字はここだけで作る（PCだけ番号が無く、ヒット＆ブローの当たりの順番が見えなかった 2027-01-01 持ち主）
+    tagText: function (x) { return `${x.n ? `<i class="cs-tn">${x.n}</i>` : ''}${this.esc(x.s)}`; },
+
     listTags: function (q) {
         const arr = (v) => Array.isArray(v) ? v : (v === undefined || v === null || v === '' ? [] : (typeof v === 'object' ? Object.values(v) : [v]));
         const c = arr(q.c).map(x => (x && typeof x === 'object') ? (x.text ?? x.t ?? '') : x);
@@ -391,7 +395,7 @@ App.CreatorScript = {
     cardHtml: function (q, i, missing, view) { // view: 見せるだけ（まとめ作成の下）
         const tags = view ? this.tagsOf(q) : this.listTags(q);
         const tagHtml = missing.length ? `<span class="cs-tag none">未完成：${this.esc(missing.join('・'))}</span>`
-            : this.capTags(tags.filter(x => String(x.s ?? '').trim()).map(x => `<span class="cs-tag${x.on ? '' : ' alt'}">${x.n ? `<i class="cs-tn">${x.n}</i>` : ''}${this.esc(x.s)}</span>`));
+            : this.capTags(tags.filter(x => String(x.s ?? '').trim()).map(x => `<span class="cs-tag${x.on ? '' : ' alt'}">${this.tagText(x)}</span>`));
         return `<div class="cs-card${missing.length ? ' bad' : ''}" data-i="${i}">
             <div class="cs-card-in">
                 <b class="cs-cno">Q${i + 1}</b>

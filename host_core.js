@@ -309,7 +309,16 @@ window.App.Ui = {
         div.className = 'toast-msg';
         div.textContent = msg;
         container.appendChild(div);
+        this.seatToast(container);
         setTimeout(() => div.remove(), 3000);
+    },
+    // 下に出すお知らせ（スマホの作る画面）は、下に留めた帯と「…」のすぐ上に。帯の高さは形式と画面で違う（1段・2段、帯なし）ので、決めた数でなく今の場所を測る
+    //   （前は下から96px と決めていて、「問題作成」「保存」に重なった 2027-01-01 持ち主）。試験 toast_seat
+    TOAST_FEET: '.cs-newbar, .cm-bottom-bar, .cs-ebar, .cs-dialbtn, .cs-undo',
+    seatToast: function (container) {
+        const tops = [...document.querySelectorAll(this.TOAST_FEET)].filter(e => !e.closest('.cs-ghost-list, .qc-peek')).map(e => e.getBoundingClientRect())
+            .filter(r => r.width && r.height && r.bottom > window.innerHeight / 2 && r.top < window.innerHeight).map(r => r.top);
+        container.style.setProperty('--toast-foot', tops.length ? `${Math.round(window.innerHeight - Math.min(...tops) + 2)}px` : 'env(safe-area-inset-bottom, 0px)');
     }
 };
 
@@ -940,6 +949,33 @@ window.App.Dashboard = {
         if (!box) return;
         const k = this._folder || '';
         if (keep) this._spots[k] = box.scrollTop; else box.scrollTop = this._spots[k] || 0;
+    },
+
+    // 1つ上の場所の一覧を、今の画面に触らずに描いた写し（右へスワイプで戻る途中、下に見せる。qc_shell.js の BACK）
+    //   描くのは本物と同じ runFilter。描き直すと指を置いた行が消えて、動きが途中で止まるので、仮の入れ物に描かせて写しを取り、すぐ元に戻す
+    peekUp: function () {
+        const view = document.getElementById('saved-items-view'), was = { _folder: this._folder, itemCache: this.itemCache, _sig: this._sig };
+        const parts = [view.querySelector('.view-header'), document.getElementById('dash-set-list'), document.getElementById('sv-bar')].filter(Boolean).map(e => {
+            const id = e.id, t = e.cloneNode(e.matches('.view-header'));
+            e.before(t); e.removeAttribute('id'); e.dataset.peek = '1';
+            return { e, id, t };
+        });
+        let g = null;
+        try {
+            this._folder = this._parent(was._folder) || null;
+            this.runFilter();
+            g = view.cloneNode(true);
+            g.querySelectorAll('[data-peek]').forEach(x => x.remove());
+            g.classList.add('qc-peek'); g.classList.remove('qc-drag'); g.style.cssText = '';
+            g.setAttribute('aria-hidden', 'true'); g.inert = true;
+        } finally {
+            parts.forEach(({ e, id, t }) => { t.remove(); delete e.dataset.peek; if (id) e.id = id; });
+            Object.assign(this, was);
+        }
+        document.body.appendChild(g); // 本物の後ろ: 番号で探す時は本物が先に見つかる
+        const body = g.querySelector('.view-body');
+        if (body) body.scrollTop = this._spots[this._parent(was._folder) || ''] || 0;
+        return g;
     },
 
     openSavedItems: function () {

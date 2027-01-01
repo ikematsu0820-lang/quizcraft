@@ -716,11 +716,15 @@ body.cs-kb #cs-screen .cs-paste { display: none; }
  *   横に動く画面の中の position: fixed は、画面でなく動く物を基準にする。動かす時は必ず qc_shell.js の ViewMove を通す（下の帯などが沈まない） */
 /* 画面の外に出ている分へ、欄に入った時などにページごと横へ送られないように（hidden だと送れてしまい、動きが途中で飛んでいた）。縦の張り付き（見出し）も効いたまま */
 html.qc-anim body { overflow: clip visible !important; }
-.view.hidden.qc-leave {
+.view.hidden:is(.qc-leave, .qc-under), .view.qc-peek {
     display: var(--view-d, block) !important; position: fixed !important; top: 0; left: 0; right: 0;
     margin: 0 auto !important; pointer-events: none; will-change: transform;
 }
 .view.qc-enter { will-change: transform; }
+/* 指で右へ動かしている間: 動かす画面の下に、戻る先の画面（qc_shell.js の lay）。--mv-u は指の進み 0〜1 で、qc-in-left と同じ道のり */
+.view.qc-under, .view.qc-peek {
+    z-index: 0; transform: translateX(calc((1 - var(--mv-u, 0)) * -28%)); opacity: calc(0.5 + var(--mv-u, 0) * 0.5);
+}
 /* 動いている間の画面の箱（qc_shell.js の ViewMove）: 箱は端末の画面とぴったり同じ、中身は動かす前と同じ場所。--mv-from は、指で動かした所から続けて抜ける時の始まり */
 .mv-hold::before { content: ''; display: block; flex: none; margin-top: calc(-1 * var(--mv-y, 0px)); }
 .mv-hold > * { flex-shrink: 0; }
@@ -729,12 +733,13 @@ html.qc-anim body { overflow: clip visible !important; }
 .view.qc-enter.qc-fwd { z-index: 2; animation: qc-in-right 0.32s cubic-bezier(.2, .8, .2, 1) both; box-shadow: -12px 0 24px rgba(0, 0, 0, 0.35); background: var(--cs-bg, var(--qc-bg)) !important; }
 .view.qc-leave.qc-fwd { z-index: 1; animation: qc-out-left 0.32s cubic-bezier(.2, .8, .2, 1) both; }
 /* 戻る: 今の画面が右へ抜け、下から前の画面が戻ってくる */
-.view.qc-leave.qc-back { z-index: 2; animation: qc-out-right 0.32s cubic-bezier(.2, .8, .2, 1) both; box-shadow: -12px 0 24px rgba(0, 0, 0, 0.35); background: var(--cs-bg, var(--qc-bg)) !important; }
+.view.qc-leave.qc-back { animation: qc-out-right 0.32s cubic-bezier(.2, .8, .2, 1) both; }
+.view.qc-leave.qc-back, .view.qc-drag { z-index: 2; box-shadow: -12px 0 24px rgba(0, 0, 0, 0.35); background: var(--cs-bg, var(--qc-bg)) !important; }
 .view.qc-enter.qc-back { z-index: 1; animation: qc-in-left 0.32s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes qc-in-right { from { transform: translateX(100%); } to { transform: none; } }
 @keyframes qc-out-left { from { transform: none; opacity: 1; } to { transform: translateX(-28%); opacity: 0.5; } }
 @keyframes qc-out-right { from { transform: translateX(var(--mv-from, 0px)); } to { transform: translateX(100%); } }
-@keyframes qc-in-left { from { transform: translateX(-28%); opacity: 0.5; } to { transform: none; opacity: 1; } }
+@keyframes qc-in-left { from { transform: translateX(calc((1 - var(--mv-u, 0)) * -28%)); opacity: calc(0.5 + var(--mv-u, 0) * 0.5); } to { transform: none; opacity: 1; } }
 
 /* ---------- キーボードが出ている間は、下に固定した帯を隠す（一問一答以外の作成画面） ---------- */
 body.qc-kb:not(.cs-on) .cm-bottom-bar { display: none !important; }
@@ -973,7 +978,7 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
  *   ・問題文の見出しは出さない（欄の中に「問題文」）。画像は欄の右上の印、解説は下の足す行から（make_parts.js）
  *   ・〇×形式・多答の答え方は、書く欄の下の設定の行に */
 #creator-view.cm-plain.cm-edit .ng-row .ng-del { display: none; }
-.cs-tag .cs-tn { font-style: normal; margin-right: 6px; opacity: 0.6; font-size: var(--fs-xs); }
+:is(.cs-tag, .cp-qtag) .cs-tn { font-style: normal; margin-right: 6px; opacity: 0.6; font-size: var(--fs-xs); }
 .cs-ehead .cs-elook { flex: none; }
 /* 陣取り・パネルの一覧（#cm-list-screen）も、一問一答の一覧と同じ下の帯・同じ並びに */
 #creator-view.cm-on.cm-list #cm-list-screen .cm-add-row,

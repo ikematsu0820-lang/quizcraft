@@ -110,10 +110,40 @@
             requestAnimationFrame(start); const spare = setTimeout(start, 400); // 裏に回っている時はコマが来ない
             return () => { off = true; clearTimeout(id); clearTimeout(spare); };
         },
+        // ---------- 指で動かしている間、下に見せる前の画面 ----------
+        //   前は何も敷かず、動かした分だけ真っ黒だった（2027-01-01 持ち主「前の画面を見せる」）。戻る先は BACK の表の to だけが決める（‹ と同じ所）
+        //   ‹ の動き（qc-in-left: 左へ28%ずれて半分暗い所から入ってくる）を、指の進みに合わせて見せ、離した所からその続きで入る
+        under: null,
+        lay: function (el, tg) {
+            this.lift();
+            if (!el) return;
+            tg.classList.add('qc-drag');
+            this.under = el;
+            el.classList.add('qc-under');
+            this.slideUnder(0);
+        },
+        slideUnder: function (p, ms) {
+            const el = this.under;
+            if (!el) return;
+            el.style.transition = ms ? `transform ${ms}ms ease-out, opacity ${ms}ms ease-out` : '';
+            el.style.setProperty('--mv-u', String(Math.max(0, Math.min(1, p))));
+        },
+        // 敷いた画面を片付ける。to … これから出てくる画面（敷いていた物なら、今の位置から続けて入る）
+        lift: function (to) {
+            document.querySelectorAll('.qc-drag').forEach(x => x.classList.remove('qc-drag'));
+            const el = this.under;
+            if (!el) return;
+            this.under = null;
+            el.style.transition = '';
+            el.classList.remove('qc-under');
+            if (el.classList.contains('qc-peek')) el.remove();
+            else if (el !== to) el.style.removeProperty('--mv-u');
+        },
         // 元の位置へ戻す。箱を元に戻すのは、動きを必ず止めてから（端末が重い時は動きが遅れて残り、その間だけ帯が沈んでいた）
         settle: function (el, after) {
             el.style.transition = 'transform 0.2s ease-out'; el.style.transform = '';
-            const end = () => { off(); el._mvEnd = null; el.style.transition = 'none'; void el.offsetWidth; this.release(el, 'swipe'); el.style.transition = ''; after && after(); };
+            this.slideUnder(0, 200);
+            const end = () => { off(); this.lift(); el._mvEnd = null; el.style.transition = 'none'; void el.offsetWidth; this.release(el, 'swipe'); el.style.transition = ''; after && after(); };
             const off = this.later(220, end);
             el._mvEnd = end; // 戻る途中でまた指を置いた時は、先に終わらせる
         },
@@ -122,7 +152,7 @@
     const cleanup = () => {
         document.querySelectorAll('.qc-leave, .qc-enter').forEach(v => {
             v.classList.remove('qc-leave', 'qc-enter', 'qc-fwd', 'qc-back');
-            v.style.removeProperty('--mv-from');
+            ['--mv-from', '--mv-u'].forEach(k => v.style.removeProperty(k));
             Move.release(v, 'view'); Move.release(v, 'swipe');
         });
         document.documentElement.classList.remove('qc-anim');
@@ -150,6 +180,7 @@
         if (target && target.id === 'creator-view') Promise.resolve().then(() => { try { App.CreatorScript && App.CreatorScript.apply(); } catch (e) { /* noop */ } });
         try {
             if (cur && cur !== target) Move.take(cur);
+            Move.lift(was ? target : null);
             if (!was) { if (cur && cur !== target) { cur.style.removeProperty('--mv-from'); Move.release(cur, 'swipe'); } return r; }
             const dir = b > a ? 'qc-fwd' : 'qc-back';
             document.documentElement.classList.add('qc-anim');
@@ -170,7 +201,13 @@
     const S = () => App.CreatorScript, M = () => App.CreatorMobile;
     const busy = () => document.body.classList.contains('cm-noscroll') || !!document.querySelector('.qd-ov:not(.sh-out), #cm-sheet:not(.hidden), #cs-screen .cs-sheet:not(.hidden), .pbg-drag-ghost');
     const onScript = () => document.body.classList.contains('cs-on');
+    const view = (id) => document.getElementById(id);
+    const home = () => view(App.State.currentShowId ? 'host-main-menu-view' : 'host-login-view');
+    // 保存したセットの一覧を、開いた時（Dashboard.openSavedItems）と同じ中身・同じ場所に
+    const savedList = () => { const D = App.Dashboard; if (D && D.setsData) D._render(); return { el: view('saved-items-view'), after: () => D && D._spot(false) }; };
+    const cameFrom = () => (App._creatorFrom === 'saved-items-view' ? savedList() : view(App._creatorFrom || 'select-type-view')); // 作る画面の ‹ の先（host_core.js の back-to-select-type と同じ）
     const press = (id) => { const b = document.querySelector(`#${id} .view-header .header-back-btn`); b && b.click(); };
+    //   to: 戻る先の画面（動かしている間、下に見せる）。書く画面 → 一覧 は、自分で下に一覧を敷く
     const BACK = [
         // 作る画面: 一問一答の書く画面 → 一覧
         { id: 'creator-view', on: () => onScript() && S().pageOpen, target: () => document.querySelector('#cs-screen .cs-epage'),
@@ -180,12 +217,13 @@
             } },
         // 作る画面: ほかの形式の書く画面 → 一覧（右のモードの時の右スワイプは、左のモードへ mode_tabs.js）
         { id: 'creator-view', on: () => !onScript() && M().screen === 'edit' && !(App.ModeTabs && App.ModeTabs.takesRightSwipe()),
-            start: () => M().swipeStart(), go: () => M().backToList(), end: () => M().swipeEnd() },
+            start: () => M().swipeStart(), to: () => (M()._swipeGhost ? null : cameFrom()), go: () => M().backToList(), end: () => M().swipeEnd() },
         // 作る画面: 一覧 → 来た画面
-        { id: 'creator-view', on: () => onScript() || M().screen === 'list', go: () => (onScript() ? S().back() : press('creator-view')) },
+        { id: 'creator-view', on: () => onScript() || M().screen === 'list', to: cameFrom, go: () => (onScript() ? S().back() : press('creator-view')) },
         // 行を左にずらして削除を出している時は、戻らずに行を閉じる方を優先。フォルダの中は、画面が替わらないので抜けてから中身を替える
-        { id: 'saved-items-view', on: () => !document.querySelector('#saved-items-view .item-open'), stay: () => !!(App.Dashboard && App.Dashboard._folder) },
-        { id: 'select-type-view' }, { id: 'public-sets-view' }, { id: 'sound-library-view' },
+        { id: 'saved-items-view', on: () => !document.querySelector('#saved-items-view .item-open'), stay: () => !!(App.Dashboard && App.Dashboard._folder),
+            to: () => (App.Dashboard && App.Dashboard._folder ? App.Dashboard.peekUp() : home()) },
+        { id: 'select-type-view', to: home }, { id: 'public-sets-view', to: home }, { id: 'sound-library-view', to: home },
     ];
     const now = (v) => (v.matches('.hidden, .qc-enter, .cm-slide-in, .cm-slide-out') || !isPhone() || busy()) ? null : BACK.find(r => r.id === v.id && (!r.on || r.on()));
     // 横に送れる並び（盤など）の途中・つまみの上では戻らない
@@ -219,11 +257,19 @@
                 tg._mvEnd && tg._mvEnd();
                 Move.hold(tg, 'swipe');
                 row.start && row.start();
+                if (row.to) {
+                    const u = row.to(), el = u && u.el || u;
+                    Move.lay(el, tg);
+                    const list = el && !el.matches('.qc-peek') && el.querySelector(':scope > .view-body');
+                    if (list) list.scrollTop = 0; // 開いた時（showView の toTop）と同じ場所に
+                    u && u.after && u.after();
+                }
                 tg.style.transition = 'none';
             }
             e.preventDefault();
             lx = x;
             tg.style.transform = `translateX(${Math.max(0, x - sx)}px)`;
+            Move.slideUnder((x - sx) / (window.innerWidth || 390));
         }, { passive: false });
         const end = (e) => {
             if (mode !== 'drag') { mode = null; return; }
@@ -235,7 +281,8 @@
             if (row.stay && row.stay()) {
                 const t = tg;
                 t.style.transition = 'transform 0.22s ease-out'; t.style.transform = 'translateX(100%)';
-                setTimeout(() => { press(id); t.style.transition = ''; t.style.transform = ''; }, 220);
+                Move.slideUnder(1, 220);
+                setTimeout(() => { press(id); t.style.transition = ''; t.style.transform = ''; Move.lift(); }, 220);
                 return;
             }
             Move.go(tg, dx, row.go || (() => press(id)), row.end);

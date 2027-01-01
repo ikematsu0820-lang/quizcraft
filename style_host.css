@@ -5621,7 +5621,7 @@ body:has(#host-control-view:not(.hidden)) { overflow-x: clip !important; overflo
 #creator-playstyle-chip.hidden { display: none !important; }
 
 /* 問題を作る画面のお知らせは、上の戻るボタン・見出しを隠さないよう、下のボタンの上に出す */
-body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: var(--toast-foot, 96px); } /* 札の下の余白10px と合わせて、帯の12px上（host_core.js seatToast） */
 
 /* スマホのプレビューの下のボタン: 5つが画面の幅に収まるように（「ブリッジ」「閉じる」が端で切れていた） */
 
@@ -5732,6 +5732,7 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 .kbj-row { display: grid; grid-template-columns: minmax(0, 7em) minmax(0, 1fr) 48px 48px; align-items: center; gap: 8px; padding: 6px 6px 6px 10px; border-radius: 8px; background: #1b1b20; }
 .kbj-name { color: #8b8b95; font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kbj-ans { color: #fff; font-size: var(--fs-md); font-weight: 500; overflow-wrap: anywhere; }
+.kbj-diff b { margin-right: 8px; color: var(--qc-bad); font-weight: 400; }
 .kbj-diff { display: block; color: #8b8b95; font-size: var(--fs-xs); font-weight: 400; }
 .kbj-b { height: 44px; border: none; border-radius: 8px; background: #26262d; color: #6b6b74; font-size: var(--fs-lg); font-weight: 500; cursor: pointer; }
 .kbj-ok.on { background: #16a34a; color: #fff; }

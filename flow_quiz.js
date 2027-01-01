@@ -49,8 +49,8 @@ App.Flow = {
     // そのカードを取った人 { name, ok }（まだなら null）
     tookBy: function (st, q, i) {
         const RE = window.App.RuleEngine;
-        if (!st || i < 0 || !RE.flowTaken(st.takenChoices).includes(i)) return null;
-        return { name: String((st.takenBy || {})[i] || ''), ok: RE.flowCorrects(q).includes(i) };
+        const m = st && i >= 0 ? RE.flowMarks(q, st.takenChoices).find(x => x.i === i) : null;
+        return m ? { name: String((st.takenBy || {})[i] || ''), ok: m.ok } : null;
     },
     tookHtml: function (t) { return `<i class="fl-mk"></i><span>${this.esc(t.name)}</span>`; },
     // 流れた数（残り枚数を隠す時は「2 / ?」）

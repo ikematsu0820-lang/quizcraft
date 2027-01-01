@@ -72,6 +72,8 @@ const SIZES = { one: [[2, 5], [7, 7], [0, 9]], many: [[2, 5], [7, 7], [0, 9]], b
             cells().filter(e => !e.classList.contains('is-open')).forEach(e => { const l = e.querySelector('.pbp-label'); if (!l || !l.textContent.trim()) return; const lh = parseFloat(getComputedStyle(l).lineHeight), a = rect(l), c = rect(e), lines = Math.round(l.clientHeight / lh); if (a.b > c.b - 1 || a.t < c.t || (l.scrollHeight > l.clientHeight + 2 && lines < 5)) no(`表の字が切れる「${l.textContent.slice(0, 6)}」`); });
             [['題', th], ['帯', stt], ['凡例', $('.pbp-legend')], ['答え', $('.pbp-ans')]].forEach(([t, e]) => { if (seen(e) && rect(e).b > rect(e).t && !(where === 'mon' && t === '答え') && over(rect(e), rect(body)) && !flow) no(`${t}と盤が重なる`); });
             if (seen($('.pbp-legend')) && seen($('.pbs-tip')) && over(rect($('.pbp-legend')), rect($('.pbs-tip')))) no('凡例と答えが重なる');
+            // 多答: 今開いた答え（一覧の一番上）が、一覧の下の端で切れない（縦向き。2027-01-01 持ち主）
+            const now = $('.pbs-row.is-new'); if (now && seen(now) && !F.write && where !== 'mon' && innerHeight > innerWidth && innerHeight !== 460) { const a = rect(now), c = rect($('.pbs-list')); if (a.b > c.b + 1) no(`今開いた答えが切れる ${Math.round(a.b - c.b)}px`); }
             // まだ開いていない答えは、送る中身にも画面にも無い
             const open = cells().filter(e => e.classList.contains('is-open')), want = S.fin ? N : S.o + (S.closed ? 1 : 0);
             if (open.length !== want) { no(`色だけのマスの数 ${open.length}（${want}のはず）`); continue; }
@@ -91,6 +93,7 @@ const SIZES = { one: [[2, 5], [7, 7], [0, 9]], many: [[2, 5], [7, 7], [0, 9]], b
               if (!seen(tip)) return no(`${i + 1}番を押しても答えが出ない`);
               if (done && pb.last.idx !== i ? !t('b') : t('b') !== m[1] || t('small') !== m[2]) no(`${i + 1}番の答えが違う「${t('b')}／${t('small')}」`);
               if (!cell().classList.contains('is-pick')) no(`${i + 1}番に印が付かない`);
+              else if (!/^rgb\(255, 255, 255\)/.test(getComputedStyle(cell()).boxShadow)) no(`${i + 1}番の枠が白でない`);
               const r = rect(tip); if (r.l < -1 || r.r > innerWidth + 1 || r.t < bar.b - 1 || (!flow && r.b > innerHeight + 1)) no(`${i + 1}番の答えが画面の外`);
               [tip, ...tip.children].forEach(e => { if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2 || /ellipsis/.test(getComputedStyle(e).textOverflow)) no(`${i + 1}番の答えが切れる`); });
               if (where !== 'mon' && seen($('.pbp-status')) && over(r, rect($('.pbp-status')))) no(`${i + 1}番の答えが帯に重なる`);

@@ -9,9 +9,9 @@ const ORAL = { type: 'free_oral', q: '日本一高い山は？', correct: ['富�
 const near = { mode: 'normal', nearPin: true, scoreType: 'uniform', uniformPts: 10 }, most = { mode: 'normal', scoreType: 'uniform', uniformPts: 10, wrongDeduct: 3 }, give = { mode: 'buzz', buzzV: 2, scoreType: 'uniform', uniformPts: 10, buzzPenalty: 'none' };
 // [名前, 設定, 問題, 人（名前: 答え か 誤答する順）, 点, 解答者の画面に出る字, モニターに出る字]
 const CASES = [
-  ['near', { ...near, nearOver: 'out' }, NEAR, { 赤: '334', 青: '300', 緑: '250' }, [0, 10, 0], [/失格・差1/, /差33.*\+10/, /^(?!.*失格).*差83/], /1位青300差 332位緑250差 83失格赤334差 1/],
+  ['near', { ...near, nearOver: 'out' }, NEAR, { 赤: '334', 青: '300', 緑: '250' }, [0, 10, 0], [/失格差1/, /差33.*\+10/, /^(?!.*失格).*差83/], /1位青300差 332位緑250差 83失格赤334差 1/],
   ['near なし', near, NEAR, { 赤: '334', 青: '300' }, [10, 0], [/^(?!.*失格).*差1/, /差33/], /1位赤334差 12位青300差 33/],
-  ['near 日付', { ...near, nearOver: 'out' }, DATE, { 赤: '12月26日', 青: '12月20日' }, [0, 10], [/失格・差1日/, /差5日/], /1位青.*失格赤/],
+  ['near 日付', { ...near, nearOver: 'out' }, DATE, { 赤: '12月26日', 青: '12月20日' }, [0, 10], [/失格差1日/, /差5日/], /1位青.*失格赤/],
   ['near 全員超えた', { ...near, nearOver: 'out' }, NEAR, { 赤: '400', 青: '500' }, [0, 0], [/失格/, /失格/], /失格赤.*失格青/],
   ['most', { ...most, multiMost: true }, MOST, { 赤: [0, 2, 4], 青: [0, 2], 緑: [0, 2, 4, 5, 1] }, [10, 0, -3], [/正解.*\+10/, /2個正解\+0/, /不正解−3/], /正解者赤\+10.*正解の数赤3青2/],
   ['most 同じ数', { ...most, multiMost: true }, MOST, { 赤: [0, 2], 青: [4, 5], 緑: [1] }, [0, 0, -3], [/2個正解\+0/, /2個正解\+0/, /不正解−3/], /^(?!.*正解者).*正解の数(赤2青2|青2赤2)/],
@@ -64,6 +64,8 @@ const only = (process.env.VR_ONLY || '').split(',').filter(Boolean);
       const txt = (id, s) => p.evaluate(([id, s]) => { const f = document.getElementById(id); return [...f.contentDocument.querySelectorAll(s)].filter(e => e.offsetParent || e.getClientRects().length).map(e => e.textContent).join('').replace(/\s+/g, ' '); }, [id, s]);
       if (mon) { const t = (await txt('vr-m', '.rv-who, .vn-row')).replace(/ (?=\d+位|失格)/g, '').replace(/(位|失格) /g, '$1').replace(/([赤青緑]) /g, '$1').replace(/ (?=\d*[赤青緑+])/g, ''); if (!mon.test(t.replace(/(\d) 差/g, '$1差'))) say(`モニター「${t}」に ${mon} が無い`); }
       for (let i = 0; pl && i < ids.length; i++) { const t = await txt(`vr-p${i}`, '.result-judge'); if (!pl[i].test(t.replace(/\s/g, ''))) say(`${ids[i]}のスマホ「${t}」に ${pl[i]} が無い`); }
+      // 失格した人: 「失格」が「不正解」と同じ大きさで一番大きく、差は小さい（2027-01-01 持ち主）
+      if (pl && conf.nearOver) { const z = await p.evaluate((i) => { const d = document.getElementById(`vr-p${i}`).contentDocument, f = (s) => { const e = d.querySelector(s); return e ? parseFloat(d.defaultView.getComputedStyle(e).fontSize) : 0; }; const ref = d.createElement('div'); ref.className = 'pl-verdict'; d.querySelector('.result-judge').appendChild(ref); const r = [f('.badge-wrong'), f('.pl-verdict'), f('.pl-diff-s'), d.querySelectorAll('.pl-diff').length]; ref.remove(); return r; }, 0); if (z[0] !== z[1] || !z[2] || z[2] > z[0] / 2 || z[3]) say(`失格の大きさ ${z}`); }
       await shot('', 'host'); await shot('vr-m', 'monitor'); for (let i = 0; i < ids.length; i++) await shot(`vr-p${i}`, `player${i}`);
       // 次の問題へ行ったら、相手に入れた印は残らない
       if (ends) { for (let i = 0; i < 6 && !(await step() === 2); i++) { await p.evaluate(() => { document.getElementById('console-btn-phase-main').click(); }); await p.waitForTimeout(700); } if (await db('status/gaveTo')) say('次の問題にも「相手に点」が残る'); }
