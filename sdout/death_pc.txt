@@ -1,0 +1,8 @@
+ERR set failed: value argument contains undefined in property saved_sets/S/a/config/suddenCount
+NG 早押し: 進み具合の数は本編だけ false ≠ true
+NG 早押し: 止まった page.evaluate: TypeError: Cannot read properties of undefined (reading 'toUpperCase')
+    at Object.translateMode (http://127.0.0.1:8765/host_studio.js?v=459:5948:34)
+    at Object.setStep (http://127.0.0.1:8765/host_studio.js?v=459:1375:73)
+    at http://127.0.0.1:8765/room_status.js?v=1:46:66
+    
+サドンデス: 6か所 NG 2
