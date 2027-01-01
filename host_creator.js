@@ -1217,7 +1217,7 @@ window.App.Creator = {
             ul.classList.toggle('hidden', kind === 'date');
             di.classList.toggle('hidden', kind !== 'date');
             wrap.htmlFor = (kind === 'date' ? di : num).id; // 「正解」の字を押した時も、見えている欄へ（隠した欄に当たっていた）
-            const d = RE.nearDate(inp.value), m = d ? null : inp.value.normalize('NFKC').match(/^(-?[\d,]*(?:\.\d+)?)\s*(.*)$/);
+            const d = RE.nearDate(inp.value), m = d ? null : RE.nearText(inp.value).match(/^(-?[\d,]*(?:\.\d+)?)\s*(.*)$/);
             di.value = d ? `${d.y || new Date().getFullYear()}-${p2(d.m)}-${p2(d.d)}` : '';
             num.value = m ? m[1] || m[2] : '';
             unit.value = m && m[1] ? m[2].trim() : (CS._unitLast || '');

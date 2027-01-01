@@ -3309,9 +3309,10 @@ function renderPlayerQuestion(q, roomId, playerId) {
                     slotM.classList.toggle('is-on', dt.at === 'm'); slotD.classList.toggle('is-on', dt.at === 'd');
                     slotM.classList.toggle('is-empty', !dt.m); slotD.classList.toggle('is-empty', !dt.d);
                 } else {
-                    val.textContent = inp.value || '0'; val.classList.toggle('is-empty', !inp.value);
+                    val.textContent = inp.value.replace(/^-/, '−') || '0'; val.classList.toggle('is-empty', !inp.value);
+                    val.style.setProperty('--n', val.textContent.length); // 長い数は小さく（左の「−」が切れない）
                 }
-                sub.disabled = !inp.value.trim(); sub.classList.toggle('btn-disabled', sub.disabled);
+                sub.disabled = nearDate || !RE ? !inp.value.trim() : RE.nearValue(inp.value) === null; // 「−」だけでは送れない sub.classList.toggle('btn-disabled', sub.disabled);
             };
             const dateKey = (k) => {
                 if (k === 'del') {
@@ -3350,19 +3351,22 @@ function renderPlayerQuestion(q, roomId, playerId) {
             if (unit) { const u = document.createElement('span'); u.className = 'kb-answer-unit'; u.textContent = unit; disp.appendChild(u); }
             const keys = document.createElement('div');
             keys.className = 'kb-near-keys';
-            ['1', '2', '3', '4', '5', '6', '7', '8', '9', nearDate ? 'next' : '.', '0', 'del'].forEach(k => {
+            // 左下は「.」と「−」を半分ずつ（作る画面の盤と同じ並び）。「−」は正解がマイナスでなくても出す — 出たり消えたりすると答えが分かる
+            const half = document.createElement('span');
+            half.className = 'kb-near-half';
+            ['1', '2', '3', '4', '5', '6', '7', '8', '9', ...(nearDate ? ['next'] : ['.', '-']), '0', 'del'].forEach(k => {
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.className = 'kb-near-key' + (k === 'del' ? ' is-del' : '');
-                if (k === 'del') { b.innerHTML = PL.ic('erase'); b.setAttribute('aria-label', '1文字消す'); } else if (k === 'next') { b.textContent = '›'; b.setAttribute('aria-label', '月と日を切り替える'); } else b.textContent = k;
+                if (k === 'del') { b.innerHTML = PL.ic('erase'); b.setAttribute('aria-label', '1文字消す'); } else if (k === 'next') { b.textContent = '›'; b.setAttribute('aria-label', '月と日を切り替える'); } else b.textContent = k === '-' ? '−' : k;
                 b.onclick = () => {
                     if (inp.disabled) return;
                     if (nearDate) { dateKey(k); return; }
-                    if (k === 'del') inp.value = inp.value.slice(0, -1);
-                    else if (inp.value.length < 14 && !(k === '.' && inp.value.includes('.'))) inp.value += k;
+                    inp.value = App.NumPad.press(inp.value, k, 14);
                     paint();
                 };
-                keys.appendChild(b);
+                if (k === '.') keys.appendChild(half);
+                (k === '.' || k === '-' ? half : keys).appendChild(b);
             });
             sub.className = 'btn-primary btn-block kb-near-send';
             sub.innerHTML = `${PL.ic('send')}送信`;

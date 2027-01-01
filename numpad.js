@@ -105,6 +105,16 @@ App.NumPad = {
         this.paint();
     },
 
+    // 1つのキーで数がどう変わるか（解答者の数字予想のキー player.js も同じ決まり）。len は数字のけた数の上限
+    press: function (t, k, len) {
+        if (k === 'del') return t.slice(0, -1);
+        if (k === 'clr') return '';
+        if (k === '-') return t.startsWith('-') ? t.slice(1) : '-' + t;
+        if (k === '.') return t.includes('.') ? t : (t === '' || t === '-' ? `${t}0` : t) + '.';
+        if (t.replace(/[-.]/g, '').length >= len) return t;
+        return (t === '0' ? '' : t === '-0' ? '-' : t) + k;
+    },
+
     key: function (v) {
         if (v === 'next') {
             if (!/\d/.test(this._buf)) return;
@@ -125,11 +135,7 @@ App.NumPad = {
         if (this._fresh && /^[0-9.]$/.test(v)) this._buf = this._sign && this._buf.startsWith('-') ? '-' : '';
         if (v === '-' && this._fresh) this._sign = true; else this._fresh = false;
         const len = this._kind === 'one' ? 6 : this._kind === 'list' ? 12 : 30;
-        if (v === 'del') this._buf = this._buf.slice(0, -1);
-        else if (v === 'clr') this._buf = '';
-        else if (v === '-') this._buf = this._buf.startsWith('-') ? this._buf.slice(1) : '-' + this._buf;
-        else if (v === '.') { if (!this._buf.includes('.')) this._buf = (this._buf === '' || this._buf === '-' ? `${this._buf}0` : this._buf) + '.'; }
-        else if (this._buf.replace(/[-.]/g, '').length < len) this._buf = (this._buf === '0' ? '' : this._buf === '-0' ? '-' : this._buf) + v;
+        this._buf = this.press(this._buf, v, len);
         this.paint();
     },
 
