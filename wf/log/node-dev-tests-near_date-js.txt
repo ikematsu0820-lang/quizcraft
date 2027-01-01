@@ -1,0 +1,1 @@
+rules diff/4 | typed 2:3月15日 | diffs 差 0日,差 3日,差 17日,差 78日 | pts 10/5/1/0

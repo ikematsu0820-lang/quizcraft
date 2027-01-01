@@ -1,0 +1,10 @@
+exit 0 node dev/tests/write_first.js
+exit 0 node dev/tests/swipe_back.js
+exit 0 node dev/tests/type_pick.js
+exit 0 MODE=plain node dev/tests/slide_hold.js
+exit 0 MODE=iphone node dev/tests/slide_hold.js
+exit 0 node dev/tests/near_date.js
+exit 0 node dev/tests/empty_list.js
+exit 0 node dev/tests/toast_seat.js
+exit 0 node dev/tests/list_tools.js
+exit 0 node dev/tests/no_auto_open.js
