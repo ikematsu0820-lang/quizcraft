@@ -158,9 +158,10 @@ window.App.LetterPick = {
     //   押した時だけ枠が動かないよう、問題を出している間はずっと下を空けておく
     // ---------------------------------------------------------
     monitor: function (stage, conf, q, st) {
-        const k = this.key(conf, q), on = k === 'letter' && !!st && ['question', 'answering', 'reveal_q', 'closed'].includes(st.step);
+        const k = !!st && ['question', 'answering', 'reveal_q', 'closed'].includes(st.step) ? this.key(conf, q) : null, on = k === 'letter';
         stage.classList.toggle('lp-on', on);
-        stage.classList.toggle('lp-four', k === 'four');
+        // 連想は下までヒントが並ぶので、マスを低くし、解答中の名前を左下・時間を右下の1段にまとめて、その分だけヒントの下を空ける（2027-01-01 ヒント5つ以上で字が小さく、4択では名前と時間に重なった）
+        stage.classList.toggle('lp-assoc', !!k && /^assoc/.test(q.type));
         const now = on && st.currentAnswerer ? (st.pickNow && st.pickNow.pid === st.currentAnswerer ? st.pickNow : { s: '' }) : null;
         let el = document.getElementById('viewer-pick');
         if (!now) { el?.remove(); return; }

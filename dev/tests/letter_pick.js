@@ -126,7 +126,7 @@ const only = (process.env.LP_ONLY || '').split(',').filter(Boolean);
       const over = [...d.querySelectorAll('#viewer-pick, #viewer-answerer-chip, .tv-answer-chip')].filter(e => e.getClientRects().length).map(e => [e.id || 'clock', box(e)]);
       return { H, rows: rows.map(e => ({ b: box(e), f: parseFloat(w.getComputedStyle(e).fontSize) })), over };
     });
-    const a = await look(); await g.shot('m', 'before'); await g.buzz('赤'); await g.p.waitForTimeout(1500); const b = await look(); await g.shot('m', 'monitor');
+    await g.p.waitForTimeout(700); const a = await look(); await g.shot('m', 'before'); await g.buzz('赤'); await g.p.waitForTimeout(1500); const b = await look(); await g.shot('m', 'monitor');
     if (a.rows.length !== n || b.rows.length !== n) g.say(`見えるヒント ${a.rows.length}→${b.rows.length}`);
     if (JSON.stringify(a.rows) !== JSON.stringify(b.rows)) g.say('押した時にヒントが動いた');
     const hit = new Set(); b.over.forEach(([k, r]) => b.rows.forEach((x, i) => { if (r[0] < x.b[2] && x.b[0] < r[2] && r[1] < x.b[3] && x.b[1] < r[3]) hit.add(`${k}×${i + 1}`); }));
@@ -194,7 +194,7 @@ const only = (process.env.LP_ONLY || '').split(',').filter(Boolean);
     } catch (e) { bad.push(`NG ルール: ${e.message.slice(0, 200)}`); } finally { await p.context().close(); }
   };
   const todo = CASES.filter(c => !only.length || only.includes(c[0])).map(c => () => run(c));
-  if (!only.length) todo.push(...[5, 8, 10].flatMap(n => [() => hints(n, L, '文字'), () => hints(n, F, '4択')]), () => hints(5, L, '文字', true), () => hints(5, F, '4択', true), () => hints(5, base, '口頭'), ...more, rules, bots, () => make('390', 390, 844, true, 'free'), () => make('1280', 1280, 800, false, 'free'), () => make('連想390', 390, 844, true, 'assoc_group'), () => make('連想1280', 1280, 800, false, 'assoc_group'));
+  if (!only.length) todo.push(...[5, 8, 10].flatMap(n => [() => hints(n, L, '文字'), () => hints(n, F, '4択')]), () => hints(5, L, '文字', true), () => hints(5, F, '4択', true), () => hints(4, L, '文字'), () => hints(10, { ...base, answerSec: 0 }, '口頭'), ...more, rules, bots, () => make('390', 390, 844, true, 'free'), () => make('1280', 1280, 800, false, 'free'), () => make('連想390', 390, 844, true, 'assoc_group'), () => make('連想1280', 1280, 800, false, 'assoc_group'));
   await Promise.all([0, 1, 2, 3].map(async () => { while (todo.length) await todo.shift()(); }));
   console.log(bad.join('\n') || 'letter pick ok');
   await b.close(); process.exitCode = bad.length ? 1 : 0;
