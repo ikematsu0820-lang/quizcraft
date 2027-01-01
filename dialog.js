@@ -441,11 +441,12 @@ window.App.Sheet = {
         if (!ov || !ov._shOut || ov._closing) return null;
         if (typeof ov._shOut !== 'string') return t === ov ? ov : null;
         if (t.closest(ov._shOut) || Date.now() - ov._shAt < 400) return null; // 出てすぐは、開いた時の続けて押した分
-        const near = [...ov.querySelectorAll('button')].some(b => {
-            const r = b.getBoundingClientRect();
-            return r.width && e.clientX > r.left - this.NEAR && e.clientX < r.right + this.NEAR && e.clientY > r.top - this.NEAR && e.clientY < r.bottom + this.NEAR;
+        // 外で押して枠の中で離すと、click は枠でなく ov に届くので、場所でも見る
+        const on = [...ov.querySelectorAll(ov._shOut)].some(b => {
+            const r = b.getBoundingClientRect(), d = b.tagName === 'BUTTON' ? this.NEAR : 0;
+            return r.width && e.clientX > r.left - d && e.clientX < r.right + d && e.clientY > r.top - d && e.clientY < r.bottom + d;
         });
-        return near ? null : ov;
+        return on ? null : ov;
     },
     // 下へ引く。中を上へ戻している途中（スクロールが上でない）はスクロールを優先
     drag: function (ov, box) {
