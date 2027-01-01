@@ -138,6 +138,8 @@ run host_pts "rules=true on:書かない off:false on:書かない on:\[20,30,-2
 run right_panel "right panel ok"
 HALF=0 run rule_fold "rule fold ok"
 HALF=1 run rule_fold "rule fold ok"
+HALF=0 run fold_same "fold same ok"
+HALF=1 run fold_same "fold same ok"
 run hint_auto "hints 1 2 paused=2 3 | 押した人=x 点=5"
 run kb_answer "input=true auto あなた:win 赤井:- 青木:win | after あなた:win 赤井:win 青木:lose | order あなた,赤井,青木 | opened 1/3"
 run wiki_answer "judge あなた:win 赤井:lose 青木:win"
@@ -407,7 +409,7 @@ if [ -n "${CI_REPORT:-}" ]; then
   : > "$CI_REPORT"
   for f in "$OUT"/*; do
     i=${f##*/}; max=26; [ "$(wc -c < "$CI_REPORT")" -gt 60000 ] && max=1
-    { echo "rules=true on:書かない off:false on:書かない on:\[20,30,-20\] on:\[20,30,-20\] 聞かない:\[20,30,-20\] host=host/false/false | host=たろう\* はなこ +10 +15 −10 +1 −1 〇=0点・正解1 はなこ15 札=15 戻す=0 | 何もなし=+3 −3 | なし=出ない | 司会: -(1) +1 −1 | 二重の枠=0px right | 25(1) +25 −25 | 0/25 | 札=-25 | 戻す 0/50 | 前の札 0/80 | 第2問 25(1) +25 −25 | 空 -(1) +1 −1 | 0 -(1) +1 −1 | 大きい 123456(1) +123456 −123456 | 次のセット=0 場所=同じ | 一律: -(10) +10 −5 | 25(10) +25 −25 | 0/25 | 札=-25 | 戻す 0/50 | 第2問 -(10) +10 −5 | 空 -(10) +10 −5 | 0 -(10) +10 −5 | 大きい 123456(10) +123456 −123456 | 次のセット=0 場所=同じ | PC: 1(10) +1 −1 | 15(10) +15 −15 | Enterのあと 段=2 | 40(10) +40 −40 | 次 -(10) +10 −10 | マスの点=+10 −10>+30 −30>+40 −40>+40 −40 場所=同じ | パネル〇=0 盤の点=はなこ15.* | スマホ 古い分=なし 新しい分=+15点 モニター=なし $i $(cat "$SEC/$i")"; head -$max "$f" | cut -c1-600 | sed "s,^,| ,"; } >> "$CI_REPORT"
+    { echo "@@ $i $(cat "$SEC/$i")"; head -$max "$f" | cut -c1-600 | sed "s,^,| ,"; } >> "$CI_REPORT"
   done
 fi
 exit $fail
