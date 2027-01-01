@@ -5993,7 +5993,7 @@ body.tn-on #host-control-view:not(:has(#studio-loader-ui:not(.hidden))) .simple-
 #pv-ov :is(.pv-roles, .pv-scenes, .pv-lay) button.on { color: var(--qc-text); text-decoration: underline 2px var(--qc-accent); text-underline-offset: 6px; }
 .pv-head { display: flex; align-items: center; gap: 8px; }
 .pv-roles { display: flex; }
-.pv-state { flex: 1; min-width: 0; text-align: right; font-size: var(--fs-xs); color: var(--qc-sub); }
+.pv-state { flex: 0 1 auto; min-width: 0; margin-left: auto; text-align: right; font-size: var(--fs-xs); color: var(--qc-sub); }
 .pv-state.bad { color: var(--qc-bad); }
 .pv-mid { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; container-type: size; }
 .pv-monitor { width: min(100cqw, 100cqh * 16 / 9); }

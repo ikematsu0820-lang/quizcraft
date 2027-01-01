@@ -109,6 +109,8 @@ App.Dialog = {
 .sh-ov.sh-out .sh-box { opacity:0; transform:translateY(6px); transition:opacity .14s ease-in, transform .14s ease-in; animation:none; }
 .sh-ov.sh-rise.sh-out .sh-box { opacity:1; transform:translateY(100%); transition:transform .24s cubic-bezier(0.4,0,1,1); }
 .sh-ov:focus, .sh-full:focus { outline:none; }
+.sh-ov, .sh-full { -webkit-tap-highlight-color:transparent; }
+:is(.sh-ov, .sh-full) > * { -webkit-tap-highlight-color:initial; }
 .sh-full { animation:shIn .16s ease-out; }
 .sh-full.sh-rise { animation:shUp .34s cubic-bezier(0.2,0.8,0.2,1); }
 .sh-ov.sh-still, .sh-ov.sh-still .sh-box, .sh-full.sh-still { animation:none; }
@@ -342,6 +344,7 @@ App.Dialog = {
  *     o.pop    … スマホでも下からにしない（押した所のそばの小窓・真ん中のままの番組の窓）
  *     o.bottom … PC・タブレットでも下から（数字の盤）
  *     o.outside … 外側（ov そのもの）を押して閉じるか。書かなければ、画面いっぱいの物だけ閉じない
+ *                 画面いっぱいの物で「何もない所」を押して閉じる時は、閉じない物の名前（'.pv-stage, button' など）を書く
  *   App.Sheet.hide(ov, { keep })  しまい終わったら消す。keep は消さずに .hidden を付ける（使い回す物）
  *   App.Sheet.bar(el, on, { remove })  「元に戻す」などの帯・小さな知らせ
  * ------------------------------------------------------- */
@@ -357,7 +360,7 @@ window.App.Sheet = {
         ov._closing = false;
         ov.inert = false;
         ov._shClose = close || (() => this.hide(ov));
-        ov._shOut = o.full ? !!o.outside : o.outside !== false;
+        ov._shOut = o.full ? o.outside || false : o.outside !== false;
         ov.classList.remove('sh-out', 'sh-clear', 'sh-keep');
         ov.classList.toggle('sh-rise', !o.pop && (!!o.bottom || this.phone()));
         ov.classList.toggle('sh-still', !!o.still);
@@ -375,6 +378,7 @@ window.App.Sheet = {
         if (!ov.isConnected) document.body.appendChild(ov);
         // 中のモニターの絵（iframe）が選ばれていると、Esc が届かない
         if (document.activeElement && document.activeElement.tagName === 'IFRAME') { ov.tabIndex = -1; ov.focus({ preventScroll: true }); }
+        ov.addEventListener('click', this.tap); // 直に付ける（iPhone は押せる物でない所の click を document まで届けないことがある）。同じ物に2回は付かない
         ov._shAt = Date.now();
         this._open = this._open.filter(x => x !== ov).concat(ov);
         return ov;
@@ -422,13 +426,27 @@ window.App.Sheet = {
         }, true);
         // 外側を押す（箱の中で押して外で離した時は閉じない — 文字を選ぶ時）
         let from = null;
-        document.addEventListener('pointerdown', (e) => { from = e.target; }, true);
-        document.addEventListener('click', (e) => {
-            const ov = e.target, f = from;
+        document.addEventListener('pointerdown', (e) => { from = { ov: this.outsideOf(e) }; }, true);
+        this.tap = (e) => {
+            const ov = this.outsideOf(e), f = from;
             from = null;
-            if (!ov || !ov._shOut || ov._closing || (f && f !== ov)) return;
+            if (!ov || (f && f.ov !== ov)) return;
             ov._shClose();
+        };
+    },
+    // 押した所が外側なら、その物を返す
+    NEAR: 12, // 何もない所でも、ボタンからこの幅（px）までは押し損ねとみて閉じない
+    outsideOf: function (e) {
+        const t = e.target, ov = t && t.closest && t.closest('.sh-ov, .sh-full');
+        if (!ov || !ov._shOut || ov._closing) return null;
+        if (typeof ov._shOut !== 'string') return t === ov ? ov : null;
+        if (t.closest(ov._shOut) || Date.now() - ov._shAt < 400) return null; // 出てすぐは、開いた時の続けて押した分
+        // 外で押して枠の中で離すと、click は枠でなく ov に届くので、場所でも見る
+        const on = [...ov.querySelectorAll(ov._shOut)].some(b => {
+            const r = b.getBoundingClientRect(), d = b.tagName === 'BUTTON' ? this.NEAR : 0;
+            return r.width && e.clientX > r.left - d && e.clientX < r.right + d && e.clientY > r.top - d && e.clientY < r.bottom + d;
         });
+        return on ? null : ov;
     },
     // 下へ引く。中を上へ戻している途中（スクロールが上でない）はスクロールを優先
     drag: function (ov, box) {

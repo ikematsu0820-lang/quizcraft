@@ -216,15 +216,14 @@ App.RuleCard = {
             if (c.ngWin !== 'burst') { add('超えたら', c.ngBust === 'reset' ? '0に戻る' : 'アウト'); add('ストップ', c.ngStop === 'off' ? 'できない' : 'できる'); }
         } else if (mode === 'buzz') {
             const end = c.buzzWrongAction === 'end' && !ctx.wbContinue;
-            add('誤答後', end ? '終了' : '続行');
+            add('誤答後', RE.afterWrong(c, ctx));
             const pen = c.buzzPenalty === 'reset_all' ? 'none' : (c.buzzPenalty || 'otetski');
             if (pen === 'rest') add('誤答者', `${parseInt(c.buzzRestCount) || 1}問休み`);
             else if (!end) add('誤答者', ctx.isAssoc && c.assocRetry === 'hint' ? '次のヒントで復活' : pen === 'none' ? '答え直しあり' : pen === 'time_ban' ? `${parseInt(c.buzzPenaltyTime) || 3}秒停止` : '答え直しなし');
             if (RE.wrongGiveN(c, q)) add('相手に点', `誤答${RE.wrongGiveN(c, q)}回`);
             if (!end && (c.buzzRequeue === 'reset' || c.buzzPenalty === 'reset_all')) add('ほかの人', '全員押し直し');
             if (ctx.wbContinue) add('正解後', parseInt(c.wbWinCount) ? `${parseInt(c.wbWinCount)}人正解まで続ける` : '正解者は抜けて続ける');
-        } else if (mode === 'turn' && RE.can('turnWrong', ctx).ok) add('誤答後', RE.turnWrongNext(c, ctx.firstType) ? '次の人へ' : '終了');
-        else if (mode === 'turn' && ctx.isMulti) add('誤答後', '次の人へ');
+        } else if (mode === 'turn') add('誤答後', RE.afterWrong(c, ctx));
         else if (mode === 'nominate' && ctx.isMulti && c.multiKeep) add('指名した人', '時間内は何個でも');
         else if (mode === 'nominate' && !k.isPanel && !ctx.isMulti) add('外したら', c.stealOnMiss ? '早押しで横取り' : '次の指名');
         if (k.isPanel) {

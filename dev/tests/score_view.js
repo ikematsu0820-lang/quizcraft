@@ -21,10 +21,12 @@ if (direct.length) bad.push(`値を直に読んでいる: ${direct}`);
     const open = (side) => p.evaluate(async (side) => {
       const wait = (n) => new Promise(r => setTimeout(r, n)), seen = [];
       document.querySelector(`[data-free="${side}"]`).click(); await wait(60);
-      const go = async (k) => { const t = document.querySelector(`.design-subtab-btn[data-tab="${k}"]`); if (!t.classList.contains('on') || t.classList.contains('ds-closed')) t.click(); await wait(40); return [...document.querySelectorAll('#design-subtab-body .rp-tiles:has([data-rp="rv-playerScoreView"])')]; };
+      // スマホは横のタブ（中身は1つ）、PCは▾の見出し（fold.js。見出しごとに中身）
+      const at = (k) => document.querySelector(`.ds-fold[data-tab="${k}"] .ds-body`) || document.querySelector('.ds-body');
+      const go = async (k) => { const t = document.querySelector(`.design-subtab-btn[data-tab="${k}"]`); if (!t.classList.contains('on') && t.getAttribute('aria-expanded') !== 'true') t.click(); await wait(40); return [...at(k).querySelectorAll('.rp-tiles:has([data-rp="rv-playerScoreView"])')]; };
       for (const k of [...document.querySelectorAll('.design-subtab-btn')].map(x => x.dataset.tab)) for (const e of await go(k)) {
         const row = e.closest('.rp-row'), c = (row.querySelector('.rp-pick') || e).getBoundingClientRect(), lab = row.querySelector('.rp-row-label'), l = lab && lab.getBoundingClientRect(); // 見えている操作と名前が重ならず、画面の中にある
-        const more = !!document.querySelector('#design-subtab-body :is([data-rp^="rv-"]:not([data-rp="rv-playerScoreView"]), [data-rv-flag])'), tab = document.querySelector(`.design-subtab-btn[data-tab="${k}"]`).textContent.trim();
+        const more = !!at(k).querySelector(':is([data-rp^="rv-"]:not([data-rp="rv-playerScoreView"]), [data-rv-flag])'), tab = document.querySelector(`.design-subtab-btn[data-tab="${k}"]`).textContent.trim();
         // 正解発表の設定と並ぶ時は行の名前、これだけの時は見出しの名前が「解答者の画面」（2回は並べない）
         seen.push({ k, name: more ? tab === '正解発表' && lab?.textContent.trim() : lab ? '2回並ぶ' : tab, now: e.querySelector('.on').textContent.trim(), out: !c.height || (l && !l.height) || c.right > innerWidth || (l && l.right > c.left + 1) });
       }
@@ -32,7 +34,7 @@ if (direct.length) bad.push(`値を直に読んでいる: ${direct}`);
       return seen;
     }, side);
     const val = () => p.evaluate(() => App.Data.currentConfig.playerScoreView);
-    const set = async (v) => { await p.evaluate((v) => document.querySelector(`#design-subtab-body [data-rp="rv-playerScoreView"][data-val="${v}"]`)?.click(), v); await p.waitForTimeout(80); };
+    const set = async (v) => { await p.evaluate((v) => document.querySelector(`.ds-body [data-rp="rv-playerScoreView"][data-val="${v}"]`)?.click(), v); await p.waitForTimeout(80); };
     const cards = await p.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]')].map(x => x.dataset.type));
     for (const t of cards) {
       await L.pick(p, t); forms++;
@@ -50,7 +52,7 @@ if (direct.length) bad.push(`値を直に読んでいる: ${direct}`);
     // 3. 選んだ値は見た目を替えても変わらない
     await panel('design'); await open('off'); await set('none'); if (await val() !== 'none') ng(`選んでも入らない（${await val()}）`);
     const still = async (what) => { await p.waitForTimeout(150); if (await val() !== 'none') ng(`${what}で ${await val()} に変わる`); };
-    await open('on'); await still('「形と色」'); if ((await open('on'))[0]?.now !== 'なし') ng('「形と色」で見える値がちがう'); await p.evaluate(() => { document.querySelector('[data-free="off"]').click(); document.querySelector('.design-subtab-btn[data-tab="theme"]').click(); }); await p.waitForTimeout(150); if (!await p.evaluate(() => document.querySelectorAll('[data-theme-id]').length)) ng('テーマの一覧が開かない');
+    await open('on'); await still('「形と色」'); if ((await open('on'))[0]?.now !== 'なし') ng('「形と色」で見える値がちがう'); await p.evaluate(() => { document.querySelector('[data-free="off"]').click(); const t = document.querySelector('.design-subtab-btn[data-tab="theme"]'); if (t.getAttribute('aria-expanded') !== 'true') t.click(); }); await p.waitForTimeout(150); if (!await p.evaluate(() => document.querySelectorAll('[data-theme-id]').length)) ng('テーマの一覧が開かない');
     for (const id of await p.evaluate(() => [...document.querySelectorAll('[data-theme-id]')].map(x => x.dataset.themeId))) { await p.evaluate((i) => document.querySelector(`[data-theme-id="${i}"]`).click(), id); await p.waitForTimeout(40); if (await val() !== 'none') ng(`テーマ ${id} で変わる`); }
     await p.evaluate(() => document.querySelector('[data-palette="1"]')?.click()); await still('色の組');
     await p.evaluate(() => { const T = App.Themes, d = App.Data.currentDesign; App.MyLooks._who = App.MyLooks.who(); App.MyLooks._all = { x1: { name: '残した物', at: 1, d: T.lookOf(Object.assign(T.apply({}, 'pop'), { qSkin: 'telop' })) } }; App.Creator.renderActivePanelContent('design'); }); await p.waitForTimeout(200);

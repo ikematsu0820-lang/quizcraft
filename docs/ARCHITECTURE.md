@@ -27,6 +27,7 @@
 | ルールの相性・得点・順位・今のルールの文 | `App.RuleEngine` | rule_engine.js |
 | 1位同点の「サドンデス」（どれが同点用か・何問が本編か・呼び名・その間のルール） | `App.Sudden` | sudden.js（進め方は host_studio.js の `_sd…`） |
 | ルールのシート（見出しは▾で開け閉め） | `App.RulePanel`（部品: tiles/row/select/num/note） | rule_panel.js |
+| ▾の見出しの開け閉め（ルール、PCのデザイン） | `App.Fold` | fold.js |
 | ルールの古い部品（早押しの細かい設定など） | `App.Config` | host_config.js |
 | デザインのシート | `App.Design` | host_design.js |
 | デザインの設定と形式の表（出す／出さない） | `App.DesignKeys` | design_keys.js |
