@@ -26,6 +26,7 @@ if (!fs.readFileSync(path.resolve(__dirname, '../../docs/DESIGN.md'), 'utf8').in
   for (const [w, h] of [[1280, 800], [390, 844], [393, 779]]) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: w < 768, hasTouch: w < 768 });
     await ctx.addInitScript({ path: FAKEFB });
+    await ctx.addInitScript(() => { window.__qcShowRuleScreen = false; }); // 本番と同じく、押すとすぐ書く画面
     await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
     const p = await ctx.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', e => console.log('ERR', w, e.message));
     await p.goto(APP); await p.waitForTimeout(800);
