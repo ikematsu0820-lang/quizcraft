@@ -709,7 +709,9 @@ App.RuleEngine = {
     flowTaken: function (ans) { return (ans === null || ans === undefined || ans === '' ? [] : typeof ans === 'object' ? Object.values(ans) : [ans]).map(Number).filter(n => !isNaN(n)); },
     // 早い者勝ちの誤答1枚で引く点（決めていなければ正解と同じ点）と、取った誤答ぶん全部
     grabLoss: function (conf) { const v = (conf || {}).flowLoss; return v === undefined || v === null || v === '' ? this.onePt(conf) : Math.max(0, Number(v) || 0); },
-    grabMiss: function (conf, q, ans) { const ok = this.flowCorrects(q); return this.flowTaken(ans).filter(i => !ok.includes(i)).length * this.grabLoss(conf); },
+    // 取ったカードを1枚ずつ [{ i 番号, ok 正解か }]。引く点・だれが取ったか・司会者の「取ったカード」・解答者の結果は、どれもここから（人ごとにまとめると、誤答と正解の両方を取った人の誤答が消えた 2027-01-01 持ち主）
+    flowMarks: function (q, ans) { const ok = this.flowCorrects(q); return this.flowTaken(ans).map(i => ({ i, ok: ok.includes(i) })); },
+    grabMiss: function (conf, q, ans) { return this.flowMarks(q, ans).filter(x => !x.ok).length * this.grabLoss(conf); },
     flowKind: function (conf, q) {
         const c = conf || {};
         if (!c.slideshow || !q || q.type !== 'choice' || !Array.isArray(q.c) || !q.c.length) return null;

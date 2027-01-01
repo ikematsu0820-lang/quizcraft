@@ -387,7 +387,7 @@ App.CreatorDesktop = {
         if (dobon) tags = tags.filter(x => x.on).map(x => ({ ...x, ng: true })).concat(tags.filter(x => !x.on).map(x => ({ ...x, on: false })));
         const cls = (x) => x.ng ? ' ng' : x.on ? (assoc ? ' ans' : '') : ' alt';
         const tagHtml = missing.length ? `<small class="cp-qmiss">未完成：${this.esc(missing.join('・'))}</small>`
-            : (tags.length ? `<span class="cp-qtags">${tags.slice(0, MAX).map(x => `<span class="cp-qtag${cls(x)}">${this.esc(x.s)}</span>`).join('')}${tags.length > MAX ? `<span class="cp-qmore">+${tags.length - MAX}</span>` : ''}</span>` : '');
+            : (tags.length ? `<span class="cp-qtags">${tags.slice(0, MAX).map(x => `<span class="cp-qtag${cls(x)}">${S.tagText(x)}</span>`).join('')}${tags.length > MAX ? `<span class="cp-qmore">+${tags.length - MAX}</span>` : ''}</span>` : '');
         return `${q.title ? `<span class="cp-qtitle">${this.esc(q.title)}</span>` : ''}<span class="cp-qq">${this.esc(q.q || '（問題文なし）')}</span>${tagHtml}`;
     },
 

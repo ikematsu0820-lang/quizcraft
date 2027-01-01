@@ -99,7 +99,8 @@ const GRAB = { ...BASE, flowBy: 'grab', flowLoss: 5 };
       const look = async () => {
         const R = await g.room(), grab = conf.flowBy === 'grab';
         const mon = await F('mon').evaluate(() => ({ names: [...document.querySelectorAll('#viewer-main-text .rv-name')].map(x => x.textContent.trim()), stamps: [...document.querySelectorAll('.choice-item')].map(x => [...x.querySelectorAll('.rv-stamp')].map(s => s.textContent)) }));
-        const host = await F('host').evaluate(() => [...document.querySelectorAll('#hc-list .desk-row, .desk-row')].filter((x, i, a) => a.indexOf(x) === i).map(x => ({ name: (x.querySelector('.dr-name') || {}).textContent, text: x.textContent.replace(/\s+/g, ' '), mark: ((x.querySelector('.dr-mark') || {}).textContent || '').trim() })));
+        const host = await F('host').evaluate(() => [...document.querySelectorAll('#hc-list .desk-row, .desk-row')].filter((x, i, a) => a.indexOf(x) === i).map(x => ({ name: (x.querySelector('.dr-name') || {}).textContent, text: x.textContent.replace(/\s+/g, ' '), mark: ((x.querySelector('.dr-mark') || {}).textContent || '').trim(), takes: [...x.querySelectorAll('.dr-takes .dr-tag')].map(t => t.textContent).join(' ') })));
+        const head = await F('host').evaluate(() => (document.querySelector('#console-desk-head em') || {}).textContent || ''), cards = [0, 0];
         const diff = [], res = {};
         for (let i = 0; i < 3; i++) {
           const n = PAIRS[i], d = Object.values(R.players).find(x => x.name === n), a = d.lastAnswer ?? null, total = d.periodScore || 0, gain = total - was[i];
@@ -110,7 +111,9 @@ const GRAB = { ...BASE, flowBy: 'grab', flowLoss: 5 };
           if (!(grab && !list.length) && pl.badge !== word) diff.push(`${n} スマホ「${pl.badge}」記録「${word}」`);
           if (pl.total !== total) diff.push(`${n} スマホの合計 ${pl.total} 記録 ${total}`);
           if (gain && !pl.gain.replace('−', '-').includes(String(gain))) diff.push(`${n} スマホ ${pl.gain} 記録 ${gain}`);
-          if (list.length ? !h || h.mark !== (hit ? '〇' : '✕') : h && /〇|✕/.test(h.mark)) diff.push(`${n} 司会者 ${h ? h.mark : 'なし'} 記録 ${word}`);
+          // 早い者勝ち: 司会者には、取ったカードごとに〇✕（「A✕ B〇」。まとめて1つの〇✕にしない 2027-01-01 持ち主）
+          if (grab) { list.forEach(k => { cards[x.q.correct.includes(k) ? 0 : 1]++; }); const want = list.map(k => `${'ABCDEFGH'[k]}${x.q.correct.includes(k) ? '〇' : '✕'}`).join(' '); if ((h ? h.takes : '') !== want || (h && h.mark)) diff.push(`${n} 司会者「${h ? h.takes || h.mark : 'なし'}」記録「${want}」`); }
+          else if (list.length ? !h || h.mark !== (hit ? '〇' : '✕') : h && /〇|✕/.test(h.mark)) diff.push(`${n} 司会者 ${h ? h.mark : 'なし'} 記録 ${word}`);
           list.forEach(k => {
             if (!mon.stamps[k] || !mon.stamps[k].includes(n)) diff.push(`${n} モニターの印が ${x.q.c[k]} に無い`);
             if (!pl.text.includes(x.q.c[k])) diff.push(`${n} スマホの結果に ${x.q.c[k]} が無い`);
@@ -118,6 +121,7 @@ const GRAB = { ...BASE, flowBy: 'grab', flowLoss: 5 };
           mon.stamps.forEach((s, k) => { if (s.includes(n) && !list.includes(k)) diff.push(`${n} 取っていない ${x.q.c[k]} にモニターの印`); });
           if (hit ? !mon.names.some(v => v.startsWith(n) && (gain <= 0 || v === `${n}+${gain}`)) : mon.names.some(v => v.startsWith(n))) diff.push(`${n} モニター ${mon.names.join('・')} 記録 ${gain}`);
         }
+        if (grab && head !== `正解 ${cards[0]}・不正解 ${cards[1]}`) diff.push(`司会者の数「${head}」記録 ${cards.join('・')}`);
         diff.forEach(d => bad.push(`${at} 食い違い: ${d}`));
         console.log(`${at}: モニター ${JSON.stringify(mon)} / 司会者 ${host.map(h => h.text).join(' | ')} / 食い違い ${diff.join('、') || 'なし'}`);
         return res;

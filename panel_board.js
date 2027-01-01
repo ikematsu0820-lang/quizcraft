@@ -1595,25 +1595,62 @@ App.PanelBoard = {
             },
         };
     },
-    // 司会の盤の答え: 「…」で切らない。全部のマスで同じ高さを最初から取り（4行まで）、入らない長い名前だけ字を小さく（9pxまで。それでも入らない時は行を増やす）
-    //   高さは答えの字だけから決める（取られた・選んだで変わらない）。隠れている間や向きが変わった時は、幅が決まってから測り直す
-    fitConsole: function (box) {
-        if (!box._fitRo && window.ResizeObserver) { box._fitRo = new ResizeObserver(() => this.fitConsole(box)); box._fitRo.observe(box); }
+    // 司会の盤の大きさ: スマホは、マスを押す時に見えている高さ（上の帯の下から、下の帯の上まで）に全部の段が入るように決める（2027-01-01 持ち主「7段を1画面に」）
+    //   答えは「…」で切らない。全部のマスで同じ高さを最初から取り（4行まで）、入らない長い名前だけ字を小さく（9pxまで。それでも入らない時は段を高くして、盤を動かして見る）
+    //   決めるのは、答えの字・段の数・画面の大きさだけ。取られた・選んだ・判定中で下の帯の高さが変わっても、マスは動かない。押せる高さ（44px）より低くはしない
+    fitConsole: function (box, pb) {
+        if (!box._fitRo && window.ResizeObserver) { box._fitRo = new ResizeObserver(() => this.fitConsole(box, box._fitPb)); box._fitRo.observe(box); }
+        box._fitPb = pb;
         const g = box.querySelector('.pbc-grid'), as = g ? [...g.querySelectorAll('.pbc-ans')] : [];
         if (!as.length || !as[0].clientWidth) return;
-        const key = [as[0].clientWidth, g.className, ...as.map(a => a.textContent)].join('|');
+        const ts = [...g.querySelectorAll('.pbc-tile')], room = this.consoleRoom(g, pb);
+        const key = [g.clientWidth, room, g.className.replace(' is-tight', ''), ...ts.map(t => (t.querySelector('.pbc-label') || {}).textContent || ''), ...as.map(a => a.textContent)].join('|');
         let fit = this._fit && this._fit.key === key ? this._fit : null;
         if (!fit) {
-            const LH = 1.25, base = parseFloat(getComputedStyle(as[0]).fontSize), tall = (a, f) => { a.style.fontSize = `${f}px`; return a.scrollHeight; };
-            g.style.setProperty('--pbc-h', 'auto');
-            const hs = as.map(a => tall(a, base));
-            let h = Math.min(Math.ceil(base * LH * 4), Math.max(...hs));
+            as.forEach(a => { a.style.fontSize = ''; });
+            const MIN = 44, base = parseFloat(getComputedStyle(as[0]).fontSize), tall = (a, f) => { a.style.fontSize = `${f}px`; return a.scrollHeight; };
+            const put = (h, min) => { g.style.setProperty('--pbc-h', h); g.style.setProperty('--pbc-min', `${min}px`); };
+            const rows = new Set(ts.map(t => t.offsetTop)).size;
+            // 1段に使える高さと、そのうち答えの字に使える高さ（番号・見出し・余白を除く）
+            const space = () => { put('0px', 0); const t = Math.max(...ts.map(x => x.offsetHeight)); return { row: Math.floor((room - (g.offsetHeight - t * rows)) / rows), rest: t }; };
+            g.classList.remove('is-tight');
+            put('auto', 0);
+            const size = () => { put('auto', 0); return as.map(a => tall(a, base)); }; // 高さを決めたまま測ると、真ん中に置いた字の上の分が数に入らない
+            const most = (hs) => Math.min(Math.ceil(parseFloat(getComputedStyle(as[0]).lineHeight) * 4), Math.max(...hs));
+            let hs = size(), s = space();
+            const tight = s.row < Math.max(64, most(hs) + s.rest);
+            if (tight) { g.classList.add('is-tight'); s = space(); }
+            hs = size();
+            const want = most(hs), row = Math.max(MIN, s.row);
+            let h = Math.max(0, Math.min(want, row - s.rest));
             const fs = as.map((a, k) => { let f = base, t = hs[k]; while (t > h + 1 && f > 9) t = tall(a, --f); return { f, t }; });
             h = Math.max(h, ...fs.map(x => x.t));
-            fit = this._fit = { key, h, fs: fs.map(x => x.f), base };
+            fit = this._fit = { key, h, tight, min: Math.min(64, row), fs: fs.map(x => x.f), base };
         }
+        g.classList.toggle('is-tight', fit.tight);
         g.style.setProperty('--pbc-h', `${fit.h}px`);
+        g.style.setProperty('--pbc-min', `${fit.min}px`);
         as.forEach((a, k) => { a.style.fontSize = fit.fs[k] < fit.base ? `${fit.fs[k]}px` : ''; });
+    },
+    // マスを押す時に、盤の上の端から下の帯までに見えている高さ。帯が盤の下に無い画面（PCの2列）は、決めない
+    //   下の帯の高さは段で変わる（判定中は〇✕と「正解を表示」が増える）ので、いつもマスを押す時の形で測る（答えで開く盤は✕だけ、ほかは〇✕なし）
+    consoleRoom: function (g, pb) {
+        const view = document.getElementById('host-control-view'), bar = view && view.querySelector('.studio-bottom-bar'), j = document.getElementById('hc-judge');
+        if (!bar || !j || !pb) return Infinity;
+        const b = bar.getBoundingClientRect(), r = g.getBoundingClientRect();
+        if (!b.width || b.left > r.right || b.right < r.left) return Infinity;
+        let top = r.top + window.scrollY;
+        for (let e = g.parentElement; e && e !== document.body; e = e.parentElement) top += e.scrollTop;
+        const key = [window.innerWidth, window.innerHeight, getComputedStyle(bar).bottom, Math.round(top), !!pb.say, Object.keys(App.Data.players || {}).length].join('|');
+        if (!this._room || this._room.key !== key) {
+            const was = [view.className, j.className];
+            view.classList.add('pb-play'); view.classList.remove('pb-open');
+            j.classList.toggle('hidden', !pb.say); j.classList.toggle('is-say', !!pb.say);
+            const h = bar.offsetHeight, foot = parseFloat(getComputedStyle(bar).bottom) || 0;
+            [view.className, j.className] = was;
+            this._room = { key, v: Math.floor(window.innerHeight - foot - h - top - 4) };
+        }
+        return this._room.v;
     },
     remain: function (pb) { return pb.panels.filter((_, i) => !pb.status[i] || pb.status[i].r !== 'ok' && pb.status[i].r !== 'closed').length; },
     // そのマスの正解の点。配点「司会が決める」は〇でも点を入れない（マスの点も。点は司会者の画面の点の札で — host_console.js givePts）
@@ -2043,7 +2080,6 @@ App.PanelBoard = {
                     <button type="button" id="pb-ng" class="pbc-j ng" ${canJudge ? '' : 'disabled'} aria-label="不正解">✕</button>
                     <button type="button" id="pb-pass" class="pbc-pass" ${!pb.finished && pid ? '' : 'disabled'}>パス</button>
                 </div>`;
-            App.PanelBoard.fitConsole(box);
             box.querySelectorAll('[data-pb-idx]').forEach(b => { b.onclick = () => this.pbSelect(parseInt(b.dataset.pbIdx)); });
             box.querySelectorAll('[data-pb-nom]').forEach(b => { b.onclick = () => this.nominatePlayer(b.dataset.pbNom); });
             // 下の大きな〇✕（host_console.js syncJudge）がある時は、盤面の横の〇✕は出さない（同じ判定が2か所に並ばないように）
@@ -2053,6 +2089,7 @@ App.PanelBoard = {
             box.querySelector('#pb-pass').onclick = () => this.pbPass();
             // パネルを選んだ・判定した時に、下の大きな〇✕を合わせる（host_console.js）
             if (App.HostConsole && App.HostConsole.syncJudge) App.HostConsole.syncJudge();
+            App.PanelBoard.fitConsole(box, pb); // 下の帯の形が決まってから
         },
     },
 
@@ -2414,7 +2451,17 @@ function placePbWrite() {
     if (!wr || wr.hidden || !map) return;
     wr.style.setProperty('--pbw-top', `${Math.round(map.getBoundingClientRect().top - wr.parentElement.getBoundingClientRect().top)}px`);
 }
-window.addEventListener('resize', placePbWrite); // 向きを変えた時
+// 多答（縦向き）のマス目の大きさ: 盤の下に、今開いた答え（2行）と凡例1行の場所を残した高さまで。凡例が出ても増えても、マス目は変わらない
+function placePbMap() {
+    const wrap = document.querySelector('#player-panelboard.is-say:not(.is-write) .pbs-wrap');
+    if (!wrap) return;
+    wrap.style.removeProperty('--pbs-fit');
+    if (document.body.classList.contains('pl-mon') || window.innerWidth > window.innerHeight) return;
+    const lg = document.querySelector('#player-panelboard > .pbp-legend'), all = (lg ? lg.getBoundingClientRect().bottom + (parseFloat(getComputedStyle(lg).marginBottom) || 0) : wrap.getBoundingClientRect().bottom) - wrap.getBoundingClientRect().top;
+    const LEGEND = 40, COUNT = 26, GAP = 14, NOW = 90;
+    wrap.style.setProperty('--pbs-fit', `${Math.max(120, Math.floor((all - LEGEND - COUNT - GAP - NOW) * (parseFloat(wrap.style.getPropertyValue('--pbs-ar')) || 1)))}px`);
+}
+window.addEventListener('resize', () => { placePbWrite(); placePbMap(); }); // 向きを変えた時
 function renderPlayerPanelBoard(st, p) {
     let pb = st.pb || {};
     let box = document.getElementById('player-panelboard');
@@ -2539,7 +2586,7 @@ function renderPlayerPanelBoard(st, p) {
         const rows = mem.list.slice().reverse().map((i, k) => {
             const pp = panels[i] || {};
             const [a, sub] = ansOf(pp);
-            return `<div class="pbs-row${k === 0 ? ' is-new' : ''}${shown === i ? ' is-pick' : ''}" data-i="${i}"${App.PanelBoard.ownStyle(pp.c)}>${pp.c ? '<span class="pbs-own"></span>' : ''}<b>${esc(a)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+            return `<div class="pbs-row${k === 0 ? ' is-new' : ''}${a.length > 14 ? ' is-long' : ''}${shown === i ? ' is-pick' : ''}" data-i="${i}"${App.PanelBoard.ownStyle(pp.c)}>${pp.c ? '<span class="pbs-own"></span>' : ''}<b>${esc(a)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
         }).join('');
         gridHtml = `<div class="pbs-wrap" style="--pbs-ar:${(cols / Math.ceil(panels.length / cols)).toFixed(4)}"><div class="pbs-top"><div class="pbs-map" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr)); --pbs-w:${cols * 60}px">${dots}</div>`
             + `<div class="pbs-count"><b>${openIdx.length}</b><span>/ ${total}</span></div></div>`
@@ -2565,6 +2612,7 @@ function renderPlayerPanelBoard(st, p) {
         ${gridHtml}
         ${grid ? `<div class="pbp-foot"><div class="pbp-ans">${tipHtml()}</div>${legend || '<div class="pbp-legend"></div>'}</div>` : legend}`;
     pbpFitLabels(box, say || pb.board ? [] : panels.filter((pp, i) => pp && !pp.blank && pp.label && !App.PanelBoard.numLabel(pp.label) && !faceOf(i)).map(pp => String(pp.label)));
+    placePbMap();
     scrolls.forEach((q, k) => { const e = tops[k] && box.querySelector(q); if (e) e.scrollTop = tops[k]; });
     // 見出しの画像の縦横比（--qr）— 絵の大きさの入れ物で角を丸く（モニターと同じ）
     box.querySelectorAll('.pbp-fslot .pbp-fimg').forEach(img => {

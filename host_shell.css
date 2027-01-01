@@ -259,9 +259,9 @@
 /* マスの大きさは取られても選ばれても変わらない（2027-01-01 持ち主「伸びるのが嫌だな」）: 上の1行（番号・点→取った人）と答えの場所（--pbc-h、panel_board.js fitConsole）は最初から決まった高さ、段は全部同じ高さ。試験 host_board */
 #host-control-view .pbc-grid { display: grid; gap: 6px; grid-auto-rows: 1fr; }
 #host-control-view .pbc-tile {
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 64px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: var(--pbc-min, 64px);
     padding: 6px 4px; box-sizing: border-box; border: none; border-radius: 8px; background: var(--qc-s1); color: var(--qc-text);
-    text-align: center; cursor: pointer; box-shadow: none;
+    text-align: center; cursor: pointer; box-shadow: none; transition-property: background-color, filter; /* 大きさは動かさない（測っている途中の高さになる） */
 }
 #host-control-view .pbc-tile:disabled { cursor: default; }
 #host-control-view .pbc-tile.sel { background: var(--qc-accent-soft); box-shadow: inset 0 0 0 2px var(--qc-accent); }
@@ -350,6 +350,11 @@
     order: 3; flex: 0 0 auto; padding: 0 8px; border-radius: 8px; background: var(--qc-s3); color: var(--qc-text);
     font-size: var(--fs-xs); line-height: 22px; white-space: nowrap;
 }
+/* 流れる4択の早い者勝ち: 取ったカードごとに記号と〇✕ */
+#host-control-view .desk-row .dr-takes { order: 3; flex: 0 1 auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; margin: 8px 0; }
+#host-control-view .desk-row .dr-takes i { margin-left: 6px; font-style: normal; font-weight: 500; }
+#host-control-view .desk-row .dr-takes .is-ok i { color: var(--qc-good); }
+#host-control-view .desk-row .dr-takes .is-ng i { color: var(--qc-bad); }
 #host-control-view .desk-row .dr-st { order: 4; flex: 0 0 auto; color: var(--qc-accent); font-size: var(--fs-xs); white-space: nowrap; }
 #host-control-view .desk-row .dr-mark { order: 5; flex: 0 0 auto; min-width: 20px; white-space: nowrap; font-size: var(--fs-md); font-weight: 500; text-align: center; }
 #host-control-view .desk-row.is-open { background: var(--qc-accent-soft); }
@@ -699,11 +704,22 @@
 /* 答えで開くパネル: 司会者は答えを探して押すので、答えを大きく。下は✕だけ */
 /* 7×7 などマスが細い時（スマホ）: 答えは切らずに折り返す（前は「ア…」「キ…」で、どのマスか分からなかった 2026-12-23 持ち主） */
 #host-control-view .pbc-grid.is-dense { gap: 4px; }
-#host-control-view .pbc-grid.is-dense .pbc-tile { min-height: 56px; padding: 4px 2px; }
+#host-control-view .pbc-grid.is-dense .pbc-tile { min-height: min(56px, var(--pbc-min, 56px)); padding: 4px 2px; }
 #host-control-view .pbc-grid.is-dense .pbc-tile.has-label { padding-top: 20px; }
+/* 段が多くて1画面に入りきらない時だけ、余白を詰める（panel_board.js fitConsole） */
+#host-control-view .pbc-grid.is-tight { gap: 3px; }
+#host-control-view .pbc-grid.is-tight .pbc-tile { gap: 0; padding: 2px 0; }
+#host-control-view .pbc-grid.is-tight :is(.pbc-ans, .pbc-label, .pbc-no) { letter-spacing: 0; line-height: 1.15; }
+#host-control-view .pbc-grid.is-tight .pbc-no { height: 14px; line-height: 14px; }
+#host-control-view .pbc-grid.is-tight .pbc-tile.has-label { padding-top: 16px; }
+#host-control-view .pbc-grid.is-tight .pbc-tile.has-label .pbc-no { top: 2px; }
+#host-control-view .pbc-grid.is-tight .pbc-tile:has(> .pbc-fimg) { padding-top: 34px; }
 #host-control-view .pbc-grid.is-dense .pbc-tile .pbc-ans { font-size: var(--fs-xs); }
 #host-control-view .pbc-tile.say .pbc-label { color: var(--qc-dim); -webkit-line-clamp: 1; }
-#host-control-view .hc-judge-btns.hc-judge-1 { grid-template-columns: 1fr; }
+#host-control-view .hc-judge.is-say { flex-direction: row; align-items: center; }
+#host-control-view .hc-judge.is-say .hc-judge-who { flex: 1 1 0; min-width: 0; }
+#host-control-view .hc-judge.is-say .hc-judge-who b { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
+#host-control-view .hc-judge.is-say .hc-judge-btns { flex: 0 0 calc(50% - 5px); grid-template-columns: 1fr; }
 #host-control-view .pbc-sel:has(> .pbc-none:empty) { visibility: hidden; }
 
 /* モニターを開く（host_console.js openMonitorTab・monitorShare）— 縮小表示の見出しの右に「別のタブで開く」、「…」から QR・リンク */

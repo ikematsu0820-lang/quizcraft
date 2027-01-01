@@ -380,11 +380,11 @@ App.HostConsole = {
         const one = show && !!(S && S.buzzWinner) && !(S.wbOn && S.wbOn('queue'));
         document.getElementById('host-control-view')?.classList.toggle('hc-judging-one', one);
         bar.querySelector('.hc-judge-ok')?.classList.toggle('hidden', pbSay);
-        bar.querySelector('.hc-judge-btns')?.classList.toggle('hc-judge-1', pbSay);
+        bar.classList.toggle('is-say', pbSay); // ✕だけ: 名前の右、いつもの✕と同じ場所に
         if (!show) return;
         if (pbSay) {
             bar.querySelector('.hc-judge-who')._h = null;
-            bar.querySelector('.hc-judge-who').innerHTML = `<b>${this.esc(((window.App.Data.players || {})[pbWho] || {}).name || '---')}</b><span>答えのマスを押して正解</span>`;
+            bar.querySelector('.hc-judge-who').innerHTML = `<b>${this.esc(((window.App.Data.players || {})[pbWho] || {}).name || '---')}</b>`;
             return;
         }
         if (pb) {
