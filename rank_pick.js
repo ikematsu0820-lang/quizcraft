@@ -275,7 +275,7 @@ App.RankPick = {
         const list = document.getElementById('creator-choices-list');
         const rows = this.rowEls();
         const n = Math.max(this.HEADS.min, Math.min(Math.max(this.HEADS.max, rows.length), want || rows.length));
-        for (let i = rows.length; i < n; i++) C.addSortInput(list, i);
+        if (n > rows.length) C.layRows(list, () => { for (let i = rows.length; i < n; i++) C.addSortInput(list, i); });
         if (n < rows.length) {
             const empty = rows.filter(r => !this.named(C, r)), full = rows.filter(r => this.named(C, r));
             const cut = rows.length - n;
@@ -1257,11 +1257,15 @@ App.RankPick = {
 (function () {
     const C = window.App && window.App.Creator;
     if (!C || !C.renderForm || C.renderForm._rankPick) return;
-    const origInit = C.initWithType;
-    if (origInit) C.initWithType = function (type) {
-        if (!App.RankPick._keep) { this.rankPick = null; this.rankBets = null; this.rpOddsMax = null; this.rpOdds = null; this._rpLegacyCap = null; }
-        return origInit.apply(this, arguments);
-    };
+    // 新しいセットでも、保存したセットを開く時も、前に開いていた予想の印を消してから（前は保存したセットを開く時だけ残り、
+    //   ヒット＆ブローの後に開いた並べ替えが、直すとヒット＆ブローに・ルーレットの後に開いたヒット＆ブローの「順番」が「一斉」に変わった 2027-01-01）
+    ['initWithType', 'loadSet'].forEach(name => {
+        const orig = C[name];
+        C[name] = function () {
+            if (!App.RankPick._keep) { this.rankPick = null; this.rankBets = null; this.rpOddsMax = null; this.rpOdds = null; this._rpLegacyCap = null; }
+            return orig.apply(this, arguments);
+        };
+    });
     // 次の問題を書き始める時は、前の問題の券種・ルーレットの正解を消す（前は次の問題に「香川」や券種が残った 2026-12-28 持ち主）
     const origReset = C.resetForm;
     if (origReset) C.resetForm = function () {
