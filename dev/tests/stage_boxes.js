@@ -8,7 +8,7 @@ const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
-const PLAIN = ['', 'golden', 'classic', 'pop', 'clean', 'neon', 'retro'], FRAME = ['newspaper', 'school'];
+const PLAIN = ['', 'golden', 'classic', 'pop', 'clean', 'neon', 'newspaper', 'school', 'retro'], FRAME = ['toybox'];
 (async () => {
   const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
   const page = async () => {

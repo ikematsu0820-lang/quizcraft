@@ -1,6 +1,6 @@
 // 番組のテーマが、どの形式・どの場面でも同じ部品で出るか（2027-01-01 持ち主「全部はい」）
 //   ・全部のテーマ × 全部の形式 × 全部の場面: 舞台の柄がある／板か札がテーマの色／番組名の札が右上にあり、字と重ならない／字が画面の外に出ない
-//   ・前に保存したセット: テーマのままの色は今の色に、自分で変えた色はそのまま。着せ替えとテーマなしは変わらない
+//   ・前に保存したセット: テーマのままの色は今の色に、自分で変えた色はそのまま。テーマなしは変わらない
 //   ・自分で変えた色が、モニターの部品に出る
 //   形式の見本は scene_real_lib.js の FIX。SHARD=1/2 で手分け、ONLY=golden:sort で一部だけ、SHOTDIR で写真
 const path = require('path'); const fs = require('fs');
@@ -24,26 +24,28 @@ const [part, parts] = (process.env.SHARD || '1/1').split('/').map(Number), ONLY 
     const r = await p0.evaluate(() => {
       const T = App.Themes, out = [];
       const old = (id, g, pi) => { // 前の形のデザインを組み立てる
-        const [cols, etc, skin, pals] = T.OLD[id][g], d = { layout: 'top', bgImage: 'x', cFontSize: '9vh' };
+        const [cols, etc, skin, pals, more] = T.OLD[id][g], d = { layout: 'top', bgImage: 'x', cFontSize: '9vh' };
         cols.split('|').forEach((v, i) => { d[T.OLD_KEYS[i]] = v; });
         ['fontFamily', 'textFx', 'accentColor', 'timerStyle', 'bridgeStyle', 'bridgeBgColor', 'bridgeTextColor'].forEach((k, i) => { d[k] = etc.split('|')[i]; });
         const s = g ? ['tv', id === 'pop' ? 'four' : '', 'tv', ''] : skin.split('|'); ['cSkin', 'cPalette', 'qSkin', 'bgFx'].forEach((k, i) => { d[k] = s[i]; });
-        d.themeId = id; if (g) d.stage = id;
+        Object.assign(d, more); d.themeId = id; if (g) d.stage = id;
         if (pi) { const P = pals.split(' ').map(x => x.split('|')); Object.keys(d).forEach(k => { if (T.same(d[k], P[0][1])) d[k] = P[pi][1]; else if (T.same(d[k], P[0][0])) d[k] = P[pi][0]; }); d.paletteIdx = String(pi); }
         return d;
       };
-      Object.keys(T.OLD).forEach(id => [0, 1].forEach(g => (g ? T.OLD[id][1][3].split(' ') : ['']).forEach((_, pi) => {
+      Object.keys(T.OLD).forEach(id => T.OLD[id].forEach((_, g) => (g ? T.OLD[id][1][3].split(' ') : ['']).forEach((_, pi) => {
         const d = T.fresh(old(id, g, pi)), want = T.plainOf(id, d.paletteIdx), say = (t) => out.push(`前のセット ${id} ${g ? '12/22〜' : '12/22より前'} 色${pi}: ${t}`);
         [...T.OLD_KEYS, 'fontFamily', 'textFx', 'accentColor', 'timerStyle', 'bridgeStyle', 'bridgeBgColor', 'cSkin', 'qSkin', 'stage'].forEach(k => { if (!T.same(d[k], want[k])) say(`${k} が ${d[k]}（今は ${want[k]}）`); });
         if (d.bgImage !== 'x' || d.cFontSize !== '9vh') say('背景の写真・文字の大きさが消えた');
         if (T.isModified(d)) say('オリジナル扱いになった');
+        if (d.stageFrame || d.frameColor) say('前の外枠が残った');
+        if (T.OLD[id][g][4] && T.fresh({ ...old(id, g, pi), frameColor: '#123456' }).stageFrame !== true) say('自分で作った外枠が消えた');
         const o = { ...old(id, g, pi), cBgColor: '#123456', revealBgColor: '#654321', fontFamily: 'brush' }, n = T.fresh(o);
         if (n.cBgColor !== '#123456' || n.revealBgColor !== '#654321' || n.fontFamily !== 'brush') say('自分で変えた色・書体が消えた');
         const el = document.createElement('div'); T.setTvVars(el, n);
         if (el.style.getPropertyValue('--tv-face') !== '#123456' || el.style.getPropertyValue('--tv-good') !== '#654321') say('自分で変えた色が部品に出ない');
         const again = JSON.stringify(n); if (JSON.stringify(T.fresh(n)) !== again) say('2回目に値が変わる');
       })));
-      [T.apply({}, 'school'), { qBgColor: '#fff' }].forEach(d => { const a = JSON.stringify(d); if (JSON.stringify(T.fresh(d)) !== a) out.push('番組のテーマでないセットが変わった'); });
+      [T.apply({}, 'toybox'), { qBgColor: '#fff' }].forEach(d => { const a = JSON.stringify(d); if (JSON.stringify(T.fresh(d)) !== a) out.push('番組のテーマでないセットが変わった'); });
       return out;
     });
     bad.push(...r);
@@ -74,7 +76,7 @@ const [part, parts] = (process.env.SHARD || '1/1').split('/').map(Number), ONLY 
           if (scene !== 'bridge' && ![...M.querySelectorAll('*')].some(e => col.includes(cs(e).backgroundColor))) out.push('板も札もテーマの色でない');
           const c = V.querySelector('.th-corner'), cr = c && c.getBoundingClientRect();
           if (!c || c.textContent !== '年末クイズ大会') out.push('番組名の札がない');
-          const clear = (v) => v === 'transparent' || /, 0(\.[0-4]\d*)?\)$/.test(v) || / \/ 0(\.[0-4]\d*)?\)$/.test(v);
+          const clear = (v) => v === 'transparent' || /^rgba.*, 0(\.[0-4]\d*)?\)$/.test(v) || / \/ 0(\.[0-4]\d*)?\)$/.test(v);
           // 地に直に書いた字は、ふちどりがある（柄の上では、ふちどりのない字は読めない）
           const bare = (e) => { const own = parseFloat(cs(e).webkitTextStrokeWidth) || 0; if (own > 0) return false; for (let x = e; x && x !== V; x = x.parentElement) if (!clear(cs(x).backgroundColor) || cs(x).backgroundImage !== 'none' || cs(x, '::before').content !== 'none' && !clear(cs(x, '::before').backgroundColor)) return false; return true; };
           if (cr && [...M.querySelectorAll('*')].some(e => { if (!col.slice(0, 2).includes(cs(e).backgroundColor)) return false; const r = e.getBoundingClientRect(); return r.width && r.right > cr.left + 2 && r.top < cr.bottom - 2 && r.bottom > cr.top; })) out.push('番組名の札が問題の板に重なる');

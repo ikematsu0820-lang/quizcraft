@@ -291,7 +291,7 @@ App.Themes = {
     LOOK: '2',
     OLD_KEYS: ['mainBgColor','qTextColor','qBgColor','qBorderColor','cTextColor','cBgColor','cBorderColor','revealTextColor','revealBorderColor','revealBgColor','pbBg','pbText','pbBorder','pbOk','pbOkText','pbDone','pbDoneText'],
     OLD_PAL: { golden: [0, 0, 2, 3], neon: [0, 2, 1, 3] }, // 前の色の組 → 今の色の組（書いていないテーマは同じ番号）
-    // テーマごとに [12/22より前, 12/22〜12/31]。1つは [色（OLD_KEYS の順）, 書体|飾り|主の色|タイマー|第◯問の動き・地・字, 形, 色の組]
+    // テーマごとに [12/22より前, 12/22〜12/31]。1つは [色（OLD_KEYS の順）, 書体|飾り|主の色|タイマー|第◯問の動き・地・字, 形, 色の組, ほか]
     OLD: {
             golden: [['#0b1a3a|#ffffff|rgba(11, 26, 58, 0.85)|#d4af37|#f5e6b8|rgba(212, 175, 55, 0.12)|#aa771c|#0b1a3a|#ffd700|#ffd700|#13285a|#f5e6b8|#d4af37|#ffd700|#0b1a3a|#0d1733|#4b5a80','mincho|gold|#ffd700|clock|spotlight|#0b1a3a|#ffd700','capsule||telop|studio',''], ['#0b1a3a|#ffffff|#0b1a3a|#d8b35a|#f3ead2|#0f2149|#d8b35a|#0b1a3a|#d8b35a|#d8b35a|#13285a|#f3ead2|#d8b35a|#d8b35a|#0b1a3a|#0d1733|#4b5a80','mincho|none|#d8b35a|bar_top|band|#081634|#ffffff','','#0b1a3a|#d8b35a #0d0d10|#d8b35a #0c2a22|#d8b35a #3a0b14|#e0bf70']],
             classic: [['#0a0a0a|#ffffff|rgba(255, 255, 255, 0.05)|#00bfff|#a0a0a0|transparent|#333333||||#0f1720|#ffffff|#00bfff|#00e5ff|#001018|#141414|#4b5563','|telop|#00e5ff|bar_top|band|#0a0a0a|#ffffff','panel||telop|studio',''], ['#0b0809|#ffffff|#0b0b0d|#e0262b|#ffffff|#141417|#3a3a3f|#0b0b0d|#ffffff|#ffffff|#141417|#ffffff|#e0262b|#e0262b|#ffffff|#0d0d10|#4b4b55','gothic|none|#e0262b|bar_top|count|#0b0809|#ffffff','','#0b0809|#e0262b #06080d|#2f7cf6 #060b08|#1fbf63 #0c0806|#f07a1a']],
@@ -299,12 +299,17 @@ App.Themes = {
             clean: [['#f4f6fa|#111827|#ffffff|#2563eb|#1f2937|#ffffff|#cbd5e1|#ffffff|#2563eb|#2563eb|#ffffff|#1f2937|#cbd5e1|#2563eb|#ffffff|#eef1f6|#94a3b8','gothic|none|#2563eb|ring|count|#f4f6fa|#111827','card|four|board|',''], ['#e9eef5|#14213d|#ffffff|#8fa3bf|#14213d|#ffffff|#a7b6ca|#ffffff|#1d3769|#1d3769|#ffffff|#14213d|#a7b6ca|#1d3769|#ffffff|#dfe5ee|#94a3b8','mincho|none|#1d3769|ring|spotlight|#e9eef5|#14213d','','#e9eef5|#1d3769 #f3efee|#7a1f2b #eef3f0|#1f5a43 #efefef|#222222']],
             neon: [['#07000f|#ffffff|rgba(255, 0, 170, 0.10)|#ff00aa|#7df9ff|rgba(0, 255, 255, 0.06)|#00ffff|#07000f|#00ffff|#00ffff|#14002a|#7df9ff|#ff00aa|#00ffff|#07000f|#0c0016|#5a3a6a','gothic|neon|#ff00aa|ring|shutter|#07000f|#ffffff','panel|four|telop|studio',''], ['#07031c|#ffffff|#0a0520|#ff3fb4|#ffffff|#0a0520|#36e3ff|#07031c|#36e3ff|#36e3ff|#14002a|#ffffff|#36e3ff|#36e3ff|#07031c|#0c0016|#5a3a6a','gothic|none|#36e3ff|ring|shutter|#07031c|#ffffff','','#07031c|#36e3ff #050816|#ff3fb4 #05070a|#b6ff3a #0a0505|#ff8a1f']],
             plain: [['#ffffff|#111111|#ffffff|#111111|#111111|#ffffff|#111111|#ffffff|#111111|#111111|#ffffff|#111111|#111111|#111111|#ffffff|#e5e5e5|#9ca3af','|none|#111111|bar_top|plain|#ffffff|#111111','|||',''], ['#ffffff|#111111|#ffffff|#111111|#111111|#ffffff|#111111|#ffffff|#111111|#111111|#ffffff|#111111|#111111|#111111|#ffffff|#e5e5e5|#9ca3af','|none|#111111|bar_top|plain|#ffffff|#111111','','#ffffff|#111111 #111111|#f2f2f2']],
+            // 着せ替え（1世代だけ。〜2027/1/1）。5つ目は外枠と文字の飾りの細部
+            newspaper: [['#f1ead9|#1a1a1a|#faf6ec|#1a1a1a|#1a1a1a|#faf6ec|#1a1a1a|#faf6ec|#b91c1c|#b91c1c|#faf6ec|#1a1a1a|#1a1a1a|#b91c1c|#faf6ec|#e4dcc6|#9a8f75','mincho|none|#b91c1c|number|typewriter|#f1ead9|#1a1a1a','card||board|','',{ stageFrame: true, frameColor: '#1a1a1a' }]],
+            school: [['#1f3b2d|#f5f5f0|transparent|rgba(245, 245, 240, 0.35)|#f5f5f0|transparent|rgba(245, 245, 240, 0.6)|#1f3b2d|#fde047|#fde047|#2a4a38|#f5f5f0|#f5f5f0|#fde047|#1f3b2d|#18301f|#4d6b58','hand|none|#fde047|clock|typewriter|#1f3b2d|#f5f5f0','|||','',{ stageFrame: true, frameColor: '#8b5a2b', tfx_shadow: 'drop', tfx_shadowColor: 'rgba(255,255,255,0.35)' }]],
+            retro: [['#101010|#76ff03|#000000|#76ff03|#ffffff|#000000|#ffffff|#000000|#ffeb3b|#ffeb3b|#000000|#76ff03|#76ff03|#ffeb3b|#000000|#101010|#2e5e10','pixel|solid|#76ff03|number|typewriter|#101010|#76ff03','|||','']],
     },
     fresh: function (d) {
         if (!d || d.look === this.LOOK) return d;
         const t = this.get(d.stage || d.themeId), old = t && t.tv && this.OLD[t.id];
-        if (!old) return d;
-        const [cols, etc, skin, pals] = old[d.stage ? 1 : 0];
+        const gen = old && old[d.stage ? 1 : 0];
+        if (!gen) return d;
+        const [cols, etc, skin, pals, more] = gen;
         const was = {}, pi = parseInt(d.paletteIdx) || 0, P = pals.split(' ').map(p => p.split('|'));
         cols.split('|').forEach((v, i) => { was[this.OLD_KEYS[i]] = v; });
         ['fontFamily', 'textFx', 'accentColor', 'timerStyle', 'bridgeStyle', 'bridgeBgColor', 'bridgeTextColor'].forEach((k, i) => { was[k] = etc.split('|')[i]; });
@@ -312,8 +317,10 @@ App.Themes = {
         const s = d.stage ? ['tv', t.id === 'pop' ? 'four' : '', 'tv', ''] : skin.split('|');
         ['cSkin', 'cPalette', 'qSkin', 'bgFx'].forEach((k, i) => { was[k] = s[i]; });
         if (!was.textFx) was.textFx = 'none';
+        Object.assign(was, more);
+        if (d.frameTitle || (d.frameColor && !this.same(d.frameColor, was.frameColor))) { delete was.stageFrame; delete was.frameColor; } // 外枠を自分で作ったセットは、枠を残す
         const ni = pi ? (this.OLD_PAL[t.id] || [])[pi] ?? pi : 0, now = this.plainOf(t.id, ni);
-        Object.keys(was).forEach(k => { if (d[k] === undefined || this.same(d[k], was[k]) || (k === 'textFx' && !d[k])) d[k] = now[k]; });
+        Object.keys(was).forEach(k => { if (d[k] === undefined || this.same(d[k], was[k]) || (k === 'textFx' && !d[k])) { if (now[k] === undefined) delete d[k]; else d[k] = now[k]; } });
         d.stage = t.id;
         d.pbGloss = now.pbGloss;
         d.themeId = d.themeId || t.id;

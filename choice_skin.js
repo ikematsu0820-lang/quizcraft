@@ -464,15 +464,15 @@ App.ChoiceSkin = {
         const vars = this.esc(box.getAttribute('style'));
         const one = (i) => {
             const num = v.four ? this.FOUR[i] : 'var(--tv-num)', good = i === 1;
-            return `<div style="height:${v.cols === 2 ? 25 : 12}cqh; min-width:0; display:flex; align-items:center; box-sizing:border-box; overflow:hidden; border-radius:${v.radius}; background:${good ? 'var(--tv-good)' : 'var(--tv-face)'}; box-shadow:0 1.2cqh 0 var(--tv-depth);">
+            return `<div style="height:${v.cols === 2 ? 25 : 12}cqh; min-width:0; display:flex; align-items:center; box-sizing:border-box; overflow:hidden; border-radius:${v.radius}; background:${good ? 'var(--tv-good)' : 'var(--tv-face)'}; box-shadow:${v.pixel ? '0 0 0 1cqh var(--tv-rim)' : '0 1.2cqh 0 var(--tv-depth)'};">
                 <span style="${v.ball ? 'width:10cqh; height:10cqh; margin-left:1.4cqh; border-radius:50%;' : 'width:15cqh; height:100%;'} flex:none; display:flex; align-items:center; justify-content:center; background:${num}; color:var(--tv-num-text); font-size:8cqh; font-weight:bold;">${'ABCD'[i]}</span>
                 <span style="flex:1; margin:0 5cqh; height:3.4cqh; border-radius:1cqh; background:${good ? 'var(--tv-good-text)' : 'var(--tv-face-text)'}; opacity:0.8;"></span></div>`;
         };
-        const tag = `<span style="${v.sticker ? 'position:absolute; left:2cqh; top:-5cqh; height:10cqh; padding:0 3cqh; transform:rotate(-4deg);' : 'height:100%; padding:0 4cqh; flex:none;'} ${v.slant ? 'clip-path:polygon(0 0, 100% 0, 86% 100%, 0 100%); padding-right:7cqh;' : ''}
-            display:flex; align-items:center; background:var(--tv-tag); color:var(--tv-tag-text); font-size:8cqh; font-weight:bold;">第1問</span>`;
+        const tag = `<span style="${v.sticker ? 'position:absolute; left:2cqh; top:-5cqh; height:10cqh; padding:0 3cqh; transform:rotate(-4deg);' : 'height:100%; padding:0 4cqh; flex:none;'} ${v.tate ? 'writing-mode:vertical-rl; justify-content:center; padding:0 1.4cqh; font-size:6cqh; line-height:1;' : ''} ${v.slant ? 'clip-path:polygon(0 0, 100% 0, 86% 100%, 0 100%); padding-right:7cqh;' : ''}
+            display:flex; align-items:center; background:var(--tv-tag); color:var(--tv-tag-text); ${v.tate ? '' : 'font-size:8cqh;'} font-weight:bold;">${v.tate ? '第<b style="text-combine-upright:all;">1</b>問' : '第1問'}</span>`;
         return `<div style="${vars} container-type:size; position:absolute; inset:0; background:${this.esc(T.stageBg({ stage: t.id })) || 'none'}; background-color:var(--th-bg);">
             <div style="height:100cqh; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; gap:5cqh; padding:0 4cqw;">
-                <div style="position:relative; height:24cqh; box-sizing:border-box; display:flex; align-items:center; background:var(--tv-q); border:2cqh solid var(--tv-q-frame); border-radius:${v.radius}; box-shadow:0 0 0 0.6cqh var(--tv-q-rim), 0 1.6cqh 0 var(--tv-depth);">
+                <div style="position:relative; height:24cqh; box-sizing:border-box; display:flex; align-items:center; background:var(--tv-q); border:${v.chalk || v.pixel ? 1 : 2}cqh solid var(--tv-q-frame); border-radius:${v.radius}; box-shadow:0 0 0 0.6cqh var(--tv-q-rim), 0 1.6cqh 0 var(--tv-depth);">
                     ${tag}<span style="flex:1; margin:0 5cqw; height:4.4cqh; border-radius:1cqh; background:var(--tv-q-text); opacity:0.85;"></span></div>
                 <div style="display:grid; grid-template-columns:repeat(${v.cols || 1}, minmax(0, 1fr)); gap:${v.cols === 2 ? '4cqh 2cqw' : '3cqh'};">${[0, 1, 2, 3].map(one).join('')}</div>
             </div></div>`;

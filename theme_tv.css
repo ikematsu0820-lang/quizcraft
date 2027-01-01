@@ -94,6 +94,8 @@
 .tv-on :is(.bv-text, .bv-count) { -webkit-text-stroke-width: 2.4cqh; }
 
 .tv-on .dist-bar::after { color: var(--tv-ink); }
+/* ピタリ賞の札（ぼかしの光は使わない） */
+.tv-on .vn-pin { animation: vnPin 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) both; box-shadow: inset 0 0 0 0.45cqh var(--tv-rim), 0 0.9cqh 0 var(--tv-depth); }
 /* 正解者の名前の札 */
 .tv-on .th-winners-name { padding: 1cqh 3cqw; background: var(--tv-good); color: var(--tv-good-text); border-radius: var(--tv-radius); box-shadow: var(--tv-edge); text-shadow: none; }
 /* 得点・脱落の札 */
@@ -262,6 +264,8 @@
 :is(.tvk-tate, .tvk-pixel) { --tv-radius2: 0cqh; }
 .tvk-pixel { --px: 0.6cqh; --tv-edge: 0 calc(-1 * var(--px)) 0 var(--tv-rim), 0 var(--px) 0 var(--tv-rim), calc(-1 * var(--px)) 0 0 var(--tv-rim), var(--px) 0 0 var(--tv-rim); }
 .tvk-pixel .qskin-tv.qskin-tv .q-area { --f: 0cqh; box-shadow: var(--tv-edge); }
-.tvk-pixel .tv-ball .tv-ball-orb { border-radius: 0; }
+.tv-on.tvk-pixel .tv-ball .tv-ball-orb { border-radius: 0; }
+#creator-monitor-preview.tvk-tate #creator-monitor-q-area > .qs-num > span { writing-mode: vertical-rl; }
+#creator-monitor-preview.tvk-chalk #creator-monitor-q-area { box-shadow: none; }
 /* チョークの囲み: 細い白い線と、地の黒板の色 */
 .tvk-chalk .qskin-tv.qskin-tv .q-area { --f: 0.7cqh; box-shadow: none; }
