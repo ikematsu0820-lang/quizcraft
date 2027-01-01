@@ -8,14 +8,14 @@ const V = { // 変える値。ここに無い設定は見ない（並びは書�
   qFontSize: '9vh', align: 'left', qWritingMode: 'vertical', layout: 'left', qVAlign: 'bottom', qSkin: 'telop', qNumBadge: false, qImgLayout: 'side', playerImages: 'off',
   cFontSize: '9vh', cPrefixType: 'number', cAlign: 'right', cPrefixColor: G, cSkin: 'panel', cPalette: 'four', cImgMode: 'only', tfxC: 'off',
   pbBorder: G, pbText: G, cTextColor: G, stageFrame: true, revealBgColor: D, revealTextColor: G, revealBorderColor: G, fxIn: 'line', fxReveal: 'tame', fxWrong: 'shake',
-  numColor: G, // LAST だけで見る（4色の択一では欄を出さないが、最終結果の順位の番号には効く）
+  tagColor: G, numColor: G, // LAST だけで見る（4色の択一では欄を出さないが、最終結果の順位の番号には効く）
   judgeCue: 'sound', revealStyle: 'full', revealSort: 'one', revealPause: 'tame', rvCount: 'on', winnerShow: 'off', rvDist: 'off',
 };
 const RULE = ['judgeCue', 'revealStyle', 'revealSort', 'revealPause', 'rvCount', 'winnerShow', 'rvDist']; // ルールに持つ物
 // その形式では、もともと欄に出ない物（値だけ残ると変わる）
 const NONE = { sort: ['cSkin', 'cPalette'], assoc_group: ['cSkin', 'cPalette'], free: ['cSkin', 'cPalette'] };
-// 反対に、最終結果だけに出るので、止まった見本では見えない設定（出しているので、変わらないといけない）
-const LAST = { sort: ['revealBgColor', 'revealTextColor'], rank_hb: ['revealTextColor'], slide_two: ['revealTextColor'], panel_many: ['cTextColor'], card_game: ['numColor'] };
+// 反対に、最終結果（フリーは途中）だけに出るので、止まった見本では見えない設定（出しているので、変わらないといけない）
+const LAST = { sort: ['revealBgColor', 'revealTextColor'], rank_hb: ['revealTextColor'], slide_two: ['revealTextColor'], panel_many: ['cTextColor'], card_game: ['numColor'], deck: ['tagColor'] };
 const CASES = [...Object.keys(L.FIX).map(k => [k, k, {}, {}]), ['panel 早押し', 'panel_quiz', { mode: 'buzz' }, {}], ['択一 早押し', 'choice', { mode: 'buzz' }, {}], ['一斉の手書き', 'free', { mode: 'normal' }, { type: 'free_written' }], ['写真だけ', 'slideshow', {}, { q: '', image: L.IMG }]].concat(process.env.ALL ? L.MORE.map(([n, k, c, q]) => [n, k, c || {}, q || {}]) : []); // ALL=1 … ルールの違う物も全部
 (async () => {
   const [at, of] = (process.env.SHARD || '1/1').split('/').map(Number), only = process.env.ONLY && process.env.ONLY.split(',');

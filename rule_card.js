@@ -130,8 +130,8 @@ App.RuleCard = {
             if (line) other.push(['1列ボーナス', up(line)]);
         }
         if (c.timeLimitEnabled === 'on' && c.timerOnExpire === 'skip' && Number(c.skipDeduct) > 0 && !['survival', 'timerace', 'territory'].includes(c.gameType)) other.push(['スルー', down(Number(c.skipDeduct))]);
-        const chips = host && RE.hostChips(c); // ほかの配点では、札そのものが下の帯に見えているので出さない
-        if (chips) other.push(['その場の点', chips.map(n => RE.chipText(n)).join(' ')]);
+        const own = host ? RE.hostGive(c).own : []; // 前のセットで自分で書いた札の点だけ。打つ数は決まっていないので出さない
+        if (own.length) other.push(['その場の点', own.map(n => RE.chipText(n)).join(' ')]);
 
         const rules = this.rules(c, ctx, q, { isPanel, isDobon, isCount, L, solo, terr, near });
         rules.splice(1, 0, ...more); // 賭け方などは「解答」のすぐ下
@@ -319,10 +319,10 @@ App.RuleCard = {
     },
 
     // ---------------------------------------------------------
-    // 司会者の点の札（その場の点。2026-12-31 持ち主「その問題やマスの配点に合わせる」）— [足す点, 引く点] を「？」に出ている数から読む（別に計算しない）
+    // 司会者がその場で入れる点（2026-12-31 持ち主「その問題やマスの配点に合わせる」）— [足す点, 引く点] を「？」に出ている数から読む（別に計算しない）
     //   足す点 … 今の段（金の所）の点。無ければ一番上の点（順位なら1位、残り秒数なら1秒あたり、ヒント・マスを開ける前なら一番上）
     //   引く点 … 誤答の点。引かないルールなら足す点と同じ（入れすぎた点を戻せる）
-    //   賭ける形は、選んでいる人の賭けた点（bet）。数で出せない時（賭ける前など）は null → 一律の点（rule_engine.js hostChips）
+    //   賭ける形は、選んでいる人の賭けた点（bet）。数で出せない時（賭ける前など）は null → 一律の点（rule_engine.js hostGive）
     // ---------------------------------------------------------
     chipPts: function (conf, questions, q, at, bet) {
         const c = conf || {}, S = window.App.Studio, L = S && S.ladderOf ? S.ladderOf(c) : null;
@@ -335,13 +335,13 @@ App.RuleCard = {
         const miss = d.other.find(r => /^誤答/.test(r[0])) || d.gain.find(r => num(r) < 0);
         return [up, betting ? -up : num(miss) < 0 ? num(miss) : -up];
     },
-    // 今出す札（無ければ null）。パネルは、判定した後も次のマスを選ぶまでそのマスの点のまま（押す直前に数が変わらない）
-    chips: function (pid) {
+    // 今出す点（無ければ null。中身は rule_engine.js hostGive）。typed は司会者が打った数。パネルは、判定した後も次のマスを選ぶまでそのマスの点のまま（押す直前に数が変わらない）
+    chips: function (pid, typed) {
         const S = window.App.Studio || {}, D = window.App.Data || {}, conf = D.currentConfig || {}, n = this.live(), pb = S._pb;
-        if (!n) return window.App.RuleEngine.hostChips(conf);
+        if (!n) return window.App.RuleEngine.hostGive(conf, null, typed);
         if (pb && (n.at.sel === null || n.at.sel === undefined) && pb.last) n.at.sel = pb.last.idx;
         const p = (D.players || {})[pid];
-        return window.App.RuleEngine.hostChips(conf, () => this.chipPts(conf, n.qs, n.q, n.at, p && S.betOf ? S.betOf(p) : 0));
+        return window.App.RuleEngine.hostGive(conf, () => this.chipPts(conf, n.qs, n.q, n.at, p && S.betOf ? S.betOf(p) : 0), typed);
     },
     //   edit … その回だけ変えられる行（待合室の「誤答者」「ほかの人」— host_lobby.js setRows）。同じ名前の行をボタンに替え、無い行は前の行の下に足す
     html: function (d, edit) {

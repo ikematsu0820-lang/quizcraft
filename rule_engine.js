@@ -346,13 +346,13 @@ App.RuleEngine = {
             ok: (ctx) => !ctx.isRankPick,
             why: '予想は外れても減点・脱落が無い形式です',
         },
-        // 配点「司会が決める」— 〇✕は正解数だけ数え、点は司会者の画面の点の札で入れる（2026-12-28 持ち主）
+        // 配点「司会が決める」— 〇✕は正解数だけ数え、点は司会者が自分の画面で入れる（2026-12-28 持ち主）
         //   予想（競馬・ルーレット）・カード・数字予想の「順番に引く」は、それぞれの点の決め方があるので出さない
         scoreHost: {
             ok: (ctx, conf) => !ctx.isRankPick && !ctx.isCard && !ctx.isBlackjack && !(conf || {}).slideshow && (conf || {}).gameType !== 'timerace' && (conf || {}).gameType !== 'territory',
             why: '',
         },
-        // 司会者の画面の点の札（その場で点を足す・引く）— どの形式でも。タイムレースは正解数で競うので出さない
+        // その場の点（司会者の画面で点を足す・引く）— どの形式でも。タイムレースは正解数で競うので出さない
         hostPts: {
             ok: (ctx, conf) => (conf || {}).gameType !== 'timerace',
             why: '',
@@ -523,20 +523,21 @@ App.RuleEngine = {
     },
 
     // ---------------------------------------------------------
-    // 司会者の点の札（2026-12-28 持ち主「その場で点を与えるを選んでおけば、余計なボタンが出題者画面に出ない」）
-    //   conf.hostPts … 札の点の並び（例 [10, 15, -10]）。無ければ今の問題・マスの配点の ＋・− の2枚（最初から出す。2026-12-31 持ち主「最初っから普通に入れておいて」）、false は「なし」
-    //   auto() … 今の配点の [足す点, 引く点]（rule_card.js chipPts が「？」と同じ中身から出す。出せない時は null → 一律の点）
-    //   配点「司会が決める」（scoreType 'host'）は、「なし」でも札を出す
+    // 司会者がその場で入れる点（2026-12-28 持ち主「その場で点を与えるを選んでおけば、余計なボタンが出題者画面に出ない」）
+    //   点は、遊んでいる時に司会者が数字で打つ（2027-01-01 持ち主「点の札も入力式にするから、ここになくてもいい」）。ルールで決めるのは 出す／なし（conf.hostPts: false）だけ。
+    //   配点「司会が決める」（scoreType 'host'）は、「なし」でも出す。サドンデスの間（sudden.js）は点が動かないので出さない。出さない時は null
+    //   own  … 前のセットで自分で書いた札の点（conf.hostPts の並び。消さずに、そのままの並びで出す）
+    //   base … 打っていない間の [足す点, 引く点]。auto() は今の配点（rule_card.js chipPts が「？」と同じ中身から出す。出せない時は null → 一律の点）
+    //   pair … ボタンに出す [足す点, 引く点]。打った数（typed）があれば、その数の ＋と−
     // ---------------------------------------------------------
-    hostChips: function (conf, auto) {
-        const c = conf || {};
-        if (c.gameType === 'timerace' || c.sudden) return null;
-        if (Array.isArray(c.hostPts) && c.hostPts.length) return this.cleanChips(c.hostPts);
-        if (c.scoreType === 'host' || c.hostPts !== false) {
-            const n = Math.max(1, Math.abs(parseInt(c.uniformPts)) || 1);
-            return (c.scoreType !== 'host' && auto && auto()) || [n, -n];
-        }
-        return null;
+    HOST_PT_MAX: 999999, // 数字の盤のけた数と同じ
+    hostNum: function (v) { return Math.min(this.HOST_PT_MAX, Math.abs(Math.round(Number(v) || 0))); },
+    hostGive: function (conf, auto, typed) {
+        const c = conf || {}, host = c.scoreType === 'host';
+        if (c.gameType === 'timerace' || c.sudden || (c.hostPts === false && !host)) return null;
+        const u = Math.max(1, Math.abs(parseInt(c.uniformPts)) || 1), n = this.hostNum(typed);
+        const base = (!host && auto && auto()) || [u, -u];
+        return { own: this.cleanChips(Array.isArray(c.hostPts) ? c.hostPts : []), base, pair: n ? [n, -n] : base };
     },
     // 札の点をそろえる — 0 と同じ点は除き、多くて6つ（並びは入れた順のまま）
     cleanChips: function (list) {
@@ -547,11 +548,6 @@ App.RuleEngine = {
         });
         return out.slice(0, 6);
     },
-    // 「+10 +15 -10」「10、15、−10」などの書き方から読む
-    parseChips: function (text) {
-        const t = String(text || '').replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 0xFEE0)).replace(/[−－ー‐]/g, '-').replace(/＋/g, '+');
-        return this.cleanChips((t.match(/[+-]?\s*\d+/g) || []).map(x => Number(x.replace(/\s/g, ''))));
-    },
     chipText: function (n) { return n > 0 ? `+${n}` : `−${Math.abs(n)}`; },
 
     // ---------------------------------------------------------
@@ -560,7 +556,7 @@ App.RuleEngine = {
     // ---------------------------------------------------------
     pointsForCorrect: function (conf, q, rank) {
         const c = conf || {};
-        if (c.scoreType === 'host') return 0; // 点は司会者が札で入れる
+        if (c.scoreType === 'host') return 0; // 点は司会者が入れる
         const base = (q && q.points) || 1;
         if (c.scoreType === 'first') {
             // 先着◯人だけ得点（それより後の正解者は0点）
