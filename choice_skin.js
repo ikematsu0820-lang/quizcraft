@@ -88,8 +88,12 @@ App.ChoiceSkin = {
         tag.replaceChildren(box);
     },
 
+    // 第◯問の画面の見出し — 今の問題の物だけ
+    labelOf: function (st) { return st && st.qNumLabel && (st.qNumOf === undefined || st.qNumOf === st.qIndex) ? st.qNumLabel : ''; },
+    // 問題の枠に番号の札を出すか — 「正解の発表: なし」で問題が続くスライドショーには出さない（2027-01-01 持ち主「第一問が出ないようにしたい」）
+    numOn: function (d, type, conf) { return d.qNumBadge !== false && !window.App.RuleEngine.slideNoReveal(conf, type); },
     qNumLabel: function (st, fallbackIdx) {
-        if (st && st.qNumLabel) return st.qNumLabel;
+        if (this.labelOf(st)) return st.qNumLabel;
         const i = st && st.qIndex !== undefined ? st.qIndex : (fallbackIdx || 0);
         return `Q${window.App.RuleEngine.qNo(i, st && st.qNumBase)}`;
     },
@@ -216,7 +220,7 @@ App.ChoiceSkin = {
                     textNodes.forEach(n => wrap.appendChild(n));
                 }
             }
-            if (d.qNumBadge !== false && !qa.querySelector('.qs-num')) {
+            if (this.numOn(d, q.type, (window.App.Viewer || {}).config) && !qa.querySelector('.qs-num')) {
                 const tag = document.createElement('span');
                 tag.className = 'qs-num';
                 this.numTag(tag, (d.qSkin === 'board' || d.qSkin === 'tv') ? this.boardLabel(st) : this.qNumLabel(st));
@@ -254,7 +258,7 @@ App.ChoiceSkin = {
     },
 
     boardLabel: function (st) {
-        if (st && st.qNumLabel) return st.qNumLabel;
+        if (this.labelOf(st)) return st.qNumLabel;
         return `第${window.App.RuleEngine.qNo(st && st.qIndex, st && st.qNumBase)}問`;
     },
 
@@ -330,7 +334,7 @@ App.ChoiceSkin = {
             const qa = document.getElementById('creator-monitor-q-area');
             if (qa) {
                 let tag = qa.querySelector(':scope > .qs-num');
-                if (d.qNumBadge === false) tag?.remove();
+                if (!this.numOn(d, t, window.App.Data.currentConfig)) tag?.remove();
                 else {
                     if (!tag) { tag = document.createElement('span'); tag.className = 'qs-num'; qa.insertBefore(tag, qa.firstChild); }
                     const idx = (C && C.editingIndex !== null && C.editingIndex !== undefined && C.editingIndex >= 0)
@@ -391,7 +395,7 @@ App.ChoiceSkin = {
             ${line('選択肢の並び', [arrBtn('', '縦1列'), arrBtn('g22', '2×2'), arrBtn('row', '横1列')])}` : ''}
             ${head('問題文の見せ方')}
             ${seg(this.Q_SKINS.map(s => btn('qSkin', s.id, s.name)))}
-            ${chk('qNumBadge', 'テロップ・ボードに問題番号', true)}
+            ${this.numOn({}, t, window.App.Data.currentConfig) ? chk('qNumBadge', 'テロップ・ボードに問題番号', true) : ''}
             ${chk('bgFx', 'スタジオ照明の背景', false)}`;
     },
 

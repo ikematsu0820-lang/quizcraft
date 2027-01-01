@@ -66,7 +66,7 @@ const ok = (name, v, why) => { if (!v) bad.push(`${name}: ${why}`); };
           const ball = document.querySelector('#viewer-content > .tv-root');
           if (ball && ball !== root) { root = ball; made++; }
           const img = document.querySelector('#viewer-main-text img');
-          Object.assign(r, { on: seen(ball), n: txt(ball && ball.querySelector('.tv-num')), pic: img && seen(img) ? [...img.src].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 999983, 7) : '', made, chip: txt(document.querySelector('#viewer-content > .tv-answer-chip')) });
+          Object.assign(r, { on: seen(ball), n: txt(ball && ball.querySelector('.tv-num')), pic: img && seen(img) ? [...img.src].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 999983, 7) : '', made, tag: txt(document.querySelector('#viewer-main-text .qs-num')), chip: txt(document.querySelector('#viewer-content > .tv-answer-chip')) });
         } else {
           const d = document.getElementById('answer-timer-disp');
           Object.assign(r, { on: seen(d && d.querySelector('#pl-clock')), n: txt(d && d.querySelector('.pl-clock-num b')) });
@@ -107,7 +107,7 @@ const ok = (name, v, why) => { if (!v) bad.push(`${name}: ${why}`); };
   };
 
   const show = (o) => ({ mode: 'normal', slideshow: true, slideKind: 'nonstop', slideNoReveal: true, writeBy: 'keyboard', timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 2, scoreType: 'uniform', uniformPts: 1, ...o });
-  const design = (d) => ({ sndOwn: 1, timerTickSound: true, timerStyle: 'ball', ...d });
+  const design = (d) => ({ qSkin: 'board', sndOwn: 1, timerTickSound: true, timerStyle: 'ball', ...d });
   const photos = (d) => PICS.map((c, i) => ({ type: 'free_written', q: '', image: pic(c), correct: [`a${i}`], design: design(d) }));
   const jobs = [];
   // 1. 写真が続く形（持ち主の録画と同じ。正解の発表なし）— 時計の見た目ごと
@@ -132,6 +132,8 @@ const ok = (name, v, why) => { if (!v) bad.push(`${name}: ${why}`); };
     }
     ok(name, r.mon[r.mon.length - 1].made === 1, `時計を ${r.mon[r.mon.length - 1].made} 回作り直した`);
     keep(`${name} 解答者`, r.pl, '212121');
+    // 番号の札は出さない（2027-01-01 持ち主「第一問が出ないようにしたい」）
+    ok(name, !r.mon.some(x => x.tag), `番号の札「${(r.mon.find(x => x.tag) || {}).tag}」が出た`);
     // 時間切れの音は、1問に1回ずつ（消えなくなっても鳴り方は同じ）
     ok(name, r.snd.filter(k => k === 'seTimeUp').length === 3, `時間切れの音が ${r.snd.filter(k => k === 'seTimeUp').length} 回`);
   });
@@ -174,7 +176,7 @@ const ok = (name, v, why) => { if (!v) bad.push(`${name}: ${why}`); };
   });
   // 3. 流れる問題・ふつうの択一 — 正解の画面をはさむ形は、正解の画面と一緒に消え、次の問題と一緒に出る
   [['流れる4択', { slideKind: 'pick', slideNoReveal: false, flowSec: 1 }], ['択一', { slideshow: false, slideNoReveal: false, timerOnExpire: 'skip', timeLimitSeconds: 1 }]].forEach(([name, o]) => jobs.push(async () => {
-    const qs = [0, 1].map(i => ({ type: 'choice', q: `Q${i}`, c: ['ア', 'イ', 'ウ'], correct: [1], isQNumHidden: true, design: design() }));
+    const qs = [0, 1].map(i => ({ type: 'choice', q: `Q${i}`, c: ['ア', 'イ', 'ウ'], correct: [1], isQNumHidden: i > 0, design: design() }));
     const r = await play(name, show(o), qs, async ({ host, press }) => {
       await press(); await sleep(400);
       await host.evaluate(() => { if (window.App.Studio.currentStepId < 2) document.getElementById('console-btn-phase-main').click(); });
@@ -182,6 +184,8 @@ const ok = (name, v, why) => { if (!v) bad.push(`${name}: ${why}`); };
       await sleep(600);
     });
     ok(name, r.log.some(x => x.q === 1 && x.timer), '2問目まで進まない');
+    // 第◯問の画面を飛ばした問題でも、札は今の番号（前は前の問題の番号が残った）
+    if (name === '択一') ok(name, [...new Set(r.mon.map(x => x.tag).filter(Boolean))].join() === '第1問,第2問', `番号の札が ${[...new Set(r.mon.map(x => x.tag).filter(Boolean))].join()}`);
   }));
   // HALF=0/1 で半分ずつ、ONLY=0,7 でその番目だけ
   const list = jobs.filter((_, i) => process.env.ONLY ? process.env.ONLY.split(',').includes(String(i)) : !process.env.HALF || i % 2 === Number(process.env.HALF));
