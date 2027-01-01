@@ -449,7 +449,7 @@ App.Config = {
     _ladderFields: function (conf) {
         const RP = window.App.RulePanel;
         const on = !!conf.soloLadder;
-        const txt = (id, v, ph) => `<input type="text" id="${id}" value="${String(v || '').replace(/"/g, '&quot;')}" placeholder="${ph}" style="${RP.SEL}">`;
+        const txt = (id, v, ph) => `<input type="text" data-num="list" id="${id}" value="${String(v || '').replace(/"/g, '&quot;')}" placeholder="${ph}" style="${RP.SEL}">`;
         return RP.row('段', RP.select('conf-ladder', [{ v: '', t: 'なし' }, { v: '1', t: 'あり' }], on ? '1' : ''))
             + `<div id="conf-ladder-body" style="display:${on ? 'block' : 'none'};">`
             + RP.row('段ごとの価値', txt('conf-ladder-values', conf.ladderValues || this.LADDER_VALUES, this.LADDER_VALUES))

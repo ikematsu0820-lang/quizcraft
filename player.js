@@ -3270,7 +3270,6 @@ function renderPlayerQuestion(q, roomId, playerId) {
         inp.autocomplete = 'off';
         inp.enterKeyHint = 'send';
         inp.placeholder = near ? '数' : '答え';
-        if (near) inp.inputMode = 'decimal';
         const sub = document.createElement('button');
         sub.id = 'written-submit-btn';
         sub.className = 'btn-primary';

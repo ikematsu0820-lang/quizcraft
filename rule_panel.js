@@ -537,7 +537,7 @@ App.RulePanel = {
         const own = Array.isArray(conf.hostPts) && conf.hostPts.length > 0;
         const txt = own || forced ? (list || []).map(n => RE.chipText(n)).join(' ') : '';
         const html = (forced ? '' : this.row('その場の点', this.select('rp-host-on', [{ v: 'off', t: 'なし' }, { v: 'on', t: '札を出す' }], on ? 'on' : 'off')))
-            + (on ? this.row('点の札', `<input type="text" id="rp-host-pts" value="${txt}" placeholder="配点と同じ" inputmode="text" autocomplete="off" style="${this.SEL}">`) : '');
+            + (on ? this.row('点の札', `<input type="text" id="rp-host-pts" value="${txt}" placeholder="配点と同じ" data-num="list" min="-999" autocomplete="off" style="${this.SEL}">`) : '');
         const wrap = document.createElement('div');
         wrap.className = 'rp-host-pts';
         wrap.innerHTML = html;
