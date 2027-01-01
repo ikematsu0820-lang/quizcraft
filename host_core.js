@@ -1397,7 +1397,7 @@ window.App.Dashboard = {
 
     // 一覧の見出しと下の帯（2027-01-01 持ち主「案c」「問題を作成以外は…のなか」「セットを選択するときも位置は共通してる方が」）
     //   見出し: ‹・題名・右上に「選択」⇄「やめる」— 場所はスマホの問題一覧（#cs-screen .cs-pickbtn）と同じ。試験 saved_top が測る
-    //   下の帯: 「問題を作る」と「…」。選んでいる間は同じ帯が「フォルダに入れる」（set_pick.js sync）
+    //   下の帯: 「問題を作る」と「…」。選んでいる間は同じ帯が「フォルダに入れる」「削除」（set_pick.js sync）
     //   一番上でもフォルダの中でも同じ場所。ほかの操作を足す時は「…」の openListMenu へ（一覧の上に段を足さない）
     _listHead: function (name) {
         const view = document.getElementById('saved-items-view');
@@ -1429,7 +1429,6 @@ window.App.Dashboard = {
             bar.id = 'sv-bar';
             view.appendChild(bar);
         }
-        bar.classList.remove('sp-0');
         // 同じ部屋で次のセットを選んでいる間は、並び順だけ（作る・フォルダを変えることはない 2026-12-20 16時）
         const canSort = this._here().length > 1;
         bar.hidden = reuse && !canSort;
@@ -1603,12 +1602,8 @@ window.App.Dashboard = {
     removeFolder: async function (name) {
         if (!name) return;
         // 数は、開いた時の一覧でなく今の一覧から（別の端末で足した・移した物とずれない）。消すのは、この数に入れた物だけ
-        let list;
-        try {
-            await this._online();
-            list = await this._get(`saved_sets_meta/${window.App.State.currentShowId}`);
-        } catch (e) { this._failed('読み込めませんでした', e); return; }
-        const sets = Object.entries(list || {}).map(([key, m]) => ({ ...m, key })).filter(it => this._under(it.folder, name));
+        const sets = await this._setsNow(it => this._under(it.folder, name));
+        if (!sets) return;
         if (!sets.length) { this.loadItems(); return; }
         const n = sets.length;
         const subs = new Set();
@@ -1616,7 +1611,7 @@ window.App.Dashboard = {
         const pub = sets.filter(it => it.isPublic).length;
         const pick = await window.App.Dialog.choose([
             `中の${subs.size ? `フォルダ${subs.size}つ・` : ''}${n}セットも消えます`,
-            ...(pub ? [`${this.PUB_GONE}${pub}セット消えます`] : []),
+            ...this._pubGone(pub),
         ].join('\n'), [
             { label: `フォルダと${n}セットを削除`, value: 'all', kind: 'del' },
             { label: 'フォルダだけ削除（セットは残す）', value: 'only', kind: 'plain' },
@@ -1996,6 +1991,16 @@ window.App.Dashboard = {
             ? [`saved_sets/${id}/${key}`, `saved_sets_meta/${id}/${key}`, ...(P ? P.homes(key) : [])]
             : [`${path}/${id}/${key}`];
     },
+    // 消す前に聞く時の、公開中の分の1行（無ければ空）
+    _pubGone: function (n) { return n ? [`${this.PUB_GONE}${n}セット消えます`] : []; },
+    // 今の一覧（画面に出ている物でなく）から want に合うセット。読めなければ知らせて null
+    _setsNow: async function (want) {
+        try {
+            await this._online();
+            const list = await this._get(`saved_sets_meta/${window.App.State.currentShowId}`);
+            return Object.entries(list || {}).map(([key, m]) => ({ ...m, key })).filter(want);
+        } catch (e) { this._failed('読み込めませんでした', e); return null; }
+    },
     // つながっていない時は待たずにやめる（あとでつながった時に、知らないうちに消えるのを防ぐ）
     _online: async function () {
         if (await this._get('.info/connected') === false) throw Object.assign(new Error('offline'), { code: 'offline' });
@@ -2073,6 +2078,17 @@ window.App.Dashboard = {
         const t = String(item.title || '名前なし');
         if (!(await window.App.Dialog.confirm(path === 'saved_sets' && item.isPublic ? `本当に削除しますか？\n${this.PUB_GONE}消えます` : '本当に削除しますか？', { ok: '削除する', danger: true }))) return false;
         return this.removeItems(path, [key], `「${t.slice(0, 12)}${t.length > 12 ? '…' : ''}」を削除`);
+    },
+
+    // 「選択」した物をまとめて（set_pick.js。2027-01-01 持ち主「選択したら、削除もあってもいい」）— いくつ消えるかを見せて、確かめてから。消えたら true
+    //   数は今の一覧から（フォルダを削除と同じ）。消すのは、この数に入れた物だけ。from は押したボタン（続けて押しただけで決まらないように）
+    removePicked: async function (keys, from) {
+        const sets = await this._setsNow(it => keys.includes(it.key));
+        if (!sets) return false;
+        if (!sets.length) { this.loadItems(); return true; } // 別の端末で、もう全部消えていた
+        const text = `${sets.length}セットを削除`;
+        if (!(await window.App.Dialog.confirm(['本当に削除しますか？', ...this._pubGone(sets.filter(it => it.isPublic).length)].join('\n'), { title: text, ok: '削除する', danger: true, from }))) return false;
+        return this.removeItems('saved_sets', sets.map(it => it.key), text);
     },
 
     // 画面の下に6秒「元に戻す」— 削除（パネルにまとめて入れた時も。panel_board.js）

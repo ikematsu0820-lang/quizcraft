@@ -1,6 +1,7 @@
 // 確認用: フォルダを中のセットごと削除（2026-12-31 持ち主「フォルダごと削除とかしたいな。中の問題セットもきえますよ？的なポップアップ」）
 //   確かめのシート（数・公開中）・やめる・全部消える・ほかは残る・元に戻す・フォルダだけ・左へずらす・別の端末で足した物・書き込みの失敗・通信切れ
-//   1つずつ・フォルダごと・まとめてコピーの取り消しで、消える場所が同じか（どこかに残ったら落ちる）
+//   「選択」した物をまとめて削除（2027-01-01 持ち主「選択したら、削除もあってもいいと思う」）: フォルダをまたいで選ぶ・やめる・2度押し・別の端末・失敗・通信切れ・元に戻す
+//   1つずつ・フォルダごと・まとめて・まとめてコピーの取り消しで、消える場所が同じか（どこかに残ったら落ちる）
 //   結果の文字を出す。SHOT=フォルダ で写真
 const path = require('path'); const fs = require('fs');
 const ROOT = path.resolve(__dirname, '../..');
@@ -136,6 +137,46 @@ const seed = () => {
     await start(F); await E(() => __fakeDb.ref('.info/connected').set(false)); await menu('フォルダを削除');
     ok('通信切れ', !(await text('.qd-box')) && /通信が切れています/.test(await E(() => document.getElementById('toast-container').textContent)));
     await E(() => __fakeDb.ref('.info/connected').set(null));
+
+    // 「選択」した物をまとめて: フォルダをまたいで選んだ分も。やめると選んだまま、消すと全部の場所から1回で、元に戻すで全部
+    const names = { a: '都道府県クイズ', b: '早押しの部', d: 'フォルダなし', e: '練習1', g: '一番上の公開中' };
+    const pickUp = async (ks) => { for (const k of ks) await E((t) => [...document.querySelectorAll('#dash-set-list .dash-list-item')].find(x => x.querySelector('.item-title').textContent === t).click(), names[k]); };
+    const pickBtn = () => E(() => document.querySelector('#saved-items-view .sp-pick').click());
+    const del = () => E(() => document.querySelector('#sv-bar .sp-del').click());
+    const toast = () => E(() => document.getElementById('toast-container').textContent);
+    const clean = () => E(() => { document.getElementById('toast-container').textContent = ''; });
+    await start(F); await pickBtn(); await pickUp(['a', 'b']);
+    await E(() => document.querySelector('#saved-items-view .header-back-btn').click()); await W8(250); await pickUp(['g']);
+    await del(); await del(); await W8(450);
+    ok('まとめて: 確かめ', await text('.qd-box') === '3セットを削除 / 本当に削除しますか？ / 「みんなのセット」からも2セット消えます / やめる / 削除する', await text('.qd-box'));
+    ok('まとめて: 2度押しても窓は1つ', await E(() => document.querySelectorAll('.qd-ov:not(.sh-out)').length) === 1);
+    ok('まとめて: 続けて押しただけで決まらない', await E(() => { const o = [...document.querySelectorAll('.qd-ok')].pop().getBoundingClientRect(), d = document.querySelector('#sv-bar .sp-del').getBoundingClientRect(); return o.bottom <= d.top || o.top >= d.bottom || o.right <= d.left || o.left >= d.right; }));
+    await shot('6-まとめて-確かめ');
+    await tap('やめる');
+    ok('まとめて: やめると選んだまま', !same(before, await all()) && await text('.sp-n') === '3セット・3問', await text('.sp-n'));
+    await del(); await W8(450); await E(() => { window.__fakeDbLog = []; }); await tap('削除する'); now = await all();
+    ok('まとめて: どこにも残らない', !keysOf(now, ['a', 'b', 'g']).length && !same(before, now, keysOf(before, ['a', 'b', 'g'])), keysOf(now, ['a', 'b', 'g']).join());
+    ok('まとめて: 1回の書き込み', await E(() => __fakeDbLog.length === 1 && __fakeDbLog[0].keys.length === 10), await E(() => JSON.stringify(__fakeDbLog)));
+    ok('まとめて: 消したら選ぶのを終える', await E(() => !App.SetPick.on) && await title() === '保存したセット' && /^3セットを削除.*元に戻す$/.test(await text('#sv-undo')), await text('#sv-undo'));
+    await shot('7-まとめて-消した後');
+    await undo(); ok('まとめて: 元に戻す', !same(before, await all(), ['public_sets_meta/']), same(before, await all(), ['public_sets_meta/']));
+    // フォルダの中の全部を選んで消すと1つ上へ、戻すと元のフォルダへ
+    await start('練習'); await pickBtn(); await pickUp(['e']); await del(); await W8(450);
+    ok('まとめて: 1つだけ', await text('.qd-box') === '1セットを削除 / 本当に削除しますか？ / やめる / 削除する', await text('.qd-box')); await tap('削除する');
+    ok('まとめて: 空になったら1つ上へ', await title() === '保存したセット' && !/練習/.test(await rows()), `${await title()} ${await rows()}`);
+    await undo(); ok('まとめて: 戻すと元のフォルダへ', await title() === '練習' && !same(before, await all()), await title());
+    // 書き込みの失敗・通信切れ: 何も消えず、選んだまま
+    await start(); await pickBtn(); await pickUp(['d', 'g']); await clean(); await breakDb(); await del(); await W8(450); await tap('削除する');
+    ok('まとめて: 失敗', !same(before, await all()) && await text('.sp-n') === '2セット・2問' && /削除できませんでした/.test(await toast()), `${await text('.sp-n')} ${await toast()}`);
+    await E(() => __fix()); await clean(); await E(() => __fakeDb.ref('.info/connected').set(false)); await del(); await W8(450);
+    ok('まとめて: 通信切れ', !(await text('.qd-box')) && await text('.sp-n') === '2セット・2問' && /通信が切れています/.test(await toast()), await toast());
+    // 聞いている間に切れた時も、あとで消えたりしない
+    await E(() => __fakeDb.ref('.info/connected').set(null)); await clean(); await del(); await W8(450); await E(() => __fakeDb.ref('.info/connected').set(false)); await tap('削除する');
+    ok('まとめて: 聞いている間に切れた', !same(before, await all()) && /通信が切れています/.test(await toast()), await toast());
+    await E(() => __fakeDb.ref('.info/connected').set(null));
+    // 別の端末で先に消えていた分は、数に入れない
+    await E(() => ['saved_sets', 'saved_sets_meta'].forEach(r => __fakeDb.ref(`${r}/U1/d`).set(null))); await del(); await W8(450);
+    ok('まとめて: 数は今の一覧から', /^1セットを削除/.test(await text('.qd-box')), await text('.qd-box')); await tap('やめる');
 
     // 1つずつ: 公開中はメニューからでもずらしてでも確かめ、消える場所はフォルダごとと同じ。フォルダの最後の1つを消すと1つ上へ、戻すと元の所へ
     await start(); E(() => { App.Dashboard.delWithUndo('saved_sets', 'g'); }); await W8(450);
