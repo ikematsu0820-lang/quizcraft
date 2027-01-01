@@ -106,7 +106,8 @@ exports.run = async (p, conf, qs, title, shot, max = 40, live = false) => {
   await p.evaluate(() => {
     __sm.names.forEach((name, i) => __sm.db.ref(`rooms/TEST-S1/players/s${i + 1}`).set({ name, joinedAt: i + 1, isAlive: true, periodScore: [3, 1, 2, 0][i], totalScore: [3, 1, 2, 0][i], periodTime: 0 }));
     __sm.ev = [];
-    __sm.watch = setInterval(() => { const r = __sm.store.root.rooms['TEST-S1'], x = r && r.status && JSON.stringify({ status: r.status, players: r.players || {} }); if (x && x !== __sm.ev[__sm.ev.length - 1]) __sm.ev.push(x); }, 40);
+    const note = () => { const r = __sm.store.root.rooms['TEST-S1'], x = r && r.status && JSON.stringify({ status: r.status, players: r.players || {} }); if (x && x !== __sm.ev[__sm.ev.length - 1]) __sm.ev.push(x); };
+    __sm.watch = setInterval(note, 40); __sm.db.ref('rooms/TEST-S1/status/step').on('value', note); // 段が替わった時は必ず残す（混むと、40ミリ秒おきでは短い段を見落とす）
     if (__sm.live) document.querySelector('#sm-real .p').src = `${location.pathname}?local=1&room=TEST-S1&autoName=${encodeURIComponent('はると')}`;
     document.querySelector('#sm-real .m').src = `${location.pathname}?local=1&embed=1&vcode=TEST-S1`;
   });
