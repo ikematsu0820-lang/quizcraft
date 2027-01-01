@@ -1,0 +1,42 @@
+name: Wrong after audit
+on:
+  push:
+    branches: ['claude/audit-wrong-after*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk >/dev/null
+      - env:
+          PLAYWRIGHT: ${{ github.workspace }}/node_modules/playwright
+        run: |
+          mkdir -p wa/before wa/after
+          git worktree add /tmp/before 4fe2d342 -f >/dev/null
+          mkdir -p /tmp/m1 && cp -r . /tmp/m1
+          sed -i "s/add('誤答後', RE.afterWrong(c, ctx));/add('誤答後', RE.afterWrong(c, ctx).replace('仮の続き','問題続行'));/" /tmp/m1/rule_card.js
+          sed "s/next: '問題続行', end: '問題終了'/next: '続行', end: '終了'/; s/jobs.push(() => make(w, h, kind, FAKE[^;]*;//" dev/tests/after_wrong.js > dev/tests/aw_old.js
+          r() { n=$1; shift; (timeout 280 env "$@"; echo "exit $?") > wa/$n.txt 2>&1; }
+          P=''
+          r after SHOT=wa/after node dev/tests/after_wrong.js & P="$P $!"
+          r mut_card APP_URL=file:///tmp/m1/index.html node dev/tests/after_wrong.js & P="$P $!"
+          wait $P || true; P=''
+          r before SHOT=wa/before APP_URL=file:///tmp/before/index.html node dev/tests/aw_old.js & P="$P $!"
+          r lobby node dev/tests/lobby_fit.js & P="$P $!"
+          r card node dev/tests/rule_card.js & P="$P $!"
+          wait $P || true
+      - if: always()
+        run: |
+          git config user.name "wa-audit" && git config user.email "wa-audit@users.noreply.github.com"
+          git checkout --orphan "waout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add -f wa && git commit -qm "wrong after audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-wa-${GITHUB_SHA::7}"
