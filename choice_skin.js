@@ -372,8 +372,9 @@ App.ChoiceSkin = {
     panelHtml: function (design, row, on) {
         // 他のタブと同じ切り替え（.ds-seg）とチェック（.ds-flag）。線のボタン・説明文は出さない（W7 2026-12-20 持ち主の決め）
         const seg = (items, grid) => `<div class="ds-seg cs-seg${grid ? ' cs-grid' : ''}" role="radiogroup">${items.join('')}</div>`;
+        const card = window.App.DesignKeys.here(design).card; // ドボンのカードは、番組の型か、線だけの型の2つ
         const btn = (key, v, label) => {
-            const on = (design[key] || '') === v;
+            const on = (card && key === 'cSkin' && design[key] !== 'tv' ? '' : design[key] || '') === v;
             return `<button type="button" role="radio" aria-checked="${on}" class="${on ? 'on' : ''}" data-cs-key="${key}" data-cs-val="${v}">${label}</button>`;
         };
         const chk = (key, label, def) => {
@@ -389,9 +390,9 @@ App.ChoiceSkin = {
             ${seg(items)}`;
         return `
             ${on('cSkin') ? `${head('選択肢ボタンの形')}
-            ${seg(this.SKINS.map(s => btn('cSkin', s.id, s.name)), true)}
-            ${line('選択肢の色', [btn('cPalette', '', 'テーマ色'), btn('cPalette', 'four', '4色')])}
-            ${line('選択肢の並び', [arrBtn('', '縦1列'), arrBtn('g22', '2×2'), arrBtn('row', '横1列')])}` : ''}
+            ${card ? seg([btn('cSkin', 'tv', '番組'), btn('cSkin', '', 'シンプル')]) : seg(this.SKINS.map(s => btn('cSkin', s.id, s.name)), true)}` : ''}
+            ${on('cPalette') ? line('選択肢の色', [btn('cPalette', '', 'テーマ色'), btn('cPalette', 'four', '4色')]) : ''}
+            ${on('arrange') ? line('選択肢の並び', [arrBtn('', '縦1列'), arrBtn('g22', '2×2'), arrBtn('row', '横1列')]) : ''}
             ${on('qSkin') ? `${head('問題文の見せ方')}
             ${seg(this.Q_SKINS.map(s => btn('qSkin', s.id, s.name)))}
             ${on('qNumBadge') && design.qSkin ? chk('qNumBadge', 'テロップ・ボードに問題番号', true) : ''}` : ''}

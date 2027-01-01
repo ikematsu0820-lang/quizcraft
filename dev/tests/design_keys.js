@@ -38,9 +38,11 @@ const LIVE = {
   liveAnswerView: '答えている間の人数', speedReveal: '早い順の発表', timerStyle: '時計', timerWarnSec: '時計', timerWarnBlink: '時計', timerWarnEdge: '時計', bgmVol: '音', sfxVol: '音',
 };
 // 中身しだいで変わらないことがある物（形式の名前 → 設定）
-const TIGHT = { 'choice 画像の選択肢': ['rv-rvNoteSize'] }; // 画像に高さを使うので、短い解説は「中」も「大」も残りに収まる大きさになる
+const TIGHT = { panel_many: ['cTextColor'], 'choice 画像の選択肢': ['rv-rvNoteSize'] }; // 多答の選択肢の字の色は、途中経過と最終結果の板の字。 画像に高さを使うので、短い解説は「中」も「大」も残りに収まる大きさになる
+// 出さない理由が「変わらない」ではない物（形式の札・名前 → そうか）
+const NOT = { arrange: () => true }; // 並びは、書く画面の縦×横で決める（item_grid.js）
 const PLAYER = ['playerTheme', 'playerImages'];
-const SCENES = ['question', 'answer', 'board', 'result', 'start', 'card', 'rest', 'end', 'place1', 'bridge'];
+const SCENES = ['title', 'question', 'answer', 'board', 'result', 'start', 'card', 'rest', 'end', 'place1', 'bridge', 'scores', 'note'];
 
 // 形式のシートに出ている設定を全部（タブ・対象を1つずつ開いて）
 const shown = (p) => p.evaluate(async () => {
@@ -66,7 +68,7 @@ const shown = (p) => p.evaluate(async () => {
   return [...out];
 });
 // 1つの場面を描く（mut … 変える設定）。返すのは、計算された見た目と位置の指紋
-const draw = (p, a) => p.evaluate(async ([q0, conf0, theme, scene, mut, role, slow, motion]) => {
+const draw = (p, a) => p.evaluate(async ([q0, conf0, theme, scene, mut, role, slow, motion, hid]) => {
   const q = JSON.parse(JSON.stringify(q0)), conf = JSON.parse(JSON.stringify(conf0)), d = q.design, keep = Object.fromEntries(['gridRows', 'gridCols', 'layout'].filter(k => d[k] !== undefined).map(k => [k, d[k]]));
   App.Themes.apply(d, mut.theme || theme); Object.assign(d, keep);
   for (const [k, v] of Object.entries(mut)) {
@@ -95,10 +97,12 @@ const draw = (p, a) => p.evaluate(async ([q0, conf0, theme, scene, mut, role, sl
   if (main) [...main.classList].filter(x => /^fx-in-/.test(x)).forEach(x => main.classList.remove(x));
   doc.getAnimations().forEach(x => { const t = x.effect && x.effect.getComputedTiming(); try { if (t && t.endTime !== Infinity) x.finish(); else { x.pause(); x.currentTime = 0; } } catch (e) { /* 終わった動き */ } });
   await new Promise(r => requestAnimationFrame(() => r()));
-  const FP = ['visibility', 'opacity', 'color', 'backgroundColor', 'backgroundImage', 'borderTopColor', 'borderTopWidth', 'boxShadow', 'textShadow', 'webkitTextStrokeWidth', 'webkitTextStrokeColor', 'fontFamily', 'fontSize', 'textAlign', 'writingMode', 'transform', 'clipPath', 'filter', 'justifyContent', 'alignItems'];
+  const FP = ['visibility', 'opacity', 'color', 'backgroundColor', 'backgroundImage', 'borderTopColor', 'borderTopWidth', 'boxShadow', 'textShadow', 'webkitTextStrokeWidth', 'webkitTextStrokeColor', 'fontFamily', 'fontSize', 'textAlign', 'writingMode', 'transform', 'clipPath', 'filter', 'justifyContent', 'alignItems'].slice(0, hid ? -2 : undefined); // hid … 出していない設定を見る時。揃えの値だけが変わって、位置が同じ物は数えない
+  const INK = ['color', 'textShadow', 'webkitTextStrokeWidth', 'webkitTextStrokeColor', 'fontFamily', 'fontSize', 'textAlign'];
   const out = []; const add = (e, ps) => {
     const cs = win().getComputedStyle(e, ps); if (ps && cs.content === 'none') return;
-    let t = FP.map(k => cs[k]).join('|');
+    const bare = hid && !ps && ![...e.childNodes].some(x => x.nodeType === 3 && x.data.trim()); // 字の無い部品の、字の値は数えない
+    let t = FP.map(k => bare && INK.includes(k) || hid && k === 'borderTopColor' && !parseFloat(cs.borderTopWidth) ? '' : cs[k]).join('|');
     if (!ps) { const r = e.getBoundingClientRect(); t += [r.x, r.y, r.width, r.height].map(v => v.toFixed(1)).join() + [...e.childNodes].filter(x => x.nodeType === 3).map(x => x.data).join('') + (e.currentSrc || ''); } else t += cs.content + cs.width + cs.height;
     out.push(t);
   };
@@ -130,12 +134,12 @@ const draw = (p, a) => p.evaluate(async ([q0, conf0, theme, scene, mut, role, sl
     const none = keys.filter(k => !V[k] && !LIVE[k]);
     const first = {}, dead = [];
     const shot = (role) => p.screenshot(role ? { clip: { x: 0, y: 0, width: 390, height: 760 } } : {});
-    const still = async (scene, mut, role, motion) => { // 2回続けて同じ絵になるまで
-      let was = null; for (let i = 0; i < 6; i++) { if (scene !== 'question') await draw(p, [q, rule, theme, 'question', mut, role]); const r = await draw(p, [q, rule, theme, scene, mut, role, 1, motion]); if (was === r.f) break; was = r.f; }
+    const still = async (scene, mut, role, motion, hid) => { // 2回続けて同じ絵になるまで
+      let was = null; for (let i = 0; i < 6; i++) { if (scene !== 'question') await draw(p, [q, rule, theme, 'question', mut, role]); const r = await draw(p, [q, rule, theme, scene, mut, role, 1, motion, hid]); if (was === r.f) break; was = r.f; }
       return { f: was, s: (await shot(role)).toString('base64') };
     };
     const ks0 = (await draw(p, [q, rule, theme, 'question', {}])).ks, ks = ks0.split(',');
-    for (const k of keys.filter(k => V[k])) {
+    for (const k of process.env.OFF ? [] : keys.filter(k => V[k])) {
       const motion = /^fx/.test(k), pre = PRE[k] || {}; let hit = false;
       for (const mut of V[k].map(v => ({ [k]: v }))) if (!hit && (await draw(p, [q, rule, theme, 'question', mut])).ks !== ks0) hit = true; // 場面が増える・減る（得点の画面・解説の画面）
       const see = SCENES.filter(s => ks.includes(s)).sort((a, b) => (b === seen[k]) - (a === seen[k])).map(s => [s, PLAYER.includes(k) ? 'player' : '']);
@@ -152,8 +156,26 @@ const draw = (p, a) => p.evaluate(async ([q0, conf0, theme, scene, mut, role, sl
       }
       if (!hit && !(TIGHT[name] || []).includes(k)) dead.push(k);
     }
-    if (none.length || dead.length) bad++;
-    console.log(`${name}: 設定 ${keys.length}${dead.length ? ` | 変わらない ${dead.join(' ')}` : ''}${none.length ? ` | 試す値がない ${none.join(' ')}` : ''}`);
+    // 反対も見る: 出していない設定は、どれを変えても、どの場面も変わらない（変わるなら、選べなくなっている）
+    const off = (await p.evaluate(() => { const K = App.DesignKeys, h = K.here(); return Object.keys(K.KEYS).filter(k => !K.on(k, h)); })).map(k => V['rv-' + k] ? 'rv-' + k : k).filter(k => V[k] && !(NOT[k] || (() => false))(card, name));
+    const lost = [];
+    const now = {}, once = async (sc, mut, role) => { if (sc !== 'question') await draw(p, [q, rule, theme, 'question', mut, role, 0, false, true]); return (await draw(p, [q, rule, theme, sc, mut, role, 1, false, true])).f; };
+    const differ = async (sc, mut, role) => { // まず1回ずつ。違ったら、落ち着いた絵どうしでもう一度（字の大きさの詰め方は、前の絵しだいで少し変わる）
+      const id = sc + role; if (await once(sc, mut, role) === (now[id] = now[id] || await once(sc, {}, role))) return false;
+      const ne = (a, b) => a.f !== b.f && a.s !== b.s, a = await still(sc, {}, role, false, true), b = await still(sc, mut, role, false, true);
+      return ne(a, b) && ne(await still(sc, {}, role, false, true), b);
+    };
+    for (const [sc, role] of ks.filter(x => SCENES.includes(x)).map(x => [x, '']).concat([['question', 'player'], ['answer', 'player']])) {
+      const rest = off.filter(k => !/^fx/.test(k) && !lost.some(x => x.startsWith(k + '（'))), all = (l) => Object.fromEntries(l.map(k => [k, V[k][0]]));
+      const hunt = async (l) => { // まとめて変えて、絵が変わった時だけ半分ずつに分けて探す
+        if (!l.length || !await differ(sc, all(l), role)) return;
+        if (l.length === 1) { lost.push(`${l[0]}（${role}${sc}）`); return; }
+        const h = l.length >> 1; await hunt(l.slice(0, h)); await hunt(l.slice(h));
+      };
+      await hunt(rest);
+    }
+    if (none.length || dead.length || lost.length) bad++;
+    console.log(`${name}: 設定 ${keys.length}${dead.length ? ` | 変わらない ${dead.join(' ')}` : ''}${none.length ? ` | 試す値がない ${none.join(' ')}` : ''}${lost.length ? ` | 出していないのに変わる ${lost.join(' ')}` : ''}`);
     if (process.env.LIST) console.log('   ', keys.join(' '));
     await ctx.close();
   };

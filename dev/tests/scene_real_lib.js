@@ -88,8 +88,9 @@ exports.pick = async (p, card) => {
 };
 
 // 本物の司会者の画面とモニターを枠で開き、1問を最後まで進める。shot(名前) … 場面が変わるたびに呼ぶ
-exports.run = async (p, conf, qs, title, shot, max = 40) => {
-  await p.evaluate(([conf, qs, title, names]) => {
+//   live … design_live.js 用: 解答者の画面も開き、1人目は不正解・2人目は正解にして、最終結果まで進める。途中で出た部品の見た目を全部 log.seen に残す
+exports.run = async (p, conf, qs, title, shot, max = 40, live = false) => {
+  await p.evaluate(([conf, qs, title, names, live]) => {
     document.getElementById('sm-real')?.remove();
     const store = window.__trialStore = window.LocalDb.createStore(), db = window.LocalDb.client(store);
     db.ref('test_sets/TEST-S1').set({ title, config: conf, questions: qs });
@@ -97,19 +98,39 @@ exports.run = async (p, conf, qs, title, shot, max = 40) => {
     box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000';
     box.innerHTML = '<iframe class="h" style="position:absolute;left:0;top:0;width:1280px;height:720px;opacity:0"></iframe><iframe class="m" style="position:absolute;left:0;top:0;width:1280px;height:720px;border:0"></iframe>';
     document.body.appendChild(box);
+    if (live) box.insertAdjacentHTML('afterbegin', '<iframe class="p" style="position:absolute;left:0;top:0;width:390px;height:760px;border:0"></iframe>');
     box.querySelector('.h').src = `${location.pathname}?local=1&testHost=TEST-S1&tp=0&sid=S`;
-    window.__sm = { store, db, names, n: 0 };
-  }, [conf, qs, title, exports.NAMES]);
+    window.__sm = { store, db, names, n: 0, live, nth: live ? 0 : 1 }; // nth … 判定した人数（live でない時は、1人目から正解）
+  }, [conf, qs, title, exports.NAMES, live]);
   for (let k = 0; k < 60; k++) { await p.waitForTimeout(150); if (await p.evaluate(() => { const r = (__sm.store.root.rooms || {})['TEST-S1']; const W = document.querySelector('#sm-real .h').contentWindow; return !!(r && r.status && W.App && (W.App.Data.studioQuestions || []).length); })) break; }
   await p.evaluate(() => {
     __sm.names.forEach((name, i) => __sm.db.ref(`rooms/TEST-S1/players/s${i + 1}`).set({ name, joinedAt: i + 1, isAlive: true, periodScore: [3, 1, 2, 0][i], totalScore: [3, 1, 2, 0][i], periodTime: 0 }));
     __sm.ev = [];
     __sm.watch = setInterval(() => { const r = __sm.store.root.rooms['TEST-S1'], x = r && r.status && JSON.stringify({ status: r.status, players: r.players || {} }); if (x && x !== __sm.ev[__sm.ev.length - 1]) __sm.ev.push(x); }, 40);
+    if (__sm.live) document.querySelector('#sm-real .p').src = `${location.pathname}?local=1&room=TEST-S1&autoName=${encodeURIComponent('はると')}`;
     document.querySelector('#sm-real .m').src = `${location.pathname}?local=1&embed=1&vcode=TEST-S1`;
   });
   await p.waitForTimeout(1800);
+  if (live) await p.evaluate(() => { // 見えている部品の見た目（進行の段ごと）。0.5秒より短い途中の色は数えない
+    const T = __sm.seen = new Map();
+    const P = ['color', 'backgroundColor', 'backgroundImage', 'borderTopColor', 'borderTopWidth', 'boxShadow', 'fontSize', 'fontFamily', 'textAlign', 'writingMode', 'animationName', 'webkitTextStrokeWidth', 'justifyContent', 'alignItems'];
+    const clean = (c) => String(c || '').split(/\s+/).filter(Boolean).join('.');
+    const look = (k, root) => {
+      const F = document.querySelector('#sm-real .' + k), W = F.contentWindow, D = W && W.document; if (!D || !D.body) return;
+      const st = ((__sm.store.root.rooms['TEST-S1'] || {}).status || {}).step;
+      D.querySelectorAll(root).forEach(R => [R, ...R.querySelectorAll('*')].forEach(e => {
+        if (/^(SCRIPT|STYLE|IFRAME)$/.test(e.tagName) || !e.getClientRects().length || e.closest('[id*=timer], [class*=timer], .tv-root, [id*=qr], canvas')) return;
+        const cs = W.getComputedStyle(e); if (cs.visibility === 'hidden') return;
+        const txt = [...e.childNodes].filter(x => x.nodeType === 3).map(x => x.data.trim()).join('').replace(/\d+(\.\d+)?秒/g, '秒');
+        const sig = k + '|' + st + '|' + e.tagName + '#' + e.id + '.' + clean(typeof e.className === 'string' ? e.className : '') + '|' + txt + '|' + P.map(x => cs[x]).join('|');
+        T.set(sig, (T.get(sig) || 0) + 1);
+      }));
+    };
+    __sm.look = setInterval(() => { try { look('m', '#viewer-content'); look('h', '#host-control-view, .qd-ov'); look('p', '#respondent-view, #player-game-view, #player-view, .view:not(.hidden)'); } catch (e) { /* 読み込みの途中 */ } }, 170);
+  });
+  if (live) await p.waitForTimeout(1100); // 参加の画面も見る
   const log = [];
-  let last = '';
+  let last = '', more = 0;
   for (let i = 0; i < max; i++) {
     const now = await p.evaluate(() => {
       const W = document.querySelector('#sm-real .h').contentWindow, r = __sm.store.root.rooms['TEST-S1'];
@@ -122,16 +143,18 @@ exports.run = async (p, conf, qs, title, shot, max = 40) => {
       const W = document.querySelector('#sm-real .h').contentWindow, D = W.document, S = W.App.Studio, RT = __sm.store.root.rooms['TEST-S1'];
       const st = RT.status, ps = RT.players || {}, conf = W.App.Data.currentConfig || {}, q = (W.App.Data.studioQuestions || [])[W.App.State.currentQIndex] || {};
       const put = (path, v) => __sm.db.ref(`rooms/TEST-S1/${path}`).set(v);
+      const nth = __sm.nth, live = __sm.live, id0 = `s${live ? nth + 1 : 1}`;
       const main = () => { const b = D.getElementById('btn-phase-main'); b.disabled = false; const t = b.textContent; b.click(); return `main:${t}`; };
       const dlg = D.querySelector('.qd-ov:not(.sh-out)');
       if (dlg) { if (/すべて終了/.test(dlg.textContent)) return 'end'; dlg.querySelector('.qd-ok')?.click(); return 'dlg'; }
+      if (live && (D.getElementById('btn-phase-main') || {}).textContent === '終える') return 'stop'; // 最終結果を全部出した
       const tos = !S.isTurnOrderConfirmed && (D.querySelector('#turn-order-setup .tos-ok') || (conf.mode === 'solo' && [...D.querySelectorAll('#turn-order-setup *')].find(x => x.onclick && /さくら/.test(x.textContent))));
       if (tos) { tos.click(); return 'turn order'; }
       const label = (D.getElementById('btn-phase-main') || {}).textContent || '';
       if (/^(次の問題へ|最終結果へ|次のセットへ)$/.test(label)) return 'end';
       const ansOf = App.MonitorStage.answersFor(q, conf);
       if (st.bet && !__sm.bet) { __sm.bet = 1; Object.keys(ps).forEach(k => put(`players/${k}/bet`, { q: st.qIndex, v: 1 })); return 'bet'; }
-      const buzz = () => { put('players/s1/buzzTime', { '.sv': 'timestamp' }); put('players/s1/buzzPressAt', { '.sv': 'timestamp' }); if (/written$/.test(q.type || '')) put('players/s1/lastAnswer', ansOf[0]); return 'buzz'; };
+      const buzz = () => { put(`players/${id0}/buzzTime`, { '.sv': 'timestamp' }); put(`players/${id0}/buzzPressAt`, { '.sv': 'timestamp' }); if (/written$/.test(q.type || '')) put(`players/${id0}/lastAnswer`, ansOf[0]); return 'buzz'; };
       if (W.App.Territory && W.App.Territory.isOn(conf) && st.tp && st.step === 'answering') {
         const T = W.App.Territory, t = T.tp;
         if (t.phase === 'open') { T.askPlayer('s1'); return 'tp:ask'; }
@@ -142,11 +165,11 @@ exports.run = async (p, conf, qs, title, shot, max = 40) => {
       if (st.step === 'panelboard') {
         const pb = S._pb;
         if (pb.finished) return main();
-        if (__sm.judged) { if (S.pbEnd) { S.pbEnd(); return 'pbEnd'; } return main(); }
-        if (!S.pbAnswerer()) { if (conf.mode === 'buzz') return buzz(); S.nominatePlayer('s1'); return 'nominate'; }
-        if (pb.say) { __sm.judged = 1; S.pbSelect(0); return 'say'; }
+        if (nth >= 2) { if (S.pbEnd) { S.pbEnd(); return 'pbEnd'; } return main(); }
+        if (!S.pbAnswerer()) { if (conf.mode === 'buzz') return buzz(); S.nominatePlayer(id0); return 'nominate'; }
+        if (pb.say) { __sm.nth++; if (!nth) { S.pbJudge(false); return 'say ng'; } S.pbSelect(0); return 'say'; }
         if (pb.sel === null) { S.pbSelect(0); return 'select'; }
-        __sm.judged = 1; S.pbJudge(true); return 'ok';
+        __sm.nth++; S.pbJudge(nth > 0); return nth ? 'ok' : 'ng';
       }
       if (st.step === 'numgame') {
         const ng = S._ng; if (ng.finished || ng.resolved) return main();
@@ -166,32 +189,40 @@ exports.run = async (p, conf, qs, title, shot, max = 40) => {
         }
         const J = D.getElementById('hc-judge');
         const canJudge = J && !J.classList.contains('hidden');
-        if (conf.mode === 'buzz' && !st.currentAnswerer) { if (__sm.bz) return main(); __sm.bz = 1; return buzz(); }
-        if (conf.mode === 'nominate' && !st.currentAnswerer) { if (__sm.nom) return main(); __sm.nom = 1; S.nominatePlayer('s1'); return 'nominate'; }
+        if (conf.mode === 'buzz' && !st.currentAnswerer) { if (nth >= 2 || __sm.bz === id0) return main(); __sm.bz = id0; return buzz(); }
+        if (conf.mode === 'nominate' && !st.currentAnswerer) { if (nth >= 2 || __sm.nom === id0) return main(); __sm.nom = id0; S.nominatePlayer(id0); return 'nominate'; }
         const who = st.currentAnswerer;
         const dobon = q.mode === 'dobon' || q.mode === 'multi' || q.multi;
         if (who && ['choice', 'sort'].includes(q.type) && !ps[who].lastAnswer && ps[who].lastAnswer !== 0 && (__sm.n++) < 6) {
           const used = (st.takenChoices || []).map(Number), bad = (q.correct || []).map ? q.correct.map(Number) : [];
           const a = dobon ? q.c.map((_, i) => i).find(i => !used.includes(i) && !bad.includes(i)) : ansOf[0];
-          put(`players/${who}/lastAnswer`, a === undefined ? bad[0] : a); return `pick:${a}`;
+          const miss = live && !nth && !dobon && conf.mode !== 'normal' && !q.rp, v = miss ? (q.type === 'choice' ? q.c.findIndex((_, i) => !bad.includes(i)) : [...String(a)].reverse().join('')) : a;
+          if (live) __sm.nth++;
+          put(`players/${who}/lastAnswer`, v === undefined ? bad[0] : v); return `pick:${v}`;
         }
-        if (canJudge && !dobon && !__sm.j) { __sm.j = 1; J.querySelector('.hc-judge-ok').click(); return 'judge ok'; }
+        if (canJudge && !dobon && nth < 2 && __sm.j !== who && !(live && ['choice', 'sort'].includes(q.type))) { __sm.j = who; __sm.nth++; J.querySelector(nth ? '.hc-judge-ok' : '.hc-judge-ng').click(); return nth ? 'judge ok' : 'judge ng'; }
         return main();
       }
       // 手書きの一斉: 司会者が1人ずつ〇✕
       if (st.step === 'reveal_player' && conf.mode === 'normal' && /written$/.test(q.type)) {
-        const id = Object.keys(ps).find(k => !ps[k].lastResult && !ps[k].pendingResult);
+        const sp = App.MonitorStage.players(q, conf), id = Object.keys(ps).find(k => sp[k] && !ps[k].lastResult && !ps[k].pendingResult);
         if (id) { S.updatePlayerScore(id, App.MonitorStage.players(q, conf)[id].lastResult === 'win'); return `mark ${id}`; }
       }
       return main();
     });
     if (log.length) (log[log.length - 1].acts = log[log.length - 1].acts || []).push(act);
-    if (act === 'end') break;
+    if (act === 'stop') break;
+    if (act === 'end') {
+      if (!live || more++ >= 7) break; // live は、最終結果の発表まで
+      await p.evaluate(() => { const D = document.querySelector('#sm-real .h').contentWindow.document, d = D.querySelector('.qd-ov:not(.sh-out)'), b = d ? d.querySelector('.qd-ok') || d.querySelector('button') : D.getElementById('btn-phase-main'); if (b ) { b.disabled = false; b.click(); } });
+      await p.waitForTimeout(900); continue;
+    }
     await p.waitForTimeout(/^(pick|judge)/.test(act) ? 1900 : 700); // カードのドボン・スライドショーの順番は、自動で正解へ進む（1.2秒）
   }
   await p.waitForTimeout(1200); // 最後の場面の判定が書かれるまで（混んでいる時は遅い）
   // 途中で変わった状態も全部（1.2秒で次へ進む段も見落とさない）
   log.events = (await p.evaluate(() => { clearInterval(__sm.watch); return __sm.ev; })).map(x => JSON.parse(x));
+  if (live) log.seen = await p.evaluate(() => { clearInterval(__sm.look); return [...__sm.seen].filter(([, n]) => n >= 3).map(([k]) => k); });
   await p.evaluate(() => { document.getElementById('sm-real')?.remove(); delete window.__trialStore; });
   return log;
 };

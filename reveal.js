@@ -628,8 +628,9 @@ App.Reveal = {
         const conf = this.viewerConf();
         const mode = this.get('judgeCue', conf, {}, null);
         // 合図はどの判定でも届く（音のため）。大きな〇✕は、判定演出を選べる解答権だけ。パネルの盤は、盤の上で結果が分かるので重ねない
-        if (!cue || !stage || mode === 'sound' || !this.hasJudge(conf) || st.step === 'panelboard' || cue.at === this._cueAt) return;
+        if (!cue || !stage || mode === 'sound' || !this.hasJudge(conf) || cue.at === this._cueAt) return;
         this._cueAt = cue.at;
+        if (st.step === 'panelboard') return; // 見終わった印は付ける（付けずに返すと、最後のマスの〇が最終結果の上に出た 2027-01-01）
         const off = (window.App.Viewer && window.App.Viewer._serverOffset) || 0;
         if (Date.now() + off - cue.at > 15000) return; // 開き直した時に古い判定を出さない
         stage.querySelectorAll('.rv-judge').forEach(e => e.remove());

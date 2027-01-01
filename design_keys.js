@@ -25,6 +25,7 @@ App.DesignKeys = {
             rl: type === 'sort' && C.rankPick === 'rl', bet: type === 'sort' && !!C.rankPick && C.rankPick !== 'hb', list: type === 'sort' && (!C.rankPick || C.rankPick === 'hb'), // list … 正解を順の一覧で出す
             labels: !all.some(q => q.panels) || all.some(q => (q.panels || []).some(p => p && (p.label || p.fimg))), // 表に文字のあるパネル
             pick: type.startsWith('choice') && !ox && !card && !two, // 択一（流れる4択も）
+            few: all.some(q => Array.isArray(q.c) && q.c.length <= 4), // カードが4枚まで（4色は4枚の札の色）
             photo: all.some(q => q.image), allPhoto: all.length > 0 && all.every(q => q.image),
             text: !all.length || all.some(q => String(q.q || '').trim()) || !all.some(q => q.image), // 写真だけのセットではない
             itemImg: all.some(q => A.HasItemImg(q)), allItemImg: all.length > 0 && all.every(q => A.HasItemImg(q)),
@@ -48,14 +49,12 @@ App.DesignKeys = {
             cFontSize: items, cPrefixType: items,
             cAlign: (c) => items(c) && !c.allItemImg, // 画像の下の字は、いつも真ん中
             cPrefixColor: (c) => items(c) && !c.tv,
-            cSkin: (c) => c.pick, cPalette: (c) => c.pick, arrange: (c) => c.pick,
+            cSkin: (c) => c.pick || c.card, cPalette: (c) => c.pick || (c.card && c.few), arrange: (c) => c.pick,
             cImgMode: (c) => c.itemImg,
-            tfx_fill: (c) => !c.two && (c.text || c.kind !== 'text'), // 「第◯問」は板の色の上なので、字の色は変えない（黄色い板に金の字は読めない）
             tfxC: (c) => c.kind !== 'text' && !c.sum && !c.two && !c.rl,
-            pbBorder: (c) => !c.tv, pbText: (c) => c.labels, cTextColor: (c) => !c.board || c.labels,
+            pbBorder: (c) => !c.tv, pbText: (c) => c.labels,
             // 枠・背景・色
-            qBgColor: (c) => !c.two, stageFrame: ask, bgFx: (c) => !c.sum && !c.two,
-            revealBgColor: (c) => !c.board && !c.two && !(c.list && c.tv),
+            stageFrame: ask,
             // 正解発表
             revealBorderColor: (c) => !c.tv,
             judgeCue: (c) => c.judge && !c.board, // 盤は、盤の上で結果が分かる
