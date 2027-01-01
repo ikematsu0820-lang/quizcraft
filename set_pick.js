@@ -1,7 +1,8 @@
 /* =========================================================
- * set_pick.js — 保存したセットの一覧で何個か選び、まとめてフォルダへ
+ * set_pick.js — 保存したセットの一覧で何個か選び、まとめてフォルダへ・まとめて削除
  *
- *   右上の「選択」→ 行の左の丸 → 下の「フォルダに入れる」（2026-12-31 持ち主）。フォルダを移っても、選んだ物はそのまま。
+ *   右上の「選択」→ 行の左の丸 → 下の「フォルダに入れる」「削除」（2026-12-31・2027-01-01 持ち主）。フォルダを移っても、選んだ物はそのまま。
+ *   下の2つは問題の一覧の「別のセットへ」「削除」と同じ並び・同じ薄さ（まだ0個の間。set_send.js ready）。消すのは host_core.js removePicked。
  *   問題を別のセットへコピー・移動するのは、セットの中の問題一覧から（set_send.js）。ここには置かない
  *   （2027-01-01 持ち主「問題別にコピーしたいとかだと思うから、セットの中に入ってからの話かな」）。
  * =======================================================*/
@@ -57,8 +58,18 @@ App.SetPick = {
         const sets = this.sets();
         this.keys = sets.map(it => it.key);
         view.querySelector('.sp-n').textContent = this.label(sets);
-        bar.classList.toggle('sp-0', !sets.length);
-        bar.innerHTML = '<button type="button" class="sp-fold">フォルダに入れる</button>';
-        bar.querySelector('.sp-fold').onclick = async () => { if (await this.D().pickFolder(this.keys.slice())) this.stop(); };
+        if (!bar.querySelector('.sp-del')) {
+            bar.innerHTML = '<button type="button" class="sp-fold">フォルダに入れる</button><button type="button" class="sp-del">削除</button>';
+            bar.querySelector('.sp-fold').onclick = () => this.act(() => this.D().pickFolder(this.keys.slice()));
+            const del = bar.querySelector('.sp-del');
+            del.onclick = () => this.act(() => this.D().removePicked(this.keys.slice(), del));
+        }
+        window.App.SetSend.ready(bar.children, sets.length);
+    },
+    // 下のボタン: 済んだら選ぶのを終える。やめた・できなかった時は、選んだまま。聞いている間の2度押しは受けない
+    act: async function (run) {
+        if (this._busy) return;
+        this._busy = true;
+        try { if (await run()) this.stop(); } finally { this._busy = false; }
     },
 };
