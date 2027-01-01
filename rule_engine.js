@@ -22,6 +22,14 @@ App.RuleEngine = {
     // ---------------------------------------------------------
     // 状況（問題形式 × 解答権）
     // ---------------------------------------------------------
+    // ランキング（◯位の答え）の問題か。配点「順位ごと」が使えるか・何点かは、どこもここで決める（2027-01-01: 形式の名前だけで見ていて、作る画面がマス目に直した時に「一律」へ戻っていた）
+    //   前の一覧（ranking_）、マス目に直した物（rankPos）、rankPos を持つ前に直して保存した物（全部のマスの見出しが 1位・2位…）
+    isRanking: function (q) {
+        if (!q) return false;
+        if (/^ranking/.test(q.type || '') || q.rankPos) return true;
+        const ps = q.panelSay && Array.isArray(q.panels) ? q.panels.filter(p => p && !p.blank) : [];
+        return ps.length > 0 && ps.every((p, k) => p.label === `${k + 1}位`);
+    },
     context: function (conf, questions) {
         const qs = questions || [];
         const first = qs[0] || {};
@@ -60,7 +68,7 @@ App.RuleEngine = {
             firstType, qType, isDobon, isBlackjack, isOral, isMulti, isAssoc, autoJudge, answerBy, isPanel, panelSay, panelBoard, panelWrite,
             isPlainChoice: firstType === 'choice' && !isDobon,
             // セットのどこかにランキングがあるか（開いている問題で配点の選び方が変わらないように 2026-12-24 確認 19）
-            anyRanking: qs.some(q => q && /^ranking/.test(q.type || '')),
+            anyRanking: qs.some(q => this.isRanking(q)),
             // 1人ずつ答える（早押し・順番・指名）
             oneByOne: ['buzz', 'turn', 'nominate', 'solo'].includes((conf && conf.mode) || 'normal'),
         };
@@ -268,7 +276,7 @@ App.RuleEngine = {
         },
         // 配点：ランキングの答えの順位ごと（1位の答えほど高い — W12 2026-12-20 持ち主）
         scorePos: {
-            ok: (ctx) => !!((ctx.qType && ctx.qType.startsWith('ranking')) || ctx.anyRanking) && !ctx.isPanel,
+            ok: (ctx) => ctx.anyRanking && !ctx.panelBoard,
             why: '「順位ごとの点」はランキングで使えます',
         },
         // 勝利条件：同点のときは解答時間の合計で決める
@@ -574,7 +582,7 @@ App.RuleEngine = {
             // ランキングの答えの順位ごとの点（表より下の順位・一覧外の正解は表の最後の点）
             const table = Array.isArray(c.posPts) && c.posPts.length ? c.posPts : [1];
             pts = Number(table[Math.min(info.pos, table.length - 1)]) || 0;
-        } else if (c.scoreType === 'pos' && q && q.type && !/^ranking/.test(q.type) && c.uniformPts !== undefined && c.uniformPts !== '') {
+        } else if (c.scoreType === 'pos' && q && q.type && !this.isRanking(q) && c.uniformPts !== undefined && c.uniformPts !== '') {
             // ランキングでない多答の問題は「ランキング以外」の点（2026-12-24 確認 7）
             pts = Number(c.uniformPts) || 0;
         } else if (c.scoreType === 'pos') {
