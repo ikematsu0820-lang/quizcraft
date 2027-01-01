@@ -1,0 +1,49 @@
+free: 形式を選ぶ（一覧）=なし / 問題作成=なし / 押す=その場で書く / 追加して次へ=欄:cs-q / 前の問題=なし
+assoc_group: 形式を選ぶ（一覧）=なし / 問題作成=欄:question-text・欄:csp-q・書く所:cs-pop / 押す=浮く（問題文） / 追加して次へ=欄:question-text・欄:csp-q・書く所:cs-pop / 前の問題=なし
+sort: 形式を選ぶ（一覧）=なし / 問題作成=欄:question-text・欄:csp-q・書く所:cs-pop / 押す=浮く（問題文） / 追加して次へ=欄:question-text・欄:csp-q・書く所:cs-pop / 前の問題=なし
+choice: 形式を選ぶ（一覧）=なし / 問題作成=欄:question-text・欄:csp-q・書く所:cs-pop / 押す=浮く（問題文） / 追加して次へ=欄:question-text・欄:csp-q・書く所:cs-pop / 前の問題=なし
+num_group: 形式を選ぶ（一覧）=なし / 問題作成=なし / 押す=その場で書く / 追加して次へ=欄:cs-q / 前の問題=なし
+panel_quiz: 形式を選ぶ（一覧）=なし / 問題作成=欄:question-text / 押す=その場で書く / 追加して次へ（一覧）=なし / 前の問題=なし
+panel_genre: 形式を選ぶ（一覧）=なし / 問題作成=欄:question-text / 押す=その場で書く / 追加して次へ（一覧）=なし / 前の問題=なし
+panel_many: 形式を選ぶ（一覧）=なし / 問題作成=欄:question-text / 押す=その場で書く / 追加して次へ（一覧）=なし / 前の問題=なし
+card_sum: 形式を選ぶ（一覧）=なし / 問題作成=欄:question-text / 押す=その場で書く / 追加して次へ=欄:question-text / 前の問題=なし
+rank_pick: 形式を選ぶ（一覧）=なし / 問題作成=欄:question-text・欄:csp-q・書く所:cs-pop / 押す=浮く（問題文） / 追加して次へ=欄:question-text・欄:csp-q・書く所:cs-pop / 前の問題=なし
+rank_rl: 形式を選ぶ（一覧）=なし / 問題作成=欄:question-text・欄:csp-q・書く所:cs-pop / 押す=浮く（問題文） / 追加して次へ=欄:question-text・欄:csp-q・書く所:cs-pop / 前の問題=なし
+card_game: 形式を選ぶ（一覧）=なし / 問題作成=欄:question-text・欄:csp-q・書く所:cs-pop / 押す=浮く（問題文） / 追加して次へ=欄:question-text・欄:csp-q・書く所:cs-pop / 前の問題=なし
+rank_hb: 形式を選ぶ（一覧）=なし / 問題作成=欄:question-text・欄:csp-q・書く所:cs-pop / 押す=浮く（問題文） / 追加して次へ=欄:question-text・欄:csp-q・書く所:cs-pop / 前の問題=なし
+slideshow: 形式を選ぶ（一覧）=なし / 問題作成=なし / 押す=その場で書く / 追加して次へ=欄:cs-q / 前の問題=なし
+slide_flow: 形式を選ぶ（一覧）=なし / 問題作成=欄:question-text・欄:csp-q・書く所:cs-pop / 押す=浮く（問題文） / 追加して次へ=欄:question-text・欄:csp-q・書く所:cs-pop / 前の問題=なし
+slide_two: 形式を選ぶ（一覧）=なし / 問題作成=欄:question-text・欄:csp-q・書く所:cs-pop / 押す=浮く（問題文） / 追加して次へ=欄:question-text・欄:csp-q・書く所:cs-pop / 前の問題=なし
+NG assoc_group 問題作成: 勝手に開いた 欄:question-text・欄:csp-q・書く所:cs-pop csp-q
+NG sort 問題作成: 勝手に開いた 欄:question-text・欄:csp-q・書く所:cs-pop csp-q
+NG choice 問題作成: 勝手に開いた 欄:question-text・欄:csp-q・書く所:cs-pop csp-q
+NG assoc_group: 押していないのに、focus() だけで浮いた
+NG sort: 押していないのに、focus() だけで浮いた
+NG choice: 押していないのに、focus() だけで浮いた
+NG assoc_group 追加して次へ: 勝手に開いた 欄:question-text・欄:csp-q・書く所:cs-pop csp-q
+NG sort 追加して次へ: 勝手に開いた 欄:question-text・欄:csp-q・書く所:cs-pop csp-q
+NG choice 追加して次へ: 勝手に開いた 欄:question-text・欄:csp-q・書く所:cs-pop csp-q
+NG panel_quiz 問題作成: 勝手に開いた 欄:question-text question-text
+NG panel_genre 問題作成: 勝手に開いた 欄:question-text question-text
+NG panel_many 問題作成: 勝手に開いた 欄:question-text question-text
+NG card_sum 問題作成: 勝手に開いた 欄:question-text question-text
+NG rank_pick 問題作成: 勝手に開いた 欄:question-text・欄:csp-q・書く所:cs-pop csp-q
+NG rank_rl 問題作成: 勝手に開いた 欄:question-text・欄:csp-q・書く所:cs-pop csp-q
+NG rank_pick: 押していないのに、focus() だけで浮いた
+NG card_game 問題作成: 勝手に開いた 欄:question-text・欄:csp-q・書く所:cs-pop csp-q
+NG rank_rl: 押していないのに、focus() だけで浮いた
+NG card_game: 押していないのに、focus() だけで浮いた
+NG card_sum 追加して次へ: 勝手に開いた 欄:question-text question-text
+NG rank_pick 追加して次へ: 勝手に開いた 欄:question-text・欄:csp-q・書く所:cs-pop csp-q
+NG rank_rl 追加して次へ: 勝手に開いた 欄:question-text・欄:csp-q・書く所:cs-pop csp-q
+NG card_game 追加して次へ: 勝手に開いた 欄:question-text・欄:csp-q・書く所:cs-pop csp-q
+NG rank_hb 問題作成: 勝手に開いた 欄:question-text・欄:csp-q・書く所:cs-pop csp-q
+NG rank_hb: 押していないのに、focus() だけで浮いた
+NG slide_flow 問題作成: 勝手に開いた 欄:question-text・欄:csp-q・書く所:cs-pop csp-q
+NG slide_flow: 押していないのに、focus() だけで浮いた
+NG slide_two 問題作成: 勝手に開いた 欄:question-text・欄:csp-q・書く所:cs-pop csp-q
+NG rank_hb 追加して次へ: 勝手に開いた 欄:question-text・欄:csp-q・書く所:cs-pop csp-q
+NG slide_two: 押していないのに、focus() だけで浮いた
+NG slide_flow 追加して次へ: 勝手に開いた 欄:question-text・欄:csp-q・書く所:cs-pop csp-q
+NG slide_two 追加して次へ: 勝手に開いた 欄:question-text・欄:csp-q・書く所:cs-pop csp-q
+exit 1
