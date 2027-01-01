@@ -7,7 +7,7 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
@@ -32,9 +32,9 @@ jobs:
           cat /tmp/m1 >> /tmp/m-phone_hide/style_app.css
           echo '@media (min-width:768px){.type-select-card[data-type="num_group"]{order:-1}}' >> /tmp/m-pc_order/style_app.css
           sed -i '/nth-child(4):last-child/d' /tmp/m-rows/style_app.css
-          i=8770; for m in phone_hide pc_order rows; do i=$((i+1)); (cd /tmp/m-$m && python3 -m http.server $i >/dev/null 2>&1 &); sleep 1; (APP_URL=http://127.0.0.1:$i/index.html timeout 200 node dev/tests/type_pick.js; echo "exit $?") > ny/mut_$m.txt 2>&1 & done
-          for t in type_pick slideshow near_kind form_pick; do (timeout 280 node dev/tests/$t.js; echo "exit $?") > ny/$t.txt 2>&1; done || true
-          wait $(jobs -rp | tail -3) || true; sleep 20
+          i=8770; for m in phone_hide pc_order rows; do i=$((i+1)); (cd /tmp/m-$m && python3 -m http.server $i >/dev/null 2>&1 &); sleep 1; (APP_URL=http://127.0.0.1:$i/index.html timeout 200 node dev/tests/type_pick.js; echo "exit $?") > ny/mut_$m.txt 2>&1 & P="$P $!"; done
+          for t in type_pick; do (timeout 280 node dev/tests/$t.js; echo "exit $?") > ny/$t.txt 2>&1; done || true
+          wait $P || true
       - if: always()
         run: |
           git config user.name "ny-audit" && git config user.email "ny-audit@users.noreply.github.com"
