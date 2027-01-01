@@ -147,7 +147,7 @@ App.ItemGrid = {
         const gone = rows.slice(n).filter(r => this.written(k, r)).map(r => k.no(r, rows.indexOf(r)));
         if (gone.length && !(await window.App.Dialog.confirm(`${gone.length > 1 ? `${gone[0]}〜${gone[gone.length - 1]}` : gone[0]}の中身も消しますか？`, { ok: '消す', danger: true }))) return false;
         rows.slice(n).reverse().forEach(r => r.querySelector(k.del).click());
-        for (let i = rows.length; i < n; i++) k.add();
+        if (n > rows.length) C.layRows(document.getElementById('creator-choices-list') || document.getElementById('ng-items-list'), () => { for (let i = rows.length; i < n; i++) k.add(); });
         return true;
     },
     // 1つ足す（浮いた表の「＋」— creator_script.js popEdit）
