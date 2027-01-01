@@ -86,6 +86,7 @@ const seed = () => {
     // 新しい 1対1 へ
     await E(seed);
     await E(() => App.PanelBoard.start(App.Creator, 'one')); await W8(700);
+    if (mob) { await click('#cm-back-btn'); await W8(600); } // 書く画面から始まるので、‹ で一覧へ
     const blank0 = await E(() => App.PanelBoard.readPanels(true).length);
     await merge('qa');
     ok('写らない物を選ぶ時に出す', /写らない：解説/.test(await txt('#sm-overlay')) && /写らない：別解/.test(await txt('#sm-overlay')));

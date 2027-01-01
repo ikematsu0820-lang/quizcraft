@@ -1,2 +1,7 @@
-N=1 node dev/tests/write_first.js
-N=2 ONLY=num_group,free,slideshow,slide_flow,panel_genre node dev/tests/write_first.js
+node dev/tests/near_rank.js
+node dev/tests/near_pin.js
+node dev/tests/near_date.js
+node dev/tests/card_tags_cap.js
+node dev/tests/save_btn.js
+node dev/tests/qa_cells.js
+node dev/tests/write_first.js

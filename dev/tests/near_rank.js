@@ -16,6 +16,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await c.goto(APP); await c.waitForTimeout(800);
   await c.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(document.getElementById('select-type-view')); });
   await c.click('#select-type-view .type-select-card[data-type="num_group"]'); await c.waitForTimeout(800);
+  await c.click('#cs-screen .cs-eback'); await c.waitForTimeout(500); // 書く画面から始まるので、‹ で一覧へ
   await c.click('#cs-screen .cs-dialbtn'); await c.waitForTimeout(300); await c.click('.cs-fab[data-sheet="rules"]'); await c.waitForTimeout(600);
   // 配点の「近い順」を押すと、1位・2位…の表（表より下は0点から）
   await c.evaluate(() => document.querySelector('[data-rp="scoreType"][data-val="near"]').click()); await c.waitForTimeout(400);

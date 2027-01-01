@@ -23,7 +23,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
       { type: 'multi_group', q: '日本ブランド価値ランキング', c: many },
       { type: 'multi_group', q: '三原色', c: ['赤', '青', '緑'] },
     ];
-    const S = window.App.CreatorScript; S.editIdx = null; S.render();
+    window.App.CreatorMobile.showList(); // 書く画面から始まるので、一覧へ
   });
   await p.waitForTimeout(500);
   const res = await p.evaluate(() => [...document.querySelectorAll('#cs-screen .cs-card')].map(c => c.querySelectorAll('.cs-tag').length + '枚' + (c.querySelector('.cs-has')?.textContent || '')).join(' / '));
