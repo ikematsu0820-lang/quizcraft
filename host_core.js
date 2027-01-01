@@ -38,6 +38,7 @@ window.App.QuizCheck = {
     missing: function (q) {
         const miss = [];
         if (!q) return ['問題'];
+        if (q.dk) return window.App.Deck.missing(q); // フリーの画面は、問題文が無くてもよい
         if (!String(q.q || '').trim() && !q.image) miss.push('問題文'); // 画像だけの問題もよい（2026-12-18）
         const t = q.type || '';
         const arr = (v) => Array.isArray(v) ? v : (v === undefined || v === null || v === '' ? [] : (typeof v === 'object' ? Object.values(v) : [v]));
@@ -241,7 +242,7 @@ window.App.SetImages = {
     unpack: function (questions, images) {
         const list = Array.isArray(questions) ? questions : Object.values(questions || {});
         if (!images) return list;
-        const imgs = Array.isArray(images) ? images : Object.values(images);
+        const imgs = images; // 番号に抜けがある時は、番号つきの物（オブジェクト）で届く。どちらも番号で引ける
         return list.map(q => {
             if (!q || !q.design) return q;
             let design = null;
@@ -253,7 +254,41 @@ window.App.SetImages = {
             });
             return design ? { ...q, design } : q;
         });
-    }
+    },
+
+    // 前に保存した画像は、前と同じ番号のままにする（prev … 保存先の今の images）。問題を並べ替えただけで番号がずれ、
+    //   写真を全部送り直さないように。新しい画像は、前の番号の後ろに足す（足した画像を先に送っても、前の問題の絵は変わらない）
+    keep: function (packed, prev) {
+        const old = Object.entries(prev || {}).filter(([, v]) => v);
+        if (!old.length || !packed.images.length) return packed;
+        const at = new Map(old.map(([i, v]) => [v, Number(i)]));
+        let next = Math.max(...old.map(([i]) => Number(i))) + 1;
+        const to = packed.images.map(v => (at.has(v) ? at.get(v) : next++));
+        if (to.every((n, i) => n === i) || (next > packed.images.length * 3 + 20)) return packed; // 抜けた番号が増えすぎたら、詰め直す
+        const walk = (v) => {
+            const i = this.refIndex(v);
+            if (i >= 0) return this.PREFIX + to[i];
+            if (Array.isArray(v)) return v.map(walk);
+            if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)]));
+            return v;
+        };
+        return { questions: packed.questions.map(walk), images: Object.fromEntries(packed.images.map((v, i) => [to[i], v])) };
+    },
+
+    // 1回で送れる大きさには限りがある（Firebase は16MB）。大きい時は、画像を先に少しずつ送り、最後に残りを送る
+    //   途中で切れても、問題は前のまま（画像だけが余る）
+    PART: 4 * 1024 * 1024,
+    sendParts: async function (ref, updates) {
+        const flat = { ...updates }, pics = [];
+        if (flat.images && typeof flat.images === 'object') { Object.entries(flat.images).forEach(([i, v]) => { if (v) flat[`images/${i}`] = v; }); delete flat.images; }
+        if (Object.entries(flat).reduce((n, [k, v]) => n + (/^images\//.test(k) && v ? v.length : 0), 0) <= this.PART) return ref.update(updates);
+        Object.keys(flat).forEach(k => { if (/^images\//.test(k) && flat[k]) { pics.push([k, flat[k]]); delete flat[k]; } });
+        for (let part = {}, size = 0; pics.length || size;) {
+            if (pics.length && (!size || size + pics[0][1].length <= this.PART)) { const [k, v] = pics.shift(); part[k] = v; size += v.length; continue; }
+            await ref.update(part); part = {}; size = 0;
+        }
+        return ref.update(flat);
+    },
 };
 
 window.App.Ui = {
@@ -626,6 +661,7 @@ window.App.bindEvents = function () {
                 slideshow: () => PS.startSlideshow(),
                 slide_flow: () => PS.startSlideshow('pick'),
                 slide_two: () => PS.startSlideshow('two'),
+                deck: () => C.initWithType('deck'),
             }[type];
             if (direct) { direct(); return; }
             // 数字予想は「一斉に近い数（ニアピン）」だけ（順番に引くはカードへ移した）
@@ -1165,6 +1201,7 @@ window.App.Dashboard = {
         const qs = Array.isArray(setData.questions) ? setData.questions
             : (setData.questions ? Object.values(setData.questions) : []);
         const conf = setData.config || {};
+        if (window.App.Deck.on(conf) || window.App.Deck.is(qs[0])) return 'フリー';
         if (qs.some(q => q && (q.panelStyle === 'board' || (q.panel && Array.isArray(q.panels) && /^(multi|choice)/.test(String(q.type || '')))))) return 'パネル';
         if (conf.gameType === 'territory') return '陣取りパネル';
         if (conf.slideshow) return 'スライドショー'; // 前は中の形式（一問一答・択一）の名前が出ていた
@@ -1186,6 +1223,7 @@ window.App.Dashboard = {
         const getQCategory = (qs) => {
             if (!qs || qs.length === 0) return 'unknown';
             if (qs[0].sides) return 'two'; // 流れる2択（択一とは問題を混ぜられない）
+            if (qs[0].dk) return 'deck';
             const t = qs[0].type;
             if (['free_oral', 'free_written', 'letter_select'].includes(t)) return 'free';
             if (t === 'choice') return 'choice';
@@ -1206,6 +1244,7 @@ window.App.Dashboard = {
         const board = questions.find(q => q && q.panelStyle === 'board');
         if (board) meta.countLabel = `パネル${(board.panels || []).length}枚`;
         else if (setData.config && setData.config.gameType === 'territory') meta.countLabel = `${questions.length}マス`;
+        else if (meta.format === 'フリー') meta.countLabel = `${questions.length}画面`;
         if (typeof setData.createdAt === 'number') meta.createdAt = setData.createdAt;
         if (setData.folder) meta.folder = setData.folder; // 入っているフォルダ（保存したセットの一覧）
         if (meta.format === 'パネル' && window.App.QaCells) meta.panel = window.App.QaCells.formOf(questions); // 盤の形 — 一問一答の問題を入れられるか（qa_cells.js）
@@ -1292,6 +1331,7 @@ window.App.Dashboard = {
             if (item.typeCat) return item.typeCat;
             if (!item.questions || item.questions.length === 0) return 'unknown';
             if (item.questions[0].sides) return 'two';
+            if (item.questions[0].dk) return 'deck';
             const t = item.questions[0].type;
             if (['free_oral', 'free_written', 'letter_select'].includes(t)) return 'free';
             if (t === 'choice') return 'choice';

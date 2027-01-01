@@ -25,8 +25,10 @@ const bad = []; let n = 0;
       if (t.top < 0 || t.bottom > innerHeight || t.left < 0 || t.right > innerWidth) out.push('画面の外');
       const phone = innerWidth < 768, fixed = (e) => { for (; e && e !== document.body; e = e.parentElement) if (/fixed|sticky/.test(getComputedStyle(e).position)) return e; return null; };
       // スマホは、画面に留めてあるボタンと見出し（中身と一緒に動く物の上に重なるのはよい）。PCは全部のボタン
-      [...document.querySelectorAll('button, .view-header, .cs-head')].filter(e => !phone || e.id !== 'creator-view' && fixed(e) && !fixed(e).matches('#cs-screen, .cs-epage') && Number(getComputedStyle(e).opacity) > 0.1).forEach(e => { const s = e.getBoundingClientRect(); if (s.width && s.height && s.left < t.right && s.right > t.left && s.top < t.bottom && s.bottom > t.top) out.push(`${e.id || e.textContent.trim().slice(0, 12) || e.className} に重なる`); });
-      if (phone) { const f = [...document.querySelectorAll('.cs-newbar, .cm-bottom-bar, .cs-ebar, .cs-dialbtn')].map(e => e.getBoundingClientRect()).filter(s => s.height && s.bottom > innerHeight / 2).map(s => s.top); const gap = (f.length ? Math.min(...f) : innerHeight) - t.bottom; if (gap > 24) out.push(`下の帯から離れすぎ ${Math.round(gap)}px`); }
+      [...document.querySelectorAll('button, .view-header, .cs-head')].filter(e => getComputedStyle(e).visibility !== 'hidden').filter(e => !phone || e.id !== 'creator-view' && fixed(e) && !fixed(e).matches('#cs-screen, .cs-epage') && Number(getComputedStyle(e).opacity) > 0.1).forEach(e => { const s = e.getBoundingClientRect(); if (s.width && s.height && s.left < t.right && s.right > t.left && s.top < t.bottom && s.bottom > t.top) out.push(`${e.id || e.textContent.trim().slice(0, 12) || e.className} に重なる`); });
+      const deck = document.querySelector('#creator-view.deck-on .de-mid'); // フリーは下が全部押す物なので、画面の絵の上に出す
+      if (deck) { const s = deck.getBoundingClientRect(); if (t.top < s.top - 1 || t.bottom > s.bottom + 1) out.push('画面の絵の外'); }
+      else if (phone) { const f = [...document.querySelectorAll('.cs-newbar, .cm-bottom-bar, .cs-ebar, .cs-dialbtn')].map(e => e.getBoundingClientRect()).filter(s => s.height && s.bottom > innerHeight / 2).map(s => s.top); const gap = (f.length ? Math.min(...f) : innerHeight) - t.bottom; if (gap > 24) out.push(`下の帯から離れすぎ ${Math.round(gap)}px`); }
       return out;
     });
     if (r.length) bad.push(`${tag}: ${r.join('・')}`);

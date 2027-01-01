@@ -6,8 +6,20 @@ const GENRE = cells(['歴史', '地理', '科学'].flatMap((g, i) => [10, 20].ma
 const ONE = cells([['鮪', 'まぐろ'], ['鰯', 'いわし'], ['鯖', 'さば'], ['鯛', 'たい']].map(([a, b]) => ({ label: a, pq: `「${a}」の読み方は？`, answer: b, pts: '' })));
 const MANY = cells(['東京', '神奈川', '大阪', '愛知'].map(a => ({ label: '', answer: a, pts: '' })));
 const HORSES = ['いちご', 'りんご', 'みかん', 'ぶどう', 'もも'];
+// フリー（deck.js）の画面: 順に出る物・正解で出る物・消える物・押した人を1つずつ
+const dkText = (id, t, look, x, y, w, h, o) => ({ id, k: 'text', t, look, x, y, w, h, ...o });
+const DECK = {
+  choice: { type: 'choice', q: '陸でいちばん重い動物は？', c: ['ライオン', 'ゾウ', 'カバ', 'サイ'], correct: [1], correctIndex: 1, shuffle: false, points: 10, isQNumHidden: true, isResHidden: true,
+    dk: { v: 1, items: [dkText('a', '陸でいちばん重い動物は？', 'plate', 80, 50, 1440, 180), ...[0, 1, 2, 3].map(i => ({ id: 'c' + i, k: 'choice', i, x: 80 + (i % 2) * 740, y: 280 + Math.floor(i / 2) * 280, w: 700, h: 240 })), dkText('b', 'ヒント 鼻が長い', 'tag', 500, 800, 600, 80, { on: 1, off: 'ans' })] } },
+  buzz: { type: 'free_oral', q: 'この動物の名前は？', correct: ['キリン'], points: 20, isQNumHidden: true,
+    dk: { v: 1, items: [dkText('a', 'この動物の名前は？', 'plate', 80, 50, 1440, 150), { id: 'i', k: 'img', src: IMG, x: 80, y: 240, w: 700, h: 560, frame: true }, dkText('h', '首が長い', 'row', 840, 260, 680, 110, { on: 1, fx: 'slide' }), dkText('n', 'キリン', 'band', 840, 560, 680, 200, { on: 'ans', fx: 'pop' }), { id: 'w', k: 'name', x: 1100, y: 790, w: 420, h: 80 }] } },
+  slide: { type: 'slide', q: '動物クイズ', isQNumHidden: true, isResHidden: true, isAnsHidden: true,
+    dk: { v: 1, items: [dkText('a', '動物クイズ', 'plate', 200, 300, 1200, 200, { fx: 'pop' }), dkText('b', '全3問', 'tag', 500, 540, 600, 90, { on: 1 }), { id: 's', k: 'score', x: 560, y: 660, w: 480, h: 220 }] } },
+};
+exports.DECK = DECK;
 exports.IMG = IMG;
 exports.FIX = {
+  deck: DECK.choice,
   free: { type: 'free_oral', q: '日本一高い山は？', correct: ['富士山'] },
   assoc_group: { type: 'assoc_oral', q: '', c: ['黄色い', '細長い', '猿が好き'], correct: ['バナナ'] },
   choice: { type: 'choice', q: '日本一大きい湖は？', c: ['霞ヶ浦', '琵琶湖', '浜名湖', '宍道湖'], correct: [1], correctIndex: 1, shuffle: false },
@@ -27,6 +39,8 @@ exports.FIX = {
 };
 // 同じ形式でも、ルールで場面が変わる物: [名前, 札, 設定の違い, 問題の違い]
 exports.MORE = [
+  ['deck 早押し', 'deck', {}, { ...DECK.buzz, c: null, correctIndex: null, isResHidden: null }],
+  ['deck 画面だけ', 'deck', {}, { ...DECK.slide, c: null, correct: null, correctIndex: null, points: null }],
   ['free 一斉の手書き', 'free', { mode: 'normal' }, { type: 'free_written' }],
   ['free 順番', 'free', { mode: 'turn' }],
   ['free ソロ', 'free', { mode: 'solo' }],
@@ -131,6 +145,7 @@ exports.run = async (p, conf, qs, title, shot, max = 40, live = false) => {
   });
   if (live) await p.waitForTimeout(1100); // 参加の画面も見る
   const log = [];
+  if (!max) return log; // max 0 … 開くだけ。進めるのは呼んだ試験が自分で（deck_play.js）
   let last = '', more = 0;
   for (let i = 0; i < max; i++) {
     const now = await p.evaluate(() => {
@@ -148,6 +163,7 @@ exports.run = async (p, conf, qs, title, shot, max = 40, live = false) => {
       const main = () => { const b = D.getElementById('btn-phase-main'); b.disabled = false; const t = b.textContent; b.click(); return `main:${t}`; };
       const dlg = D.querySelector('.qd-ov:not(.sh-out)');
       if (dlg) { if (/すべて終了/.test(dlg.textContent)) return 'end'; dlg.querySelector('.qd-ok')?.click(); return 'dlg'; }
+      if ((D.getElementById('btn-phase-main') || {}).textContent === '次を出す') return main(); // フリー: 順に出す物を、先に全部出す
       if (live && (D.getElementById('btn-phase-main') || {}).textContent === '終える') return 'stop'; // 最終結果を全部出した
       const tos = !S.isTurnOrderConfirmed && (D.querySelector('#turn-order-setup .tos-ok') || (conf.mode === 'solo' && [...D.querySelectorAll('#turn-order-setup *')].find(x => x.onclick && /さくら/.test(x.textContent))));
       if (tos) { tos.click(); return 'turn order'; }

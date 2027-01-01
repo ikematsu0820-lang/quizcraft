@@ -92,11 +92,12 @@ App.FreeBuild = {
         const end = (h) => h.trim() ? `<div class="lk" style="${this.vars(d)}">${h}</div>${this.saveBtn()}` : '';
         return {
             shape: () => {
-                const q = this.cur(d, 'q'), c = this.cur(d, 'c'), four = d.cPalette === 'four';
+                const deck = x.here.deck, tv = (k, all, p) => (deck && !all[k] ? T.baseShape(d)[p] : k); // フリーは番組の部品の形だけで描く（deck.js）
+                const q = tv(this.cur(d, 'q'), T.SHAPE_Q, 'q'), c = tv(this.cur(d, 'c'), T.SHAPE_C, 'c'), four = d.cPalette === 'four';
                 const rows = parseInt(d.gridRows) || 0, cols = parseInt(d.gridCols) || 0, two = T.cols(d) === 2;
                 const arr = (rows === 2 && cols === 2) || (two && !(rows > 0 && cols > 0)) ? 'g22' : rows === 1 && cols >= 3 ? 'row' : '';
-                const qs = this.Q.map(([k, n]) => this.tile(q === k, `data-look-q="${k}"`, n, this.qPic(k), T.SHAPE_Q[k] ? this.tagVars(d, k) : ''));
-                const cs = this.C.filter(([k]) => !x.here.card || T.SHAPE_C[k] || k === 'plain').map(([k, n]) => this.tile((x.here.card && c !== 'plain' && !T.SHAPE_C[c] ? T.baseShape(d).c : c) === k, `data-look-c="${k}"`, n, this.cPic(k, four ? F[0] : '') + this.cPic(k, four ? F[1] : '')));
+                const qs = this.Q.filter(([k]) => !deck || T.SHAPE_Q[k]).map(([k, n]) => this.tile(q === k, `data-look-q="${k}"`, n, this.qPic(k), T.SHAPE_Q[k] ? this.tagVars(d, k) : ''));
+                const cs = this.C.filter(([k]) => T.SHAPE_C[k] || (!deck && (!x.here.card || k === 'plain'))).map(([k, n]) => this.tile((x.here.card && c !== 'plain' && !T.SHAPE_C[c] ? T.baseShape(d).c : c) === k, `data-look-c="${k}"`, n, this.cPic(k, four ? F[0] : '') + this.cPic(k, four ? F[1] : '')));
                 const A = [['', '縦1列'], ['g22', '2×2'], ['row', '横1列']].map(([v, n]) => this.tile(arr === v, `data-cs-arrange="${v}"`, n, `<span class="lk-arr lk-arr-${v || 'col'}"><i></i><i></i><i></i><i></i></span>`));
                 const num = x.shows('qNumBadge') && d.qSkin ? `<label class="ds-flag"><input type="checkbox" data-cs-chk="qNumBadge" ${d.qNumBadge === false ? '' : 'checked'}><span>問題の番号</span></label>` : '';
                 return end((x.shows('qSkin') ? this.head('問題文') + this.grid(qs.join('')) + x.face(num) : '')

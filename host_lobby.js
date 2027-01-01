@@ -208,8 +208,8 @@ App.HostLobby = {
     requeueNow: function (conf) { return (conf.buzzRequeue === 'reset' || conf.buzzPenalty === 'reset_all') ? 'reset' : 'keep'; },
     REQUEUE: [{ v: 'keep', t: '押した順のまま' }, { v: 'reset', t: '全員押し直し' }],
     setRows: function (conf) {
-        const rows = [];
-        if (conf.mode === 'buzz') {
+        const rows = [], D = window.App.Deck;
+        if (conf.mode === 'buzz' || (D.on(conf) && (App.Data.studioQuestions || []).some(q => D.kind(q) === 'buzz'))) { // フリーは、早押しの画面が1枚でもあれば
             const pen = this.penNow(conf);
             rows.push({ k: 'pen', label: '誤答者', v: (this.penOpts(conf).find(o => o.v === pen) || {}).t || '' });
             if (conf.buzzWrongAction !== 'end') rows.push({ k: 'req', label: 'ほかの人', v: (this.REQUEUE.find(o => o.v === this.requeueNow(conf)) || {}).t });

@@ -134,7 +134,8 @@ window.App.Creator = {
             { v: 'dobon', t: 'ドボン' },
             { v: 'multi_group', t: APP_TEXT.Creator.TypeMulti },
             { v: 'assoc_group', t: APP_TEXT.Creator.TypeAssoc },
-            { v: 'num_group', t: '数字予想' }
+            { v: 'num_group', t: '数字予想' },
+            { v: 'deck', t: 'フリー' }
         ];
 
         const placeholder = document.createElement('option');
@@ -266,7 +267,9 @@ window.App.Creator = {
             const firstQ = window.App.Data.createdQuestions[0];
             const type = firstQ.type;
 
-            if (type.startsWith('choice')) {
+            if (window.App.Deck.on(window.App.Data.currentConfig)) { // 画面ごとに種類が違うので、セットの印で決める
+                sel.value = resolvedType = 'deck';
+            } else if (type.startsWith('choice')) {
                 const isDobonSet = (firstQ.multi || firstQ.mode === 'multi');
                 sel.value = isDobonSet ? 'dobon' : 'choice';
                 resolvedType = isDobonSet ? 'choice_multi' : 'choice_single';
@@ -3328,11 +3331,13 @@ ${this._bulkMemo(target)}"></textarea>
         // 直す時は、保存先の今の中身と比べて変わったところだけ送る（set_save_diff.js）
         //   写真の多いセットでも、文字だけ直した時は写真を送り直さない（前は毎回丸ごと送り、遅い回線では数分かかった）
         const D = window.App.SetSaveDiff;
-        const op = !setId ? ref.set(data)
-            : !D ? ref.update(data)
+        //   画像が多くて1回で送れない時は、画像を先に少しずつ送る（host_core.js SetImages.sendParts）
+        const SI = window.App.SetImages, big = packed.images.reduce((n, v) => n + v.length, 0) > SI.PART;
+        const op = !setId ? (big ? SI.sendParts(ref, data) : ref.set(data))
             : ref.once('value').then(snap => {
                 const cur = snap.val();
-                return ref.update(cur ? D.build(cur, data) : data);
+                if (cur) { const k = SI.keep({ questions: data.questions, images: data.images || [] }, cur.images); data.questions = k.questions; if (data.images) data.images = k.images; }
+                return SI.sendParts(ref, cur ? D.build(cur, data) : data);
             });
 
         return op.then(() => {
@@ -3353,7 +3358,7 @@ ${this._bulkMemo(target)}"></textarea>
             if (setId && window.App.PublicSets) window.App.PublicSets.afterSave(ref.key);
             const savedBad = window.App.QuizCheck ? window.App.QuizCheck.incompleteIn(data.questions).length : 0;
             // 知らせは短く（前は括弧の説明が付いて3行に折れ、見出しにかぶっていた 2026-12-24 確認 30）
-            window.App.Ui.showToast(savedBad && !noQuestions ? `保存しました・未完成${savedBad}問` : '保存しました');
+            window.App.Ui.showToast(savedBad && !noQuestions ? `保存しました・未完成${savedBad}${this.currentType === 'deck' ? '画面' : '問'}` : '保存しました');
             // 保存できたので端末の下書きは不要（creator_mobile.js App.CreatorDraft）
             if (window.App.CreatorDraft) window.App.CreatorDraft.clear();
             // 保存したセットを開いたまま続けられるようにする（続けて書けば、同じセットに上書き保存）

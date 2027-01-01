@@ -93,7 +93,7 @@ const one = async (b, t) => {
 (async () => {
   const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
   const p0 = await b.newPage(); await p0.goto(APP, { waitUntil: 'domcontentloaded' }); // 形式の一覧は「新しいセット」のカードから取る（形式が増えたら、ここでも見る）
-  const all = await p0.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card')].map(x => x.dataset.type)); await p0.close();
+  const all = await p0.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card:not([data-type="deck"])')].map(x => x.dataset.type)); await p0.close(); // フリーは1枚の画面に全部あり、書く画面が無い（deck_edit）
   if (all.length < 16) bad.push(`形式が ${all.length} しか無い`);
   const q = all.filter(t => !ONLY.length || ONLY.includes(t));
   await Promise.all([0, 1, 2, 3].map(async () => { while (q.length) { const t = q.shift(); try { await one(b, t); } catch (e) { bad.push(`${t}: 止まった ${e.message.split('\n')[0]}`); } } }));

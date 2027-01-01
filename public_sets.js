@@ -46,7 +46,7 @@ App.PublicSets = {
     // 司会者なしで進められるか — 解答者が一斉にボタンで答えて、自動で判定できる形式だけ
     canAuto: function (data) {
         const qs = Array.isArray(data && data.questions) ? data.questions : [];
-        if (!qs.length) return false;
+        if (!qs.length || window.App.Deck.on(data.config)) return false;
         const conf = Object.assign({}, data.config || {}, { mode: 'normal' });
         const RE = window.App.RuleEngine;
         if (!RE || !RE.context) return false;

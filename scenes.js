@@ -59,7 +59,8 @@ App.Scenes = {
 
     // 司会の段の並び（setStep の番号: 0 タイトル／1 第○問／2 出題／4 解答オープン・正解者／5 正解）
     //   bridge … 読込画面で「第○問を出す」を外した時は false
-    order: function (q0, conf, i, qs, bridge) {
+    order: function (q0, conf0, i, qs, bridge) {
+        const conf = App.Deck.confFor(conf0, q0); // フリーは画面ごとに解答権が違う
         const q = this.marked(q0, conf, i), out = [];
         if (!((qs || [])[0] || q).isTitleHidden) out.push(0);
         if (this.isTerritory(conf)) return out.concat(2);
@@ -129,7 +130,7 @@ App.Scenes = {
         // who … 順番・ソロで今の番の人 { id, name }、nominator … 指名する人 { id, name }
         question: (o) => {
             const S = App.Scenes, c = o.conf || {}, read = S.readAloud(o.q, c);
-            const base = { qIndex: o.i, qText: read ? null : o.q.q, ...(c.sudden ? { qNumLabel: S.qLabel(o), qNumOf: o.i } : {}) }; // サドンデスは、番号の場面を飛ばす設定でも名前を出す
+            const base = { qIndex: o.i, qText: read ? null : o.q.q, ...(c.sudden ? { qNumLabel: S.qLabel(o), qNumOf: o.i } : {}), ...(App.Deck.is(o.q) ? { dkStep: 0 } : {}) }; // サドンデスは、番号の場面を飛ばす設定でも名前を出す。dkStep … フリーの画面で「次を出す」を押した数
             if (c.mode === 'buzz') {
                 // 問題文の文字送り（H7）— モニターがこの時刻から1文字ずつ出し、押した所で止めて「／」。読み上げ（問題文を画面に出さない）の時は文字送りしない
                 const type = Number(c.typeCps) > 0 && /^free/.test(o.q.type || '') && !read;
@@ -288,7 +289,7 @@ App.Scenes = {
     //   返す1行 … { k: 場面の印, t: 名前, ps: 見本の人の段, status: その時に部屋へ書かれている中身 }
     //   印 'question' は、書いている物が映る場面（作る画面の小さなモニターもこれ）。どの形式にも必ず1つある
     list: function (o) {
-        const S = this, conf = o.conf || {}, i = o.i || 0, q = S.marked(o.q, conf, i), out = [];
+        const S = this, conf = App.Deck.confFor(o.conf || {}, o.q), i = o.i || 0, q = S.marked(o.q, conf, i), out = [];
         const all = conf.mode === 'normal', turn = ['turn', 'solo'].includes(conf.mode), dout = S.isDout(q) && !all;
         const ps = o.players('judged'), ids = Object.keys(ps), one = (n) => ({ id: ids[n], name: ps[ids[n]].name }), first = one(0);
         const wins = ids.filter((id, k) => conf.mode === 'solo' ? !k : ps[id].lastResult === 'win').map(id => ({ id, ...ps[id] }));
@@ -313,7 +314,8 @@ App.Scenes = {
                     // 連想: 出した時はヒントが閉じている → 司会者が1つずつ開く（いちばん場所を取る、全部開いた時を見せる）
                     add('start', '問題', 'wait', ask);
                     add('question', 'ヒント', 'wait', { revealedMulti: Object.fromEntries((q.c || []).map((_, k) => [k, true])) });
-                } else add('question', '問題', 'wait', ask);
+                } else add('question', App.Deck.kind(q) === 'none' && App.Deck.is(q) ? '画面' : '問題', 'wait', ask);
+                if (App.Deck.is(q)) for (let n = 1; n <= App.Deck.steps(q); n++) add(`step${n}`, `${n}つ目`, 'wait', { dkStep: n });
                 if (dout) {
                     const trap = new Set([].concat(q.correct).map(Number)), safe = (q.c || []).map((_, k) => k).filter(k => !trap.has(k));
                     const by = (l) => ({ takenChoices: l, takenBy: Object.fromEntries(l.map((k, n) => [k, one(n % ids.length).name])) });
