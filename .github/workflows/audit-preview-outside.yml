@@ -23,8 +23,10 @@ jobs:
           python3 -m http.server 8765 >/dev/null 2>&1 &
           git fetch -q --depth=1 origin dev; mkdir old; git archive FETCH_HEAD | tar x -C old
           sleep 1
-          for k in 1 2; do timeout 400 node dev/tests/swipe_back.js > po/swipe$k.txt 2>&1 || echo "EXIT $?" >> po/swipe$k.txt; done
-          timeout 300 node dev/tests/preview_outside.js > po/after.txt 2>&1 || echo "EXIT $?" >> po/after.txt
+          one() { timeout 400 node dev/tests/$1.js > po/$2.txt 2>&1 || echo "EXIT $?" >> po/$2.txt; }
+          one preview_real real1
+          one preview_outside after & one preview_real real2 & one pc_thumb thumb & one sample_rows rows & wait
+          (APP_URL=http://127.0.0.1:8765/old/index.html one preview_real real-old) & one preview_real real3 & one preview_outside after2 & one pc_thumb thumb2 & wait
           git config user.name audit && git config user.email audit@users.noreply.github.com
           git checkout -q --orphan out && git rm -rq --cached . && git add -f po && git commit -qm "web ${GITHUB_SHA::7}"
           git push -qf origin "HEAD:refs/heads/claude/out-preview-outside"
