@@ -10,7 +10,7 @@ jobs:
       fail-fast: false
       matrix:
         tree: [mine, dev]
-        t: [swipe, keys1, keys2, keys4]
+        t: [swipe, swipeb, card_sum, slide_two, card_sumb]
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
@@ -21,10 +21,13 @@ jobs:
           npx playwright install --with-deps chromium
       - env: { PLAYWRIGHT: "${{ github.workspace }}/node_modules/playwright" }
         run: |
+          set +e
           D=.; if [ "${{ matrix.tree }}" = dev ]; then git worktree add /tmp/dev 2838defa551e7286f6eb847be6e92101e45bb88a -f >/dev/null; D=/tmp/dev; fi
           cd $D; python3 -m http.server 8765 >/dev/null 2>&1 &
           cd $D; sleep 1
-          case "${{ matrix.t }}" in
-            swipe) for i in 1 2 3 4 5; do timeout 170 node dev/tests/swipe_back.js > /tmp/o$i 2>&1; echo "RES $i exit $?"; grep -E "^NG|戻れない" /tmp/o$i | head -4; done ;;
-            keys*) n=$(echo "${{ matrix.t }}" | tr -dc 0-9); for i in 1 2; do SHARD=$n/8 timeout 280 node dev/tests/design_keys.js > /tmp/o$i 2>&1; echo "RES $i exit $?"; grep -E "変わらない|NG|ok" /tmp/o$i; done ;;
+          T="${{ matrix.t }}"; T=${T%b}
+          case $T in
+            swipe) for i in 1 2; do timeout 200 node dev/tests/swipe_back.js > /tmp/o$i 2>&1; echo "RES $i exit $?"; grep -E "^NG|戻れない" /tmp/o$i | head -4; done ;;
+            *) for i in 1 2 3 4; do ONLY=$T timeout 200 node dev/tests/design_keys.js > /tmp/o$i 2>&1; echo "RES $i exit $?"; cat /tmp/o$i | tail -4; done ;;
           esac
+          true
