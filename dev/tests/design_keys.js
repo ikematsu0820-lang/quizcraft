@@ -44,6 +44,7 @@ const LIVE = {
 const TIGHT = { 'choice 画像の選択肢': ['rv-rvNoteSize'], ...Object.fromEntries(['sort', 'rank_hb', 'slide_two'].map(k => [k, ['revealBgColor', 'revealTextColor']])), panel_many: ['cTextColor'], card_game: ['numColor'] }; // 正解の色とその字・選択肢の字の色・記号の色（4色のカード）は、この形式では最終結果の1位の板・板の字・順位の番号だけに出る（design_live.js の LAST が見る）。画像に高さを使うので、短い解説は「中」も「大」も残りに収まる大きさになる
 // 出さない理由が「変わらない」ではない物（形式の札・名前 → そうか）
 const NOT = { arrange: () => true }; // 並びは、書く画面の縦×横で決める（item_grid.js）
+const NO_JUDGE = ['card_sum', 'rank_pick', 'rank_rl', 'rank_hb']; // 司会者が1人ずつ〇✕を付けない形式（judge_sound.js と同じ）。判定の設定は出さない
 const PLAYER = ['playerImages'];
 const SCENES = ['question', 'answer', 'board', 'result', 'start', 'card', 'rest', 'end', 'place1', 'bridge', 'scores', 'note', 'title'];
 
@@ -138,7 +139,7 @@ const draw = (p, a) => p.evaluate(async ([q0, conf0, theme, scene, mut, role, sl
     const keys = await shown(p);
     await p.setViewportSize({ width: 1280, height: 720 });
     const none = keys.filter(k => !V[k] && !LIVE[k]);
-    const first = {}, dead = [];
+    const first = {}, dead = NO_JUDGE.includes(card) ? keys.filter(k => ['rv-judgeCue', 'fxWrong'].includes(k)) : [];
     const shot = (role) => p.screenshot(role ? { clip: { x: 0, y: 0, width: 390, height: 760 } } : {});
     const still = async (scene, mut, role, motion, hid) => { // 2回続けて同じ絵になるまで
       let was = null; for (let i = 0; i < 6; i++) { if (scene !== 'question') await draw(p, [q, rule, theme, 'question', mut, role]); const r = await draw(p, [q, rule, theme, scene, mut, role, 1, motion, hid]); if (was === r.f) break; was = r.f; }
@@ -157,7 +158,10 @@ const draw = (p, a) => p.evaluate(async ([q0, conf0, theme, scene, mut, role, sl
           const mut = { ...pre, [k]: v };
           if (sc !== 'question') await draw(p, [q, rule, theme, 'question', mut, role]);
           if ((await draw(p, [q, rule, theme, sc, mut, role, 1, motion])).f === base.f) continue;
-          if (motion || (await shot(role)).toString('base64') !== base.s) { hit = true; if (!role) seen[k] = sc; break; }
+          if (!motion && (await shot(role)).toString('base64') === base.s) continue;
+          // もう1度描いて元の絵に戻るなら、たまたまの揺れ（動きの途中を撮った）。効いた印にしない
+          if (sc !== 'question') await draw(p, [q, rule, theme, 'question', mut, role]);
+          if ((await draw(p, [q, rule, theme, sc, mut, role, 1, motion])).f !== base.f) { hit = true; if (!role) seen[k] = sc; break; }
         }
       }
       if (!hit && !(TIGHT[name] || []).includes(k)) dead.push(k);

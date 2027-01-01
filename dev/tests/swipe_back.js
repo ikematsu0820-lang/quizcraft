@@ -47,14 +47,18 @@ const AFTER = () => { const v = [...document.querySelectorAll('.view')].find(v =
   };
   const format = async (t) => {
     const { ctx, p, swipe, must, where, press } = await open(t);
-    const card = async () => { await press(`#select-type-view .type-select-card[data-type="${t}"]`); await p.waitForTimeout(550); };
+    const card = async () => { await press(`#select-type-view .type-select-card[data-type="${t}"]`); await p.waitForTimeout(550); await ready('#cs-screen'); };
+    // 混んでいると開くのが遅れるので、開き切るまで待つ。開かなければ下の must で落ちる
+    const ready = (sel) => p.waitForFunction((sel) => { const e = document.querySelector(sel), r = e && e.getBoundingClientRect(); return r && r.width && Math.abs(r.left) < 1 && !document.querySelector('.qc-under, .qc-peek, .qc-drag, .cs-ghost-list, [data-peek]') && !document.getAnimations().some(a => a.playState === 'running' && a.effect && a.effect.target && a.effect.target.contains(e)); }, sel, { timeout: 3000 }).catch(() => {});
     await card();
     if (!await must('選んだ時', '書く画面')) return ctx.close();
     await swipe(260); if (!await must('開いてすぐの書く画面でスワイプ', '一覧')) return ctx.close();
     await swipe(60); await must('一覧で短いスワイプ', '一覧');
     await swipe(120, -260); await must('一覧で縦のスクロール', '一覧');
     await swipe(260); if (!await must('一覧でスワイプ', 'select-type-view')) return ctx.close();
-    await card(); await swipe(260); await press('#creator-view .cs-new'); await p.waitForTimeout(500);
+    await card(); if (!await must('もう1度選んだ時', '書く画面')) return ctx.close();
+    await swipe(260); if (!await must('もう1度開いた書く画面でスワイプ', '一覧')) return ctx.close();
+    await press('#creator-view .cs-new'); await p.waitForTimeout(500); await ready('#cs-screen');
     await p.evaluate(() => document.activeElement && document.activeElement.blur());
     await swipe(60); await must('書く画面で短いスワイプ', '書く画面');
     await swipe(260); await must('書く画面でスワイプ', '一覧');
