@@ -131,7 +131,9 @@ const draw = (p, a) => p.evaluate(async ([q0, conf0, theme, scene, mut, role, sl
     const rule = { ...conf, ...cf };
     await p.evaluate(([q, rule, theme]) => {
       const C = App.Creator, d = App.Data.currentDesign; App.Themes.apply(d, theme); if (q.layout) d.layout = q.layout; Object.assign(App.Data.currentConfig, rule);
-      App.Data.createdQuestions = [{ ...q, design: d }]; C.editingTitle = '年末クイズ大会'; if (q.ox) C.oxMode = true; App.CreatorMobile.showList();
+      App.Data.createdQuestions = [{ ...q, design: d }]; C.editingTitle = '年末クイズ大会'; if (q.ox) C.oxMode = true; if (/^free/.test(q.type || '')) C.currentType = q.type;
+      App.Data.currentConfig._oneOnOneSuggestedFor = q.type; // 「早押しはどうか」の案は1度だけ（host_config.js）。済みにしておかないと、一斉のルールが早押しに戻る
+      App.CreatorMobile.showList();
     }, [q, rule, theme]);
     const keys = await shown(p);
     await p.setViewportSize({ width: 1280, height: 720 });

@@ -19,7 +19,7 @@ const WORDS = new Set(`
   question-title question-text two-side- cr-nunit sort-text-input multi-text-input assoc-text-input ng-name ng-paste-text bj-card-text letter-step-correct creator-bulk-input
   host_creator.js:inp host_creator.js:unit host_creator.js:dInp
   pbq-gname pbq-q pbq-a pb-paste-text pb-label pb-pq pb-answer rle-t rl-t-name rl-r-name rl-r-items data-tp-prompt
-  data-key ds-row-in data-qnum-text data-decor-text color-popover-hex layout_editor.js:title
+  data-key data-qnum-text data-decor-text color-popover-hex layout_editor.js:title
   inline-title-input qd-input modern-input host_prog_config.js:? public-set-search qc-import-id ah-name
   room-id-input room-code-input viewer-room-code player-name-input ws-input player.js:inp
   design-title-text-value prod-title-size design-qnum-text-value prod-qnum-size

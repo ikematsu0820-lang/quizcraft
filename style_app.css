@@ -1085,7 +1085,6 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
     #creator-view.cp-on #cp-right .rp-num-box .rp-num-unit { flex: 1 0 auto; min-width: 28px; }
     /*   色・字の欄・ヒントの点・順位の表 */
     #creator-view.cp-on #cp-right .ds-chip { --btn-minh: 20px; flex: 0 0 34px; width: 34px; height: 20px; min-height: 20px; }
-    #creator-view.cp-on #cp-right .ds-row-in { flex: 1 1 auto; min-width: 0; height: 28px; padding: 0 8px; background: var(--px-track); border: none; border-radius: 6px; color: var(--qc-text); font-size: var(--fs-sm); }
     #creator-view.cp-on #cp-right .rp-row-body:has(> input[type="text"]) { flex: 0 0 140px; }
     #creator-view.cp-on #cp-right .rp-row-body > input[type="text"] { height: 28px; min-height: 28px; border-radius: 6px; }
     #creator-view.cp-on #cp-right .cfg-hint-row { min-height: 36px; gap: 6px; margin: 0; }
