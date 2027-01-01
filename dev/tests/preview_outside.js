@@ -105,7 +105,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     }
     await ctx.close();
   };
-  await one(1280, 800, 'PC'); await one(390, 844, 'スマホ'); await one(844, 390, 'スマホ横向き');
+  await Promise.all([one(1280, 800, 'PC'), one(390, 844, 'スマホ'), one(844, 390, 'スマホ横向き')]);
   ng.forEach(x => console.log('NG', x));
   console.log(ng.length ? `preview outside ng ${ng.length}/${n}` : 'preview outside ok');
   await b.close();
