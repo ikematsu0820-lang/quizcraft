@@ -30,7 +30,7 @@
 | ルールの古い部品（早押しの細かい設定など） | `App.Config` | host_config.js |
 | デザインのシート | `App.Design` | host_design.js |
 | デザインの設定と形式の表（出す／出さない） | `App.DesignKeys` | design_keys.js |
-| デザインの「テーマ／自由に作る」・形の見本 | `App.FreeBuild` | free_build.js, free_build.css |
+| デザインの「テーマ／形と色」・形の見本 | `App.FreeBuild` | free_build.js, free_build.css |
 | 名前を付けて残したデザイン（`saved_sets/<本人>/_looks`・`_lookpics`。「_」で始まる鍵はセットではない） | `App.MyLooks` | my_looks.js |
 | テーマ・書体・文字の飾り・テーマの値 | `App.Themes`（`apply`, `applyToElement`, `setTokens`, `forQuestion`, `FONTS`, `TEXT_FX`） | theme_presets.js |
 | 択一の見せ方 | `App.ChoiceSkin` | choice_skin.js |

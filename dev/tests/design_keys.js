@@ -59,7 +59,7 @@ const shown = (p) => p.evaluate(async () => {
     [['[data-cs-arrange]', 'arrange'], ['#design-grid-config-btn', 'grid'], ['[data-tfx]', 'textFx'], ['[data-font-key]', 'fontFamily'], ['[data-theme-id]', 'theme'], ['[data-palette]', 'palette'], ['[data-ground]', 'ground'],
       ['[data-look-studio]', 'bgFx'], ['[data-bgimg-pick]', 'bgImage'], ['[data-qbg-pick]', 'q.bgImage'], ['[data-logo-pick]', 'logo'], ['[data-decor-text]', 'cornerText'], ['input[type="range"]', 'つまみ']].forEach(([s, k]) => a(s, () => k));
   };
-  for (const mode of ['look', 'free', 'fx']) { // 「テーマ」「自由に作る」「音・演出」
+  for (const mode of ['look', 'free', 'fx']) { // 「テーマ」「形と色」「音・演出」
     M.openSheet('design', mode === 'fx' ? 'fx' : 'look'); await wait(200);
     if (mode === 'free') { body().querySelector('[data-free="on"]').click(); await wait(100); }
     for (const t of [...body().querySelectorAll('.design-subtab-btn')].map(x => x.dataset.tab)) {

@@ -1,5 +1,5 @@
 /* =========================================================
- * free_build.css — デザインの「テーマ／自由に作る」と、形の見本（free_build.js）
+ * free_build.css — デザインの「テーマ／形と色」と、形の見本（free_build.js）
  *   見本の色と寸法は、モニターと同じ値（--tv-*。theme_presets.js setTvVars）。--u は見本の大きさの単位
  * =======================================================*/
 .ds-seg.lk-mode { display: flex; width: 100%; margin: 0 0 8px; padding: 3px; border-radius: 10px; box-sizing: border-box; }
