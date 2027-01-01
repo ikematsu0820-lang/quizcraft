@@ -1,22 +1,23 @@
-# 作業用（dev・main には入れない）: 全部の試験を4台に分けて流す
+# 作業用（dev・main には入れない）: judge_early がたまに落ちるか（今の dev と比べる）
 name: No auto audit
 on:
   push:
     branches: ['claude/audit-no-auto']
 jobs:
-  all:
-    strategy: { fail-fast: false, matrix: { shard: [0, 1, 2, 3] } }
+  je:
+    strategy: { fail-fast: false, matrix: { ref: [dev, claude/no-auto-open], k: [1, 2] } }
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+        with: { ref: '${{ matrix.ref }}' }
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: |
           npm install --no-save playwright@1.63.0
           npx playwright install --with-deps chromium
-      - env: { PLAYWRIGHT: playwright, SHARD: '${{ matrix.shard }}' }
+      - env: { PLAYWRIGHT: playwright }
         run: |
-          sed 's/^  n=$((n+1))$/  n=$((n+1)); [ $((n % 4)) -eq "$SHARD" ] || return 0/' dev/tests/ci.sh > dev/tests/ci_shard.sh
-          grep -c 'SHARD' dev/tests/ci_shard.sh
-          bash dev/tests/ci_shard.sh
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          for i in 1 2 3; do (timeout 300 node dev/tests/judge_early.js > /tmp/$i.txt 2>&1; echo "RESULT $i $?" >> /tmp/$i.txt) & P="$P $!"; done; wait $P
+          cat /tmp/?.txt
