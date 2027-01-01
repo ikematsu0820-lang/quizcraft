@@ -1,0 +1,42 @@
+name: Near yosou audit
+on:
+  push:
+    branches: ['claude/audit-near-yosou2']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk >/dev/null
+      - env:
+          PLAYWRIGHT: ${{ github.workspace }}/node_modules/playwright
+        run: |
+          mkdir -p ny
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          git worktree add /tmp/before origin/dev -f >/dev/null
+          (cd /tmp/before && python3 -m http.server 8766 >/dev/null 2>&1 &)
+          sleep 1
+          node dev/tests/ny_shots.js > ny/shots.txt 2>&1 || true
+          for m in four span foot; do rm -rf /tmp/m-$m; cp -r . /tmp/m-$m; done
+          echo '@media (max-width:767px){.ts-sec:first-child .ts-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}' >> /tmp/m-four/style_app.css
+          echo '.ts-sec:has(.type-select-card:nth-child(9)) .type-select-card{min-height:60px}' >> /tmp/m-span/style_app.css
+          echo '#select-type-view.view-fixed > .view-body{padding-bottom:20px}' >> /tmp/m-foot/style_app.css
+          i=8770; for m in four span foot; do i=$((i+1)); (cd /tmp/m-$m && python3 -m http.server $i >/dev/null 2>&1 &); sleep 1; (APP_URL=http://127.0.0.1:$i/index.html timeout 200 node dev/tests/type_pick.js; echo "exit $?") > ny/mut_$m.txt 2>&1 & P="$P $!"; done
+          for t in type_pick; do (timeout 280 node dev/tests/$t.js; echo "exit $?") > ny/$t.txt 2>&1; done || true
+          wait $P || true
+      - if: always()
+        run: |
+          git config user.name "ny-audit" && git config user.email "ny-audit@users.noreply.github.com"
+          git checkout --orphan "nyout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add -f ny && git commit -qm "near yosou audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-ny-${GITHUB_SHA::7}"
