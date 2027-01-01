@@ -2424,7 +2424,7 @@ window.App.Viewer = {
                 q.c.forEach((c, i) => {
                     if (isOx) {
                         html += `<div class="choice-item" style="justify-content:center; align-items:center; font-size:${photoQ ? '20cqh' : '30vh'}; font-weight:900; line-height:1; color:${i === 0 ? '#22c55e' : '#ef4444'}; ${d.cBgColor ? `background:${d.cBgColor};` : ''} ${d.cBorderColor ? `border:1px solid ${d.cBorderColor};` : ''} transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
-                            <span class="choice-prefix" style="display:none;"></span><span>${c}</span>
+                            <span class="choice-prefix" style="display:none;"></span><span class="ox-mark ${i === 0 ? 'ox-o' : 'ox-x'}">${c}</span>
                         </div>`;
                         return;
                     }
