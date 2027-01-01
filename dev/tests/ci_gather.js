@@ -34,7 +34,6 @@ fs.readdirSync(__dirname).filter(f => f.endsWith('.js') && !names.has(f.slice(0,
 });
 const slow = tests.filter(t => got[t.id]).map(t => ({ ...t, sec: got[t.id][0].sec })).sort((a, b) => b.sec - a.sec);
 console.log('\n長い順: ' + slow.slice(0, 10).map(t => `${t.name} ${t.sec}秒`).join('・'));
-if (process.env.CI_TIMES) fs.writeFileSync(process.env.CI_TIMES, slow.map(t => `${t.sec} ${t.id} ${t.name}`).join('\n') + '\n');
 const sum = `全部で${tests.length}本: 合格${ok}・不合格${bad}` + (fell.length ? `（${fell.join('・')}）` : '');
 console.log('\n' + sum);
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, sum + '\n');

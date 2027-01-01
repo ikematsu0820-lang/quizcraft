@@ -1,4 +1,4 @@
-# 変更のたびに画面の試験を動かす（dev/tests/ci.sh）— 失敗したら GitHub の画面に赤い印が付く
+# 変更のたびに画面の試験を動かす（dev/tests/ci.sh を4台に分けて同時に）— 失敗したら GitHub の画面に赤い印が付く
 name: Tests
 on:
   push:

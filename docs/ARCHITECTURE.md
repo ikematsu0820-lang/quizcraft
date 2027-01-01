@@ -137,6 +137,12 @@ sound_library, app_defaults   … 音の候補・既定（sound_library/standard
     - モニター: `App.Viewer.questions = [...]`, `App.Viewer.config = {...}`, `App.Viewer.render({ step, qIndex, ... })`
   - スマホは `{ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }`。
   - 外の通信は `page.route(/gstatic|googleapis|jsdelivr/, r => r.abort())` で止める。
+- **全部の試験の流し方**（2027-01-01 持ち主「4台に分けて、30分を10分ほどに縮める？」→「はい」）: GitHub では `tests.yml` が4台に分けて同時に流す。合格か不合格かは「test」1か所で、落ちた試験・本数・長い順もそこに並ぶ。
+  - 試験を足す時は、`ci.sh` に `run` の行を1つ足すだけ。どの台で流すかは `ci_split.js` が決め、表は書かない。流さない物は、ファイルの1行目を「// 確認用」「// 手元用」「// 試験の部品」で始める。
+  - 「test」（`ci_gather.js`）が落とす物: 落ちた試験・どの台でも流れなかった試験・2回流れた試験・`ci.sh` に書き忘れた試験のファイル。
+  - 手元では今までどおり: 全部は `bash dev/tests/ci.sh`、1本は `node dev/tests/名前.js`、1台分は `CI_PART=2/4 bash dev/tests/ci.sh`。
+  - 台の時間がずれてきたら、「test」の記録を `node dev/tests/ci_split.js times < 記録.txt` に渡して `ci_times.txt` を書き直す（古いままでも、流れない試験は出ない）。
+  - 隣で何が流れるかは変わるので、試験は決まった秒だけ待って測らず、見たい物がそろうまで待つ。重さは時計の時間でなく CPU の時間で測る（`letter_pick`・`pc_panel49`）。
 - 画面の言葉を全部拾うときは、`dev/tests/words.js`（作る画面を順に開いて、見えている文字を集める）。
 
 ## 6. プレビューとお試し（monitor_stage.js / trial.js / local_db.js）
