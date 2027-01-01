@@ -198,7 +198,8 @@ App.ChoiceSkin = {
         const inKey = `${st.qIndex}`;
         if (['question', 'reveal_q'].includes(st.step) && this._inShown !== inKey) {
             this._inShown = inKey;
-            contentBox.classList.add('fx-in-' + this.fxOf(d, 'fxIn'));
+            // 時計が出たまま続く問題（status.timer.up）は、動きを付けずにその場で替える（写真と秒が同時に替わるように）
+            contentBox.classList.add('fx-in-' + (st.timer && st.timer.up ? 'cut' : this.fxOf(d, 'fxIn')));
         }
 
         // 問題文の見せ方

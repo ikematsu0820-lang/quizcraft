@@ -100,6 +100,9 @@ run auto_host "たろう=1"
 run player_buzz_states "2番目に押しました"
 run player_correct
 run player_timer
+run room_status "room status ok"
+HALF=0 run timer_keep "timer keep ok"
+HALF=1 run timer_keep "timer keep ok"
 run player_survival "score: あと2回ミスで脱落"
 run host_lobby
 run lobby_fit "lobby fit ok"

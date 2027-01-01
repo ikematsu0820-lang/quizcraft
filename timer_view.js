@@ -30,6 +30,14 @@ App.TimerView = {
         return Math.max(0, remain - (serverNow - Number(t.startAt)));
     },
 
+    // 画面に出す残り時間 — モニターも解答者もここから
+    //   t.go（時間が来たら、そのまま次の問題へ続く時計）は、次の時計が届くまで最後の1秒のまま待つ。
+    //   前は届くまでの一瞬に「0」や「時間切れ」が出て、玉が消えかけた
+    shownMs: function (t, serverNow) {
+        const remain = this.remainingMs(t, serverNow);
+        return t && t.go && t.running ? Math.max(1, remain) : remain;
+    },
+
     settings: function (design) {
         const d = design || {};
         return {
@@ -98,11 +106,15 @@ App.TimerView = {
             this._lastTick = secs;
             S.play(design, 'seTick', { last: secs <= 1 });
         }
-        if (S && opts.sound && expired && this._lastTick !== 0 && S.on(design, 'seTimeUp')) {
-            this._lastTick = 0;
-            S.play(design, 'seTimeUp');
-        }
+        if (opts.sound && expired) this.timeUp(design);
         if (!warn && !expired) this._lastTick = null;
+    },
+    // 時間切れの音（1つの時計に1回だけ）
+    timeUp: function (design) {
+        const S = window.App.Sound;
+        if (!S || this._lastTick === 0 || !S.on(design, 'seTimeUp')) return;
+        this._lastTick = 0;
+        S.play(design, 'seTimeUp');
     },
 
     // 解答者の持ち時間（status.answerTimer = { pid, ms, startAt }）— 右上の小さな残り秒数

@@ -6140,7 +6140,9 @@ App.Studio = {
                 startAt: t.running ? firebase.database.ServerValue.TIMESTAMP : null,
                 // 時限爆弾の時間を隠す（G16）— モニターと解答者には出さない（司会者には出す）
                 hidden: App.Scenes.timerHidden(t.kind, App.Data.currentConfig),
-                flow: t.flow || null
+                flow: t.flow || null,
+                go: (t.running && this._goesOn()) || null, // 時間が来たら、そのまま次の問題へ（timer_view.js shownMs）
+                up: t.up || null // 前の問題が時間切れで終わって、続けて始まった時計（時間切れの音 — viewer.js）
             } : null,
             // 旧形式の表示用（使わなくなったので消しておく）
             timeLimit: null,
@@ -6182,7 +6184,8 @@ App.Studio = {
             if (this._poolRemaining === null || this._poolRemaining === undefined) this._poolRemaining = tc.totalMs;
             remain = this._poolRemaining;
         }
-        this._timer = { kind: tc.kind, totalMs: tc.totalMs, remainMs: remain, running: true, startLocal: Date.now(), flow };
+        this._timer = { kind: tc.kind, totalMs: tc.totalMs, remainMs: remain, running: true, startLocal: Date.now(), flow, up: this._upTo === App.State.currentQIndex };
+        this._upTo = null;
         this.timeLimitEndTime = Date.now() + remain;
         if (remain <= 0) { this._onTimerExpire(); return; }
         this._writeTimer();
@@ -6318,6 +6321,16 @@ App.Studio = {
         this._pclockRun = null;
     },
 
+    // スライドショーの「正解の発表: なし」で、時間が来たら間を置かずに先へ進むか（自動の進行を止めている時は、司会者が押す）
+    _flowsOn: function () {
+        const F = window.App.SlideFlow;
+        return this._slideNoReveal() && !!F && F.on() && !F.paused;
+    },
+    // 今の時計のあと、そのまま次の問題の時計へ続くか（最後の問題は続かない）
+    _goesOn: function () {
+        return this.currentStepId === 2 && this._flowsOn() && this._nextLabel() === '次の問題へ';
+    },
+
     _onTimerExpire: function () {
         const roomId = App.State.currentRoomId;
         const tc = this._timerConf();
@@ -6377,7 +6390,9 @@ App.Studio = {
         }
         // スライドショーの「正解の発表: なし」— 時間が来たら、その場で判定して次の問題へ（間を置かない。5秒×12問でちょうど1分）
         //   自動の進行を止めている時は、司会者が押す
-        if (this._slideNoReveal() && stepAtExpire === 2 && window.App.SlideFlow && window.App.SlideFlow.on() && !window.App.SlideFlow.paused) {
+        if (this._flowsOn() && stepAtExpire === 2) {
+            if (this._goesOn()) this._upTo = App.State.currentQIndex + 1;
+            else App.RoomStatus.flush(); // 最後の問題は、0になった所（時間切れの音も）を届けてから片づける
             this.clearAnswerTimer();
             window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: null, currentAnswererName: null }); // 最後の問題のあとも「解答中」が残っていた
             this.setStep(5);
@@ -6770,3 +6785,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 document.getElementById('panel-selection-close')?.addEventListener('click', () => App.Studio.closePanelSelection());
+
+// 場面や番を替える関数は、部屋の状態を1回で書く（room_status.js）— 時計を消すのと次の時計を出すのが別々に届くと、間で時計が消える
+App.RoomStatus.bundle(App.Studio, ['setStep', 'goNext', '_onTimerExpire', 'startTimeLimit', 'startAnswerTimer', 'passOnTimeout', 'personalClockOut',
+    'updatePlayerScore', 'judgeBuzz', 'judgeBuzzAuto', 'decideBuzz', 'nominatePlayer', 'toggleMultiAnswer', '_dobonContinue']);

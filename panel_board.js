@@ -2346,6 +2346,7 @@ App.PanelBoard = {
 };
 
 // 出題者画面・モニターに足す
+App.RoomStatus.bundle(App.PanelBoard.studio, ['startPanelBoard', 'pbJudge', 'pbPass', 'pbOpen', 'pbKeepTimeUp']); // 番が替わる時も、状態は1回で書く（room_status.js）
 if (window.App.Studio) Object.assign(window.App.Studio, App.PanelBoard.studio);
 // 「1つ戻る」— 判定とパスの前に控える（前は host_console.js で包もうとしていたが、読み込みがこのファイルより先で効かず、パネルでは第1問の頭まで戻っていた）
 if (window.App.HostConsole && window.App.Studio) {
