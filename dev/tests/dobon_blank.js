@@ -57,7 +57,7 @@ const shot = (p, n) => SHOT ? p.screenshot({ path: path.join(SHOT, `番号だけ
     await p.context().close();
     // 択一の空の行は、今までどおり入れない
     p = await page(w, h); await make(p, 'choice');
-    eq(t('択一の空の行'), await p.evaluate(() => { const R = [...document.querySelectorAll('#creator-choices-list .choice-row')]; document.getElementById('question-text').value = 'x'; [0, 3].forEach(k => { R[k].querySelector('.choice-text-input').value = 'c' + k; }); R[3].querySelector('.choice-correct-chk').checked = true; const s = App.Creator.getData(); return [s.c, s.correct]; }), [['c0', 'c3'], [1]]);
+    eq(t('択一の空の行'), await p.evaluate(() => { const rows = () => [...document.querySelectorAll('#creator-choices-list .choice-row')]; while (rows().length < 4) App.ItemGrid.addOne(); const R = rows(); document.getElementById('question-text').value = 'x'; [0, 3].forEach(k => { R[k].querySelector('.choice-text-input').value = 'c' + k; }); R[3].querySelector('.choice-correct-chk').checked = true; const s = App.Creator.getData(); return [s.c, s.correct]; }), [['c0', 'c3'], [1]]);
     await p.context().close();
   }
 
