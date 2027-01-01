@@ -155,7 +155,14 @@ App.RuleEngine = {
         oral: { label: '口頭', sub: '司会者が判定' },
         written: { label: '手書き', sub: '端末に書いて送信' },
         button: { label: 'ボタン', sub: '選んで自動判定' },
+        // 早押しの口頭だけ（conf.ansPick。howKey）
+        letter: { label: '文字', sub: '1文字ずつ選んで自動判定' },
+        four: { label: '4択', sub: '4つから選んで自動判定' },
     },
+    // 解答形式の名前（HOW）の鍵 — 文字・4択は口頭の問題のまま、セットの設定で変わる
+    howKey: function (conf, ctx) { const c = conf || {}; return c.ansPick && this.can('ansPick', ctx, c).ok ? c.ansPick : ctx.answerBy; },
+    // 答える時間の名前 — 文字は1文字ごとに数え直す
+    answerSecName: function (conf, ctx) { return this.howKey(conf, ctx) === 'letter' ? '1文字の時間' : '答える時間'; },
     // 答え方の3つ — 問題形式で決まる（口頭と手書きは同じ系統の形式なら切り替えられる）
     get ANSWER_BY() {
         return ['oral', 'written', 'button'].map(v => ({ value: v, label: this.HOW[v].label, judge: this.HOW[v].sub }));
@@ -241,6 +248,11 @@ App.RuleEngine = {
         // 択一の複数正解：正解の数で競う（2027-01-01 持ち主）— 全員が同時に答え、点で競う時。賭けは1人しか当たらない形と合わないので除く
         multiMost: {
             ok: (ctx, conf) => ctx.mode === 'normal' && ctx.isPlainChoice && !(conf || {}).slideshow && ['score', 'winthrough'].includes(ctx.gameType) && (conf || {}).scoreType !== 'bet',
+            why: '',
+        },
+        // 早押しの口頭で、押した人がスマホで選ぶ（文字・4択。2027-01-01 持ち主）— 一問一答と連想だけ。中身は letter_pick.js
+        ansPick: {
+            ok: (ctx, conf) => ctx.mode === 'buzz' && (ctx.isOral || /_oral$/.test(ctx.firstType)) && !ctx.isPanel && /^(free|assoc)/.test(ctx.firstType) && !(conf || {}).slideshow && !['territory', 'panel'].includes(ctx.gameType),
             why: '',
         },
         // 早押し：誤答◯回で相手に点（2027-01-01 持ち主）— 誤答しても問題が続き、1人が正解したら終わる早押しだけ
@@ -411,7 +423,7 @@ App.RuleEngine = {
             }
         }
         if (conf.scoreType === 'host' && !this.can('scoreHost', ctx, conf).ok) conf.scoreType = 'uniform';
-        ['nearOver', 'multiMost', 'wrongGive'].forEach(k => { if (conf[k] && !this.can(k, ctx, conf).ok) conf[k] = null; });
+        ['nearOver', 'multiMost', 'wrongGive', 'ansPick'].forEach(k => { if (conf[k] && !this.can(k, ctx, conf).ok) conf[k] = null; });
         if (conf.hostPts !== undefined && !this.can('hostPts', ctx, conf).ok) delete conf.hostPts;
         if (conf.scoreType === 'first_come') conf.scoreType = 'uniform'; // 廃止済み
         if (conf.scoreType === 'first' && !this.can('scoreFirst', ctx).ok) conf.scoreType = 'uniform';

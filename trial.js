@@ -437,6 +437,14 @@ App.Trial = {
         if (!me || !st.isBuzzActive || st.currentAnswerer || me.lastResult) return;
         const now = Date.now();
         this.db.ref(`rooms/${this.id}/players/${b.id}`).update({ buzzTime: now, buzzPressAt: now });
+        // 「文字」「4択」は、押した後に1つずつ選ぶ（letter_pick.js）
+        const LP = window.App.LetterPick, q = this.liveQ(this.q);
+        if (!LP.key(this.conf, q)) return;
+        const right = typeof window.__botRight === 'boolean' ? window.__botRight : Math.random() < 0.5;
+        LP.sample(this.conf, q, right).forEach((got, i) => this._botTimers.push(setTimeout(() => {
+            const s = ((this.store.root.rooms || {})[this.id] || {}).status || {};
+            if (this.bots && s.currentAnswerer === b.id && s.qIndex === st.qIndex) this.db.ref(`rooms/${this.id}/players/${b.id}`).update({ lastAnswer: got, answerTime: Date.now() });
+        }, 1600 + i * 900)));
     },
     // 流れる4択の早い者勝ち: カードが出るたびに、少し見てから取るかを決める（正解はだいたい取り、誤答もたまに取る）
     botGrab: function (b, qi, seen) {

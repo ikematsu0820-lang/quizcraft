@@ -46,7 +46,7 @@ const SHOW = {
   allCorrectBonus: [{ mode: 'normal' }, 'choice', 5], hostPts: [{ mode: 'buzz', scoreType: 'host' }, 'oral', [10, -5]],
   nearBands: [{ mode: 'normal', nearPin: true, scoreType: 'diff' }, 'near', [{ w: 0, p: 8 }, { w: 2, p: 1 }]], diffMode: [{ mode: 'normal', nearPin: true, scoreType: 'diff' }, 'near', 'minus'],
   diffExact: [{ mode: 'normal', nearPin: true, scoreType: 'diff', diffMode: 'minus' }, 'near', 6], diffRate: [{ mode: 'normal', nearPin: true, scoreType: 'diff', diffMode: 'minus' }, 'near', 3], nearExactBonus: [{ mode: 'normal', nearPin: true }, 'near', 4], nearOver: [{ mode: 'normal', nearPin: true }, 'near', 'out'],
-  multiMost: [{ mode: 'normal' }, 'most', true], wrongGive: [{ mode: 'buzz', buzzPenalty: 'none' }, 'oral', 2],
+  multiMost: [{ mode: 'normal' }, 'most', true], wrongGive: [{ mode: 'buzz', buzzPenalty: 'none' }, 'oral', 2], ansPick: [{ mode: 'buzz', answerSec: 5 }, 'oral', 'letter'],
   sortPartial: [{ mode: 'normal' }, 'sort', 'per'], sortPartPts: [{ mode: 'normal', sortPartial: 'per' }, 'sort', 3], sortPartMin: [{ mode: 'normal', sortPartial: 'min' }, 'sort', 3], sortPartMinPts: [{ mode: 'normal', sortPartial: 'min' }, 'sort', 4],
   lossBy: [{ mode: 'normal', wrongDeduct: 2, lossRankPts: [2] }, 'choice', 'rank'], lossRankPts: [{ mode: 'normal', lossBy: 'rank', lossRankPts: [2] }, 'choice', [4, 1]], lossRankOther: [{ mode: 'normal', lossBy: 'rank', lossRankPts: [2] }, 'choice', 1],
   noAnswerLoss: [{ mode: 'normal', wrongDeduct: 2 }, 'choice', 'same'], stealOnMiss: [{ mode: 'nominate' }, 'oral', true], stealBonus: [{ mode: 'nominate', stealOnMiss: true }, 'oral', 2],
@@ -120,7 +120,7 @@ check('ルールの設定が全部 出す／出さない に入っている', ke
     Object.entries(SHOW).forEach(([k, [c, q, v]]) => [c, { ...c, [k]: v }].forEach(x => { const d = window.App.RuleCard.build(x, [Q[q]], Q[q], {}); [...d.gain, ...d.other, ...d.rules].forEach(r => out.add(r[0])); }));
     return [...out];
   }, [SHOW, Q]);
-  const src = ['rule_panel.js', 'card_rules.js', 'rank_pick.js', 'host_config.js', 'roulette.js'].map(read).join('\n');
+  const src = ['rule_panel.js', 'card_rules.js', 'rank_pick.js', 'host_config.js', 'roulette.js'].map(read).join('\n') + read('rule_engine.js').match(/answerSecName: function.*/)[0]; // 答える時間の名前は、画面と「？」が同じ所から取る
   // 数の付いた名前（3位・差7以内・ヒント2・10マス）と、司会の「？」だけの名前
   const own = /^(\d+位(から)?|誤答 \d+位(から)?|差\d+.*以内|1.?ずれ|ヒント\d*|\d+マス|\d+番|\d+回目(から)?|\d+段(・保証)?|先着\d+人|\d+人目から|\d+個合えば|最大|外れ|解答)$/;
   const odd = names.filter(n => !own.test(n) && !src.includes(n.replace(/ (部分点|1つごと)$/, '')));

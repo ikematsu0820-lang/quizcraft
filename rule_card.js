@@ -198,7 +198,7 @@ App.RuleCard = {
         const add = (n, v) => { if (v) out.push([n, v]); };
         const mode = c.mode || 'normal';
         const who = RE.grabOn(c, q) ? '早い者勝ち' : k.solo ? 'ソロ挑戦' : q.rp ? (c.rpHbTurn === 'turn' && q.rp === 'hb' ? '順番' : '一斉') : (RE.WHO[mode] || {}).label;
-        const how = k.isDobon || k.isCount || q.rp || k.near ? '' : k.isPanel ? (ctx.panelWrite ? '手書き' : '口頭') : (RE.HOW[ctx.answerBy] || {}).label;
+        const how = k.isDobon || k.isCount || q.rp || k.near ? '' : k.isPanel ? (ctx.panelWrite ? '手書き' : '口頭') : (RE.HOW[RE.howKey(c, ctx)] || {}).label;
         add('解答', [who, how].filter(Boolean).join('・'));
         if (mode === 'turn' && c.turnFirst === 'low') add('最初の人', '点の低い人から');
         if (mode === 'nominate' && !k.isPanel && c.nominateBy === 'winner') add('指名する人', '前の正解者');
@@ -271,7 +271,7 @@ App.RuleCard = {
             }
         }
         if (Number(c.answerSec) > 0 && RE.can('answerSec', ctx).ok) {
-            add('答える時間', `${Number(c.answerSec)}秒`);
+            add(RE.answerSecName(c, ctx), `${Number(c.answerSec)}秒`);
             add('時間切れ', c.answerSecOnExpire === 'pass' && !k.isPanel ? (mode === 'buzz' ? '全員もう一度押せる' : mode === 'nominate' ? '指名し直し' : '次の人へ') : '誤答');
         }
         return out;

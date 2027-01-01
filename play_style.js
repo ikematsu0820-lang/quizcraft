@@ -332,7 +332,7 @@ App.PlayStyle = {
             return k === 'relay' ? `${name}・1人${Number(conf.answerSec) || 10}秒` : RE.FLOW_SEC[k] ? `${name}${k === 'pick' && conf.flowBy === 'grab' ? '・早い者勝ち' : ''}・${RE.flowSec(conf)}秒ごと`
                 : `${name}・${ctx.mode === 'turn' ? '順番' : '全員'}・1問${parseFloat(conf.timeLimitSeconds) || 10}秒`;
         }
-        const by = (RE.HOW[ctx.answerBy] || {}).label || '';
+        const by = (RE.HOW[RE.howKey(conf, ctx)] || {}).label || '';
         // ボタンで答える形式（択一・並べ替え）は「ボタン」と書かず、遊び方を選ぶ画面と同じ「同じ点／早い順に高得点」
         const isButton = ctx.answerBy === 'button' || by === 'ボタン';
         // サバイバル・勝ち抜けは点の付け方より勝ち方を出す（前はサバイバルでも「一斉・同じ点」と出ていた）
