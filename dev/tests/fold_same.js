@@ -76,7 +76,7 @@ const SHOT = process.env.SHOT; if (SHOT) fs.mkdirSync(SHOT, { recursive: true })
           const text = (f) => { const x = f.querySelector('.ds-body').cloneNode(true); x.querySelector('#design-timer-demo')?.remove(); return x.innerHTML; };
           let n = 0; const total = box.querySelectorAll(SEL).length;
           for (let i = 0; i < total; i++) {
-            const e = box.querySelectorAll(SEL)[i]; if (!e || !e.getClientRects().length || e.disabled) continue;
+            const e = box.querySelectorAll(SEL)[i]; if (!e || !(e.getClientRects().length || e.closest('.rp-pick-list')) || e.disabled) continue; // 「今の値と ›」の中身（隠れた札）も押す
             const f = e.closest('.ds-fold'), k = f.dataset.tab, what = `${k}の「${(e.getAttribute('aria-label') || e.textContent || e.parentElement.textContent).trim().slice(0, 10)}」`;
             f.scrollIntoView({ block: 'start' }); const top = f.getBoundingClientRect().top, end = box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
             e.click(); await wait(); n++;
