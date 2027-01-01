@@ -125,6 +125,8 @@ const NO_JUDGE = ['card_sum', 'rank_pick', 'rank_rl', 'rank_hb'];
         if (mode === 'buzz') window.__fakeDb.ref(`rooms/${App.State.currentRoomId}/players/${id}`).update({ buzzTime: now, buzzPressAt: now });
       }, [mode, n]);
       await p.waitForTimeout(500);
+      // 早押しは、押した人が決まって音が鳴るのを待ってから判定する（決まるまでに受付の間があり、混んでいると500msでは足りない。5秒鳴らなければ、下の確かめが落ちる）
+      if (mode === 'buzz') await p.waitForFunction(() => window.__snd.includes('seBuzz'), null, { timeout: 5000 }).catch(() => {});
       // 判定（答えを送ると自動で決まる形式は、答えを送る）
       const how = await E(async ([ok, a, w]) => {
         const S = App.Studio, T = App.Territory && App.Territory.isOn(App.Data.currentConfig) ? App.Territory : null;

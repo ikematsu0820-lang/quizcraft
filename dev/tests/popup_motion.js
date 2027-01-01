@@ -113,7 +113,7 @@ async function run(p, id, name, sel, open, closes = {}, o = {}) {
     for (const [k, act] of Object.entries(closes)) {
       if (!act) continue;
       if (!r.open.shown) break;
-      if (!first) { const f2 = await doOpen(700); if (!openSum(f2).shown) { r.close[k] = { err: '開き直せない' }; continue; } }
+      if (!first) { const f2 = await doOpen(700); if (!openSum(f2).shown) { r.close[k] = { err: '開き直せない' }; continue; } if (!(await p.evaluate(STILL, sel.box))) ng(r, `${k} の前に開き直した時、8秒たっても止まらない`); }
       first = false;
       const [cf] = await Promise.all([p.evaluate(([s, ms]) => window.__rec(s, ms), [sel, act === 'drag' ? 2000 : 750]), (async () => {
         await W(p, 60);
