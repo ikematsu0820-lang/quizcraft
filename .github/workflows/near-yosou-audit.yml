@@ -1,0 +1,30 @@
+name: Near yosou audit
+on:
+  push:
+    branches: ['claude/audit-near-yosou3']
+jobs:
+  cmp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        tree: [mine, dev]
+        t: [swipe, keys1, keys2, keys4]
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - env: { PLAYWRIGHT: "${{ github.workspace }}/node_modules/playwright" }
+        run: |
+          D=.; if [ "${{ matrix.tree }}" = dev ]; then git worktree add /tmp/dev 2838defa551e7286f6eb847be6e92101e45bb88a -f >/dev/null; D=/tmp/dev; fi
+          cd $D; python3 -m http.server 8765 >/dev/null 2>&1 &
+          cd $D; sleep 1
+          case "${{ matrix.t }}" in
+            swipe) for i in 1 2 3 4 5; do timeout 170 node dev/tests/swipe_back.js > /tmp/o$i 2>&1; echo "RES $i exit $?"; grep -E "^NG|戻れない" /tmp/o$i | head -4; done ;;
+            keys*) n=$(echo "${{ matrix.t }}" | tr -dc 0-9); for i in 1 2; do SHARD=$n/8 timeout 280 node dev/tests/design_keys.js > /tmp/o$i 2>&1; echo "RES $i exit $?"; grep -E "変わらない|NG|ok" /tmp/o$i; done ;;
+          esac
