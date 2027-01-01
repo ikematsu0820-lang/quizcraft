@@ -1351,9 +1351,17 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 #np-ov .np-panel { width: 100%; max-width: 480px; box-sizing: border-box; padding: 22px 16px calc(16px + env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; background: #16161a; display: flex; flex-direction: column; gap: 12px; }
 #np-ov .np-panel::before { margin-bottom: 2px; } /* すき間（gap）があるので、つまみの下は詰める */
 #np-ov .np-head { display: flex; align-items: baseline; gap: 10px; padding: 4px 4px 0; }
-#np-ov .np-label { flex: 1; min-width: 0; color: #8b8b95; font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#np-ov .np-val { color: #fff; font-size: 34px; font-weight: 500; font-variant-numeric: tabular-nums; }
+#np-ov .np-label { flex: 1 0 3em; min-width: 0; color: #8b8b95; font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#np-ov .np-val { min-width: 0; color: #fff; font-size: 34px; font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
 #np-ov .np-val.ph { color: #55555e; }
+/* 数を並べる欄: 押した数（金）を直す */
+#np-ov .np-many { flex-direction: column; align-items: stretch; }
+#np-ov .np-many .np-label { flex: none; }
+#np-ov .np-many .np-val { display: flex; flex-wrap: wrap; gap: 8px; }
+#np-ov .np-t { min-width: 48px; height: 44px; margin: 0; padding: 0 12px; border: none; border-radius: 8px; background: #26262d; color: #fff; font-family: inherit; font-size: var(--fs-lg); font-weight: 500; font-variant-numeric: tabular-nums; }
+#np-ov .np-t.ph { color: #55555e; }
+#np-ov .np-t.on { background: rgba(201,162,74,0.16); color: var(--qc-accent, #c9a24a); }
+#np-ov .np-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 #np-ov .np-unit { color: #8b8b95; font-size: var(--fs-md); min-width: 1em; }
 :is(#np-ov, .qd-code) .np-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 :is(#np-ov, .qd-code) .np-k { height: 56px; margin: 0; border: none; border-radius: 10px; background: #26262d; color: #fff; font-family: inherit; font-size: 24px; font-weight: 500; }
