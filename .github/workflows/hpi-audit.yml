@@ -1,0 +1,40 @@
+name: Host pts audit
+on:
+  push:
+    branches: ['claude/audit-host-input']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk >/dev/null
+      - env:
+          PLAYWRIGHT: ${{ github.workspace }}/node_modules/playwright
+          OUT: ${{ github.workspace }}/hpi
+        run: |
+          mkdir -p hpi
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          git worktree add /tmp/before origin/dev -f >/dev/null
+          (cd /tmp/before && python3 -m http.server 8766 >/dev/null 2>&1 &)
+          sleep 1
+          node dev/tests/hpi_shots.js > hpi/shots.txt 2>&1 & A=$!
+          P=""; for t in host_pts rule_card slideshow panel_rule_pts panel_open; do (timeout 280 node dev/tests/$t.js; echo "exit $?") > hpi/$t.txt 2>&1 & P="$P $!"; [ $t = rule_card ] && { wait $A; }; done
+          (HALF=1 timeout 280 node dev/tests/num_fields.js; echo "exit $?") > hpi/num_fields.txt 2>&1 & P="$P $!"
+          wait $P || true
+          cp dev/tests/out/host-pts-*.png hpi/ 2>/dev/null || true
+      - if: always()
+        run: |
+          git config user.name "hpi-audit" && git config user.email "hpi-audit@users.noreply.github.com"
+          git checkout --orphan "hpiout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add -f hpi && git commit -qm "host pts audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-hpi-${GITHUB_SHA::7}"
