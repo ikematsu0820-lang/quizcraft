@@ -1,0 +1,31 @@
+NG PC free テーマ: [{"k":"reveal","name":"解答者の画面","now":"得点のみ","out":true}]
+NG PC free 自由に作る: [{"k":"reveal","name":"解答者の画面","now":"得点のみ","out":true}]
+NG PC assoc_group テーマ: [{"k":"reveal","name":"解答者の画面","now":"得点のみ","out":true}]
+NG PC assoc_group 自由に作る: [{"k":"reveal","name":"解答者の画面","now":"得点のみ","out":true}]
+NG PC choice テーマ: [{"k":"reveal","name":"解答者の画面","now":"得点のみ","out":true}]
+NG PC choice 自由に作る: [{"k":"reveal","name":"解答者の画面","now":"得点のみ","out":true}]
+NG PC sort テーマ: [{"k":"reveal","name":"解答者の画面","now":"得点のみ","out":true}]
+NG PC sort 自由に作る: [{"k":"reveal","name":"解答者の画面","now":"得点のみ","out":true}]
+NG スマホ panel_quiz: ルールに見せ方が残る（盤,解答,時間,誤答,取り方,見せ方）
+NG PC panel_quiz: ルールに見せ方が残る（盤,解答,時間,誤答,取り方,見せ方）
+NG PC panel_quiz テーマ: [{"k":"reveal","name":"解答者の画面","now":"得点のみ","out":true}]
+NG スマホ panel_genre: ルールに見せ方が残る（解答,時間,誤答,取り方,見せ方）
+NG PC panel_quiz 自由に作る: [{"k":"reveal","name":"解答者の画面","now":"得点のみ","out":true}]
+NG PC panel_genre: ルールに見せ方が残る（解答,時間,誤答,取り方,見せ方）
+NG PC panel_genre テーマ: [{"k":"reveal","name":"解答者の画面","now":"得点のみ","out":true}]
+NG スマホ panel_many: ルールに見せ方が残る（盤,解答,時間,誤答,取り方,見せ方）
+NG PC panel_genre 自由に作る: [{"k":"reveal","name":"解答者の画面","now":"得点のみ","out":true}]
+NG PC panel_many: ルールに見せ方が残る（盤,解答,時間,誤答,取り方,見せ方）
+NG PC panel_many テーマ: [{"k":"reveal","name":"解答者の画面","now":"得点のみ","out":true}]
+NG スマホ card_game: ルールに見せ方が残る（引き方,時間,1回の勝負,見せ方）
+NG PC panel_many 自由に作る: [{"k":"reveal","name":"解答者の画面","now":"得点のみ","out":true}]
+NG PC card_game: ルールに見せ方が残る（引き方,時間,1回の勝負,見せ方）
+NG PC card_game テーマ: [{"k":"reveal","name":"解答者の画面","now":"得点のみ","out":true}]
+NG スマホ card_sum: ルールに見せ方が残る（引き方,時間,1回の勝負,見せ方）
+NG PC card_game 自由に作る: [{"k":"reveal","name":"解答者の画面","now":"得点のみ","out":true}]
+NG PC card_sum: ルールに見せ方が残る（引き方,時間,1回の勝負,見せ方）
+NG スマホ rank_pick: ルールに見せ方が残る（正解,時間,点,発表,見せ方）
+NG PC card_sum テーマ: [{"k":"reveal","name":"解答者の画面","now":"得点のみ","out":true}]
+NG PC card_sum 自由に作る: [{"k":"reveal","name":"解答者の画面","now":"得点のみ","out":true}]
+NG PC rank_pick: ルールに見せ方が残る（正解,時間,点,発表,見せ方）
+score view: 合わない所 48
