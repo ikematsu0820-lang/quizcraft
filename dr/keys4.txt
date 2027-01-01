@@ -1,0 +1,5 @@
+rank_pick: 設定 53
+sort: 設定 55
+choice 写真: 設定 69
+design keys ok
+exit 0

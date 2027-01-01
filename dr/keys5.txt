@@ -1,0 +1,5 @@
+rank_rl: 設定 45
+num_group: 設定 45
+choice 〇✕: 設定 52
+design keys ok
+exit 0

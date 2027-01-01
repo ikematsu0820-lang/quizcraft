@@ -1,0 +1,6 @@
+panel_many: 設定 27
+free: 設定 49
+slide_flow: 設定 67
+free 一斉: 設定 47
+design keys ok
+exit 0

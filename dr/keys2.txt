@@ -1,0 +1,6 @@
+slide_two: 設定 32
+assoc_group: 設定 54
+card_game: 設定 58
+slideshow 写真だけ: 設定 45
+design keys ok
+exit 0

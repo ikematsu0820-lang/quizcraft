@@ -1,0 +1,5 @@
+card_sum: 設定 21
+choice: 設定 67
+choice 画像の選択肢: 設定 68
+design keys ok
+exit 0
