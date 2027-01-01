@@ -378,7 +378,7 @@ window.App.Sheet = {
         if (!ov.isConnected) document.body.appendChild(ov);
         // 中のモニターの絵（iframe）が選ばれていると、Esc が届かない
         if (document.activeElement && document.activeElement.tagName === 'IFRAME') { ov.tabIndex = -1; ov.focus({ preventScroll: true }); }
-        ov.addEventListener('click', this.tap); // 直に付ける（iPhone は押せる物でない所の click を document まで届けない）。同じ物に2回は付かない
+        ov.addEventListener('click', this.tap); // 直に付ける（iPhone は押せる物でない所の click を document まで届けないことがある）。同じ物に2回は付かない
         ov._shAt = Date.now();
         this._open = this._open.filter(x => x !== ov).concat(ov);
         return ov;
