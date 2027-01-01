@@ -31,7 +31,7 @@ App.DesignKeys = {
             itemImg: all.some(q => A.HasItemImg(q)), allItemImg: all.length > 0 && all.every(q => A.HasItemImg(q)),
             tv: !!d.stage && d.stage !== 'plain',
             wall: conf.mode === 'normal' && kind === 'text' && !conf.readAloud, // 一斉の文字の答えは、解答のカードの並びに正解を重ねる（出し方は1つ）
-            judge: A.Reveal.hasJudge(conf),
+            judge: A.Reveal.hasJudge(conf) && type !== 'numgame' && type !== 'blackjack', // カウントアップは、引いた数で決まる（〇✕を付けない）
         };
     },
     KEYS: (() => {
@@ -65,7 +65,7 @@ App.DesignKeys = {
             revealSort: (c) => c.kind === 'sort' && !c.rl,
             revealPause: (c) => ['text', 'choice', 'sort'].includes(c.kind) && !c.wall && !c.rl,
             rvCount: (c) => ['text', 'choice', 'sort'].includes(c.kind) && !c.bet && !c.card && !c.conf.nearPin,
-            winnerShow: (c) => !c.board,
+            winnerShow: (c) => !c.board && !c.sum, // カウントアップは、正解・得点の画面が無い（scenes.js order）
             rvDist: (c) => c.pick || c.ox,
             // 前のセットに付いている時だけ出す物（2027-01-01 持ち主「ここの部分いらないな」）。新しいセットでは付けられない
             logoImage: (c) => !!c.d.logoImage, cornerText: (c) => !!c.d.cornerText,
