@@ -864,7 +864,7 @@ html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-mai
     :is(#creator-back-btn, #cp-pick, .cp-tab, .design-subtab-btn, .ds-seg button, .rp-tile, .rp-step, .seg-ctl button, .snd-tab):not(:disabled, .on, .cp-tab-on, [aria-checked="true"]):hover { color: var(--qc-text); }
     :is(#creator-view, #host-control-view) :is(#creator-set-title, .pb-del, .cp-tab):not(.on, .cp-tab-on):hover { box-shadow: 0 0 0 4px var(--qc-hover); }
     /*   右の欄の見出し（テーマ〜演出）は、欄の形の指定（下の .ds-acc .ds-tabs）より強く */
-    #creator-view.cp-on #cp-right .fold-head:hover { background: var(--qc-hover); color: var(--qc-text); }
+    #creator-view.cp-on #cp-right :is(.ds-acc .ds-tabs .fold-head, .fold-head):hover { background: var(--qc-hover); color: var(--qc-text); }
     /*   場面の切り替えは色を JS が直に書くので、変数で渡す（host_creator.js renderPreviewSlideTabs） */
     #creator-view #creator-preview-slide-tabs button:not(.on):hover { --slide-bg: var(--qc-hover); --slide-c: var(--qc-text); }
     :is(#host-main-menu-view, #public-sets-view, #sound-library-view, #creator-view, #host-control-view, #ps-overlay, .qd-ov)
