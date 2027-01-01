@@ -5,13 +5,15 @@ on:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3]
+        side: [mine, dev]
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -19,14 +21,13 @@ jobs:
           npm install --no-save playwright@1.63.0
           npx playwright install --with-deps chromium
       - env:
-          PLAYWRIGHT: playwright
-          CI_PART: ${{ matrix.part }}/3
+          PLAYWRIGHT: ${{ github.workspace }}/node_modules/playwright
         run: |
-          python3 - <<'P'
-          import re
-          s=open('dev/tests/ci.sh',encoding='utf8').read().split('\n')
-          keep=re.compile(r'run (host_pts|rule_card|num_fields|slideshow|panel_rule_pts|panel_open|rule_fold|fold_same|hover_guard|steady|deck_play|deck_edit|sudden\w*|after_wrong|ask_style|right_panel|near_minus|type_points)\b')
-          s=[l for l in s if not re.match(r'^(\w+=\S+ )*run \w',l) or keep.search(l)]
-          open('dev/tests/ci.sh','w',encoding='utf8').write('\n'.join(s))
-          P
-          bash dev/tests/ci.sh
+          [ "${{ matrix.side }}" = dev ] && { git worktree add /tmp/w origin/dev -f >/dev/null; cd /tmp/w; }
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          for n in 1 2 3; do
+            P=""
+            for s in phone pc; do (SIZE=$s timeout 120 node dev/tests/deck_edit.js > /tmp/$n$s 2>&1; echo "R $n $s exit $? $(grep -E 'ok|^NG' /tmp/$n$s | head -2 | tr '\n' ' ')") & P="$P $!"; done
+            wait $P
+          done
