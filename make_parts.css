@@ -9,6 +9,8 @@
     --mp-gold: var(--qc-accent); /* PCの中央は --qc-accent が白なので、金はここから */
     --mp-gold-soft: var(--qc-accent-soft);
     --mp-face: #1c1c21;   /* 書く所・押す所の面（1色だけ） */
+    --mp-bad: #3b1316;    /* ドボンのマス（後ろの色で見え方が変わらないよう、透けない色） */
+    --mp-bad-text: #fecaca;
     --mp-label: #c9c9cf;  /* 見出し・欄の名前 */
     --mp-r: 8px;
     --mp-font: "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
@@ -41,7 +43,7 @@
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #creator-outside-opts:not(:has(> :not(.hidden, .ctl-hidden, .rv-notebox, .mp-add))) { display: none !important; }
 
 /* ---- 2. 面 — 書く所・押す所は全部この1色・角8・線なし ---- */
-:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#creator-monitor-q-area, #question-title, #cm-mode-slot .seg-ctl, .pbg-size .rp-num-box, :is(.choice-row, .sort-row, .assoc-row, .multi-row), .ng-row, .pbg-cell, .pbg-ptcell, .pbg-board .pbg-head[data-g], .mp-ans, #cm-note-row, .mp-set, .two-name),
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#creator-monitor-q-area, #question-title, :is(#cm-mode-slot, #cg-wrap) .seg-ctl, .pbg-size .rp-num-box, :is(.choice-row, .sort-row, .assoc-row, .multi-row), .ng-row, .pbg-cell, .pbg-ptcell, .pbg-board .pbg-head[data-g], .mp-ans, #cm-note-row, .mp-set, .two-name),
 #cs-screen .cs-ebody :is(.cs-qwrap, .cs-nkind .seg-ctl, .cs-arow, .cs-titlechip) {
     border: none !important; border-radius: var(--mp-r) !important; background: var(--mp-face) !important; box-shadow: none !important;
 }
@@ -66,13 +68,13 @@
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #question-title { height: var(--mp-h) !important; min-height: 0; padding: 0 14px !important; }
 
 /* ---- 4. 切り替え（スマホは金の字と薄い金、PCは白い字と下線） ---- */
-:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #cm-mode-slot .seg-ctl, #cs-screen .cs-ebody .cs-nkind .seg-ctl { display: flex; box-sizing: border-box; width: 100%; height: var(--mp-h); padding: 2px; gap: 0; }
-:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #cm-mode-slot .seg-ctl button, #cs-screen .cs-ebody .cs-nkind .seg-ctl button { flex: 1 1 0; min-height: 0; height: 40px; margin: 0; padding: 0 12px; border: none; border-radius: 7px; background: none !important; box-shadow: none; color: var(--qc-sub) !important; font-size: var(--fs-sm); font-weight: 400; cursor: pointer; }
-#creator-view.cm-on.cm-edit #cm-mode-slot .seg-ctl button.on, #cs-screen .cs-ebody .cs-nkind .seg-ctl button.on { background: var(--mp-gold-soft) !important; color: var(--mp-gold) !important; font-weight: 500; }
-:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #cm-mode-slot .seg-ctl button.on::before, #cs-screen .cs-ebody .cs-nkind .seg-ctl button.on::before { content: none; }
-#creator-view.cp-on:not(.cp-design) #cm-mode-slot .seg-ctl { gap: 8px; padding: 0; background: none !important; height: 36px; }
-#creator-view.cp-on:not(.cp-design) #cm-mode-slot .seg-ctl button { flex: none; height: 36px; border-radius: 0; }
-#creator-view.cp-on:not(.cp-design) #cm-mode-slot .seg-ctl button.on { color: var(--qc-text) !important; font-weight: 500; box-shadow: inset 0 -2px 0 var(--qc-text); }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#cm-mode-slot, #cg-wrap) .seg-ctl, #cs-screen .cs-ebody .cs-nkind .seg-ctl { display: flex; box-sizing: border-box; width: 100%; height: var(--mp-h); padding: 2px; gap: 0; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#cm-mode-slot, #cg-wrap) .seg-ctl button, #cs-screen .cs-ebody .cs-nkind .seg-ctl button { flex: 1 1 0; min-height: 0; height: 40px; margin: 0; padding: 0 12px; border: none; border-radius: 7px; background: none !important; box-shadow: none; color: var(--qc-sub) !important; font-size: var(--fs-sm); font-weight: 400; cursor: pointer; }
+#creator-view.cm-on.cm-edit :is(#cm-mode-slot, #cg-wrap) .seg-ctl button.on, #cs-screen .cs-ebody .cs-nkind .seg-ctl button.on { background: var(--mp-gold-soft) !important; color: var(--mp-gold) !important; font-weight: 500; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#cm-mode-slot, #cg-wrap) .seg-ctl button.on::before, #cs-screen .cs-ebody .cs-nkind .seg-ctl button.on::before { content: none; }
+#creator-view.cp-on:not(.cp-design) :is(#cm-mode-slot, #cg-wrap) .seg-ctl { gap: 8px; padding: 0; background: none !important; height: 36px; }
+#creator-view.cp-on:not(.cp-design) :is(#cm-mode-slot, #cg-wrap) .seg-ctl button { flex: none; height: 36px; border-radius: 0; }
+#creator-view.cp-on:not(.cp-design) :is(#cm-mode-slot, #cg-wrap) .seg-ctl button.on { color: var(--qc-text) !important; font-weight: 500; box-shadow: inset 0 -2px 0 var(--qc-text); }
 
 /* ---- 5. 数（縦・横・個数／頭数／ヒント）— 3つ分の幅の格子に左から。名前は上 ---- */
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#creator-form-container > .pbg-size, #ig-wrap .pbg-size, .rle-top) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
@@ -118,7 +120,7 @@
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .pbg-cell b { font-family: inherit; font-weight: 400; color: var(--qc-sub); }
 #creator-view.cm-on.cm-edit #creator-form-container .pbg-cell.on { box-shadow: none !important; }
 #creator-view.cp-on:not(.cp-design) #creator-form-container .pbg-cell.on { box-shadow: inset 0 0 0 2px var(--mp-gold) !important; }
-:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #creator-form-container .pbg-cell.cg-bad { background: rgba(220, 38, 38, 0.22) !important; color: #fecaca; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #creator-form-container .pbg-cell.cg-bad { background: var(--mp-bad) !important; color: var(--mp-bad-text); }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .pbg-cell.ig-empty { opacity: .45; }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .pbg-ptcell .pbg-rowpts { height: 100%; min-height: 0; margin: 0; padding: 0 !important; border: none !important; background: transparent !important; box-shadow: none; text-align: center !important; font-family: inherit; font-size: var(--fs-md) !important; color: var(--qc-text) !important; }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .pbg-pts-head { visibility: hidden; }
@@ -146,7 +148,7 @@
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #cm-below-list:not([hidden]), #cs-screen .cs-ebody .cs-adds { display: flex; flex-wrap: nowrap; align-items: center; gap: 20px; min-height: var(--mp-h); margin: 0; }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #cm-below-list > .mp-add, #cs-screen .cs-ebody .cs-adds > .mp-add { flex: none; width: auto; min-height: var(--mp-h); margin: 0; padding: 0; border: none !important; border-radius: 0; background: none !important; box-shadow: none; color: var(--mp-gold) !important; font-size: var(--fs-sm); font-weight: 400; line-height: 20px; white-space: nowrap; cursor: pointer; }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #cm-below-list > .mp-add.mp-off { color: var(--qc-sub) !important; }
-@media (hover: hover) { #creator-view.cp-on:not(.cp-design) :is(#cm-below-list > .mp-add, .pbg-cell, .pbg-head[data-g], .choice-mark-box, .sort-rank-box):hover { filter: brightness(1.3); } #creator-view.cp-on:not(.cp-design) #cm-mode-slot .seg-ctl button:not(.on):hover { color: var(--qc-text) !important; } }
+@media (hover: hover) { #creator-view.cp-on:not(.cp-design) :is(#cm-below-list > .mp-add, .pbg-cell, .pbg-head[data-g], .choice-mark-box, .sort-rank-box):hover { filter: brightness(1.3); } #creator-view.cp-on:not(.cp-design) :is(#cm-mode-slot, #cg-wrap) .seg-ctl button:not(.on):hover { color: var(--qc-text) !important; } }
 
 /* ---- 11. 設定の行（シャッフル） ---- */
 #creator-view.cp-on:not(.cp-design) .mp-set { --qc-accent: var(--mp-gold); --qc-accent-ink: #1a1408; }

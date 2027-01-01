@@ -41,9 +41,10 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.locator('#cg-wrap .pbg-cell').nth(1).tap(); await p.waitForTimeout(600);
   out.push('ドボン:' + await pop(p));
   if (SHOT) await p.screenshot({ path: SHOT.replace('.png', '-dobon.png') });
-  // 「次へ」で次のカードへ。印は「ドボン」の面でカードを押す
+  // 「次へ」で次のカードへ。印は最初の画面の「ドボン」でマスを押す（2027-01-01 持ち主）
   await p.keyboard.type('すいか'); await p.keyboard.press('Enter'); await p.keyboard.type('めろん');
-  await p.locator('.pc-faces button').nth(1).tap(); await p.locator('.pc-cells button').nth(1).tap(); await done(p);
+  await done(p); await p.locator('#cg-wrap .cg-tabs button').nth(1).tap(); await p.locator('#cg-wrap .pbg-cell').nth(1).tap(); await p.waitForTimeout(600);
+  out.push('印:' + await pop(p));
   out.push('マス:' + await cellText(p, '#cg-wrap .pbg-cell', 1) + (await p.evaluate(() => document.querySelectorAll('#cg-wrap .pbg-cell')[1].classList.contains('cg-bad')) ? '・ドボン' : '') + '・次:' + await cellText(p, '#cg-wrap .pbg-cell', 2));
   out.push('下の欄:' + await p.evaluate(() => [...document.querySelectorAll('#creator-choices-list .choice-row')].some(r => r.offsetParent) ? '見える' : '出ない'));
   await tab(p, 'sum');

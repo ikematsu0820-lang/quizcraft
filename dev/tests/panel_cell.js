@@ -5,7 +5,7 @@
 //   ・キーボードが出ても（390×450・375×360）、7×7の盤が全部見えて、欄が盤からはみ出さない
 //   ・点は数字の盤の「決定」で次のマスへ
 //   ・ジャンル×点: ジャンル名も盤の上で（× で消す）、縦に進む。左の点はその行の全ジャンルに入り、並べ直すのは閉じてから
-//   ・カード: ドボンの面はカードを押すと印。カウントアップはカードを書き終えたら「数」へ続く（2026-12-31 持ち主「カードなどもそろえて」）
+//   ・カード: ドボンは書き終えたら閉じる（印は最初の画面で — dobon_board.js）。カウントアップはカードを書き終えたら「数」へ続く（2026-12-31 持ち主「カードなどもそろえて」）
 const path = require('path'); const fs = require('fs');
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
@@ -124,9 +124,9 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.evaluate(() => { const i = document.getElementById('ig-n'); i.value = 4; i.dispatchEvent(new Event('change')); }); await p.waitForTimeout(300);
   await tap(p, '#cg-wrap .pbg-cell', 0); await p.waitForTimeout(300);
   await type('c1', 'c2', 'c3', 'c4');
-  ng(await head() === 'ドボン/ドボン・欄の外', `カードの後 ${await head()}`);
-  await tap(p, '.pc-cells button', 2); await tap(p, '.pc-cells button', 1); await tap(p, '.pc-cells button', 1);
-  await tap(p, '.pc-done'); await p.waitForTimeout(300);
+  ng(await head() === 'なし', `カードの後 ${await head()}`); await p.waitForTimeout(300);
+  await tap(p, '#cg-wrap .cg-tabs button', 1);
+  for (const k of [2, 1, 1]) await tap(p, '#cg-wrap .pbg-cell', k);
   const db = await p.evaluate(() => { const q = App.Creator._readFormDataForPreview(); return `${q.c.join()}/${q.correct}/${[...document.querySelectorAll('#cg-wrap .cg-bad')].map(x => x.dataset.k)}`; });
   ng(db === 'c1,c2,c3,c4/2/2', `ドボン ${db}`);
   await p.context().close();
