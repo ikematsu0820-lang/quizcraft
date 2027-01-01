@@ -4,7 +4,7 @@ const { chromium } = require(process.env.PLAYWRIGHT); const path = require('path
   const ctx = await b.newContext({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 2 }); await ctx.addInitScript({ path: path.resolve(__dirname, '../fakefb.js') });
   const p = await ctx.newPage(); p.on('pageerror', e => console.log('ERR', e.message)); await p.route(/gstatic|jsdelivr/, r => r.abort());
   await p.goto('file://' + root + '/index.html'); await p.waitForTimeout(900);
-  await p.evaluate(() => { App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.selectType); }); await p.evaluate(t => document.querySelector(`#select-type-view .type-select-card[data-type="${t}"]`).click(), t); await p.waitForTimeout(900);
+  await p.evaluate(() => { App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.selectType); }); await p.evaluate(t => document.querySelector(`#select-type-view .type-select-card[data-type="${t}"]`).click(), t); await p.waitForTimeout(500); await p.evaluate(() => document.querySelector('#ps-overlay .ps-go')?.click()); await p.waitForTimeout(700);
   await p.evaluate(() => { const x = document.querySelector('.cp-tab[data-cp-panel="design"]'); if (!x.classList.contains('cp-tab-on')) x.click(); }); await p.waitForTimeout(300);
   await p.click(`#cp-right [data-free="${side}"]`).catch(() => {}); await p.waitForTimeout(200);
   if (await p.evaluate(() => !!document.querySelector('#cp-right #design-subtab-body:not(.hidden)'))) { await p.evaluate(() => document.querySelector('#cp-right .design-subtab-btn.on').click()); }

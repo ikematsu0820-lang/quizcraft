@@ -28,7 +28,7 @@ const SHOT = process.env.SHOT; if (SHOT) fs.mkdirSync(SHOT, { recursive: true })
   };
   const p0 = await open(true);
   const HALF = process.env.HALF;
-  const types = (await p0.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]')].map(x => x.dataset.type))).filter((t, i) => !HALF || i % 2 === Number(HALF));
+  const types = (await p0.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]')].map(x => x.dataset.type))).filter((t, i) => process.env.ONLY ? t === process.env.ONLY : !HALF || i % 2 === Number(HALF));
   // 5. スマホのデザイン
   await start(p0, types[0]);
   const sp = await p0.evaluate(async () => {
