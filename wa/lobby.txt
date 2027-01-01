@@ -1,0 +1,2 @@
+lobby fit ok
+exit 0

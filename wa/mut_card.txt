@@ -1,0 +1,135 @@
+ok  390 司会 buzz next 待合室
+ERR 390 司会 buzz next（仮の言葉） 待合室: 問題続行
+ok  390 buzz ルール「問題続行」
+ok  390 buzz 保存する値は next
+ok  390 buzz ルールで折れ・切れなし
+ok  390 buzz（仮の言葉） ルール「仮の続き」
+ok  390 buzz（仮の言葉） 保存する値は next
+ok  390 buzz（仮の言葉） ルールで折れ・切れなし
+ERR 390 司会 buzz next（仮の言葉） 「？」: 問題続行
+ok  390 司会 buzz next 「？」
+ok  390 司会 buzz next（仮の言葉） 折れ・切れなし
+ok  390 司会 buzz next 折れ・切れなし
+ok  390 buzz（仮の言葉） 設定の一覧
+ok  390 buzz（仮の言葉） 設定の一覧で折れ・切れなし
+ok  390 buzz 設定の一覧
+ok  390 buzz 設定の一覧で折れ・切れなし
+ok  390 buzz（仮の言葉） ルール「仮の終り」
+ok  390 buzz（仮の言葉） 保存する値は end
+ok  390 buzz（仮の言葉） ルールで折れ・切れなし
+ok  390 buzz ルール「問題終了」
+ok  390 buzz 保存する値は end
+ok  390 buzz ルールで折れ・切れなし
+ok  390 buzz（仮の言葉） 設定の一覧
+ok  390 buzz（仮の言葉） 設定の一覧で折れ・切れなし
+ok  390 buzz 設定の一覧
+ok  390 buzz 設定の一覧で折れ・切れなし
+ok  390 司会 buzz end 待合室
+ok  390 司会 buzz end（仮の言葉） 待合室
+ok  390 司会 buzz end 「？」
+ok  390 司会 buzz end 折れ・切れなし
+ok  390 司会 buzz end（仮の言葉） 「？」
+ok  390 司会 buzz end（仮の言葉） 折れ・切れなし
+ok  390 司会 turn end 待合室
+ok  390 turn ルール「問題終了」
+ok  390 turn 保存する値は end
+ok  390 turn ルールで折れ・切れなし
+ok  390 司会 turn end（仮の言葉） 待合室
+ok  390 turn（仮の言葉） ルール「仮の終り」
+ok  390 turn（仮の言葉） 保存する値は end
+ok  390 turn（仮の言葉） ルールで折れ・切れなし
+ok  390 turn 設定の一覧
+ok  390 turn 設定の一覧で折れ・切れなし
+ok  390 司会 turn end 「？」
+ok  390 司会 turn end 折れ・切れなし
+ok  390 司会 turn end（仮の言葉） 「？」
+ok  390 司会 turn end（仮の言葉） 折れ・切れなし
+ok  390 turn（仮の言葉） 設定の一覧
+ok  390 turn（仮の言葉） 設定の一覧で折れ・切れなし
+ok  390 turn ルール「次の人へ」
+ok  390 turn 保存する値は next
+ok  390 turn ルールで折れ・切れなし
+ok  390 turn（仮の言葉） ルール「仮の交代」
+ok  390 turn（仮の言葉） 保存する値は next
+ok  390 turn（仮の言葉） ルールで折れ・切れなし
+ok  390 turn 設定の一覧
+ok  390 turn 設定の一覧で折れ・切れなし
+ok  390 turn（仮の言葉） 設定の一覧
+ok  390 turn（仮の言葉） 設定の一覧で折れ・切れなし
+ok  390 司会 turn next 待合室
+ok  390 司会 turn next（仮の言葉） 待合室
+ok  390 司会 turn next 「？」
+ok  390 司会 turn next 折れ・切れなし
+ok  390 司会 turn next（仮の言葉） 「？」
+ok  390 司会 turn next（仮の言葉） 折れ・切れなし
+ok  375 司会 buzz next 待合室
+ok  375 buzz ルール「問題続行」
+ok  375 buzz 保存する値は next
+ok  375 buzz ルールで折れ・切れなし
+ok  375 司会 buzz end 待合室
+ok  375 司会 buzz next 「？」
+ok  375 司会 buzz next 折れ・切れなし
+ok  375 buzz 設定の一覧
+ok  375 buzz 設定の一覧で折れ・切れなし
+ok  375 turn ルール「問題終了」
+ok  375 turn 保存する値は end
+ok  375 turn ルールで折れ・切れなし
+ok  375 司会 buzz end 「？」
+ok  375 司会 buzz end 折れ・切れなし
+ok  375 turn 設定の一覧
+ok  375 turn 設定の一覧で折れ・切れなし
+ok  375 buzz ルール「問題終了」
+ok  375 buzz 保存する値は end
+ok  375 buzz ルールで折れ・切れなし
+ok  375 buzz 設定の一覧
+ok  375 buzz 設定の一覧で折れ・切れなし
+ok  375 司会 turn end 待合室
+ok  375 turn ルール「次の人へ」
+ok  375 turn 保存する値は next
+ok  375 turn ルールで折れ・切れなし
+ok  375 司会 turn next 待合室
+ok  375 turn 設定の一覧
+ok  375 turn 設定の一覧で折れ・切れなし
+ok  375 司会 turn end 「？」
+ok  375 司会 turn end 折れ・切れなし
+ok  375 司会 turn next 「？」
+ok  375 司会 turn next 折れ・切れなし
+ok  1280 buzz ルール「問題続行」
+ok  1280 buzz 保存する値は next
+ERR 1280 buzz ルールで折れ・切れなし: ["問題続行"]
+ok  1280 buzz（仮の言葉） ルール「仮の続き」
+ok  1280 buzz（仮の言葉） 保存する値は next
+ERR 1280 buzz（仮の言葉） ルールで折れ・切れなし: ["仮の続き"]
+ok  1280 司会 buzz next 待合室
+ok  1280 司会 buzz end 待合室
+ok  1280 buzz 押して出る一覧
+ok  1280 buzz（仮の言葉） 押して出る一覧
+ok  1280 buzz ルール「問題終了」
+ok  1280 buzz 保存する値は end
+ERR 1280 buzz ルールで折れ・切れなし: ["問題終了"]
+ok  1280 buzz（仮の言葉） ルール「仮の終り」
+ok  1280 buzz（仮の言葉） 保存する値は end
+ERR 1280 buzz（仮の言葉） ルールで折れ・切れなし: ["仮の終り"]
+ok  1280 司会 buzz next 「？」
+ok  1280 司会 buzz next 折れ・切れなし
+ok  1280 司会 buzz end 「？」
+ok  1280 司会 buzz end 折れ・切れなし
+ok  1280 司会 turn next 待合室
+ok  1280 司会 turn end 待合室
+ok  1280 turn ルール「問題終了」
+ok  1280 turn 保存する値は end
+ok  1280 turn ルールで折れ・切れなし
+ok  1280 turn（仮の言葉） ルール「仮の終り」
+ok  1280 turn（仮の言葉） 保存する値は end
+ok  1280 turn（仮の言葉） ルールで折れ・切れなし
+ok  1280 司会 turn next 「？」
+ok  1280 司会 turn next 折れ・切れなし
+ok  1280 司会 turn end 「？」
+ok  1280 司会 turn end 折れ・切れなし
+ok  1280 turn ルール「次の人へ」
+ok  1280 turn 保存する値は next
+ok  1280 turn ルールで折れ・切れなし
+ok  1280 turn（仮の言葉） ルール「仮の交代」
+ok  1280 turn（仮の言葉） 保存する値は next
+ok  1280 turn（仮の言葉） ルールで折れ・切れなし
+NG 6
