@@ -30,8 +30,8 @@ const measure = () => {
   put('問題文の箱', all('#creator-monitor-q-area, .cs-qwrap'), e => st(e, ...FACE) + ' y' + Math.round(e.getBoundingClientRect().top));
   put('問題文の字', all('#question-text, .cs-q'), e => text(e) + ' x' + Math.round(e.getBoundingClientRect().x - X));
   put('画像の印', all('#cm-qmore, .qimg-add, .cs-qmore'), e => st(e, 'backgroundColor', 'borderTopWidth'));
-  put('切り替え', all('#cm-mode-slot .seg-ctl, .cs-nkind .seg-ctl'), e => st(e, ...FACE));
-  put('切り替えの字', all('#cm-mode-slot .seg-ctl button.on, .cs-nkind .seg-ctl button.on'), e => { const s = getComputedStyle(e); return [s.color, s.backgroundColor, s.fontSize, s.fontWeight, s.boxShadow, e.offsetHeight].join(' '); });
+  put('切り替え', all('#cm-mode-slot .seg-ctl, #cg-wrap .seg-ctl, .cs-nkind .seg-ctl'), e => st(e, ...FACE));
+  put('切り替えの字', all('#cm-mode-slot .seg-ctl button.on, #cg-wrap .seg-ctl button.on, .cs-nkind .seg-ctl button.on'), e => { const s = getComputedStyle(e); return [s.color, s.backgroundColor, s.fontSize, s.fontWeight, s.boxShadow, e.offsetHeight].join(' '); });
   const nums = all('#ig-wrap .rp-num-box, #creator-form-container > .pbg-size .rp-num-box, .rle-top .rp-num-box');
   put('数の箱', nums, e => st(e, ...FACE).replace(/^\d+ /, ''));
   put('数の1つ目の左', nums.slice(0, 1), e => Math.round(e.getBoundingClientRect().x - X));
@@ -129,7 +129,7 @@ const counts = async (b, w, h) => {
   await form(p, 'card_game');
   if (w < 768) {
     await p.evaluate(() => document.querySelectorAll('#creator-choices-list .choice-correct-chk')[3].click()); await wait(300);
-    eq(n('ドボンのカードは赤'), await p.evaluate(() => { const c = [...document.querySelectorAll('#cg-wrap .pbg-cell')].map(x => getComputedStyle(x).backgroundColor); return [c[3] !== c[4], /^rgba?\(2\d\d, 38, 38/.test(c[3])]; }), [true, true]);
+    eq(n('ドボンのカードは赤'), await p.evaluate(() => { const c = [...document.querySelectorAll('#cg-wrap .pbg-cell')].map(x => getComputedStyle(x).backgroundColor); const m = /rgb\((\d+), (\d+), (\d+)\)/.exec(c[3]) || []; return [c[3] !== c[4], m[1] > 2 * m[2] && m[1] > 2 * m[3]]; }), [true, true]);
   }
   await form(p, 'choice');
   const C = '#creator-choices-list .choice-row';

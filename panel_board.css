@@ -323,9 +323,9 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pbg-num .pbg-cell > b { position: absolute; top: 3px; left: 5px; font-size: var(--fs-xs); line-height: 1; color: #6b6b74; }
 .pbg-num .pbg-cell.has > b { color: #8b8b95; }
 .pbg-num .pbg-cell > span { font-size: var(--fs-sm); white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; padding-top: 6px; }
-/* スマホ: 字は番号の下から、マスに収まる行数だけ（番号と字が重なり、下の行が半分で切れていた 2026-12-29 持ち主「全部はい」）。行数は PanelBoard.fitCells がまとめて測る */
-#creator-view.cm-on .pbg-num .pbg-cell:not(.pbg-slot):has(> span:not(:empty)) { justify-content: flex-start; }
-#creator-view.cm-on .pbg-num .pbg-cell:not(.pbg-slot) > span { padding-top: 0; margin-top: 13px; line-height: 1.25; -webkit-line-clamp: var(--pbg-n, 2); max-height: calc(1.25em * var(--pbg-n, 2)); }
+/* スマホ: 字は番号の下の残りの真ん中に（書く画面 panel_cell.js と同じ 2027-01-01）、マスに収まる行数だけ（番号と字が重なり、下の行が半分で切れていた 2026-12-29 持ち主「全部はい」）。行数は PanelBoard.fitCells がまとめて測る */
+#creator-view.cm-on .pbg-num .pbg-cell:not(.pbg-slot) { padding-top: 17px; }
+#creator-view.cm-on .pbg-num .pbg-cell:not(.pbg-slot) > span { padding-top: 0; line-height: 1.25; -webkit-line-clamp: var(--pbg-n, 2); max-height: calc(1.25em * var(--pbg-n, 2)); }
 #creator-view.cm-on .pbg-num.pbg-tight .pbg-cell:not(.pbg-slot) > span { font-size: var(--fs-xs); }
 .pbg-cell b { font-family: ui-monospace, Menlo, monospace; font-size: var(--fs-sm); font-weight: 500; color: #8b8b95; }
 .pbg-cell span { max-width: 100%; font-size: var(--fs-xs); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -409,13 +409,10 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pc-cells span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--pc-n, 2); overflow: hidden; font-size: var(--fs-sm); line-height: 16px; text-align: center; word-break: break-all; }
 .pc-cells img { display: block; height: 28px; border-radius: 4px; }
 #pc-ov .pc-cells button.has { background: var(--qc-s2); }
-/* ジャンル×点: 上のジャンル名と左の点。ドボンの印は赤（作る画面のマスと同じ）。数の面は、下に薄くカードの名前 */
+/* ジャンル×点: 上のジャンル名と左の点 */
 #pc-ov .pc-cells button.pc-h { padding: 2px; background: none; color: var(--qc-sub); font-size: var(--fs-sm); }
 #pc-ov .pc-cells button.pc-h[data-h="r"] { position: sticky; left: 0; z-index: 1; background: var(--qc-bg); color: var(--qc-accent); }
 .pc-cells .pc-h span { --pc-n: 2; font-size: var(--fs-xs); }
-#pc-ov .pc-cells button.bad { background: rgba(220, 38, 38, 0.22); color: #fecaca; }
-.pc-cells i { position: absolute; left: 4px; right: 4px; bottom: 5px; overflow: hidden; color: var(--qc-dim); font-size: var(--fs-xs); font-style: normal; line-height: 1.2; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
-#pc-ov.pc-low .pc-cells i { display: none; }
 #pc-ov .pc-cells button.on { box-shadow: inset 0 0 0 2px var(--qc-accent); }
 /* 低いマス（7×7など）: 字のあるマスは番号を出さず、空きのマスは番号を真ん中に */
 #pc-ov.pc-low .pc-cells button { padding: 2px; border-radius: 4px; }
@@ -464,12 +461,23 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
     .rp-tk button:hover b { color: var(--qc-text, #ececef); }
 }
 
-/* カード（ダウト／数字を足す）の書く画面（スマホ）: 枚数 → その数の四角 → 押したカードの欄だけ下に — card_grid.js */
-#cg-wrap { width: 100%; }
-/* ダウトの印を付けたカードは赤（ダウトの四角と同じ色 — style_app.css .cf-dobon） */
-#cg-wrap .pbg-cell.cg-bad { background: rgba(220, 38, 38, 0.22); box-shadow: none; color: #fecaca; }
-#cg-wrap .pbg-cell.cg-bad b { color: #f87171; }
-#cg-wrap .pbg-cell.cg-bad.on { box-shadow: inset 0 0 0 2px var(--qc-accent, #c9a24a); }
+/* カード（ドボン・カウントアップ）の最初の画面（スマホ）: 「カード／ドボン」→ マス — card_grid.js。切り替えの形は make_parts.css */
+#cg-wrap { display: flex; flex-direction: column; gap: var(--mp-gap); width: 100%; }
+.cg-tabs i { display: inline-block; min-width: 2.2em; margin-left: 6px; font-style: normal; font-variant-numeric: tabular-nums; text-align: left; } /* 枚数が2けたになっても名前が動かない */
+/* カードのマス: 最初の画面（card_grid.js）と書く画面（panel_cell.js）を、この1か所で決める。片方だけに書かない（dev/tests/dobon_board.js が2つを比べる）。下の薄い字はカウントアップの数と名前 */
+:is(#creator-view.cm-on #cg-wrap .pbg-grid, #pc-ov.pc-card .pc-cells) > button { justify-content: center; padding: 14px 4px 4px; background: var(--mp-face); color: var(--qc-text); }
+:is(#creator-view.cm-on #cg-wrap .pbg-grid, #pc-ov.pc-card .pc-cells) > button:is(.cg-bad, .bad) { background: var(--mp-bad); color: var(--mp-bad-text); }
+:is(#creator-view.cm-on #cg-wrap .pbg-grid, #pc-ov.pc-card .pc-cells) > button > b { position: absolute; left: 5px; top: 4px; color: var(--qc-sub); font-size: var(--fs-xs); font-weight: 500; line-height: 1; }
+:is(#creator-view.cm-on #cg-wrap .pbg-grid, #pc-ov.pc-card .pc-cells) > button > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--pc-n, 3); max-height: none; margin: 0; padding: 0; overflow: hidden; font-size: var(--fs-sm); line-height: 16px; text-align: center; white-space: normal; word-break: break-all; }
+:is(#creator-view.cm-on #cg-wrap .pbg-grid, #pc-ov.pc-card .pc-cells) > button > span.pc-up { margin-bottom: 14px; -webkit-line-clamp: var(--pc-u, 2); }
+:is(#creator-view.cm-on #cg-wrap .pbg-grid, #pc-ov.pc-card .pc-cells) > button > i { position: absolute; left: 4px; right: 4px; bottom: 5px; overflow: hidden; color: var(--qc-dim); font-size: var(--fs-xs); font-style: normal; line-height: 1.2; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+:is(#creator-view.cm-on #cg-wrap .pbg-grid, #pc-ov.pc-card .pc-cells) > button > span > img { display: block; height: 28px; border-radius: 4px; }
+/*   低いマス（横10列など）: 字のあるマスは番号を出さず、空きのマスは番号を真ん中に */
+:is(#creator-view.cm-on #cg-wrap.pc-low .pbg-grid, #pc-ov.pc-card.pc-low .pc-cells) > button { padding: 2px; }
+:is(#creator-view.cm-on #cg-wrap.pc-low .pbg-grid, #pc-ov.pc-card.pc-low .pc-cells) > button > span { font-size: var(--fs-xs); }
+:is(#creator-view.cm-on #cg-wrap.pc-low .pbg-grid, #pc-ov.pc-card.pc-low .pc-cells) > button > b { position: static; }
+:is(#creator-view.cm-on #cg-wrap.pc-low .pbg-grid, #pc-ov.pc-card.pc-low .pc-cells) > button > i, :is(#creator-view.cm-on #cg-wrap.pc-low .pbg-grid, #pc-ov.pc-card.pc-low .pc-cells) > button.has > b, :is(#creator-view.cm-on #cg-wrap.pc-low .pbg-grid, #pc-ov.pc-card.pc-low .pc-cells) > button:not(.has) > span { display: none; }
+:is(#creator-view.cm-on #cg-wrap.pc-low .pbg-grid, #pc-ov.pc-card.pc-low .pc-cells) > button > span > img { height: 22px; }
 
 /* ジャンルと点数: 左の列は行ごとの点（入力）と、行を足す「＋」— panel_board.js renderGenreTabs
    高さはマスと同じ 52px の箱で決める（入力欄の高さは作る画面の共通の決まりに任せて、箱の中で真ん中に） */
