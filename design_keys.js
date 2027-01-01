@@ -50,6 +50,7 @@ App.DesignKeys = {
             cPrefixColor: (c) => items(c) && !c.tv,
             cSkin: (c) => c.pick, cPalette: (c) => c.pick, arrange: (c) => c.pick,
             cImgMode: (c) => c.itemImg,
+            tfx_fill: (c) => !c.two && (c.text || c.kind !== 'text'), // 「第◯問」は板の色の上なので、字の色は変えない（黄色い板に金の字は読めない）
             tfxC: (c) => c.kind !== 'text' && !c.sum && !c.two && !c.rl,
             pbBorder: (c) => !c.tv, pbText: (c) => c.labels, cTextColor: (c) => !c.board || c.labels,
             // 枠・背景・色
