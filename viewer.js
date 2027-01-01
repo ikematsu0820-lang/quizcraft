@@ -245,6 +245,7 @@ window.App.Viewer = {
             if (SI.refIndex(q.image) >= 0) out = { ...out, image: val(q.image) };
             if (Array.isArray(q.cImg) && q.cImg.some(v => SI.refIndex(v) >= 0)) out = { ...out, cImg: q.cImg.map(val) };
             if (Array.isArray(q.panels) && q.panels.some(p => p && SI.refIndex(p.img) >= 0)) out = { ...out, panels: q.panels.map(p => (p && p.img ? { ...p, img: val(p.img) } : p)) };
+            if (q.dk) out = { ...out, dk: window.App.Deck.mapSrc(q.dk, val) };
             return out;
         });
     },
@@ -257,6 +258,7 @@ window.App.Viewer = {
         add(q.image);
         (Array.isArray(q.cImg) ? q.cImg : []).forEach(add);
         (Array.isArray(q.panels) ? q.panels : []).forEach(p => p && add(p.img));
+        window.App.Deck.items(q).forEach(i => i && add(i.src));
         return out;
     },
 
@@ -373,6 +375,7 @@ window.App.Viewer = {
             if (this.config.gameType === 'race') this.updateViewerRace();
             this.updateAnswerWall(snap.val());
             this._players = snap.val() || {};
+            window.App.Deck.updateLive(this);
             this.updateLiveAnswers();
             if (this._scoreBoardSt) this.updateScoreBoard();
             if (window.App.VarietyFrame && this._st) window.App.VarietyFrame.updateLive(this._st, this._players, this.questions[this._st.qIndex]);
@@ -570,7 +573,9 @@ window.App.Viewer = {
         const name = st && st.currentAnswerer ? (st.currentAnswererName || '') : '';
         let chip = document.getElementById('viewer-answerer-chip');
         // 順番・指名（リレーも）でも、今だれの番かを大きく（右下の小さな時計だけだった — テスター70・95）
-        const live = ['buzz', 'turn', 'nominate'].includes(mode) && name && ['question', 'answering', 'reveal_q', 'closed'].includes(st.step);
+        //   フリーの画面に「押した人」を置いてある時は、そこに名前が出るので重ねない（deck.js）
+        const spot = window.App.Deck.live((this.questions || [])[st && st.qIndex]).some(i => i.k === 'name');
+        const live = ['buzz', 'turn', 'nominate'].includes(mode) && name && !spot && ['question', 'answering', 'reveal_q', 'closed'].includes(st.step);
         // 多答・カードは盤が画面いっぱいなので、名前の帯は出さず右下の札だけ（前は帯が盤の最後の行に重なった 2026-12-28 持ち主）
         //   札の分の下の余白は、解答権のあるセットでは札が無い間も空けておく（出るたびに盤が縮んでいた 2027-01-01 持ち主 はい。高さは style_viewer.css の --vchip-h）
         const bq = (this.questions || [])[st && st.qIndex] || {};
@@ -593,7 +598,7 @@ window.App.Viewer = {
         if (!chip) { chip = document.createElement('div'); chip.id = 'viewer-answerer-chip'; stage.appendChild(chip); }
         // 一問一答は問題の下が空くので、解答中の人を問題の下に大きく（F13）。選択肢などが下にある形式は右上に小さく
         const q = (this.questions || [])[st.qIndex] || {};
-        chip.classList.toggle('vw-chip-big', /^free/.test(q.type || ''));
+        chip.classList.toggle('vw-chip-big', /^free/.test(q.type || '') && !q.dk);
         const cc = this.playerColor(st.currentAnswerer, name);
         if (cc) chip.style.setProperty('--pc', cc); else chip.style.removeProperty('--pc');
         chip.innerHTML = `<span>解答中</span><i></i><b>${esc(name)}</b>`;
@@ -735,10 +740,11 @@ window.App.Viewer = {
         setTimeout(() => { this.updateLiveAnswers(); this.updateSpeedReveal(); this.updateSoloResult(); this.updateLadder(); }, 0);
         setTimeout(() => { try { this.applyTypewriter(st); } catch (e) { console.warn('typewriter', e); } }, 0);
         // テーマのフォント・アクセント色（セット共通なので先頭の問題から取る）
+        const deck = window.App.Deck.monitor(this, viewContainer, st);
         if (window.App.Themes) {
             const themeQ = this.questions[st.qIndex] || this.questions[0] || {};
             window.App.Themes.applyToElement(viewContainer, themeQ.design);
-            this.renderDecor(viewContainer, themeQ.design, st);
+            this.renderDecor(viewContainer, deck ? null : themeQ.design, st); // フリーの画面には、自分で置いた物だけを映す
         }
         // 陣取りパネル: 盤面全体は territory.js が上に重ねて出す（すみの小さな盤面は使わない）
         if (window.App.Territory && window.App.Territory.miniBadge) {
@@ -762,7 +768,11 @@ window.App.Viewer = {
         // 待機画面: 入ってきた人の名前を並べる（人が集まっていく様子が見えるように）
         this.watchLobby(st.step === 'standby');
         // --- 1. STANDBY ---
-        if (st.step === 'standby') {
+        if (deck) {
+            // フリーの画面は deck.js が上の1枚に描き終えている
+            mainText.innerHTML = '';
+        }
+        else if (st.step === 'standby') {
             statusDiv.textContent = "WAITING";
 
             // セットを切り替えている間は、前のセットの題名・色を出さない（前は3〜5秒、前のセット名が残った 2026-12-25 朝）
@@ -2988,6 +2998,13 @@ window.App.Viewer = {
     },
 
     // ロゴ・飾りの文字（見た目 › ロゴ・飾り）— どの画面にも同じ位置に重ねる
+    // ロゴと、すみに出す文字（フリーの画面 deck.js も同じ物を出す）
+    decorOf: function (d) {
+        const l = [];
+        if (d.logoImage) l.push({ cls: 'th-logo', pos: d.logoPos || 'tr', html: `<img src="${d.logoImage}" alt="" style="height:${({ s: 8, m: 12, l: 18 })[d.logoSize] || 12}cqh;">` });
+        if (d.cornerText) l.push({ cls: 'th-corner', pos: d.cornerPos || 'tl', html: String(d.cornerText).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') });
+        return l;
+    },
     renderDecor: function (stage, d, st) {
         if (!stage) return;
         d = d || {};
@@ -3000,8 +3017,7 @@ window.App.Viewer = {
         const top = !hide && d.stage && (name || (d.cornerText && !/^b/.test(d.cornerPos || 'tl')));
         stage.classList.toggle('th-named', !!top);
         if (!hide && name) want.push({ cls: 'th-corner', pos: 'tr', html: esc(name) });
-        if (!hide && d.logoImage) want.push({ cls: 'th-logo', pos: d.logoPos || 'tr', html: `<img src="${d.logoImage}" alt="" style="height:${({ s: 8, m: 12, l: 18 })[d.logoSize] || 12}cqh;">` });
-        if (!hide && d.cornerText) want.push({ cls: 'th-corner', pos: d.cornerPos || 'tl', html: esc(d.cornerText) });
+        if (!hide) want.push(...this.decorOf(d));
         const key = JSON.stringify(want);
         if (this._decorKey === key && stage.querySelector(':scope > .th-decor')) return;
         this._decorKey = key;

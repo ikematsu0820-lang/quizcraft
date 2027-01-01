@@ -1299,6 +1299,19 @@ function updateUI() {
         if (changeArea) changeArea.innerHTML = '';
         quizArea.classList.add('hidden');
     }
+    else if (['reveal_q', 'question'].includes(st.step) && currentQuestion && currentQuestion.type === 'slide') {
+        // フリーの「画面だけ」: 答える物が無いので、入った人の顔だけ
+        setPlayerQNo('');
+        lobby.classList.remove('hidden');
+        quizArea.classList.add('hidden');
+        buzzArea.classList.add('hidden');
+        waitMsg.classList.add('hidden');
+        lobby.innerHTML = '<div id="player-lobby-roster"></div>';
+        renderLobbyRoster();
+        watchLobbyRoster(true);
+        isReanswering = false;
+        if (changeArea) changeArea.innerHTML = '';
+    }
     else if (st.step === 'reveal_q' || st.step === 'question') {
         watchLobbyRoster(false);
         // 出題中 (Simplified Flow: Allow answering immediately)
@@ -2645,6 +2658,8 @@ function setPlayerQNo(t) {
     }
     el.textContent = t || '';
 }
+// フリー（deck.js）は、番号の無い画面もあるので出さない
+function playerQNo() { return localStatus && typeof localStatus.qIndex === 'number' && !roomConfig.deck ? `第${window.App.RuleEngine.qNo(localStatus.qIndex, localStatus.qNumBase)}問` : ''; }
 function isPhoneOnly() { return !!(localStatus && (localStatus.playMode === 'phone' || localStatus.playerMonitor)); }
 // 上の帯の番号 — サドンデスの間はその名前（status.sd）
 function playerQNo() {
@@ -2728,6 +2743,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
     setTimeout(() => qText.classList.remove('new-q'), 600);
 
     inputCont.innerHTML = '';
+    if (q.type === 'slide') return; // フリーの「画面だけ」
 
     const gameView = document.getElementById('player-game-view');
     if (q.type && (q.type.startsWith('multi') || q.type.startsWith('ranking') || q.type.startsWith('assoc'))) {

@@ -356,7 +356,7 @@ App.Studio = {
             // 脱落・勝ち抜けで終わりが決まったら、進行のボタンをその場で「最終結果へ」に
             {
                 const bm = document.getElementById('btn-phase-main');
-                if (bm && bm.textContent === '次の問題へ' && this._nextLabel() !== '次の問題へ') { bm.textContent = this._nextLabel(); if (this.syncMainButton) this.syncMainButton(); }
+                if (bm && /^次の(問題|画面)へ$/.test(bm.textContent) && this._nextLabel() !== bm.textContent) { bm.textContent = this._nextLabel(); if (this.syncMainButton) this.syncMainButton(); }
                 // 終わりでなくなった時も戻す（ボタンが「最終結果へ」のまま、押すと次の問題へ進んでいた）
                 else if (bm && ['最終結果へ', '次のセットへ', 'サドンデスへ'].includes(bm.textContent) && bm.classList.contains('action-next') && this._nextLabel() !== bm.textContent) { bm.textContent = this._nextLabel(); if (this.syncMainButton) this.syncMainButton(); }
             }
@@ -544,6 +544,7 @@ App.Studio = {
         const pcBtn = document.getElementById('btn-phase-main');
         const mobBtn = document.getElementById('console-btn-phase-main');
         if (pcBtn && mobBtn) {
+            window.App.DeckHost.paint(this, pcBtn); // フリー: 「次を出す」
             mobBtn.textContent = pcBtn.textContent;
 
             // Sync onclick handler safely
@@ -624,7 +625,7 @@ App.Studio = {
     // 1人プレイの決まり — ソロ挑戦を選んだ所で、選んだセットの値から直せる（この出題の間だけ）
     SOLO_KEYS: ['soloLife', 'soloClearCount', 'soloLadder', 'ladderValues', 'ladderSafe', 'ladderMiss', 'ladderWalk', 'ladderConfirm', 'ladderFifty', 'ladderPass'],
     applyForcedMode: function (config) {
-        if (this._forcedMode !== 'solo') return config;
+        if (this._forcedMode !== 'solo' || window.App.Deck.on(config)) return config;
         config.mode = 'solo';
         const sc = this._soloConf || {};
         this.SOLO_KEYS.forEach(k => { if (sc[k] !== undefined) config[k] = sc[k]; });
@@ -660,7 +661,7 @@ App.Studio = {
         const slideHostOnly = () => {
             const v = select.value || '';
             const one = v.startsWith('set:') ? this.localSetsCache[v.slice(4)] : null;
-            return !!(one && one.config && one.config.slideshow) && !isSlide();
+            return !!(one && one.config && (one.config.slideshow || one.config.deck)) && !isSlide(); // フリーも（司会者が画面を送る）
         };
         const paintModeBtns = () => {
             const slide = isSlide();
@@ -1001,7 +1002,12 @@ App.Studio = {
         const packed = App.SetImages.pack(App.Data.studioQuestions);
         packed.questions = packed.questions.map(q => this.readAloudOn(q) ? { ...q, q: '' } : q)
             .map(q => (q && /^assoc/.test(q.type || '')) ? { ...q, q: App.assocQ(q) } : q);
-        window.db.ref(`rooms/${roomId}/images`).set(packed.images.length ? packed.images : null);
+        // 写真の多いセットは、何回かに分けて送る（1回で送れるのは16MBまで。host_core.js SetImages.sendParts と同じ大きさ）
+        const ref = window.db.ref(`rooms/${roomId}/images`), part = App.SetImages.PART;
+        let cut = [], size = 0;
+        packed.images.forEach((v, i) => { if (!cut.length || size + v.length > part) { cut.push({}); size = 0; } cut[cut.length - 1][i] = v; size += v.length; });
+        ref.set(cut.length > 1 ? cut[0] : packed.images.length ? packed.images : null);
+        cut.slice(1).forEach(x => ref.update(x));
         // セットが変わると images の中身も入れ替わる — プレイヤー側の効果音
         // キャッシュ（player.js resolvePlayerSounds）を区別するための版番号
         window.db.ref(`rooms/${roomId}/config/mediaVer`).set(Date.now());
@@ -1023,6 +1029,7 @@ App.Studio = {
     // 問題の順番をシャッフルするか — 読込画面で選んだ値があればそれ、
     // 無ければ（クイックスタート等）セット作成時の設定
     shouldShuffleOrder: function (config) {
+        if (window.App.Deck.on(config)) return false; // フリーは、並べた順が番組の流れ
         if (typeof this._shuffleOverride === 'boolean') return this._shuffleOverride;
         return !!(config && config.shuffleQuestions === true);
     },
@@ -1270,6 +1277,7 @@ App.Studio = {
     setStep: function (stepId) {
         this._finalOn = false;
         this._stepAt = Date.now(); // 段が変わった時刻 — 直後の2度押しを止める（syncMainButton・hc-judge）
+        window.App.DeckHost.enter(this, stepId); // フリー: この画面の解答権と点に
         // 参加者が0人のまま第1問を始めようとした時は、確かめてから
         if (stepId === 1 && (App.State.currentQIndex || 0) === 0 && !this._zeroStartOk && !window.__isTrial && !window.__qcSkipZeroCheck
             && Object.keys(App.Data.players || {}).length === 0 && window.App.Dialog) {
@@ -1429,7 +1437,7 @@ App.Studio = {
                     this.renderMonitorMessage("", pTitle);
                 }
 
-                btnMain.textContent = `第${this.qNo()}問 開始`;
+                btnMain.textContent = window.App.DeckHost.on() ? '始める' : `第${this.qNo()}問 開始`;
                 btnMain.onclick = () => {
                     // Hide title banner when moving to Q Number step
                     const banner = document.getElementById('studio-title-banner');
@@ -2072,6 +2080,7 @@ App.Studio = {
     handleSetCompletion: function () {
         this.closeSteal();
         console.log("Set complete.");
+        this._dkOver = true; // フリー: 最後の画面を終えた（deck_host.js）
 
         // Blackjack: announce winner based on bjTotal closest to target
         const isBlackjackSet = (App.Data.studioQuestions || []).some(q => q.type === 'blackjack');
@@ -2397,9 +2406,10 @@ App.Studio = {
         if (this._sd) return this._sdLeft().length > 1 && this._sdMore() ? '次の問題へ' : end;
         const last = App.State.currentQIndex >= App.Sudden.main(App.Data.studioQuestions, App.Data.currentConfig) - 1;
         // 勝ち抜け・サバイバルで終わりが決まった時も（前は残り1人でも「次の問題へ」のままだった）
-        if (!last && !this.checkSetEnd()) return '次の問題へ';
+        const next = window.App.DeckHost.on() ? '次の画面へ' : '次の問題へ';
+        if (!last && !this.checkSetEnd()) return next;
         if (this._sdTied().length) return 'サドンデスへ';
-        return this.checkSetEnd() ? end : hasNextSet ? '次の問題へ' : end;
+        return this.checkSetEnd() ? end : hasNextSet ? next : end;
     },
 
     // 全問正解ボーナス — 最終結果の前に1回だけ（セットの問題を全部正解した人に+◯点）

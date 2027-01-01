@@ -31,7 +31,7 @@ App.RuleEngine = {
         return ps.length > 0 && ps.every((p, k) => p.label === `${k + 1}位`);
     },
     context: function (conf, questions) {
-        const qs = questions || [];
+        const qs = (window.App.Deck && window.App.Deck.on(conf) ? window.App.Deck.peers(conf, questions) : questions) || [];
         const first = qs[0] || {};
         const firstType = first.type || '';
         const info = (window.App.Config && window.App.Config.deriveTypeInfo) ? window.App.Config.deriveTypeInfo(qs) : {};

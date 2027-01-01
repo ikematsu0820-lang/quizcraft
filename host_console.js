@@ -456,7 +456,7 @@ App.HostConsole = {
         this._statusCb = (snap) => { this._status = snap.val(); this.updatePlace && this.updatePlace(); this.syncPts(); };
         window.db.ref(`rooms/${room}/status`).on('value', this._statusCb);
     },
-    STUDIO_KEYS: ['_sd', '_allCorrectDone', '_survivalCounted', '_survivalOutQ', '_clearedCount', 'buzzWinner', 'turnIndex', 'turnAdvancedThisQ', '_qWinners', '_qTries', '_grabTakes', '_wbWinners', 'revealedMultiIndices', '_nominatedId', '_turnTried', '_pclock', '_correctShown', '_answersOpened', '_poolRemaining', 'soloState', '_deskSelected', '_pb', '_hist', '_noteShownQ'],
+    STUDIO_KEYS: ['_sd', '_allCorrectDone', '_survivalCounted', '_survivalOutQ', '_clearedCount', 'buzzWinner', 'turnIndex', 'turnAdvancedThisQ', '_qWinners', '_qTries', '_grabTakes', '_wbWinners', 'revealedMultiIndices', '_nominatedId', '_dkStep', '_dkOver', '_turnTried', '_pclock', '_correctShown', '_answersOpened', '_poolRemaining', 'soloState', '_deskSelected', '_pb', '_hist', '_noteShownQ'],
     snapshot: function (label) {
         const S = this.S();
         if (!S || !this.room()) return;
@@ -548,6 +548,8 @@ App.HostConsole = {
                 if (S.syncNote && S._noteShownQ !== noteWas) S.syncNote(); // 解説を出す前へ
                 // パネルの盤も、控えた時点に描き直す（始まる前まで戻したら盤を片づける）
                 if (S._pb && S.pbRefresh) S.pbRefresh(); else if (S.renderPanelConsole) S.renderPanelConsole();
+                S._dkStep = h.studio._dkStep || 0;
+                window.App.DeckHost.restore(S);
                 this._restoring = false;
                 window.App.Ui.showToast(`「${h.label}」を取り消しました`);
             }, 60);
@@ -673,7 +675,8 @@ App.HostConsole = {
         //   数えるのは本編だけ（同点用の問題は入れない）。サドンデスの間は名前だけで、数は出さない（sudden.js）
         const n = window.App.Sudden.main(qs, window.App.Data.currentConfig), sd = window.App.Sudden.title(qs, window.App.Data.currentConfig, i - 1);
         const of = n < 2 || sd ? '' : `<span class="hc-of">／${first > 1 ? `第${first}〜${no(n - 1)}問` : `全${n}問`}</span>`;
-        el.innerHTML = `<b>${sd || `第${no(i - 1)}問`}</b>${of}<span class="hc-phase">${this.phaseText(stepId)}</span>`;
+        const D = window.App.DeckHost;
+        el.innerHTML = `${D.on() ? D.title(i - 1, qs.length) : `<b>${sd || `第${no(i - 1)}問`}</b>${of}`}<span class="hc-phase">${this.phaseText(stepId)}</span>`;
         this.paintShown(stepId);
     },
     // 問題・正解の見出しに「未公開／公開中」の札 — 番号を表示中なのに、司会者の画面の問題と正解が
@@ -702,6 +705,8 @@ App.HostConsole = {
             head.parentElement.classList.toggle('hc-secret', !on && !r);
             head.parentElement.classList.toggle('hc-read', r);
         });
+        // フリーの「画面だけ」は、答える物も正解も無いので、正解と解答の欄を出さない
+        view.classList.toggle('dk-only', window.App.DeckHost.on() && window.App.Deck.kind(curQ) === 'none');
         this.paintCover(stepId, curQ);
     },
     // 状態の札は、実際の様子に合わせる（正解者がいないのに「正解者を表示中」、数字予想が終わったのに「解答受付中」と出ていた）
@@ -709,6 +714,7 @@ App.HostConsole = {
         const S = this.S();
         const conf = window.App.Data.currentConfig || {};
         const players = Object.values(window.App.Data.players || {});
+        if (window.App.DeckHost.on() && window.App.DeckHost.phase(stepId)) return window.App.DeckHost.phase(stepId);
         if (S && S._ng && S._ng.finished) return '結果';
         if (S && S.noteShowing && S.noteShowing()) return '解説を表示中';
         if (S && S._pb && S._pb.finished) return S._pb.revealAll ? '答え合わせ' : 'パネル終了'; // 前は終えた後も「解答受付中」
@@ -981,9 +987,9 @@ App.HostConsole = {
     // 1つ戻る: 進行と判定の前に控える
     H.wrap('setStep', function (step) {
         if (step === 4) return ((window.App.Data.currentConfig || {}).mode === 'normal') ? '解答オープン' : (this._winnersLabel ? this._winnersLabel() : '正解者を表示');
-        return ({ 1: '番号を表示', 2: '問題を表示', 3: '締め切り', 5: '正解を表示' })[step] || '進行';
+        return ({ 1: '番号を表示', 2: window.App.DeckHost.on() ? '画面を表示' : '問題を表示', 3: '締め切り', 5: '正解を表示' })[step] || '進行';
     });
-    H.wrap('goNext', '次の問題へ');
+    H.wrap('goNext', () => (window.App.DeckHost.on() ? '次の画面へ' : '次の問題へ'));
     H.wrap('showNote', '解説を表示');
     H.wrap('judgeBuzz', function (ok) { return ok ? '〇の判定' : '✕の判定'; });
     H.wrap('judgeWrittenQueue', function (_, ok) { return ok ? '〇の判定' : '✕の判定'; });
