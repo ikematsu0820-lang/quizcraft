@@ -336,6 +336,7 @@ App.Themes = {
         const t = this.get(id);
         if (!design || !t) return design;
         design.cPrefixColor = '';
+        delete design.ground; // 地の柄もテーマの柄に戻す
         Object.assign(design, t.colors);
         design.fontFamily = t.font;
         design.accentColor = t.accent;
@@ -410,7 +411,31 @@ App.Themes = {
     stageBg: function (d) {
         if (!d || !d.stage || d.bgImage) return '';
         const t = this.get(d.stage);
-        return (t && t.tv && this.GROUND[t.tv.ground]) || '';
+        return t && t.tv ? this.groundCss(this.groundOf(d), d.mainBgColor || t.colors.mainBgColor) : '';
+    },
+    // 柄の線は白。白い地の上では見えないので、黒に替える（ドットの雲だけは白のまま）
+    groundCss: function (k, bg) {
+        const m = String(bg || '').match(/^#([0-9a-f]{6})$/i), n = m ? parseInt(m[1], 16) : 0;
+        const light = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255 > 0.85;
+        const css = this.GROUND[k] || '';
+        return light && k !== 'dots' ? css.replace(/%23fff(?![0-9a-f])/gi, '%23000') : css;
+    },
+    // 題名・第◯問・結果の画面へ渡す、地の柄の値（渡し忘れると、その画面だけテーマの柄に戻る）
+    groundPick: function (d) { return { stage: d && d.stage, ground: d && d.ground }; },
+    // 今の地の柄 — 自分で選んだ柄（design.ground）が、テーマの柄より先。無地は 'none'
+    groundOf: function (d) {
+        const t = d && this.get(d.stage);
+        if (!t || !t.tv) return '';
+        return (d.ground === 'none' || this.GROUND[d.ground]) ? d.ground : (t.tv.ground || 'none');
+    },
+    // 選べる柄（名前は読み上げ用。並びがそのまま設定画面の並び）
+    GROUNDS: [['glass', 'ガラス'], ['rays', '光の筋'], ['stars', '星柄'], ['grid', '斜めの線'], ['lights', '街の灯り'], ['paper', '紙面'], ['board', '黒板'], ['dots', 'ドットの景色'], ['none', '無地']],
+    // テーマの柄と同じ物を選んだ時は、値を残さない（テーマの柄を変えたら一緒に変わる）
+    setGround: function (d, k) {
+        const t = d && this.get(d.stage);
+        if (!t || !t.tv) return d;
+        if (k === (t.tv.ground || 'none')) delete d.ground; else d.ground = k;
+        return d;
     },
     // 舞台の地 — 画面のすみまで敷く柄。色はテーマの --th-bg から作る（色の組を替えると地も替わる）。大きさは舞台の%
     GROUND: (() => {

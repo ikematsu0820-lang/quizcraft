@@ -819,6 +819,13 @@ App.Design = {
             const palettes = (curT && curT.palettes && design.themeId === curT.id) ? curT.palettes.map((p, i) => `
                 <button type="button" data-palette="${i}" aria-label="${p.name}" aria-pressed="${palIdx === i}" style="width:56px; height:32px; padding:0; border:none; border-radius:6px; overflow:hidden; display:flex; cursor:pointer;
                     outline:2px solid ${palIdx === i ? '#c9a24a' : 'transparent'}; outline-offset:2px;"><span style="flex:2; background:${p.bg};"></span><span style="flex:1; background:${p.accent};"></span></button>`).join('') : '';
+            // 背景の柄（今のテーマの色で見せる）。自分の写真がある間は、写真が選ばれている
+            const ground = Themes.groundOf(design);
+            const tile = (on, attr, label, bg, in1 = '') => `<button type="button" ${attr} aria-label="${label}" aria-pressed="${on}" style="min-width:0; height:44px; position:relative; overflow:hidden; padding:0; border:none; border-radius:6px; cursor:pointer; background:${bg}; outline:2px solid ${on ? '#c9a24a' : 'transparent'}; outline-offset:2px;">${in1}</button>`;
+            //   見本は右下を大きめに見せる（全体を縮めると柄が見えない）
+            const grounds = ground ? `<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(62px, 1fr)); gap:10px; --th-bg:${design.mainBgColor}; --th-accent:${design.accentColor};">
+                ${design.bgImage ? tile(true, 'data-ground-photo disabled', '写真', `center / cover url(${design.bgImage})`) : ''}
+                ${Themes.GROUNDS.map(([k, n]) => tile(!design.bgImage && ground === k, `data-ground="${k}"`, n, 'var(--th-bg)', `<span style="position:absolute; right:0; bottom:0; width:190%; height:190%; background:${window.App.ChoiceSkin.esc(Themes.groundCss(k, design.mainBgColor) || 'none')};"></span>`)).join('')}</div>` : '';
             // 段の見出し
             const head = (t) => pcRows ? `<div class="ds-h">${t}</div>` : `<div style="margin:14px 0 6px; color:#8b8b95; font-size:var(--fs-sm); font-weight:400;">${t}</div>`;
             const chipBase = 'min-width:0; padding:var(--ds-chip-p, 8px 4px); border-radius:6px; cursor:pointer; text-align:center; box-sizing:border-box;';
@@ -853,6 +860,7 @@ App.Design = {
                     ${Themes.list.filter(t => !t.group && !t.hidden).map(card).join('')}
                 </div>
                 ${palettes ? `${head('色の組')}<div style="display:flex; gap:var(--ds-g, 10px); flex-wrap:wrap;">${palettes}</div>` : ''}
+                ${grounds ? `${head('背景')}${grounds}` : ''}
                 ${head('着せ替え')}
                 <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(110px, 1fr)); gap:14px 10px;">
                     ${Themes.list.filter(t => t.group === 'dress').map(card).join('')}
@@ -1172,6 +1180,17 @@ App.Design = {
             body.querySelectorAll('button[data-palette]').forEach(btn => {
                 btn.onclick = () => {
                     window.App.Themes.applyPalette(design, parseInt(btn.dataset.palette));
+                    if (onChange) onChange();
+                    renderBody();
+                };
+            });
+
+            // 背景の柄 — 自分の写真がある時は、外してよいか聞いてから（写真が上にあると柄が見えない）
+            body.querySelectorAll('button[data-ground]').forEach(btn => {
+                btn.onclick = async () => {
+                    if (design.bgImage && !(await window.App.Dialog.confirm('背景の写真を外しますか？', { ok: '外す', danger: true }))) return;
+                    design.bgImage = '';
+                    window.App.Themes.setGround(design, btn.dataset.ground);
                     if (onChange) onChange();
                     renderBody();
                 };
