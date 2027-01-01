@@ -1,0 +1,7 @@
+buzz start modes: buzz*,normal,turn,nominate | by: oral*,written,letter,four | type: free_oral
+after normal: mode normal | type: free_written | modes: buzz,normal*,turn,nominate | by: undefined
+summary: 
+back to buzz: mode buzz | modes: buzz*,normal,turn,nominate
+has 先着 in buzz: false
+survival summary: 
+exit 0
