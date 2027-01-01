@@ -41,7 +41,7 @@ const LIVE = {
   liveAnswerView: '答えている間の人数', speedReveal: '早い順の発表', timerStyle: '時計', timerWarnSec: '時計', timerWarnBlink: '時計', timerWarnEdge: '時計', bgmVol: '音', sfxVol: '音',
 };
 // 中身しだいで変わらないことがある物（形式の名前 → 設定）
-const TIGHT = { 'choice 画像の選択肢': ['rv-rvNoteSize'], ...Object.fromEntries(['sort', 'rank_hb', 'slide_two'].map(k => [k, ['revealBgColor']])), panel_many: ['cTextColor'] }; // 正解の色・選択肢の字の色は、この形式では最終結果の1位の板・板の字だけに出る（design_live.js の LAST が見る）。画像に高さを使うので、短い解説は「中」も「大」も残りに収まる大きさになる
+const TIGHT = { 'choice 画像の選択肢': ['rv-rvNoteSize'], ...Object.fromEntries(['sort', 'rank_hb', 'slide_two'].map(k => [k, ['revealBgColor', 'revealTextColor']])), panel_many: ['cTextColor'], card_game: ['numColor'] }; // 正解の色とその字・選択肢の字の色・記号の色（4色のカード）は、この形式では最終結果の1位の板・板の字・順位の番号だけに出る（design_live.js の LAST が見る）。画像に高さを使うので、短い解説は「中」も「大」も残りに収まる大きさになる
 // 出さない理由が「変わらない」ではない物（形式の札・名前 → そうか）
 const NOT = { arrange: () => true }; // 並びは、書く画面の縦×横で決める（item_grid.js）
 const PLAYER = ['playerImages'];
