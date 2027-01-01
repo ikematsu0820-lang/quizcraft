@@ -19,7 +19,7 @@ const PIC = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://
     await p.evaluate(([q]) => { App.Data.createdQuestions = [{ ...q }]; }, [L.FIX.choice]);
     const sheet = () => p.evaluate((pc) => { if (!pc) { App.CreatorMobile.showList(); App.CreatorMobile.openSheet('design', 'look'); } else { const t = document.querySelector('.cp-tab[data-cp-panel="design"]'); if (!t.classList.contains('cp-tab-on')) t.click(); } }, pc).then(() => p.waitForTimeout(400));
     const tap = async (s) => { const ok = await p.evaluate((s) => { const e = document.querySelector(s); if (e) e.click(); return !!e; }, s); if (!ok) bad.push(`${pc ? 'PC' : 'スマホ'}: ${s} が無い`); await p.waitForTimeout(150); };
-    const tab = (k) => p.evaluate((k) => { const x = document.querySelector(`.design-subtab-btn[data-tab="${k}"]`); if (x && (!x.classList.contains('on') || x.classList.contains('ds-closed'))) x.click(); return !!x; }, k).then(async r => { await p.waitForTimeout(80); return r; });
+    const tab = (k) => p.evaluate((k) => { const x = document.querySelector(`.design-subtab-btn[data-tab="${k}"]`); if (x && !x.classList.contains('on') && x.getAttribute('aria-expanded') !== 'true') x.click(); return !!x; }, k).then(async r => { await p.waitForTimeout(80); return r; });
     const look = () => p.evaluate(() => JSON.stringify(App.Themes.lookOf(App.Data.currentDesign)));
     const side = () => p.evaluate(() => document.querySelector('[data-free][aria-checked="true"]')?.dataset.free);
     return { p, sheet, tap, tab, look, side, W: pc ? 'PC' : 'スマホ' };
@@ -29,7 +29,7 @@ const PIC = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://
     await sheet(); await tap('[data-free="off"]');
     // 2. 「テーマ」に細かい設定が無い／見た目の値は、全部どちらかで変えられる
     const seen = new Set();
-    const walk = async () => { const keys = []; for (const k of await p.evaluate(() => [...document.querySelectorAll('.design-subtab-btn')].map(x => x.dataset.tab))) { await tab(k); keys.push(...await p.evaluate(() => [...document.querySelectorAll('#design-subtab-body [data-color-swatch-key]')].map(x => x.dataset.colorSwatchKey).concat([...document.querySelectorAll('#design-subtab-body :is([data-look-q],[data-look-c],[data-font-key],[data-tfx],[data-cs-key])')].map(x => x.dataset.csKey || Object.keys(x.dataset)[0])))); } keys.forEach(k => seen.add(k)); return keys; };
+    const walk = async () => { const keys = []; for (const k of await p.evaluate(() => [...document.querySelectorAll('.design-subtab-btn')].map(x => x.dataset.tab))) { await tab(k); keys.push(...await p.evaluate(() => [...document.querySelectorAll('.ds-body [data-color-swatch-key]')].map(x => x.dataset.colorSwatchKey).concat([...document.querySelectorAll('.ds-body :is([data-look-q],[data-look-c],[data-font-key],[data-tfx],[data-cs-key])')].map(x => x.dataset.csKey || Object.keys(x.dataset)[0])))); } keys.forEach(k => seen.add(k)); return keys; };
     const inTheme = await walk(); if (inTheme.length) ng(`「テーマ」に細かい設定がある: ${[...new Set(inTheme)]}`);
     // 1. 切り替えても見た目の値はそのまま
     const ids = await p.evaluate(() => App.Themes.list.filter(t => t.tv).map(t => t.id));

@@ -138,6 +138,8 @@ run host_pts "rules=true 最初=on:配点と同じ .*on=配点と同じ typed=.*
 run right_panel "right panel ok"
 HALF=0 run rule_fold "rule fold ok"
 HALF=1 run rule_fold "rule fold ok"
+HALF=0 run fold_same "fold same ok"
+HALF=1 run fold_same "fold same ok"
 run hint_auto "hints 1 2 paused=2 3 | 押した人=x 点=5"
 run kb_answer "input=true auto あなた:win 赤井:- 青木:win | after あなた:win 赤井:win 青木:lose | order あなた,赤井,青木 | opened 1/3"
 run wiki_answer "judge あなた:win 赤井:lose 青木:win"

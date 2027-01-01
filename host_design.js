@@ -4,7 +4,6 @@
 
 App.Design = {
     _activeDesignTab: 'theme',
-    _dsCollapsed: true, // PC: 見出しは最初たたんでおく（host_creator.js resetPanels）
 
     // オブジェクト選択 — プレビュー内の要素（問題文/選択肢/全体背景、正解
     // 表示中はその正解ボックス）をタップすると、テキスト/オブジェクト
@@ -673,7 +672,7 @@ App.Design = {
             };
         };
         // 「テーマ」は選ぶだけ。1つずつ組むのは「自由に作る」（free_build.js。2027-01-01 持ち主「全部はい」）
-        window.App.MyLooks.load(() => { if (container.isConnected && activeBody[this._activeDesignTab]) renderBody(); });
+        window.App.MyLooks.load(() => { if (container.isConnected) renderBody(); });
         activeBody.theme = () => { const P = lookParts(); return P ? `${P.cards}<div style="${window.App.FreeBuild.vars(design)}">${P.back}</div>${P.dress}${P.decor}` : ''; };
         Object.assign(activeBody, window.App.FreeBuild.bodies(design, { colorSwatch, shows, face, get here() { return here; }, parts: lookParts, slideColors: () => activeBody.colors() }));
 
@@ -779,7 +778,16 @@ App.Design = {
         const tabs = allTabs.filter(t => (!this._tabsMode || t.g === this._tabsMode) && activeBody[t.key] && (!['shape', 'place'].includes(t.key) || activeBody[t.key]().trim()));
         if (!tabs.some(t => t.key === this._activeDesignTab)) this._activeDesignTab = tabs[0].key;
 
-        const wireBody = (body) => {
+        // PC: 開いている見出しが2つ以上ある時、1つで変えた物が、ほかの見出しに古いまま残らないように、ほかも描き直す
+        //   触っている見出しは描き直さない（書いている欄から外れない）。すぐ後で renderBody が全部描く時は、何もしない
+        let stale = false;
+        const changed = (body) => () => {
+            if (onChange) onChange();
+            if (!pcAcc || stale) return;
+            stale = true;
+            requestAnimationFrame(() => { if (stale && body.isConnected) drawOpen(body); stale = false; });
+        };
+        const wireBody = (body, onChange = changed(body)) => {
             body.querySelector('#design-grid-config-btn')?.addEventListener('click', () => this._openGridModal(design, onChange));
             const rvBox = body.querySelector('#ds-reveal');
             if (rvBox) window.App.Reveal.renderDesign(rvBox, window.App.Data.currentConfig || {}, () => { if (onChange) onChange(); });
@@ -846,7 +854,6 @@ App.Design = {
             body.querySelectorAll('input[data-timer-chk]').forEach(chk => {
                 chk.onchange = () => { design[chk.dataset.timerChk] = chk.checked; if (onChange) onChange(); };
             });
-            this._startTimerDemo(body.querySelector('#design-timer-demo'), design);
             body.querySelector('[data-goto-rules-time]')?.addEventListener('click', () => {
                 const C = window.App.Creator, M = window.App.CreatorMobile;
                 if (!C) return;
@@ -1032,53 +1039,66 @@ App.Design = {
             }
         };
 
-        const renderBody = () => {
-            here = Keys.here(design);
-            const body = container.querySelector('#design-subtab-body');
-            const tab = this._activeDesignTab;
+        // 見出し1つ分の中身
+        const draw = (body, tab) => {
             const h = activeBody[tab]();
             body.innerHTML = pcAcc && activeBody !== bodyHtml && tab === 'timer' ? face(h) : h; // 第○問の場面の動きも1枚の面に
             if (pcAcc && tab === 'sound') this._soundCards(body.querySelector('.snd-list'));
             wireBody(body);
-            // PC: 開いている見出しの真下に中身（縦に開く形）
-            if (pcAcc) {
-                const on = container.querySelector(`.design-subtab-btn[data-tab="${tab}"]`);
-                if (on && on.nextElementSibling !== body) on.after(body);
-                body.classList.toggle('hidden', !!this._dsCollapsed);
-                if (on) on.classList.toggle('ds-closed', !!this._dsCollapsed);
-            }
+        };
+        const demo = () => this._startTimerDemo(container.querySelector('#design-timer-demo'), design);
+        // PC: 開いている見出しを全部（skip … 描き直さない中身）。上の見出しの高さが変わっても、最後に触った見出しは画面の同じ高さのまま
+        let at = null;
+        const keepPlace = (run) => {
+            const y = at && at.getBoundingClientRect().top;
+            run();
+            const d = at ? at.getBoundingClientRect().top - y : 0, box = document.getElementById('cp-right');
+            if (d) (box && box.scrollHeight > box.clientHeight ? box : document.scrollingElement).scrollTop += d;
+        };
+        const drawOpen = (skip) => {
+            here = Keys.here(design);
+            keepPlace(() => container.querySelectorAll('.ds-fold:not(.fold-shut)').forEach(f => { const b = f.querySelector('.ds-body'); if (b !== skip) draw(b, f.dataset.tab); }));
+            demo();
+        };
+        const renderBody = () => {
+            stale = false;
+            if (pcAcc) { drawOpen(); return; }
+            here = Keys.here(design);
+            draw(container.querySelector('.ds-body'), this._activeDesignTab);
+            demo();
         };
 
+        const pcAcc = !!(window.App.CreatorDesktop && window.App.CreatorDesktop.isDesktop() && container.closest('#cp-right'));
+        container.classList.toggle('ds-acc', pcAcc);
         container.innerHTML = `
             ${this._tabsMode === 'fx' ? '' : window.App.FreeBuild.modeHtml(design)}
             <div class="ds-tabs">
-                ${tabs.map(t => `
+                ${pcAcc ? tabs.map(t => `<section class="ds-fold" data-tab="${t.key}"><div class="ds-body"></div></section>`).join('') : tabs.map(t => `
                     <button type="button" class="design-subtab-btn${this._activeDesignTab === t.key ? ' on' : ''}" data-tab="${t.key}">${t.label}</button>
                 `).join('')}
             </div>
-            <div id="design-subtab-body"></div>
+            ${pcAcc ? '' : '<div class="ds-body"></div>'}
         `;
-        const pcAcc = !!(window.App.CreatorDesktop && window.App.CreatorDesktop.isDesktop() && container.closest('#cp-right'));
-        container.classList.toggle('ds-acc', pcAcc);
-        if (!pcAcc) this._dsCollapsed = false;
-        container.querySelectorAll('.design-subtab-btn').forEach(btn => {
-            btn.onclick = () => {
-                // PC: 開いている見出しをもう一度押すと閉じる
-                if (pcAcc && btn.dataset.tab === this._activeDesignTab) {
-                    this._dsCollapsed = !this._dsCollapsed;
-                    container.querySelector('#design-subtab-body')?.classList.toggle('hidden', this._dsCollapsed);
-                    btn.classList.toggle('ds-closed', this._dsCollapsed);
-                    return;
-                }
-                this._dsCollapsed = false;
-                container.querySelectorAll('.design-subtab-btn').forEach(b => b.classList.remove('ds-closed'));
-                this._activeDesignTab = btn.dataset.tab;
-                container.querySelectorAll('.design-subtab-btn').forEach(b => b.classList.toggle('on', b.dataset.tab === this._activeDesignTab));
-                renderBody();
-                window.App.CreatorMobile?.renderSheetStage?.(); // 見本の場面もタブに合わせる
-            };
-        });
-        renderBody();
+        if (pcAcc) {
+            // PC: 縦に並ぶ▾の見出し。開け閉めはルールと同じ物（fold.js）。中身は開けた時に描き、閉じたら空にする
+            container.querySelectorAll('.ds-fold').forEach(f => {
+                const key = f.dataset.tab, body = f.querySelector('.ds-body');
+                window.App.Fold.head(f, 'design', key, tabs.find(t => t.key === key).label, 'design-subtab-btn').dataset.tab = key;
+                f.addEventListener('click', () => { at = f; }, true);
+                f.onFold = (open) => { here = Keys.here(design); if (open) draw(body, key); else body.innerHTML = ''; demo(); };
+                window.App.Fold.set(f, 'design', key, window.App.Fold.isOpen('design', key));
+            });
+        } else {
+            container.querySelectorAll('.design-subtab-btn').forEach(btn => {
+                btn.onclick = () => {
+                    this._activeDesignTab = btn.dataset.tab;
+                    container.querySelectorAll('.design-subtab-btn').forEach(b => b.classList.toggle('on', b === btn));
+                    renderBody();
+                    window.App.CreatorMobile?.renderSheetStage?.(); // 見本の場面もタブに合わせる
+                };
+            });
+            renderBody();
+        }
         window.App.FreeBuild.wireMode(container, design, () => { if (onChange) onChange(); this.renderInlineChooser(container, design, onChange); window.App.CreatorMobile?.renderSheetStage?.(); });
     },
 
