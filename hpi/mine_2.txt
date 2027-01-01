@@ -1,0 +1,3 @@
+形式 16・戻れない所 0
+swipe back ok
+exit 0
