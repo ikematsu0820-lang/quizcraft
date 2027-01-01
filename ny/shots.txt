@@ -1,0 +1,6 @@
+before 390 844 over 0 foot 34px
+after 390 844 over 28 foot 34px
+before 375 667 over 117 foot 34px
+after 375 667 over 205 foot 34px
+before 1280 800 over 0 foot 20px
+after 1280 800 over 160 foot 20px

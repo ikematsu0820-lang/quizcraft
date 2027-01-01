@@ -1,0 +1,4 @@
+NG 390 足した時の一番下 {"moved":1158,"foot":20,"hit":true,"head":true}
+NG 390 一番下 {"moved":14,"foot":20,"hit":true,"head":true}
+NG 375 足した時の一番下 {"moved":1335,"foot":20,"hit":true,"head":true}
+NG 375 一番下 {"moved":191,"foot":20,"hit":true,"head":true}
