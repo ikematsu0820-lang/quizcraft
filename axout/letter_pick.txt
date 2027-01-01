@@ -1,0 +1,12 @@
+NG 作る 390: 外れの欄が3つでない
+NG 作る 連想390: 開き直した候補  ≠ 富鷲副牛,士王土案,山四悲森
+NG 作る 連想1280: 開き直した候補  ≠ 富鷲副八,士土王八,山代守目
+NG 作る 390: 止まった page.fill: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#cs-pick-block .lp-w')
+
+
+real	1m18.846s
+user	0m10.535s
+sys	0m3.679s
+EXIT 1
