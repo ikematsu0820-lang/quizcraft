@@ -1,0 +1,46 @@
+name: Design remove audit
+on:
+  push:
+    branches: ['claude/audit-design-remove']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk >/dev/null
+      - env:
+          PLAYWRIGHT: ${{ github.workspace }}/node_modules/playwright
+        run: |
+          mkdir -p dr
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          git worktree add /tmp/before origin/dev -f >/dev/null
+          (cd /tmp/before && python3 -m http.server 8766 >/dev/null 2>&1 &)
+          for m in a b c; do mkdir -p /tmp/m-$m; cp -r *.js *.css *.html dev /tmp/m-$m/; done
+          sed -i "s/logoImage: (c) => !!c.d.logoImage/logoImage: () => true/" /tmp/m-a/design_keys.js
+          sed -i "s/const useColor = qd.playerTheme !== 'off'/const useColor = qd.playerTheme === 'on'/" /tmp/m-b/player.js
+          sed -i "s/HAND: \['ownQ'/HAND: ['cornerText', 'ownQ'/" /tmp/m-c/theme_presets.js
+          i=8771; for m in a b c; do (cd /tmp/m-$m && python3 -m http.server $i >/dev/null 2>&1 &); i=$((i+1)); done
+          sleep 1
+          node dev/tests/dr_shots.js > dr/shots.txt 2>&1 || true
+          r() { n=$1; shift; (timeout 280 env "$@"; echo "exit $?") > dr/$n.txt 2>&1; }
+          r old_decor node dev/tests/old_decor.js
+          r mut_a APP_URL=http://127.0.0.1:8771/index.html node dev/tests/old_decor.js
+          r mut_b APP_URL=http://127.0.0.1:8772/index.html node dev/tests/old_decor.js
+          r mut_c APP_URL=http://127.0.0.1:8773/index.html node dev/tests/old_decor.js
+          r keys ONLY=choice node dev/tests/design_keys.js
+      - if: always()
+        run: |
+          git config user.name "dr-audit" && git config user.email "dr-audit@users.noreply.github.com"
+          git checkout --orphan "drout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add -f dr && git commit -qm "design remove audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-dr-${GITHUB_SHA::7}"
