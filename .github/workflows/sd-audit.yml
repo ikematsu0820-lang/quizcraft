@@ -1,0 +1,35 @@
+name: Sudden mutants
+on:
+  push:
+    branches: ['claude/audit-sudden']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - env:
+          PLAYWRIGHT: ${{ github.workspace }}/node_modules/playwright
+        run: |
+          mkdir -p sdout
+          one() { # 番号 試験 ファイル 元 替え
+            local w=/tmp/m$1; git worktree add -q --detach $w HEAD; (cd $w && python3 -c "
+          import sys; f,a,b=sys.argv[1:]; s=open(f).read(); assert s.count(a)>=1,a; open(f,'w').write(s.replace(a,b,1))" "$3" "$4" "$5" && (python3 -m http.server 87$1 >/dev/null 2>&1 &) ; sleep 1; echo "== $3: $4 → $5"; APP_URL=http://127.0.0.1:87$1/index.html timeout 150 node dev/tests/$2.js | head -4; echo) > sdout/m$1.txt 2>&1
+          }
+          one 76 sudden_death host_studio.js 'this._sdClear(); // サドンデスの途中' '0; //' &
+          one 77 sudden_death sudden.js 'NAME:' 'NAME:' & wait
+      - if: always()
+        run: |
+          git config user.name "sd-audit" && git config user.email "sd-audit@users.noreply.github.com"
+          git checkout --orphan "sdout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add -f sdout && git commit -qm "sudden mutants ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-sd-${GITHUB_SHA::7}"
