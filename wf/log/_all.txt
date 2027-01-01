@@ -1,0 +1,7 @@
+exit 1 N=3 ONLY=num_group,free,slideshow node dev/tests/write_first.js
+exit 1 N=4 ONLY=num_group,free,slideshow node dev/tests/write_first.js
+exit 0 N=2 ONLY=num_group,free,slideshow node dev/tests/write_first.js
+exit 1 N=1 ONLY=num_group,free,slideshow node dev/tests/write_first.js
+exit 1 N=5 ONLY=num_group,free,slideshow node dev/tests/write_first.js
+exit 1 N=6 ONLY=num_group,free,slideshow node dev/tests/write_first.js
+exit 1 node dev/tests/write_first.js
