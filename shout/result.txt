@@ -1,0 +1,10 @@
+b monitor 枠の中 → 開いている=true
+b monitor 枠の周り → 開いている=true
+b player 枠の中 → 開いている=true
+b player 枠の周り → 開いている=true
+b ふつうの窓の外側 → 開いている=false
+a monitor 枠の中 → 開いている=true
+a monitor 枠の周り → 開いている=false
+a player 枠の中 → 開いている=true
+a player 枠の周り → 開いている=false
+a ふつうの窓の外側 → 開いている=false

@@ -1,0 +1,80 @@
+    t =    67.93s Tap WebView (First Match)[0.00, 0.00] -> (190.0, 120.0)
+    t =    67.93s     Wait for qc.head.HeadHost to idle
+    t =    67.93s     Find the WebView (First Match)
+    t =    67.98s     Check for interrupting elements affecting WebView
+    t =    68.02s     Synthesize event
+    t =    68.02s         Find the WebView at {{0.0, 62.0}, {402.0, 812.0}}
+    t =    68.08s         Find the WebView at {{0.0, 62.0}, {402.0, 812.0}}
+    t =    68.12s         Find the WebView at {{0.0, 62.0}, {402.0, 812.0}}
+    t =    68.45s     Wait for qc.head.HeadHost to idle
+    t =    69.59s Terminate qc.head.HeadHost:10179
+    t =    71.61s Open qc.head.HeadHost
+    t =    71.61s     Launch qc.head.HeadHost
+2027-01-01 15:03:55.404 xcodebuild[7021:25596] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-01 15:03:55.406 xcodebuild[7021:25596] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    73.50s         Setting up automation session
+    t =    76.00s         Wait for qc.head.HeadHost to idle
+    t =   135.20s Tap WebView (First Match)[0.00, 0.00] -> (201.0, 346.5)
+    t =   135.21s     Wait for qc.head.HeadHost to idle
+    t =   135.23s     Find the WebView (First Match)
+    t =   135.68s     Check for interrupting elements affecting WebView
+    t =   136.19s     Synthesize event
+    t =   136.19s         Find the WebView at {{0.0, 62.0}, {402.0, 812.0}}
+    t =   137.51s         Find the WebView at {{0.0, 62.0}, {402.0, 812.0}}
+    t =   137.83s         Find the WebView at {{0.0, 62.0}, {402.0, 812.0}}
+    t =   138.49s     Wait for qc.head.HeadHost to idle
+    t =   143.25s Tap WebView (First Match)[0.00, 0.00] -> (201.0, 180.2)
+    t =   143.25s     Wait for qc.head.HeadHost to idle
+    t =   143.26s     Find the WebView (First Match)
+    t =   143.41s     Check for interrupting elements affecting WebView
+    t =   143.49s     Synthesize event
+    t =   143.49s         Find the WebView at {{0.0, 62.0}, {402.0, 812.0}}
+    t =   143.65s         Find the WebView at {{0.0, 62.0}, {402.0, 812.0}}
+    t =   144.00s         Find the WebView at {{0.0, 62.0}, {402.0, 812.0}}
+    t =   144.64s     Wait for qc.head.HeadHost to idle
+    t =   150.63s Tap WebView (First Match)[0.00, 0.00] -> (201.0, 374.5)
+    t =   150.64s     Wait for qc.head.HeadHost to idle
+    t =   150.69s     Find the WebView (First Match)
+    t =   150.78s     Check for interrupting elements affecting WebView
+    t =   151.01s     Synthesize event
+    t =   151.01s         Find the WebView at {{0.0, 62.0}, {402.0, 812.0}}
+    t =   151.06s         Find the WebView at {{0.0, 62.0}, {402.0, 812.0}}
+    t =   151.13s         Find the WebView at {{0.0, 62.0}, {402.0, 812.0}}
+    t =   151.63s     Wait for qc.head.HeadHost to idle
+    t =   154.18s Tap WebView (First Match)[0.00, 0.00] -> (28.8, 374.5)
+    t =   154.18s     Wait for qc.head.HeadHost to idle
+    t =   154.19s     Find the WebView (First Match)
+    t =   154.29s     Check for interrupting elements affecting WebView
+    t =   154.41s     Synthesize event
+    t =   154.41s         Find the WebView at {{0.0, 62.0}, {402.0, 812.0}}
+    t =   154.53s         Find the WebView at {{0.0, 62.0}, {402.0, 812.0}}
+    t =   154.59s         Find the WebView at {{0.0, 62.0}, {402.0, 812.0}}
+    t =   154.91s     Wait for qc.head.HeadHost to idle
+    t =   159.84s Tap WebView (First Match)[0.00, 0.00] -> (190.0, 120.0)
+    t =   159.85s     Wait for qc.head.HeadHost to idle
+    t =   159.86s     Find the WebView (First Match)
+    t =   161.69s     Check for interrupting elements affecting WebView
+    t =   161.84s     Synthesize event
+    t =   161.84s         Find the WebView at {{0.0, 62.0}, {402.0, 812.0}}
+    t =   162.02s         Find the WebView at {{0.0, 62.0}, {402.0, 812.0}}
+    t =   162.26s         Find the WebView at {{0.0, 62.0}, {402.0, 812.0}}
+    t =   162.62s     Wait for qc.head.HeadHost to idle
+    t =   163.85s Terminate qc.head.HeadHost:11793
+    t =   164.92s Tear Down
+Test Case '-[HeadUITests.T testAll]' passed (165.380 seconds).
+Test Suite 'T' passed at 2027-01-01 15:05:28.869.
+	 Executed 1 test, with 0 failures (0 unexpected) in 165.380 (165.385) seconds
+Test Suite 'HeadUITests.xctest' passed at 2027-01-01 15:05:28.870.
+	 Executed 1 test, with 0 failures (0 unexpected) in 165.380 (165.386) seconds
+Test Suite 'All tests' passed at 2027-01-01 15:05:28.870.
+	 Executed 1 test, with 0 failures (0 unexpected) in 165.380 (165.390) seconds
+2027-01-01 15:05:30.012 xcodebuild[7021:25596] [MT] IDETestOperationsObserverDebug: 212.834 elapsed -- Testing started completed.
+2027-01-01 15:05:30.012 xcodebuild[7021:25596] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-01 15:05:30.012 xcodebuild[7021:25596] [MT] IDETestOperationsObserverDebug: 212.834 sec, +212.834 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/dd/Logs/Test/Test-Head-2027.01.01_15-01-16-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

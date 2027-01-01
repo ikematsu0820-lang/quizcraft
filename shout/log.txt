@@ -1,0 +1,72 @@
+>> return 1
+   1
+>> App.State.currentShowId='S'; const d={}; App.Themes.apply(d,'classic'); const mk=q=>({type:'choice',q,c:['石狩川','信濃川','利根川','天塩川'],correct:[1],correctIndex:1,des
+   1
+>> if(!document.querySelector('#pv-ov:not(.sh-out)')) App.Preview.open(); document.querySelector('#pv-ov [data-role="monitor"]').click(); await new Promise(r=>setT
+   1
+>> const s=document.querySelector('#pv-ov .pv-monitor').getBoundingClientRect(); return (s.left+s.width/2)+','+(s.top+s.height/2)
+   201,346.5
+>> return String(!!document.querySelector('#pv-ov:not(.sh-out)'))
+   true
+>> if(!document.querySelector('#pv-ov:not(.sh-out)')) App.Preview.open(); document.querySelector('#pv-ov [data-role="monitor"]').click(); await new Promise(r=>setT
+   1
+>> const s=document.querySelector('#pv-ov .pv-monitor').getBoundingClientRect(); return (s.left+s.width/2)+','+(s.top-60)
+   201,180.1875
+>> return String(!!document.querySelector('#pv-ov:not(.sh-out)'))
+   true
+>> App.Preview.close(); await new Promise(r=>setTimeout(r,500)); return 1
+   1
+>> if(!document.querySelector('#pv-ov:not(.sh-out)')) App.Preview.open(); document.querySelector('#pv-ov [data-role="player"]').click(); await new Promise(r=>setTi
+   1
+>> const s=document.querySelector('#pv-ov .pv-player').getBoundingClientRect(); return (s.left+s.width/2)+','+(s.top+s.height/2)
+   201,374.5
+>> return String(!!document.querySelector('#pv-ov:not(.sh-out)'))
+   true
+>> if(!document.querySelector('#pv-ov:not(.sh-out)')) App.Preview.open(); document.querySelector('#pv-ov [data-role="player"]').click(); await new Promise(r=>setTi
+   1
+>> const s=document.querySelector('#pv-ov .pv-player').getBoundingClientRect(); return (s.left/2)+','+(s.top+s.height/2)
+   28.7890625,374.5
+>> return String(!!document.querySelector('#pv-ov:not(.sh-out)'))
+   true
+>> App.Preview.close(); await new Promise(r=>setTimeout(r,500)); return 1
+   1
+>> App.Dialog.confirm('試し'); await new Promise(r=>setTimeout(r,900)); return 1
+   1
+>> return String(!!document.querySelector('.qd-ov:not(.sh-out)'))
+   false
+>> return 1
+   (timeout)
+>> App.State.currentShowId='S'; const d={}; App.Themes.apply(d,'classic'); const mk=q=>({type:'choice',q,c:['石狩川','信濃川','利根川','天塩川'],correct:[1],correctIndex:1,des
+   (timeout)
+>> if(!document.querySelector('#pv-ov:not(.sh-out)')) App.Preview.open(); document.querySelector('#pv-ov [data-role="monitor"]').click(); await new Promise(r=>setT
+   1
+>> const s=document.querySelector('#pv-ov .pv-monitor').getBoundingClientRect(); return (s.left+s.width/2)+','+(s.top+s.height/2)
+   201,346.5
+>> return String(!!document.querySelector('#pv-ov:not(.sh-out)'))
+   true
+>> if(!document.querySelector('#pv-ov:not(.sh-out)')) App.Preview.open(); document.querySelector('#pv-ov [data-role="monitor"]').click(); await new Promise(r=>setT
+   1
+>> const s=document.querySelector('#pv-ov .pv-monitor').getBoundingClientRect(); return (s.left+s.width/2)+','+(s.top-60)
+   201,180.1875
+>> return String(!!document.querySelector('#pv-ov:not(.sh-out)'))
+   false
+>> App.Preview.close(); await new Promise(r=>setTimeout(r,500)); return 1
+   1
+>> if(!document.querySelector('#pv-ov:not(.sh-out)')) App.Preview.open(); document.querySelector('#pv-ov [data-role="player"]').click(); await new Promise(r=>setTi
+   1
+>> const s=document.querySelector('#pv-ov .pv-player').getBoundingClientRect(); return (s.left+s.width/2)+','+(s.top+s.height/2)
+   201,374.5
+>> return String(!!document.querySelector('#pv-ov:not(.sh-out)'))
+   true
+>> if(!document.querySelector('#pv-ov:not(.sh-out)')) App.Preview.open(); document.querySelector('#pv-ov [data-role="player"]').click(); await new Promise(r=>setTi
+   1
+>> const s=document.querySelector('#pv-ov .pv-player').getBoundingClientRect(); return (s.left/2)+','+(s.top+s.height/2)
+   28.7890625,374.5
+>> return String(!!document.querySelector('#pv-ov:not(.sh-out)'))
+   false
+>> App.Preview.close(); await new Promise(r=>setTimeout(r,500)); return 1
+   1
+>> App.Dialog.confirm('試し'); await new Promise(r=>setTimeout(r,900)); return 1
+   1
+>> return String(!!document.querySelector('.qd-ov:not(.sh-out)'))
+   false
