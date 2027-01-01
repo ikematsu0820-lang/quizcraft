@@ -317,6 +317,13 @@ App.Design = {
                 <span style="font-size:var(--fs-sm); color:#8b8b95; white-space:nowrap;">${label}</span>
             </div>
         `;
+        // 値をセットのルールと同じ所（currentConfig）に持つ欄 — テーマを替えても変わらない（data-store="conf"。下の wireBody）
+        const conf = () => window.App.Data.currentConfig || {};
+        const confRow = (label, key, options, cur) => {
+            const seg = `<div class="ds-seg" role="radiogroup" aria-label="${label}">${options.map(o => `<button type="button" role="radio" aria-checked="${o.v === cur}" class="${o.v === cur ? 'on' : ''}" data-store="conf" data-ds-key="${key}" data-ds-val="${o.v}">${o.t}</button>`).join('')}</div>`;
+            if (!pcRows) return `<div class="lk-row"><span>${label}</span>${seg}</div>`;
+            return dsRow(label, segFits(options) ? seg : `<button type="button" class="ds-pick${cur === 'none' ? ' is-none' : ''}" data-store="conf" data-ds-pick="${key}" data-ds-now="${cur}" data-ds-title="${label}" data-ds-opts="${escAttr(JSON.stringify(options.map(o => [o.v, o.t])))}"><span>${options.find(o => o.v === cur).t}</span>${chev}</button>`);
+        };
         // PC の「文字」— 小さな操作だけを1行に並べる（2026-12-18 持ち主の指示。Figma / Keynote の形）
         //   色はチップ、サイズ・向きは切り替え、左右・上下は図の3連ボタン。名前は下に書かず、押す前に出る小さな札（title）で
         const seg = (label, key, opts, def) => {
@@ -652,7 +659,7 @@ App.Design = {
                     </div>`;
                 })())}
                 ${head('解答者画面')}
-                ${face(flag('playerTheme', '解答者画面にもテーマ色'))}`,
+                ${face(confRow('得点の表示', 'playerScoreView', window.App.Reveal.SCORE_VIEWS, window.App.Reveal.scoreView(conf())) + flag('playerTheme', '解答者画面にもテーマ色'))}`,
                 fonts: `
                     ${head('書体')}
                     <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px;">${fontChips}</div>`,
@@ -780,6 +787,7 @@ App.Design = {
         if (!tabs.some(t => t.key === this._activeDesignTab)) this._activeDesignTab = tabs[0].key;
 
         const wireBody = (body) => {
+            const store = (el) => el.dataset.store === 'conf' ? conf() : design;
             body.querySelector('#design-grid-config-btn')?.addEventListener('click', () => this._openGridModal(design, onChange));
             const rvBox = body.querySelector('#ds-reveal');
             if (rvBox) window.App.Reveal.renderDesign(rvBox, window.App.Data.currentConfig || {}, () => { if (onChange) onChange(); });
@@ -799,7 +807,7 @@ App.Design = {
             // 文字の切り替え・図のボタン（PC の文字）— 押した物だけ印を付け替える（描き直さない）
             body.querySelectorAll('button[data-ds-key]').forEach(btn => {
                 btn.onclick = () => {
-                    design[btn.dataset.dsKey] = btn.dataset.dsVal;
+                    store(btn)[btn.dataset.dsKey] = btn.dataset.dsVal;
                     btn.parentElement.querySelectorAll('button').forEach(b => { const on = b === btn; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
                     if (onChange) onChange();
                     if ((btn.dataset.dsKey === 'layout' || /^(qImg|cImg)/.test(btn.dataset.dsKey)) && window.App.Creator) window.App.Creator.applyDesignToPreview();
@@ -812,10 +820,10 @@ App.Design = {
                     if (!D || !D.choose) return;
                     let opts = [];
                     try { opts = JSON.parse(btn.dataset.dsOpts || '[]'); } catch (e) { return; }
-                    const cur = String(design[key] ?? '');
+                    const cur = btn.dataset.dsNow ?? String(design[key] ?? '');
                     const v = await D.choose('', opts.map(([val, t]) => ({ label: t, value: val, kind: val === cur ? 'now' : 'plain' })), { title: btn.dataset.dsTitle || '', list: true });
                     if (v === null || v === undefined || v === cur) return;
-                    design[key] = v;
+                    store(btn)[key] = v;
                     if (onChange) onChange();
                     if ((key === 'layout' || /^(qImg|cImg)/.test(key)) && window.App.Creator) window.App.Creator.applyDesignToPreview();
                     renderBody();

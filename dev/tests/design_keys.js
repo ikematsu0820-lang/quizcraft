@@ -29,7 +29,7 @@ const V = {
   qTextColor: [G], qFontSize: ['4vh', '9vh'], align: ['left', 'right'], qVAlign: ['', 'bottom'], qWritingMode: ['vertical'],
   cTextColor: [G], cFontSize: ['4vh', '9vh'], cAlign: ['center', 'right', 'left'], cPrefixColor: [G], cPrefixType: ['lower', 'number'],
   qBorderColor: [G], qBgColor: [D], layout: ['left', 'bottom', 'top'], qImgLayout: ['side'], cBorderColor: [G], cBgColor: [D], cImgMode: ['only'],
-  'rv-winnerShow': ['scores', 'off'], 'rv-revealStyle': ['full', 'inline'], 'rv-revealPause': ['tame'], 'rv-rvNote': ['next', 'off'], 'rv-rvNoteSize': ['m'], 'rv-rvCount': ['on'], 'rv-rvDist': ['off'],
+  'rv-winnerShow': ['scores', 'off'], 'rv-revealStyle': ['full', 'inline'], 'rv-revealPause': ['tame'], 'rv-rvNote': ['next', 'off'], 'rv-rvNoteSize': ['m'], 'rv-rvCount': ['on'], 'rv-rvDist': ['off'], 'rv-playerScoreView': ['none'],
   fxIn: ['line', 'cut'], fxReveal: ['tame', 'fade'], bridgeStyle: ['zoom'], playerTheme: ['off'], playerImages: ['off'],
 };
 // 前提のある設定（型を選んだ時だけ欄が出る物）は、前提を入れた下地で見る
@@ -43,7 +43,7 @@ const LIVE = {
 const TIGHT = { 'choice 画像の選択肢': ['rv-rvNoteSize'], ...Object.fromEntries(['sort', 'rank_hb', 'slide_two'].map(k => [k, ['revealBgColor']])), panel_many: ['cTextColor'] }; // 正解の色・選択肢の字の色は、この形式では最終結果の1位の板・板の字だけに出る（design_live.js の LAST が見る）。画像に高さを使うので、短い解説は「中」も「大」も残りに収まる大きさになる
 // 出さない理由が「変わらない」ではない物（形式の札・名前 → そうか）
 const NOT = { arrange: () => true }; // 並びは、書く画面の縦×横で決める（item_grid.js）
-const PLAYER = ['playerTheme', 'playerImages'];
+const PLAYER = ['playerTheme', 'playerImages', 'rv-playerScoreView'];
 const SCENES = ['question', 'answer', 'board', 'result', 'start', 'card', 'rest', 'end', 'place1', 'bridge', 'scores', 'note', 'title'];
 
 // 形式のシートに出ている設定を全部（タブ・対象を1つずつ開いて）
@@ -55,7 +55,7 @@ const shown = (p) => p.evaluate(async () => {
     const ds = (k) => (e) => e.dataset[k];
     a('[data-color-swatch-key]', ds('colorSwatchKey')); a('select[data-key]', ds('key')); a('[data-design-flag]', ds('designFlag')); a('[data-cs-key]', ds('csKey')); a('[data-cs-chk]', ds('csChk')); a('[data-fx-key]', ds('fxKey'));
     a('[data-look-q][aria-pressed="false"]', e => '形q ' + e.dataset.lookQ); a('[data-look-c][aria-pressed="false"]', e => '形c ' + e.dataset.lookC);
-    a('.rp-tile[data-rp^="rv-"]', ds('rp')); a('[data-rv-flag]', e => 'rv-' + e.dataset.rvFlag);
+    a('.rp-tile[data-rp^="rv-"]', ds('rp')); a('[data-rv-flag]', e => 'rv-' + e.dataset.rvFlag); a('[data-store="conf"]', e => 'rv-' + (e.dataset.dsKey || e.dataset.dsPick));
     [['[data-cs-arrange]', 'arrange'], ['#design-grid-config-btn', 'grid'], ['[data-tfx]', 'textFx'], ['[data-font-key]', 'fontFamily'], ['[data-theme-id]', 'theme'], ['[data-palette]', 'palette'], ['[data-ground]', 'ground'],
       ['[data-look-studio]', 'bgFx'], ['[data-bgimg-pick]', 'bgImage'], ['[data-qbg-pick]', 'q.bgImage'], ['[data-logo-pick]', 'logo'], ['[data-decor-text]', 'cornerText'], ['input[type="range"]', 'つまみ']].forEach(([s, k]) => a(s, () => k));
   };

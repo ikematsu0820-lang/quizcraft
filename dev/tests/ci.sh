@@ -361,6 +361,7 @@ for i in 1 2 3; do SHARD=$i/3 run tv_theme "tv theme ok"; done
 for i in 1 2 3; do SHARD=$i/3 run tv_marks "tv marks ok"; done
 run ground_pick "ground pick ok"
 run free_build "free build ok"
+run score_view "score view ok"
 SHARD=1/24 run design_keys "design keys ok"
 SHARD=2/24 run design_keys "design keys ok"
 SHARD=3/24 run design_keys "design keys ok"

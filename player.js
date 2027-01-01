@@ -287,6 +287,9 @@ function gainText(p) {
     const bonus = RE && RE.streakBonusOf ? RE.streakBonusOf(roomConfig, streak) : 0;
     return bonus > 0 && bonus < gain ? `+${gain}点（連続${streak}問 +${bonus}）` : `+${gain}点`;
 }
+// 得点・入った点を出すか（デザインの「得点の表示」）
+const plScoreOn = () => window.App.Reveal.scoreView(roomConfig) !== 'none';
+
 // ---- 解答者画面の部品（2026-12-22 新しい型）----
 //   白い札と説明文をやめ、大きな印・1語・入った点で見せる（docs/DESIGN.md「解答者のスマホの決まり」）
 const PL = {
@@ -304,7 +307,7 @@ const PL = {
     verdict: (word, tone) => `<div class="pl-verdict pl-${tone}">${word}</div>`,
     // 入った点（+10点）。0点・点を出さないルールの時は出さない
     gain: function (p) {
-        if (roomConfig.playerScoreView === 'none') return '';
+        if (!plScoreOn()) return '';
         const g = Number(p && p.lastGain) || (p && p.lastResult === 'win' ? _lastWinDelta : 0);
         // 予想で持ち点を賭けた時は、的中でも ±0・マイナスがある（倍率が1倍以下 — rank_pick.js stakePts）
         //   早い者勝ちも、誤答のカードを取った分を引いた点（rule_engine.js grabMiss）
@@ -316,8 +319,8 @@ const PL = {
         const bonus = RE && RE.streakBonusOf ? RE.streakBonusOf(roomConfig, streak) : 0;
         return `<div class="pl-gain${g < 0 ? ' is-minus' : ''}"><b>${g > 0 ? '+' : '−'}${Math.abs(g)}</b><span>点</span>${bonus > 0 && bonus < g ? `<small>連続${streak}問 +${bonus}</small>` : ''}</div>`;
     },
-    zero: () => roomConfig.playerScoreView !== 'none' ? '<div class="pl-gain is-zero"><b>+0</b><span>点</span></div>' : '',
-    loss: () => (_lastLoseDelta < 0 && roomConfig.playerScoreView !== 'none') ? `<div class="pl-gain is-minus"><b>−${Math.abs(_lastLoseDelta)}</b><span>点</span></div>` : '',
+    zero: () => plScoreOn() ? '<div class="pl-gain is-zero"><b>+0</b><span>点</span></div>' : '',
+    loss: () => (_lastLoseDelta < 0 && plScoreOn()) ? `<div class="pl-gain is-minus"><b>−${Math.abs(_lastLoseDelta)}</b><span>点</span></div>` : '',
     // 小さな札（印つき）: ok=正解の✓ / mine=自分 / minebad=自分（外れ）
     chip: function (html, mark) {
         const m = mark === 'ok' ? `<i class="pl-mk ok">${this.ic('check', 20)}</i>` : mark === 'okmine' ? `<i class="pl-mk ok">${this.ic('user', 16)}${this.ic('check', 20)}</i>` : mark === 'bomb' ? `<i class="pl-mk bomb">${this.stamp('bomb')}</i>` : mark === 'minebad' ? `<i class="pl-mk bad">${this.ic('user', 16)}${this.ic('wrong', 16)}</i>` : mark === 'mine' ? `<i class="pl-mk me">${this.ic('user', 16)}</i>` : '';
@@ -803,7 +806,7 @@ function plShowGift(g) {
     if (!first && at <= _giftSeenAt) return;
     _giftSeenAt = at;
     if (first && Date.now() - at > 5000) return;
-    if ((roomConfig || {}).playerScoreView === 'none') return;
+    if (!plScoreOn()) return;
     const d = Number(g.d);
     let el = document.getElementById('pl-gift');
     if (!el) { el = document.createElement('div'); el.id = 'pl-gift'; document.body.appendChild(el); }
@@ -1748,7 +1751,7 @@ function renderStateBanner(st, p) {
             const cont = isWrittenBuzz() && roomConfig.wbAfterCorrect === 'continue';
             title = isDobQ ? 'セーフ' : p.winRank && (p.winRank > 1 || cont) ? `${p.winRank}番目に正解` : '正解';
             const parts = [];
-            if (roomConfig.playerScoreView !== 'none' && p.lastGain !== undefined && p.lastGain !== null && Number(p.lastGain) !== 0) parts.push(gainText(p));
+            if (plScoreOn() && p.lastGain !== undefined && p.lastGain !== null && Number(p.lastGain) !== 0) parts.push(gainText(p));
             if (cont) {
                 const limit = parseInt(roomConfig.wbWinCount) || 0;
                 if (limit) parts.push(`あと${Math.max(0, limit - (st.wbWinners || []).length)}人`);
@@ -1760,7 +1763,7 @@ function renderStateBanner(st, p) {
             const pen = roomConfig.buzzPenalty || 'none';
             // 説明文はやめて短く（2026-12-22 新しい型）。また押せる・答えられるかは、ボタンが戻るかどうかで分かる
             sub = mode === 'buzz' && pen === 'rest' ? `次の${parseInt(roomConfig.buzzRestCount) || 1}問は休み` : '';
-            if (_lastLoseDelta < 0 && roomConfig.playerScoreView !== 'none') sub = `${_lastLoseDelta}点`.replace('-', '−') + (sub ? `　${sub}` : '');
+            if (_lastLoseDelta < 0 && plScoreOn()) sub = `${_lastLoseDelta}点`.replace('-', '−') + (sub ? `　${sub}` : '');
         } else if (st.currentAnswerer === myPlayerId && mode !== 'normal' && mode !== 'buzz' && p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '' && !p.lastResult) {
             // 自分の番で書いて・選んで送ったあと（判定待ち）
             kind = 'done';
@@ -1831,12 +1834,12 @@ function renderStateBanner(st, p) {
     }
 }
 
-// 上の帯の得点・順位 — ルール「解答者の端末に出すもの」（playerScoreView）
+// 上の帯の得点・順位 — デザインの「解答者画面」の「得点の表示」（reveal.js scoreView）
 //   score（既定）… 得点だけ ／ score_rank … 得点と順位 ／ none … 出さない（会場の発表で盛り上げる時）
 function renderScoreHeader(p) {
     const area = document.getElementById('score-display-area');
     if (!area) return;
-    const view = roomConfig.playerScoreView || 'score';
+    const view = window.App.Reveal.scoreView(roomConfig);
     if (view === 'none') { area.classList.add('hidden'); return; }
     if (p.periodScore === undefined) return;
     area.classList.remove('hidden');
@@ -2304,7 +2307,7 @@ function renderBlackjackCards(st, p) {
 // 並べ替えの順番を「A 平安 → B 鎌倉 → …」の形に（前は「1. 1　2. 2」のように番号と項目が混ざって読みにくかった）
 // 「不正解」に添える減点（「 −1点」）。減っていなければ空
 function loseDeltaText() {
-    return _lastLoseDelta < 0 && roomConfig.playerScoreView !== 'none' ? `　${_lastLoseDelta}点`.replace('-', '−') : '';
+    return _lastLoseDelta < 0 && plScoreOn() ? `　${_lastLoseDelta}点`.replace('-', '−') : '';
 }
 function sortOrderText(letters, mark, unordered) {
     const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -2498,7 +2501,7 @@ function renderResultScreen(p) {
         judgeHtml = `${badge('badge-wrong', '未解答')}${PL.loss()}`;
     } else if (p.lastResult === 'lose') {
         judgeHtml = `${PL.stamp(isDobR ? 'bomb' : 'bad')}${badge('badge-wrong', isDobR ? 'ドボン' : isBetQ ? 'ハズレ' : '不正解')}${dobWho}${PL.loss()}${betChip}`;
-    } else if (localStatus && localStatus.gaveTo && localStatus.gaveTo.n === p.name && Number(localStatus.gaveTo.g) > 0 && roomConfig.playerScoreView !== 'none') {
+    } else if (localStatus && localStatus.gaveTo && localStatus.gaveTo.n === p.name && Number(localStatus.gaveTo.g) > 0 && plScoreOn()) {
         // 早押し「誤答◯回で相手に点」で点が入った人（正解ではないので〇は付けない）
         judgeHtml = `<div class="pl-gain"><b>+${Number(localStatus.gaveTo.g)}</b><span>点</span></div>`;
     }

@@ -13,7 +13,7 @@
 | 勝敗 | `gameType`: `score` / `survival`（`survivalLives`, `survivalEndCount`）/ `winthrough`（`winTarget`, `winBy`, `winQuota`）/ `timerace` / `territory` / `panel`。パネル（陣取り以外）・ダウト・ブラックジャックは `score` に固定（`RuleEngine.fixedWin`、画面は「得点の多い人」だけ） | 得点制／サバイバル／勝ち抜け／タイムレース |
 | 時間 | `timeLimitEnabled` `on`、`timerKind` `per_q` / `pool` / `personal`、`timeLimitSeconds`、`answerSec`（押してから◯秒） | ① 制限時間 ② 解答時間 |
 | スピード勝負 | 早い順に高得点（`scoreRanked`。一斉のボタン・一斉の手書き（1回だけ答える）・早押し×手書きで抜けて続ける時。手書きも司会者が〇を付けた順ではなく、答えを送った早さで点を決める。連想は配点のタブで「ヒント数で傾斜」も選べる）、タイムレース、同点時は解答時間で順位（`tieBreak: 'time'`）、遅い人も脱落 | 時間のタブ |
-| 結果発表 | `resultEachQ` `show` / `skip`、`playerScoreView` `score` / `score_rank` / `none` | 勝敗のタブ |
+| 解答者画面の得点 | `playerScoreView` `score` / `score_rank` / `none`（読む時は `Reveal.scoreView`） | デザイン › 解答者画面 |
 | 正解表示 | 下の「正解表示」の節 | デザイン › 正解表示 |
 | 1人プレイ | 司会者が出題するセットを選ぶ所で「ソロ挑戦」を選んだ時だけ使う。値はセットの物を最初に出し、そこで直した値はその出題の間だけ（`Studio.SOLO_KEYS`・`_soloConf`）。`soloLife`（ミス上限）、`soloClearCount`（クリア）。段: `soloLadder`、`ladderValues`（段ごとの価値「100,200,…」）、`ladderSafe`（保証ラインの段「5,10」）、`ladderMiss` `end`（保証ラインで終わる）/ `safe`（保証ラインまで戻ってミス上限まで続ける）/ `zero`、`ladderWalk`（降りる）、`ladderConfirm`（2回押して決定）、`ladderFifty`・`ladderPass`（2つ消す・パスの回数）。正解で1段上がり、一番上でクリア。得点は今の段の価値。司会者は下の帯の「降りる・2つ消す・パス」、モニターは右に段の表 | 出題するセット › ソロ挑戦 |
 | 正解のあと（司会者なし） | `autoNextOnCorrect`（前にセットへ保存した値）を最初に出し、待合室の「正解のあと: 正解発表／すぐ次へ」で選ぶ（`AutoHost.afterNext`、その遊びの間だけ） | 司会者なしの待合室 |

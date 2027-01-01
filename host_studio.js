@@ -3791,7 +3791,7 @@ App.Studio = {
 
     syncRanks: function (players) {
         const conf = App.Data.currentConfig || {};
-        if (conf.playerScoreView !== 'score_rank' || !players) return;
+        if (App.Reveal.scoreView(conf) !== 'score_rank' || !players) return;
         const roomId = App.State.currentRoomId;
         const list = Object.entries(players).filter(([, p]) => p && p.name);
         const scores = list.map(([, p]) => Number(p.periodScore) || 0).sort((a, b) => b - a);

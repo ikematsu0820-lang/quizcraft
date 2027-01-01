@@ -142,11 +142,12 @@ App.RulePanel = {
     // 見出しの並び — 問題形式は1問の流れの順。ゲームは遊びの順（2026-12-22 持ち主: ゲームは問題形式の並びに縛られなくていい）
     //   ただし「時間」はどの形でも最初の見出し（解答・引き方・進み方）のすぐ下（2026-12-29 持ち主）
     //   パネルの一覧（前の多答）は問題形式の見出しのまま、点を「取り方」と呼ぶ（listPanel）
+    //   画面に何を見せるかはデザイン（2027-01-01 持ち主「見せ方もデザインではないか？」）。「答えの見せ方」は司会者が1人ずつめくる段が増えるので「解答」に残す
     SECS: {
-        quiz: [['q', '出題'], ['format', '解答'], ['time', '時間'], ['wrong', '誤答'], ['correct', '点'], ['win', '勝敗'], ['show', '見せ方']],
-        panel: [['board', '盤'], ['format', '解答'], ['time', '時間'], ['wrong', '誤答'], ['correct', '取り方'], ['win', '勝敗'], ['show', '見せ方']],
-        card: [['format', '引き方'], ['time', '時間'], ['correct', '1回の勝負'], ['win', '勝敗'], ['show', '見せ方']],
-        rank: [['format', '正解'], ['time', '時間'], ['correct', '点'], ['reveal', '発表'], ['win', '勝敗'], ['show', '見せ方']],
+        quiz: [['q', '出題'], ['format', '解答'], ['time', '時間'], ['wrong', '誤答'], ['correct', '点'], ['win', '勝敗']],
+        panel: [['board', '盤'], ['format', '解答'], ['time', '時間'], ['wrong', '誤答'], ['correct', '取り方'], ['win', '勝敗']],
+        card: [['format', '引き方'], ['time', '時間'], ['correct', '1回の勝負'], ['win', '勝敗']],
+        rank: [['format', '正解'], ['time', '時間'], ['correct', '点'], ['reveal', '発表'], ['win', '勝敗']],
         slide: [['format', '進み方'], ['time', '時間'], ['correct', '点']],
     },
     // 見出しと同じことを言う小見出しは出さない
@@ -164,7 +165,7 @@ App.RulePanel = {
         const c = this._conf || {}, ctx = this.ctx();
         return c.slideshow ? 'slide' : ctx.isCard ? 'card' : ctx.isRankPick ? 'rank' : ctx.isPanel ? 'panel' : 'quiz';
     },
-    // 見出しの箱（解答・点・誤答・勝敗・時間は元からある。出題・見せ方・盤・発表はここで作る）
+    // 見出しの箱（解答・点・誤答・勝敗・時間は元からある。出題・盤・発表はここで作る）
     secWrap: function (key) {
         const root = document.getElementById('creator-inline-rules');
         let w = document.getElementById('creator-rules-sub-' + key);
@@ -183,14 +184,14 @@ App.RulePanel = {
     // 描いた行を1枚の並びに組み直す
     //   1. 札の並び → 名前の付いた1行（2〜4つで収まれば横の切り替え、収まらなければ今の値と ›）
     //   2. 決まっていて選べない物（解答権「一斉」・解答形式「ボタン」など）は出さない
-    //   3. 行を見出しへ移す（問題文 → 出題、答えの見せ方・結果 → 見せ方 など）
+    //   3. 行を見出しへ移す（問題文 → 出題、発表の順番 → 発表 など）
     //   4. 見出しを付けて、流れの順に並べる
     arrange: function () {
         const root = document.getElementById('creator-inline-rules');
         if (!root || !this._conf) return;
         const kind = this.secKind();
         const secs = this.secList();
-        ['q', 'show', 'board', 'reveal'].forEach(k => { const w = this.secWrap(k); const b = w && w.querySelector('#rp-sec-' + k); if (b) b.innerHTML = ''; });
+        ['q', 'board', 'reveal'].forEach(k => { const w = this.secWrap(k); const b = w && w.querySelector('#rp-sec-' + k); if (b) b.innerHTML = ''; });
         this.toRows(root);
         // 決まっている物 — 行の値（「時間切れ 問題 締め切り」など）は文字で残し、それ以外は見出しごと外す
         root.querySelectorAll('.rp-fixed').forEach(el => {
@@ -212,10 +213,7 @@ App.RulePanel = {
                 if (after) body.appendChild(after);
             });
         };
-        if (kind !== 'slide') {
-            move('#rp-q-show, #rp-type-cps, #rp-hint-sec', 'q');
-            move('#rp-open-style, #rp-result-each, #rp-score-view', 'show');
-        }
+        if (kind !== 'slide') move('#rp-q-show, #rp-type-cps, #rp-hint-sec', 'q');
         // 盤のルール（はさみ・1列ボーナス・並べる数）も「盤」へ（2026-12-29 持ち主）
         if (kind === 'panel') move('#rp-pb-front, #rp-pb-open, #rp-pb-pick, #rp-pb-img, #rp-pb-flip, #rp-pb-line, #rp-pb-len', 'board');
         if (kind === 'rank') move('[data-rp="rpReveal"]', 'reveal');
@@ -229,7 +227,7 @@ App.RulePanel = {
         const hostPts = root.querySelector('.rp-host-pts'), ptsBody = this.secBody('correct');
         if (hostPts && ptsBody) ptsBody.appendChild(hostPts);
         // 見出しの付いた箱を流れの順に。使わない見出し・空の見出しは隠す（applyView）
-        const order = ['format', 'correct', 'wrong', 'win', 'time', 'q', 'show', 'board', 'reveal'];
+        const order = ['format', 'correct', 'wrong', 'win', 'time', 'q', 'board', 'reveal'];
         const pc = this.onPc();
         if (pc) this.pcRows(root);
         const use = new Map(secs);
@@ -417,7 +415,7 @@ App.RulePanel = {
         root.querySelectorAll('.rp-off').forEach(el => el.classList.remove('rp-off', 'hidden'));
         const kind = this.secKind();
         const secs = this.secList().filter(([k]) => { const w = this.secWrap(k); return w && w.dataset.rpSec === k; });
-        ['format', 'correct', 'wrong', 'win', 'time', 'q', 'show', 'board', 'reveal'].forEach(k => {
+        ['format', 'correct', 'wrong', 'win', 'time', 'q', 'board', 'reveal'].forEach(k => {
             const w = this.secWrap(k);
             if (w) w.classList.toggle('hidden', !secs.some(([x]) => x === k));
         });
@@ -1328,16 +1326,13 @@ App.RulePanel = {
             ${this.head('勝利条件')}
             ${fixed ? '<p class="rp-fixed" id="rp-win-fixed"><b>得点の多い人</b></p>' : this.tiles('gameType', types, gt)}
             ${basic}
-            ${this.adv(adv + `
-            ${this.head('結果')}
-            ${this.row('解答者の画面', this.select('rp-score-view', [{ v: 'score', t: '得点のみ' }, { v: 'score_rank', t: '得点と順位' }, { v: 'none', t: 'なし' }], conf.playerScoreView || 'score'))}`)}`;
+            ${this.adv(adv)}`;
         // 1人プレイの決まり（ミス上限・クリア・段）は、出題の時にソロ挑戦を選ぶ所へ移した（host_studio.js loadProgramList）
         box.querySelectorAll('[data-rp="gameType"]').forEach(b => {
             b.onclick = () => { if (conf.gameType !== b.dataset.val) { conf.gameType = b.dataset.val; this.changed(); } };
         });
         const bind = (id, fn) => { const el = box.querySelector('#' + id); if (el) el.onchange = () => { fn(el.value); this.soft(); }; };
         bind('rp-lives', v => { conf.survivalLives = Math.max(1, parseInt(v) || 1); });
-        bind('rp-score-view', v => { conf.playerScoreView = v; });
         bind('rp-surv-end', v => { conf.survivalEndCount = Math.max(0, parseInt(v) || 0); });
         bind('rp-surv-all', v => { conf.survivalAllOut = v === 'out' ? 'out' : 'keep'; });
         // 目標を変えたら「届かない」の知らせを出し直す

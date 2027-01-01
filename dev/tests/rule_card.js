@@ -68,7 +68,7 @@ const SHOW = {
 };
 // ？に出さない設定（理由）
 const HIDE = {
-  autoNextOnCorrect: '司会者なしの進め方', openStyle: '答えの見せ方', panelOpen: '盤の見せ方', panelImgFront: '盤の見せ方', playerScoreView: '解答者の画面の見せ方', readAloud: '問題文の見せ方', typeCps: '文字送り', bombHide: '残り時間の見せ方',
+  autoNextOnCorrect: '司会者なしの進め方', openStyle: '答えの見せ方', panelOpen: '盤の見せ方', panelImgFront: '盤の見せ方', readAloud: '問題文の見せ方', typeCps: '文字送り', bombHide: '残り時間の見せ方',
   slideNoReveal: '正解の見せ方', timerPauseOnBuzz: '時計が自動で止まるだけ', wbJudge: '司会の判定の並べ方', writeBy: '書き方', oneTapSubmit: '決定の押し方', ladderConfirm: '決定の押し方', ladderWalk: '司会の画面にボタンで出る', ladderFifty: '司会の画面にボタンで出る', ladderPass: '司会の画面にボタンで出る',
   buzzV: '前のセットの印', turnRotateMode: '使っていない前の設定', firstComeCount: '使っていない前の設定', firstComePts: '使っていない前の設定', soloRecovery: '使っていない前の設定', soloTimeVal: '使っていない前の設定',
   rpBy: '当たりを入れる時', rpN: '当てる数（問題の画面に出る）', rpReveal: '発表の順番', rlText: 'ルーレットの盤（盤に出る）', onchange: '設定ではない',
