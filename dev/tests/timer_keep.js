@@ -66,7 +66,7 @@ const ok = (name, v, why) => { if (!v) bad.push(`${name}: ${why}`); };
           const ball = document.querySelector('#viewer-content > .tv-root');
           if (ball && ball !== root) { root = ball; made++; }
           const img = document.querySelector('#viewer-main-text img');
-          Object.assign(r, { on: seen(ball), n: txt(ball && ball.querySelector('.tv-num')), pic: img ? img.src.slice(-60) : '', made, chip: txt(document.querySelector('#viewer-content > .tv-answer-chip')) });
+          Object.assign(r, { on: seen(ball), n: txt(ball && ball.querySelector('.tv-num')), pic: img && seen(img) ? [...img.src].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 999983, 7) : '', made, chip: txt(document.querySelector('#viewer-content > .tv-answer-chip')) });
         } else {
           const d = document.getElementById('answer-timer-disp');
           Object.assign(r, { on: seen(d && d.querySelector('#pl-clock')), n: txt(d && d.querySelector('.pl-clock-num b')) });
@@ -126,9 +126,9 @@ const ok = (name, v, why) => { if (!v) bad.push(`${name}: ${why}`); };
     const numbered = !/^bar/.test(style);
     if (numbered) {
       const run = keep(`${name} モニター`, r.mon, '212121');
-      // ② 写真が替わるコマで、秒も 1→2
-      run.forEach((x, i) => { const y = run[i - 1]; if (y && y.pic !== x.pic) ok(name, y.n === '1' && x.n === '2', `写真と秒がずれた（${y.n}→${x.n}）`); });
-      ok(name, new Set(run.map(x => x.pic)).size === 3, '写真が3枚出ていない');
+      // ② 写真が替わるコマで、秒も 1→2（写真が薄く出てくる間も「見えない」と数える）
+      run.forEach((x, i) => { const y = run[i - 1]; if (y && y.pic && y.pic !== x.pic) ok(name, y.n === '1' && x.n === '2', `写真と秒がずれた（${y.n}→${x.n}）`); });
+      ok(name, new Set(run.map(x => x.pic).filter(Boolean)).size === 3 && run.slice(run.findIndex(x => x.pic)).every(x => x.pic), '写真が3枚、切れ目なく出ていない');
     }
     ok(name, r.mon[r.mon.length - 1].made === 1, `時計を ${r.mon[r.mon.length - 1].made} 回作り直した`);
     keep(`${name} 解答者`, r.pl, '212121');
