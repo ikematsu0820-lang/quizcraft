@@ -1,0 +1,14 @@
+node dev/tests/wf_shots.js
+SHOT=dev/tests/out/shots/wf node dev/tests/write_first.js
+node dev/tests/swipe_back.js
+MODE=plain node dev/tests/slide_hold.js
+MODE=iphone node dev/tests/slide_hold.js
+node dev/tests/no_auto_open.js
+node dev/tests/list_tools.js
+node dev/tests/empty_list.js
+node dev/tests/toast_seat.js
+node dev/tests/creator_script.js
+node dev/tests/linebreak.js
+node dev/tests/near_kind.js
+node dev/tests/near_minus.js
+node dev/tests/choice_img_only.js
