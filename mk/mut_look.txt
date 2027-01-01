@@ -1,0 +1,31 @@
+NG スマホ 選んでも入らない（undefined）
+NG スマホ 「自由に作る」で undefined に変わる
+NG スマホ 「自由に作る」で見える値がちがう
+NG スマホ テーマ golden で変わる
+NG スマホ テーマ golden で変わる
+NG スマホ テーマ classic で変わる
+NG スマホ テーマ pop で変わる
+NG スマホ テーマ clean で変わる
+NG スマホ テーマ neon で変わる
+NG PC 選んでも入らない（undefined）
+NG スマホ テーマ plain で変わる
+NG スマホ テーマ newspaper で変わる
+NG スマホ テーマ school で変わる
+NG スマホ テーマ retro で変わる
+NG PC 「自由に作る」で undefined に変わる
+NG スマホ 色の組で undefined に変わる
+NG PC 「自由に作る」で見える値がちがう
+NG PC テーマ golden で変わる
+NG PC テーマ golden で変わる
+NG PC テーマ classic で変わる
+NG PC テーマ pop で変わる
+NG スマホ 残したデザインで undefined に変わる
+NG PC テーマ clean で変わる
+NG PC テーマ neon で変わる
+NG PC テーマ plain で変わる
+NG PC テーマ newspaper で変わる
+NG PC テーマ school で変わる
+NG PC テーマ retro で変わる
+NG PC 色の組で undefined に変わる
+NG PC 残したデザインで undefined に変わる
+score view: 合わない所 30
