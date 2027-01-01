@@ -1,0 +1,14 @@
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForTimeout: Target page, context or browser has been closed
+    at start (/home/runner/work/quizcraft/quizcraft/dev/tests/fold_same.js:26:128)
+    at async one (/home/runner/work/quizcraft/quizcraft/dev/tests/fold_same.js:57:7)
+    at async /home/runner/work/quizcraft/quizcraft/dev/tests/fold_same.js:112:88
+    at async /home/runner/work/quizcraft/quizcraft/dev/tests/fold_same.js:112:25 {
+  log: []
+}
+
+Node.js v20.20.2
+exit 124

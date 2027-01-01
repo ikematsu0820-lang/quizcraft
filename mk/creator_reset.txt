@@ -1,0 +1,2 @@
+前: bulk/wrong/書く欄なし | 次のセット: home/main/書く欄 | 開いたセット: home/main/書く欄
+exit 0
