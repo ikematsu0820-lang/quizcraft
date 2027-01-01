@@ -112,8 +112,7 @@ async function newSet(p) {
   await newSet(p);
   const pc = await p.evaluate(async () => {
     window.App.Design._tabsMode = null;
-    window.App.Design._activeDesignTab = 'theme'; // PCは開閉の見出し。サウンドを押して開く
-    window.App.Design._dsCollapsed = false;
+    // PCは▾の見出し。サウンドを押して開く
     if (window.App.Creator.activeInlinePanel !== 'design') window.App.Creator.toggleInlinePanel('design');
     await new Promise(r => setTimeout(r, 400));
     document.querySelector('.design-subtab-btn[data-tab="sound"]')?.click();

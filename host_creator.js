@@ -25,8 +25,7 @@ window.App.Creator = {
         this.editSubTab = 'home';
         this.rulesSubTab = 'main';
         // PCの右の欄は、ルールもデザインも見出しをたたんだ所から（2026-12-31 持ち主）
-        if (window.App.RulePanel) window.App.RulePanel._open.clear();
-        if (window.App.Design) window.App.Design._dsCollapsed = true;
+        window.App.Fold.clear();
         this._bulkDraft = {}; // まとめ作成の書きかけ（別のセットへ持ち込まない）
         this._bulkSkip = null;
         const D = window.App.CreatorDesktop;

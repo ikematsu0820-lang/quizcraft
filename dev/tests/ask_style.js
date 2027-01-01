@@ -46,7 +46,7 @@ if (!/\*\*問題の出し方\*\*（`readAloud`.*「画面に出す」か「読�
     }, [sp, v]);
     const rules = async () => {
       await p.evaluate(([sp]) => {
-        window.App.RulePanel._open.add('q');
+        window.App.Fold.keys('rules').add('q');
         if (sp) return window.App.CreatorMobile.openSheet('rules');
         const tab = document.querySelector('.cp-tab[data-cp-panel="rules"]');
         if (tab.classList.contains('cp-tab-on')) window.App.Creator.renderActivePanelContent('rules'); else tab.click();
