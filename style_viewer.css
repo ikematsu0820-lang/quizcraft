@@ -529,12 +529,18 @@ html.viewer-page:has(#viewer-main-view) { scrollbar-gutter: auto; }
 .c-has-img .choice-item.has-c-img { position: relative; flex-direction: column; justify-content: center; align-items: center; gap: 1cqh; text-align: center; min-height: 0; }
 .c-has-img .choice-item.has-c-img > .choice-prefix { position: absolute; top: 0.8cqh; left: 1cqh; margin: 0; z-index: 2; } /* 札は画像より手前（いっぱいの時に画像で隠れていた） */
 .c-img { display: block; flex: 1 1 auto; min-height: 0; max-height: 22cqh; max-width: 100%; object-fit: contain; border-radius: 1cqh; }
-.c-img-small .c-img { max-height: 14cqh; }
-.c-img-large .c-img { max-height: 32cqh; }
 .c-has-img .choice-item.has-c-img > .c-txt-empty { display: none; }
-/* いっぱい: 枠の中で画像をできるだけ大きく（形は保つ） */
+/* 枠の中で画像をできるだけ大きく（形は保つ）。大きさは選べない（2027-01-01） */
 .c-img-fill .choice-item.has-c-img { padding: 1cqh; }
 .c-img-fill .c-img { flex: 1 1 0; width: 100%; height: 100%; max-height: none; }
+/* 横長の枠: 記号・画像・文字を横に */
+.c-img-wide .choice-item.has-c-img.has-c-img { flex-direction: row; justify-content: flex-start !important; gap: 1.6cqw; }
+.c-img-wide .choice-item.has-c-img > .choice-prefix { position: relative; top: auto; left: auto; }
+.c-img-wide.c-stretch .cs-item.has-c-img > .cs-badge { position: relative !important; top: auto; left: auto; }
+.c-img-wide .c-img { flex: 0 1 auto; width: auto; height: auto; align-self: stretch; max-width: 46%; }
+.c-img-wide .choice-item.has-c-img > .rv-dist:not(.rv-low) { top: auto; bottom: 1cqh; transform: none; }
+.cskin-card .c-img-wide .choice-item.has-c-img.has-c-img { padding-top: 0; padding-bottom: 0; }
+.cskin-card .c-img-wide .choice-item.has-c-img > .cs-badge.cs-badge { margin-top: 0 !important; margin-bottom: 0 !important; }
 .c-img-only .choice-item.has-c-img > :not(.choice-prefix):not(.c-img) { display: none !important; }
 .c-img-only .c-img { max-height: none; }
 /* 多答は横長の帯 — 画像は文字の左に、帯の高さに合わせる */
@@ -545,8 +551,8 @@ html.viewer-page:has(#viewer-main-view) { scrollbar-gutter: auto; }
 .pbv-qimg { display: block; }  /* 大きさは panel_board.css .pbv-qcard .qimg-slot */
 .c-has-img .choice-item.has-c-img { justify-content: center !important; }
 
-/* 選択肢の高さ「目いっぱい」（見た目 › 部品の細部 › 選択肢）— 問題文の下から底まで選択肢で埋める */
-.c-area.c-stretch { flex: 1 1 auto !important; min-height: 0 !important; justify-content: stretch !important; align-content: stretch !important; margin-bottom: 2cqh; }
+/* 画像のある選択肢 — 問題文の下から底まで選択肢で埋める */
+.c-area.c-stretch { flex: 1 1 0 !important; /* 画像のもとの大きさで問題文の枠を押しつぶさない */ min-height: 0 !important; justify-content: stretch !important; align-content: stretch !important; margin-bottom: 2cqh; }
 .c-area.c-stretch:not([style*="grid"]) > .choice-item { flex: 1 1 0 !important; }
 .c-area.c-stretch > .choice-item { height: auto !important; max-height: none !important; min-height: 0 !important; align-self: stretch !important; }
 
@@ -628,6 +634,12 @@ html.viewer-page:has(#viewer-main-view) { scrollbar-gutter: auto; }
 .c-ox .rv-dist { top: 2cqh; right: 0; left: 0; margin: 0 auto; width: max-content; transform: none; justify-content: center; }
 #viewer-main-text:has(.rv-strip:not(.rv-flow)) .c-ox { margin-bottom: 14cqh; }
 .rv-strip { position: absolute; left: 50%; bottom: 1.5cqh; transform: translateX(-50%); z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 0.8cqh; max-width: 92%; padding: 1.2cqh 3cqw; border-radius: 1.2cqh; background: rgba(0,0,0,0.78); color: #fff; animation: rvPop 0.35s ease-out both; text-align: center; }
+/* 問題文を左右に置いた時: 下の帯・正解の帯の分だけ枠を低くして、横に並んだまま見せる。解説は下の段に */
+#viewer-main-text.q-side > :is(.q-area, .c-area) { max-height: 100%; }
+#viewer-main-text.q-side > .c-area.c-stretch { flex: none !important; }
+#viewer-main-text.q-side:has(> .rv-strip.rv-flow) { flex-wrap: wrap; align-content: center; gap: 2cqh 0; }
+#viewer-main-text.q-side:has(> .rv-strip.rv-flow) > :is(.q-area, .c-area) { height: 62cqh !important; }
+#viewer-main-text.q-side > .rv-strip.rv-flow { flex: 0 0 auto; margin: 0 2cqw; max-height: 26cqh; }
 .rv-strip .rv-who { font-weight: 800; font-size: 3.2cqh; }
 .rv-strip .rv-note { opacity: 0.85; }
 .rv-strip.rv-flow { position: static; left: auto; bottom: auto; /* 枠付きのデザイン（新聞など）は中身が relative になり、右に半分ずれて切れていた */ transform: none; margin-top: 1cqh; }

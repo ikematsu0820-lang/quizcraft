@@ -130,10 +130,6 @@ App.Design = {
         qBgColor: "rgba(255, 255, 255, 0.05)",
         qBorderColor: "#c9a24a", // 標準は金（水色と金が混ざっていた 2026-12-28 持ち主）
         qFontSize: "6vh", // 中 — 小/中/大は FONT_SIZES（全部品共通）
-        // 問題文の「枠」自体の大きさ（文字サイズとは別）— 空文字なら
-        // これまで通り中身に合わせた自動の高さ（＝小）。中/大はそこから
-        // 明示的に高さを大きくする。see BOX_SIZE_OPTS.
-        qBoxSize: "",
         cTextColor: "#a0a0a0",
         cBgColor: "transparent",
         cBorderColor: "#333333",
@@ -165,8 +161,7 @@ App.Design = {
         // 触った時だけ独自に上書きできる。
         revealTextColor: "",
         revealBorderColor: "",
-        revealBgColor: "",
-        revealLayout: "center"
+        revealBgColor: ""
     },
 
     // サウンドのデフォルト — one fixed default for the 4 サウンド fields,
@@ -249,6 +244,10 @@ App.Design = {
         // directly into its own swatch instead of a separate section.
         // PC（右の欄）は、名前を左・操作を右の1行（ルールのタブ・スマホと同じ形。プルダウンは使わない 2026-12-29 持ち主）
         const pcRows = !document.getElementById('creator-view')?.classList.contains('cm-on');
+        const Keys = window.App.DesignKeys;
+        let here = Keys.here(design); // 描き直すたびに見直す（renderBody）
+        const shows = (key) => Keys.on(key, here); // 動かしても変わらない設定は出さない（design_keys.js）
+        const only = (key, html) => shows(key) ? html : '';
         let secSel = null; // PC: いま描いている区切り（問題文・選択肢・共通の背景）
         const SEC_TITLES = () => ({ question: '問題文', qtitle: 'タイトル', choices: choicesLabel, background: '共通の背景', reveal: '正解発表' });
         // 見出しと重なる言葉を削る（「問題文」の下の「問題枠」→「枠」、「選択肢」の下の「選択肢の高さ」→「高さ」）
@@ -269,13 +268,15 @@ App.Design = {
         const escAttr = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
         // 横の切り替えが行に収まるか（14pxの字・左右の余白）。収まらない物は今の値と ›
         const segFits = (opts) => opts.length <= 4 && opts.reduce((n, o) => n + String(o.t).length * 14 + 18, 0) <= 205;
-        const colorSwatch = (label, key, extraHtml = '') => pcRows
-            ? dsRow(shortLabel(label), `<button type="button" class="ds-chip" data-color-swatch-key="${key}" data-color-swatch-label="${label}" title="${label}" aria-label="${label}" style="background:${design[key] || 'transparent'};"></button>${extraHtml}`)
+        // まだ選んでいない色は、今モニターに出ている色を見せる（空の枠に見えた）
+        const shown = (key) => design[key] || ({ wrongColor: '#dc2626', qTitleColor: '#ffd700', tfx_fill: design.qTextColor })[key] || 'transparent';
+        const colorSwatch = (label, key, extraHtml = '') => !shows(key) ? '' : pcRows
+            ? dsRow(shortLabel(label), `<button type="button" class="ds-chip" data-color-swatch-key="${key}" data-color-swatch-label="${label}" title="${label}" aria-label="${label}" style="background:${shown(key)};"></button>${extraHtml}`)
             : `
             <div class="ds-swatch ds-cell" style="display:flex; flex-direction:column; align-items:center; gap:3px;">
                 <button type="button" data-color-swatch-key="${key}" data-color-swatch-label="${label}" title="${design[key] ?? ''}" style="
                     width:100%; height:32px; box-sizing:border-box; padding:0; border:var(--ds-sw-bd, 1px solid #3a3a42); border-radius:6px; cursor:pointer;
-                    background:${design[key] || 'transparent'};
+                    background:${shown(key)};
                 "></button>
                 <span style="font-size:var(--fs-sm); color:#8b8b95; white-space:nowrap;">${label}</span>
                 ${extraHtml}
@@ -306,22 +307,24 @@ App.Design = {
                 <span style="font-size:var(--fs-sm); color:#8b8b95; white-space:nowrap;">${label}</span>
             </div>
         `;
-        const miniSelect = (label, key, options) => {
-            if (!pcRows) return miniSelectOld(label, key, options);
-            const cur = design[key] ?? '';
+        //   def … まだ選んでいない時に効いている値
+        const miniSelect = (label, key, options, def = '') => {
+            if (!shows(key)) return '';
+            if (!pcRows) return miniSelectOld(label, key, options, def);
+            const cur = design[key] ?? def;
             const on = options.find(o => String(o.v) === String(cur)) || options[0];
             if (segFits(options)) {
                 return dsRow(shortLabel(label), `<div class="ds-seg" role="radiogroup" aria-label="${label}">${options.map(o => `<button type="button" role="radio" aria-checked="${o === on}" class="${o === on ? 'on' : ''}" data-ds-key="${key}" data-ds-val="${escAttr(o.v)}">${o.t}</button>`).join('')}</div>`);
             }
             return dsRow(shortLabel(label), `<button type="button" class="ds-pick${on && /^(なし|表示なし|テーマ標準)$/.test(on.t) ? ' is-none' : ''}" data-ds-pick="${key}" data-ds-title="${escAttr(shortLabel(label))}" data-ds-opts="${escAttr(JSON.stringify(options.map(o => [String(o.v), String(o.t)])))}"><span>${on ? on.t : ''}</span>${chev}</button>`);
         };
-        const miniSelectOld = (label, key, options) => `
+        const miniSelectOld = (label, key, options, def = '') => `
             <div class="ds-mini ds-cell" style="display:flex; flex-direction:column; align-items:center; gap:3px;">
                 <select data-key="${key}" style="
                     width:100%; height:${CONTROL_HEIGHT}; min-height:${CONTROL_HEIGHT}; margin:0; padding:0 2px; background:#1b1b20; border:1px solid #3a3a42;
                     border-radius:6px; color:#fff; font-size:var(--fs-sm); box-sizing:border-box;
                 ">
-                    ${options.map(o => `<option value="${o.v}" ${(design[key] ?? '') === o.v ? 'selected' : ''}>${o.t}</option>`).join('')}
+                    ${options.map(o => `<option value="${o.v}" ${(design[key] ?? def) === o.v ? 'selected' : ''}>${o.t}</option>`).join('')}
                 </select>
                 <span style="font-size:var(--fs-sm); color:#8b8b95; white-space:nowrap;">${label}</span>
             </div>
@@ -330,7 +333,7 @@ App.Design = {
         //   色はチップ、サイズ・向きは切り替え、左右・上下は図の3連ボタン。名前は下に書かず、押す前に出る小さな札（title）で
         const pcInspector = !document.getElementById('creator-view')?.classList.contains('cm-on');
         const escA = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-        const chip = (label, key) => `<button type="button" class="ds-chip" data-color-swatch-key="${key}" data-color-swatch-label="${label}" title="${label}" aria-label="${label}" style="background:${escA(design[key] || 'transparent')};"></button>`;
+        const chip = (label, key) => `<button type="button" class="ds-chip" data-color-swatch-key="${key}" data-color-swatch-label="${label}" title="${label}" aria-label="${label}" style="background:${escA(shown(key))};"></button>`;
         const seg = (label, key, opts, def) => {
             const v = design[key];
             const cur = (v === undefined || v === null || v === '') && def !== undefined ? def : (v ?? ''); // 空は既定（左右の中央など）
@@ -355,12 +358,11 @@ App.Design = {
         const ALIGN_OPTS = [{ v: 'left', t: '左寄せ' }, { v: 'center', t: '中央' }, { v: 'right', t: '右寄せ' }];
         // 問題文の文字サイズ — px の自由入力だと大きさを毎回手探りする
         // ことになるので、Wordのフォントサイズのように選ぶだけのプリ
-        // セットにする。文字サイズと「枠の大きさ」（BOX_SIZE_OPTS）は
-        // 別の設定 — 混同しないよう、ここに行数の話は含めない。
+        // セットにする。
         // 文字の小/中/大は、問題文・選択肢・正解・タイトルで共通の大きさ
         // （App.Design.FONT_SIZES）— 形式や部品によって意味が変わらないように
         const Q_SIZE_OPTS = this.FONT_SIZES;
-        // 問題文の上下位置（枠を「中/大」にした時に効く）
+        // 問題文の上下位置（枠が文字より高い時だけ — 一問一答と、左右に置いた時）
         const V_ALIGN_OPTS = [{ v: '', t: '上' }, { v: 'middle', t: '中央' }, { v: 'bottom', t: '下' }];
         // 一問一答のタイトル（問題文の上）の文字サイズ
         const Q_TITLE_SIZE_OPTS = this.FONT_SIZES;
@@ -368,14 +370,6 @@ App.Design = {
         const REVEAL_SIZE_OPTS = [{ v: '', t: '自動' }].concat(this.FONT_SIZES);
         // 選択肢の文字サイズも同じ理由でプリセット化。
         const C_SIZE_OPTS = this.FONT_SIZES;
-        // 問題文の「枠」自体の大きさ（文字サイズとは別） — 小＝これまで
-        // 通りの自動の高さ（前回の枠の大きさ）、中＝その約2倍、大＝約3倍。
-        const BOX_SIZE_OPTS = [
-            { v: '', t: '小' },
-            { v: '40vh', t: '中' },
-            { v: '60vh', t: '大' },
-        ];
-
         const gridSummary = () => {
             const r = parseInt(design.gridRows) || 0;
             const c = parseInt(design.gridCols) || 0;
@@ -419,7 +413,9 @@ App.Design = {
         // PC: 問題文・選択肢・全体背景をタブにせず、見出しつきで縦に並べる（secSel = いま描いている区切り）
         //   文字のタブに「共通の背景」は出さない（文字の設定が無い。前は選ぶと「設定なし」の文だけ出た）
         const inText = () => !secSel && this._activeDesignTab === 'text';
-        const curSel = () => { const s = secSel || this._normalizedSelection(); return s === 'background' && inText() ? 'question' : s; };
+        // 並べ方は書く画面で決めるので、パネルの「枠」には出す物が無い（押すと空だった）
+        const emptySel = (s) => !secSel && !inText() && s === 'choices' && isPanel && !!document.querySelector('#ig-wrap, #pb-list, #pbq-board');
+        const curSel = () => { const s = secSel || this._normalizedSelection(); return (s === 'background' && inText()) || emptySel(s) ? 'question' : s; };
         const objList = () => {
             const c = window.App.Creator;
             const objs = [['question', OBJECT_TITLES.question]];
@@ -434,7 +430,7 @@ App.Design = {
             const c = window.App.Creator;
             const objs = [['question', OBJECT_TITLES.question]];
             if (c && c.titleEnabled && (c.currentType || '').startsWith('free')) objs.push(['qtitle', OBJECT_TITLES.qtitle]);
-            if (this._hasChoicesObject()) objs.push(['choices', OBJECT_TITLES.choices]);
+            if (this._hasChoicesObject() && !emptySel('choices')) objs.push(['choices', OBJECT_TITLES.choices]);
             if (!inText()) objs.push(['background', OBJECT_TITLES.background]);
             if (sel === 'reveal') objs.push(['reveal', OBJECT_TITLES.reveal]);
             if (objs.length < 2) return '';
@@ -450,11 +446,11 @@ App.Design = {
                 if (sel === 'choices' && pcInspector) {
                     const C = window.App.Creator || {};
                     const prefix = (C.currentType || '').startsWith('choice') && !C.oxMode && C.choiceSubtype !== 'multi';
-                    return `${selectionHeader(sel)}${ihead(choicesLabel)}${dsRow('色', chip('文字色', 'cTextColor'))}${dsRow('大きさ', seg('サイズ', 'cFontSize', SIZE3))}${isPanel ? '' : dsRow('揃え', seg('左右', 'cAlign', H_ICONS, 'left'))}`
-                        + (prefix ? `${ihead('記号')}${dsRow('色', chip('記号の色', 'cPrefixColor'))}${dsRow('種類', seg('記号の種類', 'cPrefixType', [{ v: '', t: 'ABC' }, { v: 'lower', t: 'abc' }, { v: 'number', t: '123' }]))}` : '');
+                    return `${selectionHeader(sel)}${ihead(choicesLabel)}${dsRow('色', chip('文字色', 'cTextColor'))}${only('cFontSize', dsRow('大きさ', seg('サイズ', 'cFontSize', SIZE3)))}${isPanel ? '' : only('cAlign', dsRow('揃え', seg('左右', 'cAlign', H_ICONS, 'left')))}`
+                        + (prefix && shows('cPrefixType') ? `${ihead('記号')}${only('cPrefixColor', dsRow('色', chip('記号の色', 'cPrefixColor')))}${dsRow('種類', seg('記号の種類', 'cPrefixType', [{ v: '', t: 'ABC' }, { v: 'lower', t: 'abc' }, { v: 'number', t: '123' }]))}` : '');
                 }
                 if (sel === 'reveal' && pcInspector && this._revealColorApplies()) {
-                    return `${selectionHeader(sel)}${dsRow('色', chip('文字色', 'revealTextColor'))}${dsRow('大きさ', seg('サイズ', 'revealFontSize', [{ v: '', t: '自動' }].concat(SIZE3)))}${dsRow('揃え', seg('左右', 'revealAlign', H_ICONS))}`;
+                    return `${selectionHeader(sel)}${dsRow('色', chip('文字色', 'revealTextColor'))}${dsRow('大きさ', seg('サイズ', 'revealFontSize', [{ v: '', t: '自動' }].concat(SIZE3)))}`;
                 }
                 if (sel === 'qtitle') {
                     return `
@@ -475,7 +471,7 @@ App.Design = {
                             ${miniSelect('サイズ', 'cFontSize', C_SIZE_OPTS)}
                             ${isPanel ? '' : miniSelect('左右', 'cAlign', ALIGN_OPTS)}
                         </div>
-                        ${(((window.App.Creator && window.App.Creator.currentType) || '').startsWith('choice') && !(window.App.Creator && window.App.Creator.oxMode) && !(window.App.Creator && window.App.Creator.choiceSubtype === 'multi')) ? `
+                        ${(((window.App.Creator && window.App.Creator.currentType) || '').startsWith('choice') && !(window.App.Creator && window.App.Creator.oxMode) && !(window.App.Creator && window.App.Creator.choiceSubtype === 'multi') && shows('cPrefixType')) ? `
                         <div style="display:flex; gap:var(--ds-g, 6px); margin-bottom:var(--ds-mb, 6px); align-items:center;">
                             ${rowLabel('記号')}
                             ${colorSwatch('文字色', 'cPrefixColor')}
@@ -495,7 +491,6 @@ App.Design = {
                             ${rowLabel('正解表示')}
                             ${colorSwatch('文字色', 'revealTextColor')}
                             ${miniSelect('サイズ', 'revealFontSize', REVEAL_SIZE_OPTS)}
-                            ${miniSelect('左右', 'revealAlign', ALIGN_OPTS)}
                         </div>
                     `;
                 }
@@ -506,9 +501,9 @@ App.Design = {
                 }
                 if (pcInspector) {
                     return `${selectionHeader('question')}${qTitleJump()}`
-                        + dsRow('色', chip('文字色', 'qTextColor')) + dsRow('大きさ', seg('サイズ', 'qFontSize', SIZE3))
-                        + dsRow('向き', seg('向き', 'qWritingMode', [{ v: '', t: '横書き' }, { v: 'vertical', t: '縦書き' }]))
-                        + dsRow('揃え', seg('左右', 'align', H_ICONS, 'center') + seg('上下', 'qVAlign', V_ICONS));
+                        + dsRow('色', chip('文字色', 'qTextColor')) + only('qFontSize', dsRow('大きさ', seg('サイズ', 'qFontSize', SIZE3)))
+                        + only('qWritingMode', dsRow('向き', seg('向き', 'qWritingMode', [{ v: '', t: '横書き' }, { v: 'vertical', t: '縦書き' }])))
+                        + only('align', dsRow('揃え', seg('左右', 'align', H_ICONS, 'center') + only('qVAlign', seg('上下', 'qVAlign', V_ICONS, 'middle'))));
                 }
                 return `
                     ${selectionHeader('question')}
@@ -517,7 +512,7 @@ App.Design = {
                         ${colorSwatch('文字色', 'qTextColor')}
                         ${miniSelect('サイズ', 'qFontSize', Q_SIZE_OPTS)}
                         ${miniSelect('左右', 'align', ALIGN_OPTS)}
-                        ${miniSelect('上下', 'qVAlign', V_ALIGN_OPTS)}
+                        ${miniSelect('上下', 'qVAlign', V_ALIGN_OPTS, 'middle')}
                         ${miniSelect('向き', 'qWritingMode', [{ v: '', t: '横書き' }, { v: 'vertical', t: '縦書き' }])}
                     </div>
                 `;
@@ -551,13 +546,9 @@ App.Design = {
                                 <span id="design-grid-summary" style="color:#c9a24a; font-weight:400;">${gridSummary()}</span>
                             </button>
                         </div>`}
-                        ${isPanel ? '' : `<div style="display:flex; gap:var(--ds-g, 6px); margin-top:var(--ds-mt, 8px);">
-                            ${miniSelect(`${choicesLabel}の高さ`, 'cHeight', [{ v: '', t: '標準' }, { v: 'fill', t: '目いっぱい' }])}
-                        </div>`}
-                        ${window.App.ItemImage && window.App.ItemImage.supports() ? `
+                        ${window.App.ItemImage && window.App.ItemImage.supports() && shows('cImgMode') ? `
                         <div style="display:flex; gap:var(--ds-g, 6px); margin-top:var(--ds-mt, 8px);">
                             ${miniSelect('画像の見せ方', 'cImgMode', [{ v: '', t: '画像と文字' }, { v: 'only', t: '画像だけ' }])}
-                            ${miniSelect('画像の大きさ', 'cImgSize', [{ v: 'small', t: '小' }, { v: '', t: '中' }, { v: 'large', t: '大' }, { v: 'fill', t: 'いっぱい' }])}
                         </div>
                         <label class="ds-flag"><input type="checkbox" data-design-flag="playerImages" ${design.playerImages === 'off' ? '' : 'checked'}><span>解答者画面にも画像</span></label>` : ''}
                     `;
@@ -614,16 +605,11 @@ App.Design = {
                             ${selectionHeader(sel)}
                         `;
                     }
-                    // 正解の位置は中央に大きく出す正解表示だけ（並べ替えは
-                    // 順番のリストを画面いっぱいに出す専用の演出）
-                    const isSortType = ((window.App.Creator && window.App.Creator.currentType) || '') === 'sort';
-                    const REVEAL_LAYOUT_OPTS = [{ v: 'center', t: '中央' }, { v: 'top', t: '上側' }, { v: 'bottom', t: '下側' }, { v: 'left', t: '左側' }, { v: 'right', t: '右側' }];
                     return `
                         ${selectionHeader(sel)}
                         <div style="display:flex; gap:var(--ds-g, 6px); margin-bottom:var(--ds-mb, 8px);">
                             ${colorSwatch('正解枠', 'revealBorderColor')}
                             ${colorSwatch('正解背景', 'revealBgColor')}
-                            ${isSortType ? '' : miniSelect('正解の位置', 'revealLayout', REVEAL_LAYOUT_OPTS)}
                         </div>
                     `;
                 }
@@ -634,11 +620,10 @@ App.Design = {
                     <div style="display:flex; gap:var(--ds-g, 6px);">
                         ${colorSwatch('問題枠', 'qBorderColor')}
                         ${colorSwatch('問題背景', 'qBgColor')}
-                        ${miniSelect('枠の大きさ', 'qBoxSize', BOX_SIZE_OPTS)}
                         ${miniSelect('問題文の位置', 'layout', [{ v: 'top', t: '上側' }, { v: 'left', t: '左側' }, { v: 'right', t: '右側' }, { v: 'bottom', t: '下側' }]
                             .concat(((window.App.Creator && window.App.Creator.currentType) || '').startsWith('free') ? [{ v: 'center', t: '中央' }] : []))}
                     </div>
-                    ${window.App.QuestionImage && window.App.QuestionImage.supports() ? `
+                    ${window.App.QuestionImage && window.App.QuestionImage.supports() && here.photo ? `
                     <div style="display:flex; gap:var(--ds-g, 6px); margin-top:var(--ds-mt, 8px);">
                         ${miniSelect('画像の置き方', 'qImgLayout', [{ v: '', t: '文字の上' }, { v: 'side', t: '文字の横' }])}
                     </div>
@@ -853,7 +838,8 @@ App.Design = {
             const detailsOpen = this._lookDetailsOpen ? 'open' : '';
             // 細部の色は、空（型のまま）でも今の型の色を見本に出す
             const eff = Themes.textFx(design);
-            const fxSwatch = (label, key, v) => colorSwatch(label, key).replace('background:transparent;', `background:${v || 'transparent'};`);
+            //   縁・影が無い間は、その色を変えても同じなので出さない（選ぶと、すぐ下に出る）
+            const fxSwatch = (label, key, v, idle) => idle ? '' : colorSwatch(label, key).replace('background:transparent;', `background:${v || 'transparent'};`);
             return {
                 cards: `
                 <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(110px, 1fr)); gap:14px 10px;">
@@ -899,38 +885,25 @@ App.Design = {
                     ${head('文字の飾り')}
                     <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px;">${fxChips}</div>
                     <div style="display:flex; gap:var(--ds-g, 6px); align-items:flex-start;">
-                        ${miniSelect('縁の太さ', 'tfx_stroke', FX_STROKE)}${fxSwatch('縁の色', 'tfx_strokeColor', eff.strokeColor)}
+                        ${miniSelect('縁の太さ', 'tfx_stroke', FX_STROKE)}${fxSwatch('縁の色', 'tfx_strokeColor', eff.strokeColor, eff.stroke === 'none')}
                     </div>
                     <div style="display:flex; gap:var(--ds-g, 6px); align-items:flex-start; margin-top:var(--ds-mt, 8px);">
-                        ${miniSelect('影', 'tfx_shadow', FX_SHADOW)}${fxSwatch('影の色', 'tfx_shadowColor', eff.shadowColor)}${fxSwatch('文字の色', 'tfx_fill', eff.fill)}
+                        ${miniSelect('影', 'tfx_shadow', FX_SHADOW)}${fxSwatch('影の色', 'tfx_shadowColor', eff.shadowColor, eff.shadow === 'none')}${fxSwatch('文字の色', 'tfx_fill', eff.fill)}
                     </div>
-                    ${head('飾りを付ける所')}
+                    ${!eff.on ? '' : `${head('飾りを付ける所')}
                     <div style="display:flex; gap:var(--ds-g, 14px); flex-wrap:wrap;">
-                        ${flag('tfxQ', '問題文')}${flag('tfxC', '選択肢・パネル')}${flag('tfxB', '第◯問')}
-                    </div>`,
+                        ${flag('tfxQ', '問題文')}${only('tfxC', flag('tfxC', '選択肢・パネル'))}${flag('tfxB', '第◯問')}
+                    </div>`}`,
                 panelColors: `
                     ${isPanel ? `${head('パネルの色')}
                     ${face(`<div style="display:flex; gap:var(--ds-g, 6px); flex-wrap:wrap;">
-                        ${colorSwatch('パネル', 'pbBg')}${colorSwatch('数字', 'pbText')}${!design.stage || design.stage === 'plain' ? colorSwatch('枠', 'pbBorder') : ''}
+                        ${colorSwatch('パネル', 'pbBg')}${colorSwatch('数字', 'pbText')}${colorSwatch('枠', 'pbBorder')}
                     </div>
                     <div style="display:flex; gap:var(--ds-g, 6px); flex-wrap:wrap; margin-top:var(--ds-mt, 8px);">
                         ${colorSwatch('正解した時', 'pbOk')}${colorSwatch('その文字', 'pbOkText')}${colorSwatch('取られた後', 'pbDone')}
                     </div>`)}` : ''}`,
                 skin: `
-                    ${window.App.ChoiceSkin ? window.App.ChoiceSkin.panelHtml(design, pcRows ? dsRow : null) : ''}
-                    ${(() => {
-                        // 問題の枠と解答の枠の割合
-                        const r = Number(design.splitRatio) || 0;
-                        return `
-                            <div class="ds-split-h">
-                                <span>問題枠・解答枠の大きさ</span>
-                                <span id="split-ratio-val" style="color:#e5e5e8;">${r ? `問題 ${r}％` : '自動'}</span>
-                            </div>
-                            <div style="display:flex; gap:var(--ds-g, 8px); align-items:center;">
-                                <input type="range" id="split-ratio-range" min="15" max="80" step="1" value="${r || 40}" style="flex:1; height:auto !important; min-height:0 !important; margin:0; accent-color:#c9a24a;">
-                                <div class="ds-seg"><button type="button" id="split-ratio-auto" class="${r ? '' : 'on'}" aria-pressed="${!r}">自動</button></div>
-                            </div>`;
-                    })()}`,
+                    ${window.App.ChoiceSkin ? window.App.ChoiceSkin.panelHtml(design, pcRows ? dsRow : null, shows) : ''}`,
                 detailsOpen,
             };
         };
@@ -998,9 +971,9 @@ App.Design = {
                 ${fxRow('強さ', 'fxLevel', [{ v: 'soft', t: '控えめ' }, { v: 'normal', t: '標準' }, { v: 'big', t: '派手' }], lv)}
                 ${BV ? `${fxHead('第○問')}${fxChips('bridgeStyle', BV.STYLES.map(st => ({ v: st.id, t: st.name })), design.bridgeStyle || 'plain', pcRows ? 2 : 3)}` : ''}
                 ${FX ? `
-                    ${fxHead('問題が出る')}${fxChips('fxIn', FX.fxIn, CS.fxOf(design, 'fxIn'), 2)}
-                    ${fxHead('正解')}${fxChips('fxReveal', FX.fxReveal, CS.fxOf(design, 'fxReveal'), 2)}
-                    ${fxRow('不正解', 'fxWrong', FX.fxWrong, CS.fxOf(design, 'fxWrong'))}` : ''}
+                    ${only('fxIn', `${fxHead('問題が出る')}${fxChips('fxIn', FX.fxIn, CS.fxOf(design, 'fxIn'), 2)}`)}
+                    ${only('fxReveal', `${fxHead('正解')}${fxChips('fxReveal', FX.fxReveal, CS.fxOf(design, 'fxReveal'), 2)}`)}
+                    ${only('fxWrong', fxRow('不正解', 'fxWrong', FX.fxWrong, CS.fxOf(design, 'fxWrong')))}` : ''}
                 ${timer}`)}
                 ${liveSection()}
             `;
@@ -1073,7 +1046,7 @@ App.Design = {
                     design[btn.dataset.dsKey] = btn.dataset.dsVal;
                     btn.parentElement.querySelectorAll('button').forEach(b => { const on = b === btn; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
                     if (onChange) onChange();
-                    if ((btn.dataset.dsKey === 'layout' || /^(qImg|cImg|cHeight)/.test(btn.dataset.dsKey)) && window.App.Creator) window.App.Creator.applyDesignToPreview();
+                    if ((btn.dataset.dsKey === 'layout' || /^(qImg|cImg)/.test(btn.dataset.dsKey)) && window.App.Creator) window.App.Creator.applyDesignToPreview();
                 };
             });
             // 今の値と ›（PC。収まらない選択）— 押すと一覧から選ぶ
@@ -1088,15 +1061,16 @@ App.Design = {
                     if (v === null || v === undefined || v === cur) return;
                     design[key] = v;
                     if (onChange) onChange();
-                    if ((key === 'layout' || /^(qImg|cImg|cHeight)/.test(key)) && window.App.Creator) window.App.Creator.applyDesignToPreview();
+                    if ((key === 'layout' || /^(qImg|cImg)/.test(key)) && window.App.Creator) window.App.Creator.applyDesignToPreview();
                     renderBody();
                 };
             });
             body.querySelectorAll('select[data-key]').forEach(sel => {
                 sel.onchange = () => {
                     design[sel.dataset.key] = sel.value;
+                    if (/^tfx_/.test(sel.dataset.key)) renderBody(); // 縁・影を選ぶと、その色の欄が出る
                     if (onChange) onChange();
-                    if ((sel.dataset.key === 'layout' || /^(qImg|cImg|cHeight)/.test(sel.dataset.key)) && window.App.Creator) window.App.Creator.applyDesignToPreview();
+                    if ((sel.dataset.key === 'layout' || /^(qImg|cImg)/.test(sel.dataset.key)) && window.App.Creator) window.App.Creator.applyDesignToPreview();
                 };
             });
 
@@ -1124,16 +1098,6 @@ App.Design = {
                 if (M && M.isMobile()) M.openSheet('rules', 'time');
                 else C.toggleInlinePanel('rules');
             });
-
-            // 問題の枠と解答の枠の割合
-            const splitRange = body.querySelector('#split-ratio-range');
-            if (splitRange) splitRange.oninput = () => {
-                design.splitRatio = parseInt(splitRange.value);
-                const v = body.querySelector('#split-ratio-val'); if (v) v.textContent = `問題 ${design.splitRatio}％`;
-                body.querySelector('#split-ratio-auto')?.classList.remove('on');
-                if (onChange) onChange();
-            };
-            body.querySelector('#split-ratio-auto')?.addEventListener('click', () => { delete design.splitRatio; if (onChange) onChange(); renderBody(); });
 
             // 画面の型
             body.querySelectorAll('button[data-layout-template]').forEach(btn => {
@@ -1319,6 +1283,7 @@ App.Design = {
         };
 
         const renderBody = () => {
+            here = Keys.here(design);
             const body = container.querySelector('#design-subtab-body');
             const tab = this._activeDesignTab;
             if (pcAcc && activeBody === bodyHtml && (tab === 'text' || tab === 'object')) {
@@ -1375,6 +1340,7 @@ App.Design = {
                 this._activeDesignTab = btn.dataset.tab;
                 container.querySelectorAll('.design-subtab-btn').forEach(b => b.classList.toggle('on', b.dataset.tab === this._activeDesignTab));
                 renderBody();
+                window.App.CreatorMobile?.renderSheetStage?.(); // 見本の場面もタブに合わせる
             };
         });
         renderBody();

@@ -28,6 +28,7 @@
 | ルールのシート（5つのタブ） | `App.RulePanel`（部品: tiles/row/select/num/note） | rule_panel.js |
 | ルールの古い部品（早押しの細かい設定など） | `App.Config` | host_config.js |
 | デザインのシート | `App.Design` | host_design.js |
+| デザインの設定と形式の表（出す／出さない） | `App.DesignKeys` | design_keys.js |
 | テーマ・書体・文字の飾り・テーマの値 | `App.Themes`（`apply`, `applyToElement`, `setTokens`, `forQuestion`, `FONTS`, `TEXT_FX`） | theme_presets.js |
 | 択一の見せ方 | `App.ChoiceSkin` | choice_skin.js |
 | 正解表示・判定演出・問題ごとの欄 | `App.Reveal` | reveal.js |

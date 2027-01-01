@@ -438,7 +438,7 @@ function rpRevealWait(st, q) {
         const gap = RV && RV.sortDelay ? RV.sortDelay(q, roomConfig) : 0.07;
         let end = gap > 0.5 ? 0.3 + (n - 1) * gap + 0.5 : 0.2 + (n - 1) * 0.07; // viewer.js の正解の行の動きと同じ秒
         if (rest) end = Math.max(end, 0.4 + n * 0.3 + 0.5);
-        const tame = RV && RV.get && RV.get('revealPause', roomConfig, q.design || {}, q) === 'tame' ? (RV.TAME_MS || 0) : 0;
+        const tame = RV && RV.tameOn && RV.tameOn(q, roomConfig) ? (RV.TAME_MS || 0) : 0;
         _rpHold = { qi: st.qIndex, until: Date.now() + tame + Math.round(end * 1000) + 700 };
         clearTimeout(window._rpHoldTimer);
         window._rpHoldTimer = setTimeout(() => updateUI(), _rpHold.until - Date.now() + 30);

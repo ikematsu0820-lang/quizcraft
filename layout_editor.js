@@ -4,9 +4,6 @@
  * ・画面の型が「バラエティ枠」の時は、作成画面のプレビュー自体を枠の
  *   見た目にする（お題の帯・写真・名前・大きなボタン）。帯の文字は
  *   プレビューの上で直接書き換えられ、写真の場所を押すと写真を選べる。
- * ・問題の枠と解答（選択肢）の枠の割合（design.splitRatio … 問題側が画面の
- *   何％か。未設定＝自動）を、モニター（viewer.js）とプレビューに当てる。
- *   変えるのはデザインの「問題枠・解答枠の大きさ」（境目のつまみは 2026-12-31 にやめた）。
  * ・プレビューの上部に「標準／バラエティ枠」の切り替えを出す（見た目の
  *   パネルを開かなくても、画面の型が分かって変えられるように）。
  * =======================================================*/
@@ -14,9 +11,6 @@
 window.App = window.App || {};
 
 App.LayoutEditor = {
-    MIN: 15,
-    MAX: 80,
-
     design: function () { return window.App.Data.currentDesign || {}; },
     C: function () { return window.App.Creator; },
 
@@ -29,26 +23,14 @@ App.LayoutEditor = {
 
     // PCの書く画面（16:9の枠なし・高さは中身で決まる — creator_desktop.js syncMode）。
     //   書く時は、問題文の位置が左右・下のセットでも、いつも問題が上・解答が下（2026-12-31 持ち主「1〜9は全部はい」。前は左右だと問題文の欄が
-    //   1字ずつ縦に並んだ）。割合もかけない（解答側の高さが0になっていた）。並びと割合は右上の小さな絵・プレビュー・本番のモニターで見える
+    //   1字ずつ縦に並んだ）。並びは右上の小さな絵・プレビュー・本番のモニターで見える
     isPcWriting: function () {
         const v = document.getElementById('creator-view');
         return !!(v && v.classList.contains('cp-on') && !v.classList.contains('cp-design'));
     },
 
-    // 問題文の位置（上下＝縦に分ける／左右＝横に分ける）
-    orientation: function () {
-        const d = this.design();
-        if (this.isFrameEditing()) return 'column';
-        const pos = window.App.Design ? window.App.Design.normalizeLayout(d.layout) : 'top';
-        if (pos === 'center') return null; // 選択肢の無い一問一答の中央寄せ
-        return (pos === 'left' || pos === 'right') ? 'row' : 'column';
-    },
-
-    // 枠のボタンの高さ（ステージの高さに対する％）— 割合が未設定なら22
-    frameButtonsPct: function (d) {
-        const r = Number(d.splitRatio);
-        return r ? Math.max(12, Math.min(45, (100 - r) * 0.9)) : 22;
-    },
+    // 枠のボタンの高さ（ステージの高さに対する％）
+    FRAME_BTN: 22,
 
     // ---------------------------------------------------------
     // 作成画面のプレビューに反映（applyDesignToPreview の後に呼ばれる）
@@ -95,7 +77,7 @@ App.LayoutEditor = {
                 const n = list.querySelectorAll('.choice-row').length || 2;
                 list.style.setProperty('grid-template-columns', `repeat(${Math.min(n, 4)}, 1fr)`, 'important');
             }
-            form.style.flex = `0 0 ${this.frameButtonsPct(d)}%`;
+            form.style.flex = `0 0 ${this.FRAME_BTN}%`;
             qArea.style.flex = '';
             // 文字色・大きさはデザインの設定が直接書き込まれているので、枠の見た目用に上書き
             const qt = document.getElementById('question-text');
@@ -113,22 +95,10 @@ App.LayoutEditor = {
             title?.remove();
             photo?.remove();
             form.style.flex = '';
-            // 問題の枠と解答の枠の割合
-            const ori = this.orientation();
-            const r = Number(d.splitRatio);
-            if (r && ori && !mobileForm && !this.isPcWriting()) {
-                qArea.style.flex = `0 0 ${r}%`;
-                qArea.style.maxHeight = ori === 'column' ? `${r}%` : '';
-                qArea.style.minHeight = '0';
-                qArea.style.overflow = 'hidden';
-                form.style.flex = '1 1 0';
-                form.style.minHeight = '0';
-            } else {
-                qArea.style.flex = '';
-                qArea.style.maxHeight = '';
-                qArea.style.overflow = '';
-                form.style.minHeight = '';
-            }
+            qArea.style.flex = '';
+            qArea.style.maxHeight = '';
+            qArea.style.overflow = '';
+            form.style.minHeight = '';
         }
         this.renderTemplateSwitch();
     },
@@ -160,32 +130,6 @@ App.LayoutEditor = {
         }
         const cur = this.design().layoutTemplate === 'frame' ? 'frame' : '';
         sw.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tpl === cur));
-    },
-
-    // ---------------------------------------------------------
-    // モニター（viewer.js）にも同じ割合を反映
-    // ---------------------------------------------------------
-    applyToViewer: function (contentBox, q) {
-        if (!contentBox || !q) return;
-        const d = q.design || {};
-        const r = Number(d.splitRatio);
-        if (!r) return;
-        const qa = contentBox.querySelector(':scope > .q-area') || contentBox.querySelector('.q-area');
-        const ca = contentBox.querySelector(':scope > .c-area') || contentBox.querySelector('.c-area');
-        if (!qa || !ca) return;
-        const pos = window.App.Design ? window.App.Design.normalizeLayout(q.layout || d.layout) : 'top';
-        if (pos === 'center') return;
-        const row = pos === 'left' || pos === 'right';
-        // 問題の枠（q-area の外側に包みがある場合はそちら）
-        const qBox = qa.parentElement && qa.parentElement !== contentBox ? qa.parentElement : qa;
-        qBox.style.flex = `0 0 ${r}%`;
-        qBox.style[row ? 'maxWidth' : 'maxHeight'] = `${r}%`;
-        qBox.style.minHeight = '0';
-        qBox.style.boxSizing = 'border-box';
-        qBox.style.overflow = 'hidden';
-        if (!row) { qa.style.height = '100%'; qa.style.boxSizing = 'border-box'; }
-        ca.style.flex = '1 1 0';
-        ca.style.minHeight = '0';
     },
 };
 

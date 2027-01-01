@@ -80,6 +80,11 @@ const measure = (sel) => {
     for (const k of tabs) {
       await p.evaluate(k => { const x = document.querySelector(`#cp-right .design-subtab-btn[data-tab="${k}"]`); if (!x.classList.contains('on') || x.classList.contains('ds-closed')) x.click(); }, k); await p.waitForTimeout(120);
       add('デザイン ' + k, await p.evaluate(measure, '#cp-right .ds-card'));
+      // 飾りを選ぶと、付ける所のスイッチが出る（なしの間は出さない 2027-01-01）
+      if (k === 'text') {
+        if (await p.evaluate(() => !!document.querySelector('#cp-right [data-design-flag="tfxQ"]'))) add('デザイン text', ['飾りなしでもスイッチが出ている']);
+        await p.evaluate(() => document.querySelector('#cp-right [data-tfx="gold"]').click()); await p.waitForTimeout(150); add('デザイン text 飾りあり', await p.evaluate(measure, '#cp-right .ds-card'));
+      }
       // 文字の飾りを付ける所のスイッチ（問題文・選択肢・パネル・第◯問）は、すぐ上に見出し（名前だけだと、問題文を消すスイッチに見えた 2026-12-31 持ち主）
       const fx = await p.evaluate(() => { const c = document.querySelector('#cp-right [data-design-flag="tfxQ"]'), h = c && c.closest('div').previousElementSibling; return !c || !c.getClientRects().length ? null : h && h.getClientRects().length ? h.textContent.trim() : 'なし'; });
       if (k === 'text' && fx !== '飾りを付ける所') add('デザイン ' + k, [`飾りのスイッチの見出し: ${fx}`]);

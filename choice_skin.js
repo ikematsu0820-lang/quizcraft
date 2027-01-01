@@ -368,7 +368,8 @@ App.ChoiceSkin = {
 
     // デザインのパネル（テーマのタブ）に出す設定
     //   row: PC の「名前を左・操作を右の1行」（host_design.js dsRow）。3つまでの選択はこれで1行に
-    panelHtml: function (design, row) {
+    //   on: その設定を出すか（design_keys.js）
+    panelHtml: function (design, row, on) {
         // 他のタブと同じ切り替え（.ds-seg）とチェック（.ds-flag）。線のボタン・説明文は出さない（W7 2026-12-20 持ち主の決め）
         const seg = (items, grid) => `<div class="ds-seg cs-seg${grid ? ' cs-grid' : ''}" role="radiogroup">${items.join('')}</div>`;
         const btn = (key, v, label) => {
@@ -383,24 +384,23 @@ App.ChoiceSkin = {
         const two = ((window.App.Themes.get(design.stage) || {}).tv || {}).cols === 2; // 決めていない時に2×2に並ぶテーマ（host_core.js StageCols）
         const arr = (rows === 2 && cols === 2) || (two && !(rows > 0 && cols > 0)) ? 'g22' : (rows === 1 && cols >= 3) ? 'row' : '';
         const arrBtn = (v, label) => `<button type="button" role="radio" aria-checked="${arr === v}" class="${arr === v ? 'on' : ''}" data-cs-arrange="${v}">${label}</button>`;
-        const head = (t) => `<div class="csp-head">${t}</div>`;
+        const head = (t) => `<div class="ds-skin-h">${t}</div>`;
         const line = (t, items) => row ? row(t, `<div class="ds-seg" role="radiogroup" aria-label="${t}">${items.join('')}</div>`) : `${head(t)}
             ${seg(items)}`;
-        const C = window.App.Creator, t = (C && C.currentType) || '';
-        const isChoice = t.startsWith('choice') && !(C && C.oxMode) && t !== 'choice_dobon';
         return `
-            ${isChoice ? `${head('選択肢ボタンの形')}
+            ${on('cSkin') ? `${head('選択肢ボタンの形')}
             ${seg(this.SKINS.map(s => btn('cSkin', s.id, s.name)), true)}
             ${line('選択肢の色', [btn('cPalette', '', 'テーマ色'), btn('cPalette', 'four', '4色')])}
             ${line('選択肢の並び', [arrBtn('', '縦1列'), arrBtn('g22', '2×2'), arrBtn('row', '横1列')])}` : ''}
-            ${head('問題文の見せ方')}
+            ${on('qSkin') ? `${head('問題文の見せ方')}
             ${seg(this.Q_SKINS.map(s => btn('qSkin', s.id, s.name)))}
-            ${this.numOn({}, t, window.App.Data.currentConfig) ? chk('qNumBadge', 'テロップ・ボードに問題番号', true) : ''}
-            ${chk('bgFx', 'スタジオ照明の背景', false)}`;
+            ${on('qNumBadge') && design.qSkin ? chk('qNumBadge', 'テロップ・ボードに問題番号', true) : ''}` : ''}
+            ${on('bgFx') ? chk('bgFx', 'スタジオ照明の背景', false) : ''}`;
     },
 
     // 「枠・背景」の背景の欄 — 外枠と上部の帯（host_design.js から呼ぶ）
     frameHtml: function (design, colorSwatch) {
+        if (!window.App.DesignKeys.on('stageFrame')) return '';
         const on = !!design.stageFrame;
         return `
             <label class="ds-flag"><input type="checkbox" data-cs-chk="stageFrame" ${on ? 'checked' : ''}><span>外枠と上部の帯</span></label>

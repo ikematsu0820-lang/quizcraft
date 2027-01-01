@@ -112,7 +112,6 @@ window.App.Creator = {
             if (type === 'free') {
                 const d = window.App.Data.currentDesign || (window.App.Data.currentDesign = {});
                 d.layout = 'center';
-                d.qBoxSize = '60vh';
                 d.qFontSize = '9vh';
                 d.qVAlign = 'middle';
             }
@@ -1353,20 +1352,20 @@ window.App.Creator = {
         // PCで書く時は、いつも問題が上・解答が下（layout_editor.js isPcWriting）。並びは右上の小さな絵で見る
         if (layout !== 'center' && window.App.LayoutEditor && window.App.LayoutEditor.isPcWriting()) layout = 'top';
         const isRow = (layout === 'left' || layout === 'right');
+        const autoQ = window.App.StageQ(this.currentType, isRow); // 枠の大きさはいつも自動（モニターと同じ決まり）
         if (flexWrap) {
             flexWrap.style.flexDirection = { top: 'column', bottom: 'column-reverse', left: 'row', right: 'row-reverse' }[layout] || 'column';
             flexWrap.style.justifyContent = (layout === 'center') ? 'center' : '';
         }
         if (qArea) {
             if (isRow) {
-                // 左右に置いた時の枠の大きさ（小/中/大）は横幅（モニターと同じ割合）
-                qArea.style.width = `${({ '40vh': 45, '60vh': 60 })[d.qBoxSize] || 10}%`;
+                qArea.style.width = `${autoQ.w}%`;
                 qArea.style.alignSelf = 'stretch';
                 qArea.style.display = 'flex';
                 qArea.style.flexDirection = 'row';
                 qArea.style.justifyContent = '';
                 // 問題文の上下位置（上/中央/下）— 左右配置の枠は縦長なので既定は中央
-                qArea.style.alignItems = { top: 'flex-start', middle: 'center', bottom: 'flex-end' }[d.qVAlign] || 'center';
+                qArea.style.alignItems = { middle: 'center', bottom: 'flex-end' }[d.qVAlign ?? autoQ.v] || 'flex-start';
                 qArea.style.margin = '0';
                 // 左右に置いた時は枠が細い（小=約10%）ので、内側の余白を詰める
                 qArea.style.padding = '2% 0.6%';
@@ -1379,7 +1378,7 @@ window.App.Creator = {
                 qArea.style.display = 'flex';
                 qArea.style.flexDirection = 'column';
                 qArea.style.alignItems = 'stretch';
-                qArea.style.justifyContent = { top: 'flex-start', middle: 'center', bottom: 'flex-end' }[d.qVAlign] || 'flex-start';
+                qArea.style.justifyContent = { middle: 'center', bottom: 'flex-end' }[d.qVAlign ?? autoQ.v] || 'flex-start';
                 qArea.style.margin = layout === 'bottom' ? '1.2% 0 0' : '0 0 1.2%';
             }
         }
@@ -1404,7 +1403,7 @@ window.App.Creator = {
                 formContainer.style.bottom = '';
             }
             if (isRow) {
-                formContainer.style.width = `${97 - (({ '40vh': 45, '60vh': 60 })[d.qBoxSize] || 10)}%`;
+                formContainer.style.width = `${97 - autoQ.w}%`;
                 formContainer.style.alignSelf = 'stretch';
             } else {
                 formContainer.style.width = (layout === 'center') ? '96%' : '100%';
@@ -1420,11 +1419,8 @@ window.App.Creator = {
             // transparent left it lingering as a stray blue halo, so hide
             // it explicitly whenever the border itself is 透明.
             qArea.style.boxShadow = (d.qBorderColor === 'transparent') ? 'none' : '0 0 20px rgba(0,229,255,0.2)';
-            // 枠の大きさ（文字サイズとは別設定）— 小(空文字)なら中身に
-            // 合わせた自動の高さのまま。中/大は viewer.js と同じ考え方で、
-            // このプレビュー枠自身の高さに対して比例換算する。
-            // 上下に置いた時だけ高さで（左右の時は上で横幅に使っている）
-            qArea.style.minHeight = (d.qBoxSize && !isRow) ? scalePreviewFontSize(d.qBoxSize) : '';
+            // 枠の高さ — viewer.js と同じ決まりを、このプレビュー枠自身の高さに換算する（左右に置いた時は高さいっぱい）
+            qArea.style.minHeight = (autoQ.h && !isRow) ? scalePreviewFontSize(autoQ.h) : '';
         }
         // input/select/textarea get a global "color:#fff !important" reset
         // (style_host.css), so a plain .style.color assignment loses to it —

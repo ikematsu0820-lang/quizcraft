@@ -368,11 +368,12 @@ App.Reveal = {
     },
 
     // ---------------------------------------------------------
-    // ため（正解は……）— true の間は呼び出し側は正解を描かない
+    // ため（正解は……）— true の間は呼び出し側は正解を描かない。ルーレットの盤には「ため」が無い
     // ---------------------------------------------------------
+    tameOn: function (q, conf, d) { return !(q && q.type === 'sort' && q.rp === 'rl') && this.get('revealPause', conf, d || (q && q.design) || {}, q) === 'tame'; },
     holding: function (mainText, q, st, d, conf) {
         conf = conf || this.viewerConf();
-        if (this.get('revealPause', conf, d, q) !== 'tame') return false;
+        if (!this.tameOn(q, conf, d)) return false;
         const key = `${st.qIndex}`;
         if (this._tamed === key) return false;
         mainText.querySelectorAll('.rv-tame').forEach(e => e.remove());
@@ -535,7 +536,7 @@ App.Reveal = {
                 mainText.querySelector('.c-area').insertAdjacentElement('afterend', strip);
             } else if (!col) requestAnimationFrame(() => {
                 const items = [...mainText.querySelectorAll('.choice-item')];
-                if (!strip.isConnected || !items.length) return;
+                if (!strip.isConnected || !items.length || mainText.classList.contains('q-side')) return; // 左右に置いた時は、下を空けてある
                 const sr = strip.getBoundingClientRect();
                 const hit = items.some(el => { const r = el.getBoundingClientRect(); return r.bottom > sr.top && r.top < sr.bottom && r.right > sr.left && r.left < sr.right; });
                 const list = items[items.length - 1].parentElement;
@@ -663,24 +664,24 @@ App.Reveal = {
         const C = window.App.Creator;
         const kind = this.kindOf(C && C.currentType);
         const d = window.App.Data.currentDesign || {};
-        const judge = this.hasJudge(conf);
+        const K = window.App.DesignKeys, here = K.here(d), on = (k) => K.on(k, here); // 動かしても変わらない設定は出さない
         const g = (k) => this.get(k, conf, d, null);
         // ルールのタブと同じ形（名前を左・操作を右の1行 — RulePanel.toRows）。札の2行目・説明の文・見出しの横の説明は出さない（2026-12-29 持ち主）
         const tiles = (key, items) => R.tiles('rv-' + key, items.map(o => ({ value: o.v, label: o.t })), g(key));
         let b = '';
-        if (judge) b += R.head('判定') + tiles('judgeCue', [{ v: 'sound', t: '効果音のみ' }, { v: 'big', t: '〇✕を大きく' }, { v: 'big_name', t: '〇✕＋名前' }]);
-        b += R.head('正解者の発表') + R.tiles('rv-winnerShow', [
+        if (on('judgeCue')) b += R.head('判定') + tiles('judgeCue', [{ v: 'sound', t: '効果音のみ' }, { v: 'big', t: '〇✕を大きく' }, { v: 'big_name', t: '〇✕＋名前' }]);
+        if (on('winnerShow')) b += R.head('正解者の発表') + R.tiles('rv-winnerShow', [
             { value: 'with', label: '正解と同時' },
             { value: 'scores', label: '得点の画面も' },
             { value: 'off', label: 'なし' },
         ], this.winnerShow(conf, d));
-        if (kind === 'text') b += R.head('表示方法') + tiles('revealStyle', this.STYLES);
-        else if (kind === 'sort') b += R.head('並べ方') + tiles('revealSort', [{ v: 'all', t: 'まとめて' }, { v: 'one', t: '1つずつ' }]);
-        if (['text', 'choice', 'sort'].includes(kind)) {
-            b += R.head('表示タイミング') + tiles('revealPause', [{ v: 'now', t: 'すぐ出す' }, { v: 'tame', t: 'ためる' }]);
+        if (on('revealStyle')) b += R.head('表示方法') + tiles('revealStyle', this.STYLES);
+        if (on('revealSort')) b += R.head('並べ方') + tiles('revealSort', [{ v: 'all', t: 'まとめて' }, { v: 'one', t: '1つずつ' }]);
+        if (on('revealPause')) b += R.head('表示タイミング') + tiles('revealPause', [{ v: 'now', t: 'すぐ出す' }, { v: 'tame', t: 'ためる' }]);
+        if (on('rvCount') || on('rvDist')) {
             b += R.head('併せて表示');
-            b += this.flagRow('rvCount', '正解者数', conf);
-            if (kind === 'choice' && !window.App.Creator.twoOn()) b += this.flagRow('rvDist', '選択人数', conf);
+            if (on('rvCount')) b += this.flagRow('rvCount', '正解者数', conf);
+            if (on('rvDist')) b += this.flagRow('rvDist', '選択人数', conf);
         }
         const nq = this.creatorQ();
         const note = this.noteMode(nq, conf, d);
@@ -731,7 +732,7 @@ App.Reveal = {
             if (w.length) how += '・' + w.join('と');
         }
         rows.push({ key: 'reveal', label: '正解発表', value: how });
-        rows.push({ key: 'winners', label: '正解者の発表', value: { with: '正解と同時', scores: '得点の画面も', off: 'なし' }[this.winnerShow(conf, d)] });
+        if (window.App.DesignKeys.on('winnerShow')) rows.push({ key: 'winners', label: '正解者の発表', value: { with: '正解と同時', scores: '得点の画面も', off: 'なし' }[this.winnerShow(conf, d)] });
         return rows;
     },
     // 以前の版（見た目の設定）の要約

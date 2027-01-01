@@ -1098,39 +1098,8 @@ window.App.Viewer = {
                 return;
             }
 
-            // 正解表示専用の色（未設定なら問題文側の色にフォールバック —
-            // Creator側 App.Design._revealColorApplies() 対象タイプのみ、
-            // 正解表示オブジェクトとして個別に編集できる）。
-            const design = q.design || {};
-            const accent = design.revealBorderColor || design.qBorderColor || '#c9a24a';
-            const revealBg = design.revealBgColor || 'rgba(0,0,0,0.95)';
-            const revealText = design.revealTextColor || '#fff';
             // 正解の出し方（見た目 › 正解の出し方）— 帯／全画面／問題文に添える。色・書体はテーマから
-            if (window.App.Reveal) { window.App.Reveal.render(mainText, q, st, design); return; }
-            const answerBox = document.createElement('div');
-            Object.assign(answerBox.style, {
-                position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
-                zIndex: '300', background: revealBg, border: `6px solid ${accent}`,
-                borderRadius: '20px', padding: '40px 60px', color: revealText,
-                boxShadow: '0 0 80px rgba(0,0,0,0.9)', textAlign: 'center', minWidth: '60vw',
-                animation: 'popInCenter 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
-            });
-
-            const ansStr = st.correct || this.getAnswerString(q);
-            // 文字サイズ・配置は問題作成の正解表示の設定（自動＝長さで決める）
-            const fontSize = design.revealFontSize || (ansStr.length > 20 ? '4vh' : ansStr.length > 10 ? '6vh' : '8vh');
-            const ansAlign = design.revealAlign || 'center';
-
-            const labelText = "正解";
-            const labelColor = accent;
-
-            answerBox.innerHTML = `
-                <div style="font-size:3vh; color:${labelColor}; font-weight:800; margin-bottom:15px; letter-spacing:2px;">${labelText}</div>
-                <div style="font-size:${fontSize}; text-align:${ansAlign}; font-weight:900; line-height:1.2; word-break:break-all; max-width:100%; color:${revealText};">${ansStr}</div>
-                <div style="font-size:2.5vh; color:#aaa; font-weight:normal; margin-top:20px; border-top:1px solid #333; padding-top:20px;">${st.commentary || q.commentary || ""}</div>
-            `;
-            mainText.appendChild(answerBox);
-            this.placeAnswerBox(mainText, answerBox, design.revealLayout || 'center');
+            window.App.Reveal.render(mainText, q, st, q.design || {});
         }
         // --- 7. JUDGING (Phase 6) ---
         else if (st.step === 'judging') {
@@ -1592,45 +1561,6 @@ window.App.Viewer = {
                 </div>
             </div>
         `;
-    },
-
-    // 正解ボックスを「正解の位置」（中央/上/下/左/右 — 問題作成のデザイン
-    // で設定）に置き、横幅を問題文の枠（.q-area）と揃える（左右の時は
-    // 半分弱）。style_viewer.css の「正解オーバーレイ」が位置と幅を
-    // !important で中央固定にしているので、こちらも important で上書きする。
-    placeAnswerBox: function (mainText, answerBox, pos) {
-        const POS = {
-            center: { left: '50%', top: '50%', right: 'auto', bottom: 'auto', transform: 'translate(-50%, -50%)' },
-            top: { left: '50%', top: '6%', right: 'auto', bottom: 'auto', transform: 'translateX(-50%)' },
-            bottom: { left: '50%', top: 'auto', right: 'auto', bottom: '6%', transform: 'translateX(-50%)' },
-            left: { left: '4%', top: '50%', right: 'auto', bottom: 'auto', transform: 'translateY(-50%)' },
-            right: { left: 'auto', top: '50%', right: '4%', bottom: 'auto', transform: 'translateY(-50%)' }
-        };
-        const p = POS[pos] || POS.center;
-        Object.keys(p).forEach(k => answerBox.style.setProperty(k, p[k], 'important'));
-        answerBox.style.setProperty('white-space', 'normal', 'important');
-        answerBox.style.boxSizing = 'border-box';
-        const isSide = (pos === 'left' || pos === 'right');
-        const fit = () => {
-            if (!answerBox.isConnected) {
-                window.removeEventListener('resize', fit);
-                return;
-            }
-            if (isSide) {
-                answerBox.style.minWidth = '0';
-                answerBox.style.setProperty('width', '44%', 'important');
-                return;
-            }
-            // 問題文が非表示などで枠が無い時は minWidth:60vw のまま
-            const qArea = mainText.querySelector('.q-area');
-            const w = qArea ? qArea.getBoundingClientRect().width : 0;
-            if (w > 0) {
-                answerBox.style.minWidth = '0';
-                answerBox.style.setProperty('width', w + 'px', 'important');
-            }
-        };
-        fit();
-        window.addEventListener('resize', fit);
     },
 
     // 数字予想の正解発表 — 上に正解の数、下に近い順（上位5人）。差0は「ピタリ！」
@@ -2248,7 +2178,6 @@ window.App.Viewer = {
         if (container) container.classList.remove('vf-on');
         this._renderQuestionLayoutInner(container, contentBox, q, st, revealedMulti);
         if (window.App.VarietyFrame) window.App.VarietyFrame.injectImage(contentBox, q);
-        if (window.App.LayoutEditor) window.App.LayoutEditor.applyToViewer(contentBox, q); // 問題と解答の枠の割合
         if (window.App.ChoiceSkin) window.App.ChoiceSkin.applyToViewer(container, contentBox, q, st); // ボタンの形・テロップ・外枠
         if (window.App.ItemImage) window.App.ItemImage.injectViewer(contentBox, q); // 選択肢などの小枠の画像
         if (window.App.StageBoxes) window.App.StageBoxes.apply(contentBox, q, this.config || {}, st); // 箱の並び（択一の新しい配置）
@@ -2306,11 +2235,14 @@ window.App.Viewer = {
         // 問題文の「枠」自体の大きさ（文字サイズとは別設定）— 小は空文字
         // で、これまで通り中身に合わせた自動の高さのまま変えない。
         // 問題文の上下位置（枠を「中/大」にした時に効く）— 問題作成のデザインで設定
-        const qVAlignMap = { middle: 'center', bottom: 'flex-end' };
-        const qVAlignStyle = qVAlignMap[d.qVAlign] ? ` display:flex; flex-direction:column; justify-content:${qVAlignMap[d.qVAlign]};` : '';
-        const qBoxSizeStyle = (d.qBoxSize ? ` min-height:${d.qBoxSize};` : '') + qVAlignStyle;
-        // 問題文を左右に置いた時は、枠の大きさ（小/中/大）は横幅で決める
-        const rowQW = ({ '40vh': 45, '60vh': 60 })[d.qBoxSize] || 10;
+        const qSide = ['left', 'right'].includes(App.Design ? App.Design.normalizeLayout(layout) : layout);
+        contentBox.classList.toggle('q-side', qSide); // 解説・正解の帯の置き方（style_viewer.css）
+        const auto = App.StageQ(q.type, qSide); // 枠の大きさはいつも自動（host_core.js）
+        const qVAlignMap = { middle: 'center', bottom: 'flex-end' }, qV = d.qVAlign ?? auto.v;
+        const qVAlignStyle = qVAlignMap[qV] ? ` display:flex; flex-direction:column; justify-content:${qVAlignMap[qV]};` : '';
+        const qBoxSizeStyle = (auto.h ? ` min-height:${auto.h};` : '') + qVAlignStyle;
+        // 問題文を左右に置いた時の横幅
+        const rowQW = auto.w;
         // 縦書き（問題作成のテキスト「向き」）
         const qWritingStyle = d.qWritingMode === 'vertical' ? ' writing-mode:vertical-rl; text-orientation:mixed;' : '';
         const rowQStyle = ` width:${rowQW}vw; height:80vh; margin:0 2vw; box-sizing:border-box;${qVAlignStyle}`;
@@ -2342,7 +2274,7 @@ window.App.Viewer = {
             // render that indentation as stray blank lines/leading spaces.
             // 枠の大きさも文字の大きさも決めていない時は、作る画面の最初の見た目と同じ「大きな枠の真ん中に大きく」
             //   （前は短い問題文が上に小さく出て、下が空いていた）
-            const autoBig = !isRow && !d.qBoxSize && !d.qFontSize;
+            const autoBig = !isRow && !d.qFontSize;
             // 写真のある問題は、枠を画面の高さいっぱい（題名がある時は題名の下いっぱい）— 写真は枠の残りいっぱい（style_common.css .qimg-slot）
             //   文字だけの問題の枠は今の大きさのまま（2026-12-30 持ち主「画面に対して画像が小さい」）
             const photoBox = !isRow && !!q.image;
@@ -2397,7 +2329,7 @@ window.App.Viewer = {
             html += `<div class="q-area" style="color:${textColor}; border-color:${borderColor}; background-color:${d.qBgColor || ''}; text-align:${align}; font-size:${rlRows > 7 ? cQFont : tv(d.qFontSize || cQFont, qLen)};${qAreaStyle}${qWritingStyle}${qBackdropStyle}${qTextShadowStyle}">${q.q}</div>`;
 
             const RL = window.App.Roulette;
-            if (RL && RL.isGrid(q)) html += RL.stageHtml(q, isRow ? `width:${92 - rowQW}vw; height:80vh; flex:none;` : ''); // 予想のルーレットの盤（roulette.js）
+            if (RL && RL.isGrid(q)) html += RL.stageHtml(q, isRow ? `width:${94 - rowQW}vw; height:80vh; flex:none;` : ''); // 予想のルーレットの盤（roulette.js）
             else if (q.c) {
                 const rows = parseInt(d.gridRows) || 0;
                 const cols = parseInt(d.gridCols) || 0;
@@ -2405,12 +2337,12 @@ window.App.Viewer = {
                 const autoN = rows > 0 && cols > 0 || q.ox ? 0 : App.StageCols(q, { noImg: true });
                 const gridStyle = (rows > 0 && cols > 0) ? `display:grid; grid-template-columns: repeat(${cols}, 1fr); gap:2vh;`
                     : autoN > 1 ? `display:grid; grid-template-columns: repeat(${autoN}, minmax(0, 1fr)); gap:2vh;` : '';
-                const cAreaStyle = isRow ? `width:${92 - rowQW}vw; box-sizing:border-box;` : '';
+                const cAreaStyle = isRow ? `width:${94 - rowQW}vw; height:80vh; margin:0; box-sizing:border-box;` : ''; // 高さは問題の枠とそろえる（決めないと行の高さが0になり、選択肢が消えていた）
                 // 〇×形式: ○ を左半分、× を右半分に大きく
                 const isOx = !!q.ox && q.type === 'choice';
                 // 高さは残りに収める（前は min-height:45vh で、正解発表の✕のカードが下の帯や得点に重なった — テスター56）
                 //   写真のある時は〇✕の札を低く（画面の高さの約4分の1）して、写真に高さを回す
-                const oxAreaStyle = isOx ? `display:grid; grid-template-columns:1fr 1fr; grid-template-rows:minmax(0, 1fr); gap:3vh; ${photoQ ? 'flex:0 0 26cqh;' : 'flex:1 1 auto;'} min-height:0; width:96%;` : '';
+                const oxAreaStyle = isOx ? `display:grid; grid-template-columns:1fr 1fr; grid-template-rows:minmax(0, 1fr); gap:3vh; ${isRow ? 'flex:none; height:50vh;' : photoQ ? 'flex:0 0 26cqh;' : 'flex:1 1 auto;'} min-height:0; width:${isRow ? `${94 - rowQW}vw` : '96%'};` : '';
                 // 多答・ランキング: 残りの高さいっぱいにパネルを並べ、文字はパネルの
                 // 高さの約8割の極太ゴシックで中央揃え（テロップ風）
                 const isMultiQ = !!(q.type && (q.type.startsWith('multi') || q.type.startsWith('ranking')));
@@ -2427,8 +2359,8 @@ window.App.Viewer = {
                     : '';
 
                 // 択一など: 問題文（写真付きなど）の下に残った高さに収める — 足りない時だけ行が縮む
-                const fill = d.cHeight === 'fill' && !isOx && !isMultiQ;
-                const fitStyle = `${photoQ ? 'flex:0 1 auto; min-height:0;' : 'flex:1 1 auto; min-height:0;'}${gridStyle ? (fill || d.stage ? ' grid-auto-rows:minmax(0, 1fr);' : ' grid-auto-rows:minmax(0, max-content);') : ''}`;
+                const fill = App.HasItemImg(q) && !isOx && !isMultiQ; // 画像のある選択肢は、残りの高さいっぱいに
+                const fitStyle = `${isRow ? 'flex:none; min-height:0;' : photoQ ? 'flex:0 1 auto; min-height:0;' : 'flex:1 1 auto; min-height:0;'}${gridStyle ? (fill || d.stage ? ' grid-auto-rows:minmax(0, 1fr);' : ' grid-auto-rows:minmax(0, max-content);') : ''}`;
                 html += `<div class="c-area${isOx ? ' c-ox' : ''}${isOx || isMultiQ ? '' : ' c-fit'}${fill ? ' c-stretch' : ''}" style="${isOx ? oxAreaStyle : isMultiQ ? multiAreaStyle : `${gridStyle} ${cAreaStyle} ${fitStyle}`}">`;
                 q.c.forEach((c, i) => {
                     if (isOx) {
@@ -2514,7 +2446,7 @@ window.App.Viewer = {
         // 問題文の最後の1〜2文字だけが次の行に落ちる時は、文字を少しずつ小さくして収める
         const qa = contentBox.querySelector('.q-area');
         // 文字の大きさを決めていない時は、下が空かないところまで文字を大きく（2026-12-19 通し試し「文字が小さく下が空く」）
-        const grow = contentBox.id === 'viewer-main-text' && !d.qFontSize && !d.cFontSize && d.cHeight !== 'fill' && q.type !== 'free_oral' && q.type !== 'free_written'
+        const grow = contentBox.id === 'viewer-main-text' && !d.qFontSize && !d.cFontSize && !App.HasItemImg(q) && q.type !== 'free_oral' && q.type !== 'free_written'
             && !q.ox && !(q.type && (q.type.startsWith('multi') || q.type.startsWith('ranking') || q.type.startsWith('assoc')));
         delete contentBox.dataset.grow;
         if (qa) requestAnimationFrame(() => { if (grow) this.growToFill(contentBox); this.fixOrphan(qa); });

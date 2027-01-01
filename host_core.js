@@ -147,9 +147,17 @@ window.App.StageCols = function (q, opts) {
     if (t === 'choice' && !side && n === 4 && th && th.tv && th.tv.cols && (d.cSkin || 'tv') === 'tv' && !q.multi && q.mode !== 'dobon') return th.tv.cols;
     if (t === 'sort' && q.rp && q.rp !== 'hb' && !side && n > 6) return n > 12 ? 3 : 2;
     if (q.image && !side && n > 1 && (t === 'choice' || (t === 'sort' && !q.rp))) return 2;
-    if (!(opts && opts.noImg) && Array.isArray(q.cImg) && q.cImg.some(Boolean)) return window.App.ChoiceCols(q);
+    if (!(opts && opts.noImg) && window.App.HasItemImg(q)) return side ? (n <= 2 ? 1 : 2) : window.App.ChoiceCols(q); // 左右に置いた時は横幅が半分なので2列まで
     return 1;
 };
+// モニターの問題の枠の大きさ（いつも自動 — つまみは 2027-01-01 にやめた）。モニター（viewer.js）と作る画面（host_creator.js）が同じこれを見る
+//   h … 枠の高さの最低（一問一答は画面の真ん中に大きく。選択肢のある形は中身の高さ）、w … 左右に置いた時の横幅（％）、v … 上下の揃えを決めていない時
+window.App.StageQ = function (type, side) {
+    const free = String(type || '').startsWith('free');
+    return { h: free ? '60vh' : '', w: free ? 60 : 40, v: free || side ? 'middle' : '' };
+};
+// 選択肢に画像があるか（ある時は、画面の残りいっぱいに並べて画像を大きく）
+window.App.HasItemImg = function (q) { return !!q && Array.isArray(q.cImg) && q.cImg.some(Boolean); };
 // カウントアップの札の列の数（縦×横を決めていない時）— viewer.js と作る画面の「項目の配置」が同じこれを見る
 window.App.NgCols = function (n) { return n > 60 ? 8 : n > 30 ? 6 : n > 12 ? 5 : 4; };
 // 行の数 — 配置（縦×横）を決めていればその行、自動なら選択肢の数と列の数から

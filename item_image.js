@@ -5,7 +5,7 @@
  *             画像は行の要素に持たせ（row._img）、保存する時に文字のある行の順に集める
  *             → q.cImg（q.c と同じ並び）。パネルは panel_board.js が panels[].img に入れる
  *   見せ方:   見た目の「選択肢」の「画像の見せ方（画像と文字／画像だけ）」「画像の大きさ」
- *             （design.cImgMode / cImgSize）。モニターは viewer.js の描画の後に足す
+ *             （design.cImgMode。大きさはいつも枠いっぱい）。モニターは viewer.js の描画の後に足す
  * 画像だけの行も項目にする（文字は空。画像を入れたら消さない — 2026-12-19 持ち主）。
  * 「画像だけ」はモニターで文字を隠すだけ。
  * =======================================================*/
@@ -248,19 +248,23 @@ App.ItemImage.injectViewer = function (contentBox, q) {
     area.classList.add('c-has-img');
     area.classList.toggle('c-img-row', isMultiQ); // 多答は横長の帯なので、画像は文字の左に
     area.classList.toggle('c-img-only', d.cImgMode === 'only');
-    area.classList.remove('c-img-small', 'c-img-large', 'c-img-fill');
-    if (['small', 'large', 'fill'].includes(d.cImgSize)) area.classList.add('c-img-' + d.cImgSize); // fill … 枠いっぱい（2026-12-19 持ち主）
+    area.classList.toggle('c-img-fill', !isMultiQ); // 画像はいつも枠いっぱい（大きさの選びは 2027-01-01 にやめた）
     // 配置が自動で縦に1列の時は、画像が並べやすいように横に並べる（4つまでは1行、それ以上は3〜4列）
     const rows = parseInt(d.gridRows) || 0, cols = parseInt(d.gridCols) || 0;
     if (!isMultiQ && !(rows > 0 && cols > 0) && area.style.display !== 'grid') {
         const n = items.length;
         area.style.display = 'grid';
-        // 列の数は解答者の画面と同じ決まり（App.ChoiceCols）
-        area.style.gridTemplateColumns = `repeat(${window.App.ChoiceCols ? window.App.ChoiceCols(q) : (n <= 4 ? n : n <= 6 ? 3 : 4)}, 1fr)`;
+        // 列の数は作る画面の「縦×横」の数字と同じ決まり（host_core.js StageCols）
+        area.style.gridTemplateColumns = `repeat(${App.StageCols(q)}, minmax(0, 1fr))`;
         area.style.gridAutoRows = 'minmax(0, 1fr)';
         area.style.flex = '1 1 auto';
         area.style.minHeight = '0';
     }
+    // 枠が横長になる並び（2×2・縦1列など）は、画像を左・文字を右に（上下に積むと画像が小さくなる）
+    const per = area.style.display === 'grid' ? getComputedStyle(area).gridTemplateColumns.split(' ').length : 1, deep = Math.ceil(items.length / per);
+    const side = ['left', 'right'].includes(App.Design.normalizeLayout(q.layout)); // 選択肢の広さは、上下に置いた時は約1230×450、左右は約690×576
+    const wide = !isMultiQ && d.cImgMode !== 'only' && (side ? 690 / 576 : 1230 / 450) * deep / per > 2.2;
+    area.classList.toggle('c-img-wide', wide);
     items.forEach((el, i) => {
         const src = q.cImg[i];
         if (!src || el.querySelector('.c-img')) return;
@@ -275,12 +279,12 @@ App.ItemImage.injectViewer = function (contentBox, q) {
         el.insertBefore(img, text || null);
         el.classList.add('has-c-img');
         // 札（A・B）は左上の角に。放送パネルの形は札を上下にはみ出させる余白があり、画像入りの枠では札が切れていた
-        if (pre) { pre.style.setProperty('margin', '0', 'important'); pre.style.padding = '0.15em 0.45em 0.15em 0.3em'; }
+        if (pre && !wide) { pre.style.setProperty('margin', '0', 'important'); pre.style.padding = '0.15em 0.45em 0.15em 0.3em'; }
         // 画像を枠の真ん中に（前は文字の欄が残りの高さを取り、画像が上に寄っていた — 2026-12-19 持ち主）
         //   文字が空なら文字の欄を消し、文字があれば欄を伸ばさず画像の下に
         if (text && !isMultiQ) {
             if (!(text.textContent || '').trim()) text.classList.add('c-txt-empty');
-            else text.style.flex = '0 0 auto';
+            else { text.style.flex = wide ? '1 1 0' : '0 0 auto'; text.style.textAlign = 'center'; text.style.minWidth = '0'; }
         }
     });
 };

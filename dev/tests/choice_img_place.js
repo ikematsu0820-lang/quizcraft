@@ -1,4 +1,4 @@
-// 確認用: モニターの選択肢の画像 — 枠の真ん中に出す・「画像の大きさ: いっぱい」で枠いっぱいに（2026-12-19 持ち主）
+// 確認用: モニターの選択肢の画像 — 枠の真ん中に、いつも枠いっぱいに出す（2026-12-19・2027-01-01 持ち主）。fill … 前のセットの大きさの値が残っていても同じ
 //   中・いっぱい・正解発表・文字あり。写真は dev/tests/out/choice-img-place-*.png
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });

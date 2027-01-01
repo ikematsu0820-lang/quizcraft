@@ -1054,7 +1054,7 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
     #creator-view.cp-on #cp-right .rp-adv-in { margin: 0; }
     #creator-view.cp-on #cp-right :is(.ds-sec-h, .ds-h, .snd-group) { margin: 14px 0 6px; padding: 0 12px; color: var(--qc-sub); --fs-sm: var(--fs-xs); font-size: var(--fs-xs); font-weight: 400; }
     #creator-view.cp-on #cp-right #design-subtab-body > :first-child :is(.ds-sec-h, .snd-group:first-child) { margin-top: 0; }
-    #creator-view.cp-on #cp-right .ds-card :is(.ds-h, .ds-ihead, .csp-head, .rp-head) { margin: 10px 0 6px; padding: 0; color: var(--qc-sub); --fs-sm: var(--fs-xs); font-size: var(--fs-xs); font-weight: 400; }
+    #creator-view.cp-on #cp-right .ds-card :is(.ds-h, .ds-ihead, .ds-skin-h, .rp-head) { margin: 10px 0 6px; padding: 0; color: var(--qc-sub); --fs-sm: var(--fs-xs); font-size: var(--fs-xs); font-weight: 400; }
     /*   行 */
     #creator-view.cp-on #cp-right :is(.ds-card, .rp-card) { --ds-flag-c: var(--qc-sub); }
     #creator-view.cp-on #cp-right div:has(> .ds-row, > label > input[type="checkbox"]) { --ds-g: 0; --ds-mt: 0; --ds-mb: 0; flex-wrap: wrap; gap: 0; margin: 0; }
@@ -1094,7 +1094,6 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
     #creator-view.cp-on #cp-right .rp-ranks { justify-items: end; }
     #creator-view.cp-on #cp-right .rp-result { margin: 0 0 8px; }
     #creator-view.cp-on #cp-right .rv-flag { width: 100%; }
-    #creator-view.cp-on #cp-right .ds-split-h { margin-top: 10px; }
     /*   サウンド */
     #creator-view.cp-on #cp-right .snd-list { gap: 0; padding: 0; }
     #creator-view.cp-on #cp-right .snd-row { min-height: 40px; padding: 0; background: none; }
