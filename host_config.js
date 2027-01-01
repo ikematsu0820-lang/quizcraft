@@ -68,6 +68,7 @@ App.Config = {
     // Question-type-driven auto-restriction (same rules the old card list
     // used to enforce), applied directly to the persistent config object.
     applyModeRestrictions: function (conf, questions) {
+        if (window.App.Deck.on(conf)) return; // フリーの解答権は画面ごと（deck.js confFor）
         const { qType, isDobon, isBlackjack, isOral } = this.deriveTypeInfo(questions);
         let mode = conf.mode || 'normal';
         const firstType = ((questions || [])[0] || {}).type || '';

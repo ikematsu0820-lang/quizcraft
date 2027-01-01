@@ -40,6 +40,9 @@ run style_guard
 run player_writes "player writes ok"
 run set_save_diff "diff all ok"
 run save_big_set "big save ok"
+run deck_play "deck play ok"
+SIZE=phone run deck_edit "deck edit phone ok"
+SIZE=pc run deck_edit "deck edit pc ok"
 run ui_guard
 CASE=saved run popup_motion "popup saved ok"
 CASE=create run popup_motion "popup create ok"

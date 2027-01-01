@@ -6,6 +6,7 @@
 //   4. 「2問×1点では届かない」の知らせが出たら、たたんであっても勝敗が開く
 //   5. スマホ: 見出しは高さ44以上・印は▾1つ・同じ名前を2回並べない（前の飛び先の帯）・横にはみ出さない・たたんだまま描いても中の部品は開いて描いた時と同じ
 //   SHOT=出力先 で写真も撮る（たたんだ所・開けた所）
+//   フリー（deck）は作りが別（一覧と書く画面が1つ・ルールの欄なし）なので入れない。フリーは deck_edit.js
 const path = require('path'); const fs = require('fs');
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
@@ -24,7 +25,7 @@ const SIZES = [['390', 390, 844], ['375', 375, 667], ['PC', 1280, 800]];
   };
   const p0 = await open(390, 844);
   const HALF = process.env.HALF; // 2つに分けて流す（形式を1つおきに）
-  const types = (await p0.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]')].map(x => x.dataset.type))).filter((t, i) => !HALF || i % 2 === Number(HALF));
+  const types = (await p0.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]:not([data-type="deck"])')].map(x => x.dataset.type))).filter((t, i) => !HALF || i % 2 === Number(HALF));
   await p0.context().close();
   const one = async (t, [name, w, h]) => {
     const sp = w < 768, p = await open(w, h), log = [], bad = (x) => bads.push(`${name} ${t}: ${x}`);

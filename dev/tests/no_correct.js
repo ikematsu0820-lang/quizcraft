@@ -27,6 +27,7 @@ const SAMPLE = {
   // 前に作ったセットの盤（セットに1つ・段から開く）
   rank_rl_old: { q: { type: 'sort', rp: 'rl', q: 'どこの話', c: [], correct: '秋田' } },
   rank_hb: { q: { type: 'sort', rp: 'hb', q: '順位', c: C5, correct: 'BAC' } },
+  deck: { q: { type: 'free_oral', q: '問い', correct: ['答え'], points: 10, dk: { v: 1, items: [] } }, conf: { deck: true }, modes: ['buzz'] }, // 答え方は画面ごと
   slideshow: { q: { type: 'free_oral', q: '問い', correct: ['答え'] }, conf: { slideshow: true, slideKind: 'nonstop', timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 2 } },
   slide_flow: { q: { type: 'choice', q: '問い', c: ['A', 'B', 'C', 'D'], correct: [1] }, conf: { slideshow: true, slideKind: 'pick', flowSec: 1, timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 2 } },
   slide_two: { q: { type: 'choice', q: '問い', sides: ['左', '右'], c: ['A', 'B'], correct: '01', shuffle: false }, conf: { slideshow: true, slideKind: 'two', flowSec: 1, timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 2 } },
@@ -95,7 +96,7 @@ const press = (p, o) => p.evaluate(({ panel, picks }) => {
   let cases = [];
   for (const k of Object.keys(SAMPLE)) {
     const s = SAMPLE[k];
-    const modes = await first.evaluate(([q, conf]) => ['buzz', 'normal', 'turn', 'nominate'].filter(m => { const x = App.RuleEngine.modes(App.RuleEngine.context({ ...conf, mode: m }, [q])).find(y => y.value === m); return x && !x.disabled; }), [s.q, s.conf || {}]);
+    const modes = s.modes || await first.evaluate(([q, conf]) => ['buzz', 'normal', 'turn', 'nominate'].filter(m => { const x = App.RuleEngine.modes(App.RuleEngine.context({ ...conf, mode: m }, [q])).find(y => y.value === m); return x && !x.disabled; }), [s.q, s.conf || {}]);
     if (!modes.length) bad.push(`${k}: 解答権がない`);
     // パネルは誤答のパネル「残す／答えを表示」も
     modes.forEach(mode => (s.panel ? ['keep', 'close'] : [null]).forEach(w => cases.push({ k, mode, w })));

@@ -23,7 +23,7 @@ App.CreatorMobile = {
 
     TYPE_LABELS: {
         free: '一問一答', assoc_group: '連想', choice: '択一', sort: '並べ替え',
-        multi_group: '多答', dobon: 'ドボン', num_group: '数字予想',
+        multi_group: '多答', dobon: 'ドボン', num_group: '数字予想', deck: 'フリー',
     },
 
     // 作っている形式の名前と中身の量（左上・一覧の札）。形式の選び方の札（creator-q-type）だけでは
@@ -1207,8 +1207,24 @@ App.CreatorDraft = {
         } catch (e) { return null; }
     },
 
+    // 入りきらない下書き（写真が多い時）の置き場所 — この端末の中の広い方（IndexedDB）。localStorage には、どのセットの下書きかだけを残す（big）
+    store: function (mode, fn) {
+        return new Promise((ok, ng) => {
+            const o = indexedDB.open('qs_draft', 1);
+            o.onupgradeneeded = () => o.result.createObjectStore('d');
+            o.onerror = () => ng(o.error);
+            o.onsuccess = () => {
+                const db = o.result, t = db.transaction('d', mode), r = fn(t.objectStore('d'));
+                t.oncomplete = () => { db.close(); ok(r.result); };
+                t.onerror = t.onabort = () => { db.close(); ng(t.error); };
+            };
+        });
+    },
+
     clear: function () {
-        try { localStorage.removeItem(this.key()); } catch (e) { /* noop */ }
+        const key = this.key();
+        this._gen = (this._gen || 0) + 1; // 書いている途中の下書きも、無かったことに
+        try { if (localStorage.getItem(key)) { localStorage.removeItem(key); this.store('readwrite', s => s.delete(key)).catch(() => {}); } } catch (e) { /* noop */ }
         this._last = null;
         // 保存したら「保存していない下書きがあります」の札も消す（保存しても残っていた）
         document.getElementById('cm-draft-banner')?.classList.add('hidden');
@@ -1221,14 +1237,17 @@ App.CreatorDraft = {
 
     saveNow: function () {
         if (!this.creatorVisible()) return;
-        const C = window.App.Creator;
+        const C = window.App.Creator, E = window.App.DeckEdit;
+        if (E && E.on && this._rev === E.rev && this._last) return; // フリー: 変わっていなければ、写真を数え直さない
         const qs = window.App.Data.createdQuestions || [];
         if (!qs.length) return;
         let snap;
         try { snap = C.snapshot(); } catch (e) { return; }
         if (snap === this._last) return;
         // 保存した中身のままなら下書きは作らない（保存したあとも下書きが作り直されて、次に開いた時に「保存していない下書き」と出ていた）
-        if (C._savedSnapshot && snap === C._savedSnapshot) { this.clear(); return; }
+        //   前の下書きを勧めている間は、まだ何も書いていないだけなので消さない
+        if (C._savedSnapshot && snap === C._savedSnapshot) { const bar = document.getElementById('cm-draft-banner'); if (!bar || bar.classList.contains('hidden')) this.clear(); return; }
+        const rev = E && E.rev;
         const packed = window.App.SetImages ? window.App.SetImages.pack(qs) : { questions: qs, images: [] };
         const sel = document.getElementById('creator-q-type');
         const draft = {
@@ -1245,16 +1264,31 @@ App.CreatorDraft = {
         };
         try {
             localStorage.setItem(this.key(), JSON.stringify(draft));
+            this._rev = rev;
         } catch (e) {
-            // 容量オーバー（背景画像や音が大きい）— 画像・音を外して文字だけでも残す
-            try {
-                draft.images = [];
-                draft.design = { ...draft.design, bgImage: '' };
-                draft.noMedia = true;
-                localStorage.setItem(this.key(), JSON.stringify(draft));
-            } catch (e2) { return; }
+            // 入りきらない時（画像・音が多い）は、広い方へ丸ごと。入ってから、印を localStorage に書く
+            const key = this.key(), light = { ...draft, big: true, count: packed.questions.length, questions: [], images: [], design: {} };
+            if (this._putting) return; // 書いている途中。終わった後の回で、また書く
+            this._putting = true;
+            const gen = this._gen;
+            this.store('readwrite', s => s.put(JSON.stringify(draft), key)).then(() => {
+                this._putting = false;
+                if (gen !== this._gen) { this.store('readwrite', s => s.delete(key)).catch(() => {}); return; } // その間に保存した・捨てた
+                localStorage.setItem(key, JSON.stringify(light));
+                this._last = snap; this._rev = rev;
+            }).catch(() => { this._putting = false; this.saveLight(draft); this._last = snap; this._rev = rev; });
+            return;
         }
         this._last = snap;
+    },
+    // どちらにも置けない時（プライベートブラウズなど）は、画像・音を外して文字だけでも残す
+    saveLight: function (draft) {
+        try {
+            draft.images = [];
+            draft.design = { ...draft.design, bgImage: '' };
+            draft.noMedia = true;
+            localStorage.setItem(this.key(), JSON.stringify(draft));
+        } catch (e2) { /* 残せない */ }
     },
 
     saveSoon: function () {
@@ -1275,7 +1309,8 @@ App.CreatorDraft = {
         const bar = this.banner();
         if (!bar) return;
         bar.classList.add('hidden');
-        if (!d || !Array.isArray(d.questions) || !d.questions.length) return;
+        const n = d && (d.big ? d.count : Array.isArray(d.questions) ? d.questions.length : 0);
+        if (!n) return;
         if ((d.setId || null) !== (setId || null)) return;
         // 新しく作る時は、同じ形式の下書きだけ勧める（一問一答の下書きが択一を開いた時に出ていた）
         const sel = document.getElementById('creator-q-type');
@@ -1283,8 +1318,9 @@ App.CreatorDraft = {
         const when = new Date(d.savedAt);
         const hhmm = `${when.getMonth() + 1}/${when.getDate()} ${String(when.getHours()).padStart(2, '0')}:${String(when.getMinutes()).padStart(2, '0')}`;
         bar.querySelector('.cm-draft-text').textContent =
-            `保存していない下書きがあります（${d.title ? `「${d.title}」` : ''}${d.questions.length}問・${hhmm}）`;
+            `保存していない下書きがあります（${d.title ? `「${d.title}」` : ''}${n}${d.groupType === 'deck' ? '画面' : '問'}・${hhmm}）`;
         bar.classList.remove('hidden');
+        if (d.big) d.full = this.store('readonly', s => s.get(this.key())).catch(() => null); // 先に読んでおく（書き始めると、新しい下書きで上書きされる）
         bar.querySelector('[data-draft="restore"]').onclick = () => { this.restore(d); bar.classList.add('hidden'); };
         bar.querySelector('[data-draft="discard"]').onclick = async () => {
             if (!(await window.App.Dialog.confirm('下書きを削除しますか？', { ok: '削除する', danger: true }))) return;
@@ -1312,8 +1348,13 @@ App.CreatorDraft = {
         return bar;
     },
 
-    restore: function (d) {
+    restore: async function (d) {
         const C = window.App.Creator;
+        if (d.big) {
+            const full = await d.full;
+            if (!full) { window.App.Ui.showToast('下書きを読み込めませんでした'); return; }
+            d = JSON.parse(full);
+        }
         const qs = window.App.SetImages ? window.App.SetImages.unpack(d.questions || [], d.images || []) : (d.questions || []);
         window.App.Data.createdQuestions = qs.map(q => window.App.PanelBoard.fresh(q));
         window.App.Data.currentDesign = d.design || window.App.Data.currentDesign;
