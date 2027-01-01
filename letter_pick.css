@@ -44,8 +44,8 @@
 #hc-pick i.is-now { background: color-mix(in srgb, var(--qc-accent) 26%, transparent); }
 #hc-pick i.is-ng { color: var(--qc-bad); }
 
-/* 作る画面 — 正解の欄の下 */
-.lp-box { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 460px; }
+/* 作る画面 — 正解の欄の下。幅は上の欄と同じ列いっぱい、角・面・高さは make_parts.css の --mp-* だけ（ここで幅や角を決めない） */
+.lp-box { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 .lp-hd { display: flex; align-items: center; justify-content: space-between; color: var(--mp-label); font-size: var(--fs-sm, 14px); }
 .lp-hd .lp-re { min-height: 36px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--mp-gold); font: inherit; cursor: pointer; }
 .lp-row { display: grid; grid-template-columns: 48px repeat(4, minmax(0, 1fr)); gap: 8px; align-items: center; }

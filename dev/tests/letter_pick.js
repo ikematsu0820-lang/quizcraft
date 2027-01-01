@@ -134,8 +134,21 @@ const only = (process.env.LP_ONLY || '').split(',').filter(Boolean);
       await p.fill(ANS, '富士山'); await p.waitForTimeout(400);
       if (await p.evaluate((s) => !!document.querySelector(s), BOX)) say('口頭でも候補が出ている');
       if (!await rule('letter')) say('解答形式に「文字」が無い'); await p.waitForTimeout(400);
+      // 候補の箱は、上の正解の欄と左右・角・面・高さが同じ（PCだけ右が手前で終わり、正解の字のマスだけ角が大きかった 2027-01-01 持ち主「PCもそろえる」）
+      const same = async (t) => { for (const w of mob ? [W] : [W, 1920, 800]) {
+        if (!mob) { await p.setViewportSize({ width: w, height: H }); await p.waitForTimeout(350); }
+        const ng = await p.evaluate(([box, ans]) => {
+          const A = document.querySelector(ans).closest('.mp-ans, .cs-arow'), R = (e) => e.getBoundingClientRect(), look = (e) => { const c = getComputedStyle(e); return `角${c.borderRadius} 面${c.backgroundColor} 線${c.borderTopWidth} 高${Math.round(R(e).height)}`; }, a = R(A), out = [];
+          const B = document.querySelector(box), last = (r) => r.matches('.lp-row, .lp-hd') ? r.lastElementChild : r;
+          [B, ...B.children].forEach(r => { if (Math.abs(R(r).left - a.left) > 1 || Math.abs(R(last(r)).right - a.right) > 1 && !r.matches('.lp-hd:not(:has(.lp-re))')) out.push(`${r.className} の左右 ${Math.round(R(r).left)}-${Math.round(R(last(r)).right)} ≠ ${Math.round(a.left)}-${Math.round(a.right)}`); });
+          B.querySelectorAll('.lp-row b, .lp-in').forEach(e => { if (look(e) !== look(A)) out.push(`マス ${look(e)} ≠ ${look(A)}`); });
+          return [...new Set(out)];
+        }, [BOX, ANS]);
+        if (ng.length) say(`${t} 幅${w}: 正解の欄とそろっていない ${ng.join(' / ')}`);
+      } if (!mob) { await p.setViewportSize({ width: W, height: H }); await p.waitForTimeout(350); } };
       const rows = () => p.evaluate((s) => [...document.querySelectorAll(`${s} .lp-row`)].map(r => r.querySelector('b').textContent + [...r.querySelectorAll('input')].map(e => e.value).join('')), BOX);
       let r = await rows(); if (r.length !== 3 || r.some(x => new Set([...x]).size !== 4)) say(`候補 ${r.join('・')}`);
+      await same('文字');
       if (await p.evaluate(() => App.Data.currentConfig.answerSec) !== 5) say('1文字の時間が5秒でない');
       await p.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center' }), BOX); await shot('letter');
       if (!mob && process.env.SHOT) { for (const t of ['解答', '時間']) { await p.evaluate((t) => [...document.querySelectorAll('#cp-right *')].find(e => e.children.length < 3 && e.textContent.trim() === t && e.getClientRects().length)?.click(), t); await p.waitForTimeout(400); await shot(`rule-${t}`); } }
@@ -154,6 +167,7 @@ const only = (process.env.LP_ONLY || '').split(',').filter(Boolean);
       // 4択: 外れを書かないと「外れ」が足りない
       await rule('four'); await p.waitForTimeout(300); await p.fill(ANS, '富士山'); await p.waitForTimeout(500);
       if (await p.evaluate((s) => document.querySelectorAll(`${s} .lp-w`).length, BOX) !== 3) say('外れの欄が3つでない');
+      await same('4択');
       await p.fill(`${BOX} .lp-w`, '北岳'); await p.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center' }), BOX); await shot('four');
       const miss = await p.evaluate((t) => [{}, { pk: ['北岳'] }].map(x => App.QuizCheck.missing({ type: t, q: 'a', c: ['a'], correct: ['富士山'], ...x }).join()), q.type);
       if (miss.join('/') !== '外れ/') say(`足りない物 ${miss.join('/')}`);
