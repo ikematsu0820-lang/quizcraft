@@ -5,6 +5,7 @@
 //   3. 部品の高さは決めた物だけ（横の切り替え・値・数 28／スイッチ 24／色 20）。行は40以上
 //   4. デザインの見出しも、最初はたたまれていて、中の行は同じ寸法
 //   5. 文字の飾りを付ける所のスイッチには、すぐ上に見出し
+//   フリー（deck）は作りが別（一覧と書く画面が1つ・ルールの欄なし）なので入れない。フリーは deck_edit.js
 const path = require('path'); const fs = require('fs');
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
@@ -46,7 +47,7 @@ const measure = (sel) => {
     return p;
   };
   const p0 = await newPage(); await p0.goto(APP); await p0.waitForTimeout(800);
-  const types = await p0.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]')].map(x => x.dataset.type));
+  const types = await p0.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]:not([data-type="deck"])')].map(x => x.dataset.type));
   await p0.close();
   const bads = []; let n = 0, picks = 0;
   const one = async (t) => {

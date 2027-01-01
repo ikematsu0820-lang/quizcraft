@@ -3,6 +3,7 @@
 //    流れる2択の「まとめ作成」は、スマホでは出るのに使えず、PCでは出なかった）
 //   ・形式は「新しいセット」に並ぶカードから拾う。形式を足したら TOOLS に入れる（入れないと落ちる）
 //   ・まとめ作成: 書く欄の見本をそのまま貼って追加 → 保存 → 開き直す → まとめて編集の文字が、読み直しても同じ中身
+//   フリー（deck）は作りが別（一覧と書く画面が1つ・ルールの欄なし）なので入れない。フリーは deck_edit.js
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out', 'list_tools'); fs.mkdirSync(OUT, { recursive: true });
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
@@ -26,7 +27,7 @@ const TOOLS = {
     return p;
   };
   const p0 = await open(true);
-  const types = await p0.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card:not(.disabled)')].map(e => e.dataset.type));
+  const types = await p0.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card:not(.disabled):not([data-type="deck"])')].map(e => e.dataset.type));
   await p0.context().close();
   const bad = [], ng = (t, x) => bad.push(`${t}: ${x}`);
   types.filter(t => TOOLS[t] === undefined).forEach(t => ng(t, 'TOOLS に無い形式'));

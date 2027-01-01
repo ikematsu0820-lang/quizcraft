@@ -1,5 +1,6 @@
 // 見張り: 画面に何を見せるかはデザイン（2027-01-01 持ち主「見せ方もデザインではないか？」）。http で開く
 //   1. どの形式でも、ルールに「見せ方」の見出しも「解答者の画面」の欄もない。デザインの「正解発表」に1つだけあり、「テーマ」「形と色」のどちらからも同じ所（正解発表の設定が無い形式では、見出しも「解答者の画面」）（スマホ・PC）
+//      フリー（deck）はルールの欄も「正解発表」も無いので入れない
 //   2. 司会者の段が変わる「答えの見せ方」は、ルールの最初の見出し（解答など）にある
 //   3. 開いただけでは値を書かない。選んだ値は、側の切り替え・テーマ・色の組・残したデザインで変わらず、保存して開き直しても同じ。前のセットの値もそのまま選ばれて見える
 //   4. 解答者の画面（上の帯・入った点）と、順位を配る司会者が、選んだ値のとおりに動く
@@ -35,7 +36,7 @@ if (direct.length) bad.push(`値を直に読んでいる: ${direct}`);
     }, side);
     const val = () => p.evaluate(() => App.Data.currentConfig.playerScoreView);
     const set = async (v) => { await p.evaluate((v) => document.querySelector(`.ds-body [data-rp="rv-playerScoreView"][data-val="${v}"]`)?.click(), v); await p.waitForTimeout(80); };
-    const cards = await p.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]')].map(x => x.dataset.type));
+    const cards = await p.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]:not([data-type="deck"])')].map(x => x.dataset.type));
     for (const t of cards) {
       await L.pick(p, t); forms++;
       await panel('rules');

@@ -177,13 +177,14 @@ App.VarietyFrame = {
             if (Array.isArray(q.cImg)) out.cImg = q.cImg.map(ref);
             if (Array.isArray(q.panels) && q.panels.some(p => p && p.img)) out.panels = q.panels.map(p => (p && p.img ? { ...p, img: ref(p.img) } : p));
             if (q.bgImage) out.bgImage = ref(q.bgImage);
+            if (q.dk) out.dk = window.App.Deck.mapSrc(q.dk, ref); // フリーの画面に置いた画像
             return out;
         });
         return r;
     };
     SI.unpack = function (questions, images) {
         const list = origUnpack(questions, images);
-        const imgs = !images ? [] : Array.isArray(images) ? images : Object.values(images);
+        const imgs = images || [];
         const val = (v) => { const idx = SI.refIndex(v); return idx >= 0 ? (imgs[idx] || '') : v; };
         return list.map(q => {
             if (!q) return q;
@@ -191,6 +192,7 @@ App.VarietyFrame = {
             if (SI.refIndex(q.image) >= 0) out.image = val(q.image);
             if (Array.isArray(q.cImg)) out.cImg = q.cImg.map(val);
             if (Array.isArray(q.panels)) out.panels = q.panels.map(p => (p && p.img ? { ...p, img: val(p.img) } : p));
+            if (q.dk) out.dk = window.App.Deck.mapSrc(q.dk, val);
             // この問題だけの背景は、その問題の見た目の背景として使う（モニター・出題者画面はそのまま design.bgImage を見る）
             if (q.bgImage) { out.bgImage = val(q.bgImage); out.design = { ...(out.design || {}), bgImage: out.bgImage }; }
             return out;

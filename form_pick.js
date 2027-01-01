@@ -22,7 +22,7 @@ App.FormPick = {
     },
     plain: function (C) {
         const t = C.currentType || '', c = window.App.Data.currentConfig || {};
-        return c.gameType === 'territory' ? '陣取りパネル' : /^free/.test(t) ? (c.nearPin ? '数字予想' : '一問一答') : /^choice/.test(t) ? '択一' : t === 'sort' ? '並べ替え' : /^assoc/.test(t) ? '連想' : '';
+        return c.gameType === 'territory' ? '陣取りパネル' : /^free/.test(t) ? (c.nearPin ? '数字予想' : '一問一答') : /^choice/.test(t) ? '択一' : t === 'sort' ? '並べ替え' : /^assoc/.test(t) ? '連想' : t === 'deck' ? 'フリー' : '';
     },
     // 書く画面の上の形の名前（Q1 の右）
     head: function (name) {

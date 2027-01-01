@@ -20,7 +20,7 @@ App.DesignKeys = {
         const board = !!(A.PanelBoard && A.PanelBoard.active) || all.some(q => q.panel);
         const kind = A.Reveal.kindOf(type);
         return {
-            type, conf, d, side, ox, card, two, board, kind,
+            deck: type === 'deck', type, conf, d, side, ox, card, two, board, kind,
             free: type.startsWith('free'), sum: type === 'numgame' || type === 'blackjack',
             rl: type === 'sort' && C.rankPick === 'rl', bet: type === 'sort' && !!C.rankPick && C.rankPick !== 'hb', list: type === 'sort' && (!C.rankPick || C.rankPick === 'hb'), // list … 正解を順の一覧で出す
             labels: !all.some(q => q.panels) || all.some(q => (q.panels || []).some(p => p && (p.label || p.fimg))), // 表に文字のあるパネル
@@ -73,7 +73,8 @@ App.DesignKeys = {
         };
     })(),
     // その設定を出すか（c は here() の答え）
-    on: function (key, c) { const f = this.KEYS[key]; return !f || !!f(c || this.here()); },
+    on: function (key, c) { const f = this.KEYS[key]; c = c || this.here(); return !f || (c.deck ? this.DECK.includes(key) && (key !== 'numColor' || c.d.cPalette !== 'four') : !!f(c)); },
+    DECK: ['qSkin', 'cSkin', 'cPalette', 'numColor', 'tagColor', 'cPrefixType'], // フリー（deck.js）が使う物
 
     // シートの上の見本の場面: 「正解発表」は正解の画面（無い形式は盤・問題のまま）
     scene: function () {

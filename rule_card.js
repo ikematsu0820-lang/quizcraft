@@ -284,6 +284,7 @@ App.RuleCard = {
     // 解答者の待合室の3枚の札（解答権・配点・勝敗）— 出題を始める時に司会者の端末で作り、部屋の設定 ruleTiles に入れて送る（player.js plRuleTiles）
     SCORE: { ranked: ['watch', '早い人ほど高得点'], time: ['watch', '残り秒数'], hint: ['list', '少ないヒントほど高得点'], pos: ['list', '順位ごと'], near: ['hash', '近い順'], diff: ['hash', '差で点'], bet: ['hash', '賭ける'], host: ['user', '司会が決める'] },
     tiles: function (conf, questions) {
+        if (window.App.Deck.on(conf)) return window.App.Deck.tiles(questions);
         const c = conf || {}, qs = questions || [], q = qs[0] || {}, RE = window.App.RuleEngine;
         const d = this.build(c, qs, q);
         const row = (n) => (d.rules.find(r => r[0] === n) || [])[1];
