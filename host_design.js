@@ -751,12 +751,12 @@ App.Design = {
         };
         if (!activeBody.timer) activeBody.timer = timerBody;
         // 正解表示 — 判定演出・正解の出し方・併せて表示（reveal.js）
-        if (slide !== 'bridge' && slide !== 'result' && slide !== 'title' && window.App.Reveal && window.App.Reveal.hasDesign()) activeBody.reveal = () => '<div id="ds-reveal" class="ds-card"></div>';
+        if (slide !== 'bridge' && slide !== 'result' && slide !== 'title' && window.App.Reveal) activeBody.reveal = () => '<div id="ds-reveal" class="ds-card"></div>';
 
         // スマホのセット設定では「見た目」と「音・演出」を別の行から開く（_tabsMode）
         const allTabs = [
             ...window.App.FreeBuild.TABS[free ? 'on' : 'off'].map(([key, label]) => ({ key, label, g: 'look' })),
-            { key: 'reveal', label: '正解発表', g: 'look' },
+            { key: 'reveal', label: window.App.Reveal.tabName(), g: 'look' },
             { key: 'sound', label: 'サウンド', g: 'fx' },
             { key: 'timer', label: '演出', g: 'fx' },
         ];
