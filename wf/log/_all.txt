@@ -1,0 +1,2 @@
+exit 1 N=2 ONLY=num_group,free,slideshow,slide_flow,panel_genre node dev/tests/write_first.js
+exit 1 N=1 node dev/tests/write_first.js
