@@ -119,6 +119,9 @@
 .tv-on .kb-pay { color: var(--tv-ink); -webkit-text-stroke: 0.8cqh var(--tv-out); paint-order: stroke fill; font-weight: 900; }
 .tv-on .kb-pay b { color: inherit; }
 
+/* ルーレットの外れのマス: 透かさず暗くする（透かすと柄の上で字が読めない） */
+.tv-on .rlb-rev { --rlb-dim: 1; --rlb-dimf: brightness(0.5) saturate(0.6); }
+
 /* 並べ替え・順位の正解 */
 .tv-on .sa-mark { padding: 0.6cqh 2.4cqw; background: #d0121e; border-radius: var(--tv-radius); }
 .tv-on .sa-rows { --tv-line0: 0; gap: 1.2cqh; }

@@ -73,9 +73,9 @@ body:has(#player-game-view:not(.hidden) .rl-grid-on), #player-game-view:has(.rl-
 .rlb-row.is-hit { background: var(--tv-good, #e0b64f); color: var(--tv-good-text, #1a1a1f); }
 .rlb-row.is-hit span { color: inherit; }
 .rlb-rev.is-still :is(.rlb-mon .rlb-c, .rlb-row) { animation: none; }
-.rlb-rev.is-still .rlb-mon .rlb-c:not(.is-hit) { opacity: 0.32; }
+.rlb-rev.is-still .rlb-mon .rlb-c:not(.is-hit) { opacity: var(--rlb-dim, 0.32); filter: var(--rlb-dimf, none); }
 .rlb-rev.is-still .rlb-mon .rlb-c.is-hit { background: var(--tv-good, #e0b64f); color: var(--tv-good-text, #1a1a1f); }
-@keyframes rlbDim { from { opacity: 1; } to { opacity: 0.32; } }
+@keyframes rlbDim { from { opacity: 1; } to { opacity: var(--rlb-dim, 0.32); filter: var(--rlb-dimf, none); } }
 @keyframes rlbHit { from { opacity: 0.32; } to { opacity: 1; background: var(--tv-good, #e0b64f); color: var(--tv-good-text, #1a1a1f); } }
 @keyframes rlbRow { from { opacity: 0; } to { opacity: 1; } }
 
