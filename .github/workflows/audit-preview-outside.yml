@@ -25,8 +25,7 @@ jobs:
           sleep 1
           SHOT=$PWD/po/shots timeout 500 node dev/tests/preview_outside.js > po/after.txt 2>&1 || echo "EXIT $?" >> po/after.txt
           APP_URL=http://127.0.0.1:8765/old/index.html timeout 500 node dev/tests/preview_outside.js > po/before.txt 2>&1 || echo "EXIT $?" >> po/before.txt
-          for t in pc_thumb hover_guard dev_badge; do timeout 300 node dev/tests/$t.js > po/$t.txt 2>&1 || echo "EXIT $?" >> po/$t.txt; done
-          for c in create more saved; do CASE=$c timeout 300 node dev/tests/popup_motion.js 2>&1 | tail -30 > po/popup_$c.txt; done
+          for t in pc_thumb; do timeout 300 node dev/tests/$t.js > po/$t.txt 2>&1 || echo "EXIT $?" >> po/$t.txt; done
           git config user.name audit && git config user.email audit@users.noreply.github.com
           git checkout -q --orphan out && git rm -rq --cached . && git add -f po && git commit -qm "web ${GITHUB_SHA::7}"
           git push -qf origin "HEAD:refs/heads/claude/out-preview-outside"
