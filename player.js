@@ -287,7 +287,7 @@ function gainText(p) {
     const bonus = RE && RE.streakBonusOf ? RE.streakBonusOf(roomConfig, streak) : 0;
     return bonus > 0 && bonus < gain ? `+${gain}点（連続${streak}問 +${bonus}）` : `+${gain}点`;
 }
-// 得点・入った点を出すか（デザインの「得点の表示」）
+// 得点・入った点を出すか（デザインの「正解発表」の「解答者の画面」）
 const plScoreOn = () => window.App.Reveal.scoreView(roomConfig) !== 'none';
 
 // ---- 解答者画面の部品（2026-12-22 新しい型）----
@@ -1834,7 +1834,7 @@ function renderStateBanner(st, p) {
     }
 }
 
-// 上の帯の得点・順位 — デザインの「解答者画面」の「得点の表示」（reveal.js scoreView）
+// 上の帯の得点・順位 — デザインの「正解発表」の「解答者の画面」（reveal.js scoreView）
 //   score（既定）… 得点だけ ／ score_rank … 得点と順位 ／ none … 出さない（会場の発表で盛り上げる時）
 function renderScoreHeader(p) {
     const area = document.getElementById('score-display-area');

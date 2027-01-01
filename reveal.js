@@ -9,7 +9,7 @@
  *   revealSort   all | one                         並べ替えの並べ方
  *   revealPause  now | tame                        表示タイミング（ため演出）
  *   rvWinners / rvGain / rvCount / rvDist / rvRate   併せて表示（'on' / 'off'）
- *   playerScoreView  score | score_rank | none    解答者画面の得点（デザイン › 解答者画面）— 読む時は必ず scoreView で
+ *   playerScoreView  score | score_rank | none    解答者画面の得点（欄の名前は「解答者の画面」）— 読む時は必ず scoreView で
  *   rvNote   解説（'on' 一緒に / 'next' 次の画面 / 'off' なし）— 読む時は必ず noteMode で
  * 問題ごと（問題を書く画面の「解説」— mountQuestionBox。「この問題のデザイン」は前に設定した問題だけ出す。世間の正解率はやめた）:
  *   q.themeId・q.revealStyle・q.publicRate・q.commentary（q.imgReveal はモニター側だけ。画像クイズで使う予定）
@@ -24,7 +24,7 @@ App.Reveal = {
         { v: 'inline', t: '問題文の下' },
         { v: 'letters', t: '1文字ずつ' },
     ],
-    DEF: { revealStyle: 'band', revealPause: 'now', revealSort: 'all', rvWinners: 'on', rvCount: 'off', rvDist: 'on', rvRate: 'on', rvNote: 'on', rvNoteSize: 'l', rvGain: 'off', judgeCue: 'big_name', winnerShow: 'with' },
+    DEF: { revealStyle: 'band', revealPause: 'now', revealSort: 'all', rvWinners: 'on', rvCount: 'off', rvDist: 'on', rvRate: 'on', rvNote: 'on', rvNoteSize: 'l', rvGain: 'off', judgeCue: 'big_name', winnerShow: 'with', playerScoreView: 'score' },
     TAME_MS: 1800,
     SCORE_VIEWS: [{ v: 'score', t: '得点のみ' }, { v: 'score_rank', t: '得点と順位' }, { v: 'none', t: 'なし' }],
 
@@ -62,9 +62,9 @@ App.Reveal = {
         if (c.resultEachQ === 'skip' || c.rvWinners === 'off' || (d && d.revealWinners === 'off')) return 'off';
         return 'with';
     },
-    // 解答者画面の得点 — 欄（host_design.js）・解答者の画面（player.js）・順位を配る司会者（host_studio.js）が同じ答えを見る
+    // 解答者画面の得点 — 欄（下の renderDesign）・解答者の画面（player.js）・順位を配る司会者（host_studio.js）が同じ答えを見る
     //   見た目の値ではなくセットのルールと同じ所に持つので、テーマを替えても、残したデザインを使っても変わらない
-    scoreView: function (conf) { const v = (conf || {}).playerScoreView; return this.SCORE_VIEWS.some(o => o.v === v) ? v : this.SCORE_VIEWS[0].v; },
+    scoreView: function (conf) { const v = (conf || {}).playerScoreView; return this.SCORE_VIEWS.some(o => o.v === v) ? v : this.DEF.playerScoreView; },
     hasJudge: function (conf) { return ['buzz', 'turn', 'nominate'].includes((conf || {}).mode); },
 
     faint: function (c) { return !c || c === 'transparent' || (/rgba\([^)]*,\s*0(\.\d+)?\)$/.test(c) && parseFloat(c.split(',').pop()) < 0.35); },
@@ -681,6 +681,7 @@ App.Reveal = {
             { value: 'scores', label: '得点の画面も' },
             { value: 'off', label: 'なし' },
         ], this.winnerShow(conf, d));
+        b += R.head('解答者の画面') + R.tiles('rv-playerScoreView', this.SCORE_VIEWS.map(o => ({ value: o.v, label: o.t })), this.scoreView(conf));
         if (on('revealStyle')) b += R.head('表示方法') + tiles('revealStyle', this.STYLES);
         if (on('revealSort')) b += R.head('並べ方') + tiles('revealSort', [{ v: 'all', t: 'まとめて' }, { v: 'one', t: '1つずつ' }]);
         if (on('revealPause')) b += R.head('表示タイミング') + tiles('revealPause', [{ v: 'now', t: 'すぐ出す' }, { v: 'tame', t: 'ためる' }]);

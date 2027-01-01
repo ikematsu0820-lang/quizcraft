@@ -55,7 +55,7 @@ const shown = (p) => p.evaluate(async () => {
     const ds = (k) => (e) => e.dataset[k];
     a('[data-color-swatch-key]', ds('colorSwatchKey')); a('select[data-key]', ds('key')); a('[data-design-flag]', ds('designFlag')); a('[data-cs-key]', ds('csKey')); a('[data-cs-chk]', ds('csChk')); a('[data-fx-key]', ds('fxKey'));
     a('[data-look-q][aria-pressed="false"]', e => '形q ' + e.dataset.lookQ); a('[data-look-c][aria-pressed="false"]', e => '形c ' + e.dataset.lookC);
-    a('.rp-tile[data-rp^="rv-"]', ds('rp')); a('[data-rv-flag]', e => 'rv-' + e.dataset.rvFlag); a('[data-store="conf"]', e => 'rv-' + (e.dataset.dsKey || e.dataset.dsPick));
+    a('.rp-tile[data-rp^="rv-"]', ds('rp')); a('[data-rv-flag]', e => 'rv-' + e.dataset.rvFlag);
     [['[data-cs-arrange]', 'arrange'], ['#design-grid-config-btn', 'grid'], ['[data-tfx]', 'textFx'], ['[data-font-key]', 'fontFamily'], ['[data-theme-id]', 'theme'], ['[data-palette]', 'palette'], ['[data-ground]', 'ground'],
       ['[data-look-studio]', 'bgFx'], ['[data-bgimg-pick]', 'bgImage'], ['[data-qbg-pick]', 'q.bgImage'], ['[data-logo-pick]', 'logo'], ['[data-decor-text]', 'cornerText'], ['input[type="range"]', 'つまみ']].forEach(([s, k]) => a(s, () => k));
   };
