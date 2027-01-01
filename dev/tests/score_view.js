@@ -23,8 +23,8 @@ if (direct.length) bad.push(`値を直に読んでいる: ${direct}`);
       document.querySelector(`[data-free="${side}"]`).click(); await wait(60);
       const go = async (k) => { const t = document.querySelector(`.design-subtab-btn[data-tab="${k}"]`); if (!t.classList.contains('on') || t.classList.contains('ds-closed')) t.click(); await wait(40); return [...document.querySelectorAll('#design-subtab-body .rp-tiles:has([data-rp="rv-playerScoreView"])')]; };
       for (const k of [...document.querySelectorAll('.design-subtab-btn')].map(x => x.dataset.tab)) for (const e of await go(k)) {
-        const row = e.closest('.rp-row'), c = row.getBoundingClientRect();
-        seen.push({ k, name: row.querySelector('.rp-row-label').textContent.trim(), now: e.querySelector('.on').textContent.trim(), out: !c.height || c.right > innerWidth || row.scrollWidth > row.clientWidth + 1 });
+        const row = e.closest('.rp-row'), c = (row.querySelector('.rp-pick') || e).getBoundingClientRect(), l = row.querySelector('.rp-row-label').getBoundingClientRect(); // 見えている操作と名前が重ならず、画面の中にある
+        seen.push({ k, name: row.querySelector('.rp-row-label').textContent.trim(), now: e.querySelector('.on').textContent.trim(), out: !c.height || !l.height || c.right > innerWidth || l.right > c.left + 1 });
       }
       if (seen[0]) await go(seen[0].k);
       return seen;
@@ -35,7 +35,7 @@ if (direct.length) bad.push(`値を直に読んでいる: ${direct}`);
     for (const t of cards) {
       await L.pick(p, t); forms++;
       await panel('rules');
-      const r = await p.evaluate(() => { const root = document.querySelector('#creator-inline-rules'), heads = [...root.querySelectorAll('.rp-sec-head')].filter(x => x.getClientRects().length), o = root.querySelector('#rp-open-style'); return { heads: heads.map(x => x.textContent.trim()), at: o && o.closest('[data-rp-sec]')?.querySelector('.rp-sec-head').textContent.trim(), want: App.Data.currentConfig.mode === 'normal', left: /解答者の画面|得点と順位/.test(root.textContent) }; });
+      const r = await p.evaluate(() => { const root = document.querySelector('#creator-inline-rules'), heads = [...root.querySelectorAll('.rp-sec-head')].filter(x => x.getClientRects().length), o = root.querySelector('#rp-open-style'); return { heads: heads.map(x => x.textContent.trim()), at: o && o.closest('[data-rp-sec]')?.querySelector('.rp-sec-head').textContent.trim(), left: /解答者の画面|得点と順位/.test(root.textContent) }; });
       if (!r.heads.length || r.heads.includes('見せ方') || r.left) ng(`${t}: ルールに見せ方が残る（${r.heads}）`);
       if (r.at && r.at !== r.heads[0] && r.at !== '解答') ng(`${t}: 「答えの見せ方」が「${r.at}」にある`);
       await panel('design');
