@@ -1,0 +1,1 @@
+NG 1280 括り 問題の形式（free 一問一答・assoc_group 連想・choice 択一・sort 並べ替え）／パネル（panel_quiz 1対1・panel_genre ジャンル×点・panel_many 多答）／カード（card_game ドボン・card_sum カウントアップ）／予想（num_group 数字予想・rank_pick 競馬・rank_rl ルーレット・rank_hb ヒット＆ブロー）／スライドショー（slideshow 一問一答・slide_flow 流れる4択・slide_two 流れる2択）

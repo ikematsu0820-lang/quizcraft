@@ -1,0 +1,2 @@
+type pick ok
+exit 0
