@@ -2092,7 +2092,7 @@ window.App.Viewer = {
         mainText.style.alignItems = 'stretch';
         const q = this.questions && this.questions[st.qIndex];
         const img = image !== undefined ? image : (q && q.image);
-        mainText.innerHTML = `<div class="sb-wrap">${img ? `<img class="sb-photo" src="${img}" alt="">` : ''}<div class="sb-head">SCORE</div><div class="sb-grid"></div></div>`;
+        mainText.innerHTML = `<div class="sb-wrap">${img ? `<img class="sb-photo" src="${img}" alt="">` : ''}<div class="sb-head">得点</div><div class="sb-grid"></div></div>`;
         this._sbPrev = this._sbPrev || {};
         this.updateScoreBoard(mainText.querySelector('.sb-grid'), st, players);
     },
@@ -2109,7 +2109,7 @@ window.App.Viewer = {
         const at = {}; this._sbOrder.forEach((id, i) => { at[id] = i; });
         list = list.map((e, i) => ({ e, i })).sort((a, b) => (at[a.e[0]] ?? 1e6 + a.i) - (at[b.e[0]] ?? 1e6 + b.i)).map(x => x.e);
         const n = list.length;
-        const cols = n <= 4 ? Math.max(n, 1) : n <= 8 ? 4 : n <= 12 ? 4 : n <= 20 ? 5 : 6;
+        const cols = n <= 4 ? Math.max(n, 1) : n <= 6 ? 3 : n <= 8 ? 4 : n <= 12 ? 4 : n <= 20 ? 5 : 6;
         grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
         grid.style.fontSize = `${Math.max(3, Math.min(10, 40 / Math.ceil(Math.max(n, 1) / cols)))}cqh`;
         const answering = st.currentAnswerer || null;
@@ -2149,6 +2149,7 @@ window.App.Viewer = {
 
             // 色・書体はテーマの値（style_viewer.css .th-rank）
             const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const wide = (t) => [...String(t ?? '')].reduce((n, ch) => n + (/[ -~｡-ﾟ]/.test(ch) ? 0.6 : 1), 0) || 1; // 名前の長さ（全角の字で何文字ぶんか）
             let rows = '';
             // 同じ点（時間で決める時は時間も同じ）なら同じ順位
             const aliveSorted = sorted.filter(p => p.isAlive !== false);
@@ -2178,13 +2179,15 @@ window.App.Viewer = {
                 const was = prevRank[p.name];
                 const upN = !fTop && was !== undefined && was > i ? was - i : 0;
                 rows += `<div class="th-rank-row${p.rank <= 3 ? ` th-rank-top th-rank-${p.rank}` : ''}${justOpened ? ' th-rank-open' : ''}${upN ? ' th-rank-up' : ''}" data-k="${esc(p.name)}" style="animation-delay:${justOpened ? '0.1' : delayOf(i).toFixed(2)}s">
-                        <div class="th-rank-no">${p.rank}${upN ? `<i class="th-rank-arrow">↑${upN}</i>` : ''}</div>
-                        <div class="th-rank-name">${esc(p.name)}${p.gain ? `<b class="th-rank-gain">${p.gain > 0 ? '+' : ''}${p.gain}</b>` : ''}</div>
+                        <div class="th-rank-no">${isFinal && p.rank === 1 && alive.length > 1 ? '<em class="th-rank-win">優勝</em>' : ''}<span class="th-rank-num">${p.rank}</span>${upN ? `<i class="th-rank-arrow">↑${upN}</i>` : ''}</div>
+                        <div class="th-rank-name${wide(p.name) > 8 ? ' is-long' : ''}" style="--len:${wide(p.name).toFixed(1)};${p.gain ? ' --g:1;' : ''}"><span class="th-rank-nm">${esc(p.name)}</span>${p.gain ? `<b class="th-rank-gain">${p.gain > 0 ? '+' : ''}${p.gain}</b>` : ''}</div>
                         <div class="th-rank-score">${p.score}<span>${conf.gameType === 'timerace' ? '問正解' : '点'}</span>${p.time !== null ? `<small>${(p.time / 1000).toFixed(2)}秒</small>` : ''}</div>
                     </div>`;
             });
             // 7人以上は行を詰める（10人で見出しと下の行が画面から切れていた）
-            container.innerHTML = `<div class="th-rank${Math.min(alive.length, 10) > 6 ? ' th-rank-many' : ''}">
+            const cnt = Math.min(alive.length, 10);
+            const win = isFinal ? Math.max(1, alive.slice(0, 10).filter(p => p.rank === 1).length) : 0; // 最終結果の1位（同点なら何人でも）
+            container.innerHTML = `<div class="th-rank${cnt > 6 ? ' th-rank-many' : ''}${isFinal ? ' th-rank-final' : ''}${!isFinal && cnt > 5 ? ' th-rank-2col' : ''}${win > 1 ? ' th-rank-tie' : ''}" style="--n:${cnt}; --half:${Math.ceil(cnt / 2)};">
                     <div class="th-rank-title">${isFinal ? '最終結果' : esc((st && st.rankLabel) || '途中経過')}</div>
                     <div class="th-rank-list">${rows || '<div class="th-rank-empty">参加者がいません</div>'}</div>
                 </div>`;
@@ -2227,7 +2230,8 @@ window.App.Viewer = {
                 </div>`;
         }).join('');
         // 色・書体はテーマの値（style_viewer.css .th-elim）
-        container.innerHTML = `<div class="th-elim">
+        const ec = all.length <= 3 ? all.length : all.length <= 4 ? 2 : all.length <= 9 ? 3 : all.length <= 16 ? 4 : 5;
+        container.innerHTML = `<div class="th-elim" style="--c:${ec || 1}; --r:${Math.ceil(all.length / (ec || 1))};">
                 <div class="th-elim-title">${title === 'ELIMINATION' ? '脱落者発表' : '通過者発表'}</div>
                 <div class="th-elim-sub">${subTitle}</div>
                 <div class="th-elim-grid">${cards}</div>

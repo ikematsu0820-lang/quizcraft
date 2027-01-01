@@ -11,6 +11,7 @@ window.App = window.App || {};
 
 App.BridgeView = {
     STYLES: [
+        { id: 'tv', name: '番組の板' },
         { id: 'plain', name: 'シンプル' },
         { id: 'band', name: '帯がスライド' },
         { id: 'count', name: '数字がドン' },
@@ -39,7 +40,12 @@ App.BridgeView = {
         const p = this.split(label);
         const e = (v) => this.esc(v);
         let inner;
-        if (style === 'band') {
+        if (style === 'tv') {
+            // 番組の板: 問題の左に付く番号の札を、そのまま大きく（形と色はテーマの部品 theme_tv.css）。「第12問　賭け」の後ろは下の段に
+            const [post, ...sub] = String(p.post || '').split('　');
+            const main = p.num ? `<span class="bv-tv-side">${e(p.pre)}</span><b class="bv-tv-no">${e(p.num)}</b><span class="bv-tv-side">${e(post)}</span>` : `<span class="bv-tv-label">${e(label)}</span>`;
+            inner = `<div class="bv-tv" style="--bv-len:${Math.max(4, [...String(label)].length)}"><div class="bv-tv-bar"></div><div class="bv-tv-plate${p.num ? '' : ' is-text'}${sub.join('') ? ' has-sub' : ''}"><div class="bv-tv-main">${main}</div>${sub.join('') ? `<div class="bv-tv-sub">${e(sub.join('　'))}</div>` : ''}</div></div>`;
+        } else if (style === 'band') {
             inner = `<div class="bv-band" style="--bv-accent:${accent};"><div class="bv-band-strip"></div><div class="bv-text" style="color:${text}; font-size:${size};">${e(label)}</div></div>`;
         } else if (style === 'count' && p.num) {
             inner = `<div class="bv-count" style="--bv-accent:${accent}; color:${text};">

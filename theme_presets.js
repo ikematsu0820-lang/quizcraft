@@ -95,7 +95,7 @@ App.Themes = {
     list: [
         {
             id: 'golden', name: '夜の特番', desc: '青いガラスと金の札',
-            fx: 'none', font: 'telop', accent: '#ffd24a', timer: 'ball', bridge: { style: 'band', bg: '#1a4fd0', text: '#ffffff' },
+            fx: 'none', font: 'telop', accent: '#ffd24a', timer: 'ball', bridge: { style: 'tv', bg: '#1a4fd0', text: '#ffffff' },
             tv: {
                 ground: 'glass', ball: '1', four: true,
                 q: '#f6f8ff', qText: '#10164a', qFrame: 'color-mix(in srgb, var(--th-bg) 42%, #0a0a3c)', name: 'color-mix(in srgb, var(--th-bg) 42%, #0a0a3c)', qRim: '#dfe9ff', key: '#d8131f', tag: 'transparent', tagText: 'var(--th-accent)',
@@ -113,7 +113,7 @@ App.Themes = {
         },
         {
             id: 'classic', name: '早押し決戦', desc: '赤い光の筋と黄色の札',
-            fx: 'none', font: 'gothic', accent: '#ffe014', timer: 'ball', bridge: { style: 'count', bg: '#d0141e', text: '#ffffff' },
+            fx: 'none', font: 'gothic', accent: '#ffe014', timer: 'ball', bridge: { style: 'tv', bg: '#d0141e', text: '#ffffff' },
             tv: {
                 ground: 'rays', slant: '1', cols: 2,
                 q: '#0b0b0d', qText: '#ffffff', qFrame: '#0b0b0d', qRim: 'var(--th-accent)', key: 'var(--th-accent)', tag: 'var(--th-accent)', tagText: '#0b0b0d',
@@ -131,7 +131,7 @@ App.Themes = {
         },
         {
             id: 'pop', name: '昼のバラエティ', desc: '星柄の地と黒い枠の板',
-            fx: 'none', font: 'telop', accent: '#ff3d2e', timer: 'ball', bridge: { style: 'count', bg: '#35c3cf', text: '#ffffff' },
+            fx: 'none', font: 'telop', accent: '#ff3d2e', timer: 'ball', bridge: { style: 'tv', bg: '#35c3cf', text: '#ffffff' },
             tv: {
                 ground: 'stars', sticker: '1', cols: 2, four: true,
                 q: '#ffffff', qText: '#111111', qFrame: '#17181c', qRim: '#ffffff', key: '#e0141e', tag: '#ffe12b', tagText: '#111111',
@@ -149,7 +149,7 @@ App.Themes = {
         },
         {
             id: 'clean', name: '知の殿堂', desc: '青い枠と白い板',
-            fx: 'none', font: 'gothic', accent: '#c81e2a', timer: 'ball', bridge: { style: 'spotlight', bg: '#1c4fae', text: '#ffffff' },
+            fx: 'none', font: 'gothic', accent: '#c81e2a', timer: 'ball', bridge: { style: 'tv', bg: '#1c4fae', text: '#ffffff' },
             tv: {
                 ground: 'grid',
                 q: '#fffdf0', qText: '#101010', qFrame: '#e0b93c', qRim: '#fff6cf', key: '#d0121e', tag: '#c8141f', tagText: '#ffffff',
@@ -167,7 +167,7 @@ App.Themes = {
         },
         {
             id: 'neon', name: '夜の街', desc: '桃色の灯りと水色の札',
-            fx: 'none', font: 'telop', accent: '#27e6ff', timer: 'ball', bridge: { style: 'shutter', bg: '#5a12a8', text: '#ffffff' },
+            fx: 'none', font: 'telop', accent: '#27e6ff', timer: 'ball', bridge: { style: 'tv', bg: '#5a12a8', text: '#ffffff' },
             tv: {
                 ground: 'lights', cols: 2,
                 q: '#12041f', qText: '#ffffff', qFrame: '#ff2ea6', qRim: '#ffd1ec', key: '#fff04a', tag: '#ff2ea6', tagText: '#ffffff',
@@ -185,7 +185,7 @@ App.Themes = {
         },
         {
             id: 'plain', name: 'シンプル', desc: '白と黒の線だけ',
-            fx: 'none', font: 'gothic', accent: '#111111', timer: 'ball', bridge: { style: 'plain', bg: '#ffffff', text: '#111111' },
+            fx: 'none', font: 'gothic', accent: '#111111', timer: 'ball', bridge: { style: 'tv', bg: '#ffffff', text: '#111111' },
             tv: {
                 ground: '',
                 q: '#ffffff', qText: '#111111', qFrame: '#111111', qRim: 'var(--th-accent)', key: '#d0121e', tag: '#111111', tagText: '#ffffff',
@@ -204,7 +204,7 @@ App.Themes = {
         {
             // 新聞記事 — 紙面を敷きつめた地に、白い切り抜き。縦書きの黒い札、正解は黄色いマーカー
             id: 'newspaper', group: 'dress', name: '新聞記事', desc: '紙面の地と縦書きの札',
-            fx: 'none', font: 'mincho', accent: '#c8141f', timer: 'ball', bridge: { style: 'typewriter', bg: '#e4dbc4', text: '#141414' },
+            fx: 'none', font: 'mincho', accent: '#c8141f', timer: 'ball', bridge: { style: 'tv', bg: '#e4dbc4', text: '#141414' },
             tv: {
                 ground: 'paper', tate: '1', qPat: 'rules',
                 q: '#fffdf4', qText: '#141414', qFrame: '#141414', qRim: '#fffdf4', key: 'var(--th-accent)', tag: '#141414', tagText: '#fffdf4', name: 'var(--th-accent)',
@@ -223,7 +223,7 @@ App.Themes = {
         {
             // 学校 — 木の枠の黒板に、問題はチョークの字、選択肢は磁石で留めた紙
             id: 'school', group: 'dress', name: '学校', desc: '黒板のチョークと磁石の紙',
-            fx: 'none', font: 'hand', accent: '#ffe04a', timer: 'clock', bridge: { style: 'typewriter', bg: '#1f5a43', text: '#ffffff' },
+            fx: 'none', font: 'hand', accent: '#ffe04a', timer: 'clock', bridge: { style: 'tv', bg: '#1f5a43', text: '#ffffff' },
             tv: {
                 ground: 'board', ball: '1', four: true, cols: 2, chalk: '1',
                 q: 'color-mix(in srgb, var(--th-bg) 78%, #000)', qText: '#ffffff', qFrame: '#f4f6ee', qRim: 'transparent', key: 'var(--th-accent)', tag: '#ffe04a', tagText: '#1c2b24',
@@ -242,7 +242,7 @@ App.Themes = {
         {
             // レトロゲーム — ドットで描いた景色に、角の欠けた黒い窓
             id: 'retro', group: 'dress', name: 'レトロゲーム', desc: 'ドットの景色と黒い窓',
-            fx: 'none', font: 'pixel', accent: '#ffe600', timer: 'ball', bridge: { style: 'typewriter', bg: '#2a1a78', text: '#ffffff' },
+            fx: 'none', font: 'pixel', accent: '#ffe600', timer: 'ball', bridge: { style: 'tv', bg: '#2a1a78', text: '#ffffff' },
             tv: {
                 ground: 'dots', pixel: '1', four: true, cols: 2,
                 q: '#08081a', qText: '#ffffff', qFrame: '#ffffff', qRim: '#08081a', key: 'var(--th-accent)', tag: '#08081a', tagText: 'var(--th-accent)',
