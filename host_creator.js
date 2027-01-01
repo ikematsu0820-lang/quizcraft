@@ -2369,7 +2369,7 @@ window.App.Creator = {
             rows.forEach((row, i) => {
                 const val = row.querySelector('.choice-text-input').value.trim();
                 // 画像だけの選択肢も残す（前は文字が空の行を捨て、画像も消えていた 2026-12-19 持ち主）
-                if (val || this.rowImg(row)) {
+                if (this.rowOn(row, val)) {
                     opts.push(val);
                     if (row.querySelector('.choice-correct-chk').checked) corr.push(opts.length - 1);
                 }
@@ -2500,7 +2500,7 @@ window.App.Creator = {
             const opts = [], corr = [];
             document.querySelectorAll('.choice-row').forEach((row, i) => {
                 const val = ((row.querySelector('.choice-text-input') || {}).value || '').trim();
-                if (val || this.rowImg(row)) {
+                if (this.rowOn(row, val)) {
                     opts.push(val);
                     if (row.querySelector('.choice-correct-chk')?.checked) corr.push(opts.length - 1);
                 }
@@ -2585,6 +2585,10 @@ window.App.Creator = {
         if (PB && PB.draftHas && PB.draftHas()) return true; // パネルはマスに書いてあれば（題が空のまま保存すると、1対1の盤が消えていた 2026-12-31）
         return !!(t || (QI && QI.current && QI.supports && QI.supports()) || (RL && RL.hasWords(this))); // ルーレットも盤に言葉があれば
     },
+    // ドボンのカードは、何も書いていなくても番号だけの札として数える（2027-01-01 持ち主「番号だけで出す」。前は保存する時に、付けた印ごと消えていた）
+    blankCards: function () { return this.choiceSubtype === 'multi' && /^choice/.test(this.currentType || ''); },
+    // 択一・ドボンの行を問題に入れるか。文字・正解（getData・_readFormDataForPreview）、画像（item_image.js）、絵（monitor_stage.js）が同じこれを見る
+    rowOn: function (row, txt) { return !!(txt || this.rowImg(row) || this.blankCards()); },
     rowImg: function (row) {
         return !!(row && row._img && window.App.ItemImage && window.App.ItemImage.supports());
     },

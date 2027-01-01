@@ -2492,9 +2492,10 @@ window.App.Viewer = {
 
                     // 順位予想のヒット＆ブロー「順番」は右の列に予想の記録が出るので、候補の字を狭まった分だけ小さく（2026-12-27）
                     const cFont = window.App.RankPick && window.App.RankPick.hbTurnOn(this.config || {}, q) ? `calc(${d.cFontSize || '6vh'} * 0.78)` : tv(d.cFontSize || '6vh');
-                    html += `<div class="choice-item" style="${colorStyle} ${bgStyle} ${bStyle} ${transformStyle} font-size:${cFont}; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
-                        <span class="choice-prefix${q.type === 'choice' && !d.cPrefixColor && !q.ox ? ' cp-colored' : ''}" style="${q.type === 'choice' && !d.cPrefixColor && !q.ox ? `--cp:${(q.mode || (App.Viewer.config || {}).mode) === 'dobon' ? 'var(--th-accent, #c9a24a)' : ['#2563eb', '#e11d48', '#059669', '#f59e0b', '#7c3aed', '#0d9488'][i % 6]};` : ''} color:${isRevealed || isMissed ? '#fff' : isAssoc && isHidden ? 'rgba(255,255,255,0.32); text-shadow:none' : (q.type === 'choice' && d.cPrefixColor ? d.cPrefixColor : 'var(--th-accent, var(--color-primary, #c9a24a))')}; ${(isMultiType && !q.type.startsWith('ranking') && !isAssoc) || (q.type === 'choice' && App.NoChoiceTag(q, App.Viewer.config)) ? 'display:none;' : ''}${isAssoc ? ' font-size:0.7em; opacity:0.85;' : ''}">${prefixLabel}</span>
-                        <span style="flex:1; text-align:${d.cAlign || 'left'}; ${isHidden ? 'visibility:hidden;' : ''}">${c}</span>
+                    const noCard = App.isNoCard(q, i);
+                    html += `<div class="choice-item${noCard ? ' is-no' : ''}" style="${colorStyle} ${bgStyle} ${bStyle} ${transformStyle} font-size:${cFont}; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+                        ${noCard ? '' : `<span class="choice-prefix${q.type === 'choice' && !d.cPrefixColor && !q.ox ? ' cp-colored' : ''}" style="${q.type === 'choice' && !d.cPrefixColor && !q.ox ? `--cp:${(q.mode || (App.Viewer.config || {}).mode) === 'dobon' ? 'var(--th-accent, #c9a24a)' : ['#2563eb', '#e11d48', '#059669', '#f59e0b', '#7c3aed', '#0d9488'][i % 6]};` : ''} color:${isRevealed || isMissed ? '#fff' : isAssoc && isHidden ? 'rgba(255,255,255,0.32); text-shadow:none' : (q.type === 'choice' && d.cPrefixColor ? d.cPrefixColor : 'var(--th-accent, var(--color-primary, #c9a24a))')}; ${(isMultiType && !q.type.startsWith('ranking') && !isAssoc) || (q.type === 'choice' && App.NoChoiceTag(q, App.Viewer.config)) ? 'display:none;' : ''}${isAssoc ? ' font-size:0.7em; opacity:0.85;' : ''}">${prefixLabel}</span>`}
+                        <span style="flex:1; text-align:${noCard ? 'center' : d.cAlign || 'left'}; ${isHidden ? 'visibility:hidden;' : ''}">${noCard ? prefixLabel : c}</span>
                     </div>`;
                 });
                 html += `</div>`;
@@ -2898,7 +2899,7 @@ window.App.Viewer = {
         if (!q) return "";
         if (q.sides && window.App.Flow) return window.App.Flow.twoText(q, q.correct);
         if (q.type === 'choice' && q.c) {
-            if (Array.isArray(q.correct)) return q.correct.map(idx => q.c[idx]).join(' / ');
+            if (Array.isArray(q.correct)) return q.correct.map(idx => App.ChoiceName(q, idx)).join(' / ');
             const idx = q.correctIndex !== undefined ? q.correctIndex : q.correct;
             return q.c[idx];
         }

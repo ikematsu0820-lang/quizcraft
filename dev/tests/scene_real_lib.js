@@ -32,6 +32,7 @@ exports.MORE = [
   ['free ソロ', 'free', { mode: 'solo' }],
   ['free 早押しの手書き', 'free', { mode: 'buzz' }, { type: 'free_written' }],
   ['card 発表なし', 'card_game', { winnerShow: 'off' }],
+  ['card 番号だけ', 'card_game', {}, { c: ['長野', '', '', ''] }],
   ['free 指名', 'free', { mode: 'nominate' }],
   ['free 得点の画面も', 'free', { winnerShow: 'scores' }],
   ['free 読み上げ', 'free', { readAloud: true }],

@@ -2227,6 +2227,9 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
 #player-game-view .player-choice-list.pcl-cards .answer-btn { flex-direction: column; justify-content: center; align-items: center; gap: 6px; min-height: clamp(88px, 15vh, 120px); margin: 0; padding: 6px 4px; border-radius: 12px; text-align: center; background: #262b3a; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.25); }
 #player-game-view .player-choice-list.pcl-cards .answer-btn .choice-prefix { width: auto; height: auto; background: none; color: #a1a1aa; font-family: var(--pl-num, sans-serif); font-size: 15px; line-height: 1; } /* 名前が主役、番号は小さく（2026-12-28 持ち主） */
 #player-game-view .player-choice-list.pcl-cards .answer-btn .choice-text { font-size: 16px; font-weight: 700; color: #f4f4f5; line-height: 1.25; overflow-wrap: anywhere; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+/* 何も書いていないカード: 番号が札の字（2027-01-01 持ち主「番号だけで出す」）。引かれた後は ✓ の下に番号 */
+#player-game-view .pcl-cards .answer-btn.is-no:not(.btn-disabled-choice) .choice-prefix { display: none; }
+#player-game-view .player-choice-list.pcl-cards .answer-btn.is-no .choice-text { font-family: var(--pl-num, sans-serif); font-size: 28px; font-weight: 500; line-height: 1; }
 /* 引いたカードは内側の金の線（外側の白い輪は上が切れていた 2026-12-25 朝） */
 #player-game-view .player-choice-list.pcl-cards .answer-btn.btn-selected { outline: none; filter: none; opacity: 1; box-shadow: inset 0 0 0 3px var(--pl-gold2, #e8c76f), 0 0 18px rgba(232, 199, 111, 0.35); }
 #player-game-view .player-choice-list.pcl-cards .btn-disabled-choice { background: rgba(34, 197, 94, 0.1); box-shadow: none; }
