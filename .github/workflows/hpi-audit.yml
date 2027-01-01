@@ -27,11 +27,15 @@ jobs:
           git worktree add /tmp/before origin/dev -f >/dev/null
           (cd /tmp/before && python3 -m http.server 8766 >/dev/null 2>&1 &)
           sleep 1
-          for n in 1 2 3; do
-            (timeout 200 node dev/tests/swipe_back.js; echo "exit $?") > hpi/mine_$n.txt 2>&1 & A=$!
-            (cd /tmp/before && timeout 200 node dev/tests/swipe_back.js; echo "exit $?") > hpi/dev_$n.txt 2>&1 & B=$!
-            wait $A $B
-          done
+          sed -n '1,/^}$/p' dev/tests/ci.sh >/dev/null
+          grep -E "run (design_keys|design_live|swipe_back|host_pts|rule_card|num_fields|panel_rule_pts|slideshow|hover_guard|panel_open|steady|rule_fold) ?" dev/tests/ci.sh > /tmp/some
+          python3 - <<'P'
+          s=open('dev/tests/ci.sh',encoding='utf8').read().split('\n'); keep=set(open('/tmp/some',encoding='utf8').read().split('\n'))
+          import re
+          out=[l for l in s if not re.match(r'^(\w+=\S+ )*run \w', l) or l in keep]
+          open('dev/tests/ci.sh','w',encoding='utf8').write('\n'.join(out))
+          P
+          timeout 420 bash dev/tests/ci.sh > hpi/some.txt 2>&1 || true
       - if: always()
         run: |
           git config user.name "hpi-audit" && git config user.email "hpi-audit@users.noreply.github.com"
