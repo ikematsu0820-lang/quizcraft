@@ -361,7 +361,7 @@ App.ChoiceSkin = {
         document.getElementById('cs-photo')?.remove();
     },
 
-    // 外枠と上部の帯（「自由に作る」の「形」。free_build.js から呼ぶ）
+    // 外枠と上部の帯（「形と色」の「形」。free_build.js から呼ぶ）
     frameHtml: function (design, colorSwatch) {
         if (!window.App.DesignKeys.on('stageFrame')) return '';
         const on = !!design.stageFrame;

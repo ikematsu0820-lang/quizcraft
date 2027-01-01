@@ -1,5 +1,5 @@
 // 見張り: デザインに「ロゴ・飾り」と「解答者画面にもテーマ色」を出さない（2027-01-01 持ち主「ここの部分いらないな」）。http で開く
-//   1. 新しいセットは、どの形式でも「テーマ」にも「自由に作る」にも欄がなく、値も入らない（スマホ・PC）。付ける所がほかの画面に増えてもいない
+//   1. 新しいセットは、どの形式でも「テーマ」にも「形と色」にも欄がなく、値も入らない（スマホ・PC）。付ける所がほかの画面に増えてもいない
 //   2. 新しいセットの解答者の画面は、どのテーマ・色の組でもテーマの色。オフにしてある前のセットは前のまま
 //   3. 前のセットに付いている物は、開く・側の切り替え・テーマ・色の組・残したデザイン・保存では変わらず、モニターにも出る
 //   4. 付いている物だけが、両方の側に1つずつ出て外せる（聞いてから）。外した物は欄ごと消え、ほかの物は残る。保存して開き直しても同じ
@@ -39,7 +39,7 @@ if (sets.length) bad.push(`新しく付ける所がある: ${sets}`);
     }, side);
     const vals = () => p.evaluate((K) => JSON.stringify(K.map(k => App.Data.currentDesign[k] || '')), KEYS);
     const want = (o) => JSON.stringify(KEYS.map(k => o[k] || ''));
-    const both = async (what, list) => { for (const s of ['off', 'on']) { const r = await look(s), tab = s === 'off' ? 'theme:' : 'back:', w = list.map(x => tab + x).join(), n = s === 'off' ? 'テーマ' : '自由に作る'; if (r.found.join() !== w) ng(`${what}・${n}: 出ている物 ${r.found.join() || 'なし'}（決まりは ${w || 'なし'}）`); if (!list.length && r.word.length) ng(`${what}・${n}: 言葉が残る ${r.word}`); if (r.cut.length || r.small.length) ng(`${what}・${n}: はみ出し ${r.cut} 小さい ${r.small}`); } };
+    const both = async (what, list) => { for (const s of ['off', 'on']) { const r = await look(s), tab = s === 'off' ? 'theme:' : 'back:', w = list.map(x => tab + x).join(), n = s === 'off' ? 'テーマ' : '形と色'; if (r.found.join() !== w) ng(`${what}・${n}: 出ている物 ${r.found.join() || 'なし'}（決まりは ${w || 'なし'}）`); if (!list.length && r.word.length) ng(`${what}・${n}: 言葉が残る ${r.word}`); if (r.cut.length || r.small.length) ng(`${what}・${n}: はみ出し ${r.cut} 小さい ${r.small}`); } };
     // 1. 新しいセット
     for (const t of await p.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]')].map(x => x.dataset.type))) {
       await L.pick(p, t); forms++; if (w === 375) continue;
@@ -73,7 +73,7 @@ if (sets.length) bad.push(`新しく付ける所がある: ${sets}`);
     await tab('off', 'theme'); await tap('[data-look="x1"]', 250); await same('残したデザイン');
     const kept = await p.evaluate((K) => K.filter(k => App.Themes.lookOf(App.Data.currentDesign)[k] !== undefined), KEYS); if (kept.length) ng(`残すデザインに混ざる: ${kept}`);
     // 4. 外す
-    const ask = async (key, ok) => { await tap(`[data-old-off="${key}"]`, 450); const t = await p.evaluate(() => [...document.querySelectorAll('.qd-box')].pop()?.textContent || ''); if (!/外しますか/.test(t)) ng(`${key}: 聞かずに外す`); await p.evaluate((ok) => { const x = [...document.querySelectorAll('.qd-box')].pop(); [...x.querySelectorAll('button')].find(b => b.classList.contains('qd-ok') === ok && b.textContent.trim() === (ok ? '外す' : 'やめる')).click(); }, ok); await p.waitForTimeout(450); };
+    const ask = async (key, ok) => { await tap(`[data-old-off="${key}"]`, 450); const t = await p.evaluate(() => [...document.querySelectorAll('.qd-box')].pop()?.textContent || ''); if (!/外しますか/.test(t)) { ng(`${key}: 聞かずに外す`); return; } await p.evaluate((ok) => { const x = [...document.querySelectorAll('.qd-box')].pop(); [...x.querySelectorAll('button')].find(b => b.classList.contains('qd-ok') === ok && b.textContent.trim() === (ok ? '外す' : 'やめる')).click(); }, ok); await p.waitForTimeout(450); };
     await tab('off', 'theme'); await ask('logoImage', false); await same('「やめる」');
     await ask('logoImage', true); await both('ロゴを外した後', ['cornerText', 'playerTheme=off']);
     await tab('on', 'back'); await ask('cornerText', true); await both('両方外した後', ['playerTheme=off']);
