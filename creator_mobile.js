@@ -718,9 +718,9 @@ App.CreatorMobile = {
         if (Number(conf.answerSec) > 0) time += `・答えは${Number(conf.answerSec)}秒以内`;
         rows.push({ key: 'time', label: '時間', value: time });
         // 正解者の発表は正解表示の行（App.Reveal.summaryRows）に入れた（前の「1問ごとの結果」 2026-12-23）
-        const theme = window.App.Themes && window.App.Themes.get(d.themeId);
-        // テーマを選んでいない時は、既定の見た目（スタジオ）
-        const look = theme ? `${theme.name}${window.App.Themes.isModified(d) ? '（オリジナル）' : ''}` : (d.themeId ? 'オリジナル' : 'スタジオ（標準）');
+        // テーマを選んでいない時は、既定の見た目（スタジオ）。自分で作った見た目は、残した名前か「自由に作る」
+        const T = window.App.Themes, theme = T && T.get(d.themeId), L = window.App.MyLooks, mine = T && T.isModified(d) ? L.match(L.list(), d) || { name: '自由に作る' } : null;
+        const look = mine ? mine.name : theme ? theme.name : d.themeId ? 'オリジナル' : 'スタジオ（標準）';
         rows.push({ key: 'design', label: 'テーマ', value: look });
         // 判定演出・正解表示（デザイン › 正解表示）
         if (window.App.Reveal) window.App.Reveal.summaryRows(conf).forEach(r => rows.push(r));
@@ -935,7 +935,7 @@ App.CreatorMobile = {
     // 今のデザインを着せる（保存・本番と同じ組み合わせ）
     dress: function (q, tid) {
         const cd = window.App.Data.currentDesign || {};
-        const { layout, align, cAlign, ...design } = cd;
+        const { layout, align, cAlign, own, ...design } = cd;
         if (q.bgImage) design.bgImage = q.bgImage; // この問題だけの背景
         const out = { ...q, layout: layout || 'standard', align: align || 'center', cAlign: cAlign || 'left', design };
         return (tid && window.App.Themes && window.App.Themes.forQuestion) ? window.App.Themes.forQuestion({ ...out, themeId: tid }) : out;

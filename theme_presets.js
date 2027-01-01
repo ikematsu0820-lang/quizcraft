@@ -341,14 +341,15 @@ App.Themes = {
     apply: function (design, id) {
         const t = this.get(id);
         if (!design || !t) return design;
-        design.cPrefixColor = '';
         delete design.ground; // 地の柄もテーマの柄に戻す
         Object.assign(design, t.colors);
         design.fontFamily = t.font;
         design.accentColor = t.accent;
         // 文字の飾りもテーマの型に戻す（詳細の上書きは消す）
         design.textFx = t.fx || 'none';
-        Object.keys(design).forEach(k => { if (k.indexOf('tfx_') === 0) delete design[k]; });
+        this.HAND.forEach(k => { delete design[k]; });
+        this.unwant(design);
+        design.cPrefixColor = '';
         Object.assign(design, t.fxOver || {}); // テーマごとの飾りの細部（学校のチョークのにじみなど）
         if (t.timer) design.timerStyle = t.timer; // タイマーの見た目もテーマに合わせる
         // 画面の型は1つ（バラエティ枠も標準の設定の組み合わせ）
@@ -516,9 +517,80 @@ App.Themes = {
     // 自分で変えた色は、テーマの部品の色より先に使う（テーマのままの色の時は、部品の色を使う）
     OWN_VARS: [['qBgColor', '--tv-q'], ['qTextColor', '--tv-q-text'], ['qBorderColor', '--tv-q-frame'], ['cBgColor', '--tv-face'], ['cTextColor', '--tv-face-text'], ['cBorderColor', '--tv-rim'],
         ['revealBgColor', '--tv-good'], ['revealTextColor', '--tv-good-text'], ['pbBg', '--tv-pb'], ['pbText', '--tv-pb-text'], ['pbOk', '--tv-pb-ok'], ['pbOkText', '--tv-pb-ok-text']],
+    // 色の差（1〜21）。6けたの色でない時は null
+    ratio: function (a, b) {
+        const L = (c) => { const m = String(c || '').match(/^#([0-9a-f]{6})$/i); if (!m) return null; const n = parseInt(m[1], 16); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(n >> 16) + 0.7152 * f((n >> 8) & 255) + 0.0722 * f(n & 255); };
+        const x = L(a), y = L(b);
+        return x === null || y === null ? null : (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    },
+    // 読めない組み合わせは、字を白か黒に（2027-01-01 持ち主）。「自由に作る」で色を選ぶたびに、その色が入る組だけ通す（host_design.js）
+    //   値そのものを直すので、色の欄・モニター・解答者の画面でいつも同じ色。選んだ字の色は want… に残し、板を替えて読めるようになったら戻す
+    READ: [['qBgColor', 'qTextColor'], ['qTitleBgColor', 'qTitleColor'], ['cBgColor', 'cTextColor'], ['revealBgColor', 'revealTextColor'], ['pbBg', 'pbText'], ['pbOk', 'pbOkText'],
+        ['bridgeBgColor', 'bridgeTextColor'], ['titleBgColor', 'titleColor'], ['resultBgColor', 'resultNameColor'], ['resultBgColor', 'resultLabelColor'], ['qBgColor', 'tfx_fill']],
+    readable: function (d, picked) {
+        this.READ.forEach(([bg, tx]) => {
+            const w = 'want_' + tx;
+            const clear = this.faintColor(d[bg]);
+            if (picked !== tx && picked !== bg && !(clear && picked === 'mainBgColor')) return;
+            if (picked === tx) delete d[w];
+            const plate = bg === 'bridgeBgColor' && d.bridgeStyle === 'tv' && this.tvOf(d); // 第◯問の板は、札の色の上に字が乗る
+            const back = plate ? String(plate.tag).replace('var(--th-accent)', d.accentColor) : clear ? d.mainBgColor : d[bg], want = d[w] || d[tx], n = want ? this.ratio(back, want) : null;
+            if (n === null) return;
+            if (n >= 3) { d[tx] = want; delete d[w]; return; }
+            d[w] = want;
+            d[tx] = this.ratio(back, '#ffffff') >= this.ratio(back, '#111111') ? '#ffffff' : '#111111';
+        });
+        return d;
+    },
+
+    // 見た目の値（1つの表）— テーマを選ぶ・自分で作った見た目を残す・名前を付けてほかのセットで使う、のどれもここを見る
+    //   HAND … 「自由に作る」だけで変える値（テーマを選ぶと空に戻る）。PICK … テーマの側でも選べる値と動き（変えても「自分で作った」とは数えない）
+    HAND: ['ownQ', 'ownC', 'numColor', 'tagColor', 'wrongColor', 'qTitleColor', 'qTitleBgColor', 'qTitleBorderColor', 'titleColor', 'titleBgColor', 'resultBgColor', 'resultNameColor', 'resultLabelColor', 'tfxQ', 'tfxC', 'tfxB', 'qNumBadge', 'cPrefixColor',
+        'tfx_stroke', 'tfx_strokeColor', 'tfx_shadow', 'tfx_shadowColor', 'tfx_fill'],
+    MADE: ['mainBgColor', 'qTextColor', 'qBgColor', 'qBorderColor', 'cTextColor', 'cBgColor', 'cBorderColor', 'revealTextColor', 'revealBorderColor', 'revealBgColor', 'pbBg', 'pbText', 'pbBorder', 'pbOk', 'pbOkText', 'pbDone', 'pbDoneText',
+        'accentColor', 'fontFamily', 'textFx', 'cSkin', 'cPalette', 'qSkin', 'bgFx', 'stageFrame', 'frameColor', 'bridgeBgColor', 'bridgeTextColor'],
+    PICK: ['pbGloss', 'ground', 'timerStyle', 'bridgeStyle', 'stage', 'look', 'themeId', 'paletteIdx', 'frameTitle'],
+    lookOf: function (d) { const o = {}; [...this.HAND, ...this.MADE, ...this.PICK].forEach(k => { if (d[k] !== undefined && d[k] !== null && d[k] !== '') o[k] = d[k]; }); return o; },
+    setLook: function (d, look) {
+        [...this.HAND, ...this.MADE, ...this.PICK].forEach(k => { if (look[k] === undefined) { if (k !== 'frameTitle') delete d[k]; } else d[k] = look[k]; });
+        ['cSkin', 'cPalette', 'qSkin', 'bgFx'].forEach(k => { if (d[k] === undefined) d[k] = ''; });
+        this.unwant(d);
+        this.ensureFont(d.fontFamily);
+        return d;
+    },
+    unwant: function (d) { Object.keys(d).forEach(k => { if (k.indexOf('want_') === 0) delete d[k]; }); },
+    _diff: function (d, own) { return [...this.HAND, ...this.MADE].some(k => k === 'qNumBadge' ? (d[k] === false) !== (own[k] === false) : d[k] !== undefined && !this.same(d[k], own[k])); },
+    sameLook: function (a, b) { return this.same(a.stage, b.stage) && !this._diff(a, b) && !this._diff(b, a); },
+
+    // 形 — 問題文と選択肢を別々に選べる（ownQ・ownC）。値が無い方は、テーマの形のまま
+    //   r … 角の丸み。solid … 札に地の色が要る形（札の無いテーマなら主の色）
+    SHAPE_Q: { round: { ball: '1', r: '2.4cqh' }, square: { r: '0.4cqh' }, slant: { slant: '1', r: '0.8cqh', solid: 1 }, sticker: { sticker: '1', r: '0.6cqh', solid: 1 }, tate: { tate: '1', r: '0cqh', solid: 1 }, chalk: { chalk: '1', r: '2cqh' }, pixel: { pixel: '1', r: '0cqh' } },
+    SHAPE_C: { round: { ball: '1', r: '2.4cqh' }, soft: { r: '1.6cqh' }, square: { r: '0.4cqh' }, slant: { slant: '1', r: '0.8cqh' }, pixel: { pixel: '1', r: '0cqh' } },
+    baseShape: function (d) {
+        const t = d && this.get(d.stage), v = (t && t.tv) || {}, r = parseFloat(v.radius) || 0;
+        const has = (l) => l.find(k => v[k]);
+        return { q: has(['tate', 'chalk', 'pixel', 'slant', 'sticker']) || (v.ball || r >= 1.5 ? 'round' : 'square'), c: has(['pixel', 'slant']) || (v.ball ? 'round' : r >= 1.5 ? 'soft' : 'square') };
+    },
+    // 4択を2×2に並べるテーマか（決めていない時の並び。host_core.js StageCols）
+    cols: function (d) { const t = d && this.get(d.stage); return (t && t.tv && t.tv.cols) || 0; },
+    // このデザインの番組の部品の値（テーマの値に、自分で選んだ形・記号と札の色を重ねる）。row … 選択肢の行の形
+    tvOf: function (d) {
+        const t = d && d.stage && this.get(d.stage), tv = t && t.tv;
+        if (!tv) return null;
+        const q = this.SHAPE_Q[d.ownQ], c = this.SHAPE_C[d.ownC], out = { ...tv, qRadius: tv.radius, row: tv };
+        if (q) {
+            this.TV_FLAGS.forEach(([k]) => { out[k] = q[k]; });
+            out.qRadius = q.r;
+            if (q.solid && tv.tag === 'transparent') { out.tag = out.name = 'var(--th-accent)'; out.tagText = this.textOn(d.accentColor || t.accent); }
+        }
+        if (c) { out.row = c; out.radius = c.r; }
+        if (d.tagColor) { out.tag = out.name = d.tagColor; out.tagText = this.textOn(d.tagColor); }
+        if (d.numColor) { out.num = d.numColor; out.numText = this.textOn(d.numColor); }
+        return out;
+    },
     setTvVars: function (el, d) {
         const t = d && d.stage && this.get(d.stage);
-        const tv = t && t.tv;
+        const tv = this.tvOf(d);
         this.TV_VARS.forEach(([k, v]) => { if (tv && tv[k] !== undefined) el.style.setProperty(v, tv[k]); else el.style.removeProperty(v); });
         const pat = tv && this.Q_PAT[tv.qPat];
         if (pat) el.style.setProperty('--tv-q-pat', pat); else el.style.removeProperty('--tv-q-pat');
@@ -531,21 +603,19 @@ App.Themes = {
         if (tv) [['--th-card', 'face'], ['--th-card-text', 'face-text'], ['--th-card-line', 'rim'], ['--th-good', 'good'], ['--th-good-text', 'good-text']].forEach(([k, v]) => el.style.setProperty(k, `var(--tv-${v})`));
         el.classList.toggle('tv-on', !!tv);
         this.TV_FLAGS.forEach(([k, c]) => el.classList.toggle(c, !!(tv && tv[k])));
+        ['slant', 'ball', 'pixel'].forEach(k => el.classList.toggle('tvr-' + k, !!(tv && tv.row[k])));
+        if (tv) el.style.setProperty('--tvq-radius', tv.qRadius); else el.style.removeProperty('--tvq-radius');
         // 演出の強さ（控えめ・標準・派手）— 動きの長さと光の量にかける
         const k = { soft: '0.6', big: '1.5' }[d && d.fxLevel] || '1';
         el.style.setProperty('--fx-k', k);
     },
 
     // 今のデザインがテーマから変えられているか（「カスタム」表示用）
+    //   持っていない値（前のセットに無かった値）はテーマのまま。テーマを選んでいないセットは、最初の見た目と比べる
     isModified: function (design) {
-        const t = design && this.get(design.themeId);
-        if (!t) return false;
+        if (!design) return false;
         this.fresh(design);
-        if (t.tv) { const own = this.plainOf(t.id, design.paletteIdx); return [...Object.keys(t.colors), 'fontFamily', 'accentColor', 'textFx', 'cSkin', 'cPalette', 'qSkin'].some(k => !this.same(design[k], own[k])) || Object.keys(design).some(k => k.indexOf('tfx_') === 0 && design[k]); }
-        if ((design.fontFamily || '') !== t.font) return true;
-        if ((design.textFx || 'none') !== (t.fx || 'none') || Object.keys(design).some(k => k.indexOf('tfx_') === 0 && (design[k] || '') !== ((t.fxOver || {})[k] || ''))) return true;
-        if (t.skin && ((design.cSkin || '') !== t.skin.c || (design.cPalette || '') !== t.skin.pal || (design.qSkin || '') !== t.skin.q)) return true;
-        return Object.keys(t.colors).some(k => (design[k] || '') !== (t.colors[k] || ''));
+        return this._diff(design, this.get(design.themeId) ? this.plainOf(design.themeId, design.paletteIdx) : { ...window.App.Design.defaults, ...(this.same(design.qBorderColor, '#00bfff') ? { qBorderColor: '#00bfff' } : {}) }); // 枠の色の最初の値は 2026-12-28 に水色から金へ
     },
 
     fontCss: function (key) {

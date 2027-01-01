@@ -16,21 +16,6 @@
 window.App = window.App || {};
 
 App.ChoiceSkin = {
-    SKINS: [
-        { id: 'tv', name: '番組' },
-        { id: '', name: 'シンプル' },
-        { id: 'panel', name: '放送パネル' },
-        { id: 'button', name: 'カラーボタン' },
-        { id: 'capsule', name: 'カプセル' },
-        { id: 'card', name: 'カード' },
-    ],
-    Q_SKINS: [
-        { id: 'tv', name: '番組' },
-        { id: '', name: '枠' },
-        { id: 'telop', name: 'テロップ帯' },
-        { id: 'board', name: 'ボード' },
-        { id: 'caption', name: '写真＋字幕' },
-    ],
     FOUR: ['#e53935', '#1e63d6', '#14a04a', '#f2a900', '#8e24aa', '#00897b'],
     CLASSES: ['cskin', 'cskin-panel', 'cskin-button', 'cskin-capsule', 'cskin-card', 'cpal-four',
         'qskin-telop', 'qskin-board', 'qskin-caption', 'cs-framed', 'cs-answer', 'cs-narrow',
@@ -61,6 +46,13 @@ App.ChoiceSkin = {
     btnColor: function (d, i) {
         if (d && d.cPalette === 'four') return this.FOUR[i % this.FOUR.length];
         return (d && d.cPrefixColor) || this.accent(d);
+    },
+
+    // 1色の時の記号の札・ボタンの字: 明るい色の上では黒（4色は決まった組のまま白）
+    putBtn: function (el, d, i) {
+        const c = this.btnColor(d, i), dark = d.cPalette !== 'four' && (window.App.Themes.ratio(c, '#ffffff') || 21) < 3;
+        el.style.setProperty('--cs-btn', c);
+        [['--cs-on', '#111111'], ['--cs-disc', '#111111'], ['--cs-sh', 'none']].forEach(([k, v]) => { if (dark) el.style.setProperty(k, v); else el.style.removeProperty(k); });
     },
 
     // 色の文字列が「ほぼ透明」か（rgba の透明度が低い・transparent）
@@ -148,7 +140,10 @@ App.ChoiceSkin = {
         el.style.setProperty('--qs-bg', qbg);
         el.style.setProperty('--qs-text', this.readable(qbg, d.qTextColor));
         el.style.setProperty('--qs-captext', this.readable('#ffffff', d.qTextColor));
-        el.style.setProperty('--qs-line', d.qBorderColor && d.qBorderColor !== 'transparent' ? d.qBorderColor : this.accent(d));
+        const line = d.qBorderColor && d.qBorderColor !== 'transparent' ? d.qBorderColor : this.accent(d), dark = (window.App.Themes.ratio(line, '#ffffff') || 21) < 3;
+        el.style.setProperty('--qs-line', line);
+        el.style.setProperty('--qs-on', dark ? '#111111' : '#ffffff'); // 帯・札の番号の字（明るい帯の上では黒）
+        el.style.setProperty('--qs-sh', dark ? 'none' : '0 0.3cqh 0.6cqh rgba(0, 0, 0, 0.5)');
     },
 
     // スタジオ照明の背景（背景画像が無い時だけ）
@@ -244,7 +239,7 @@ App.ChoiceSkin = {
             el.dataset.i = i;
             // 色・枠を直接書いている所は外して、形の CSS に任せる
             ['background', 'backgroundColor', 'border', 'borderColor', 'color', 'transform', 'boxShadow'].forEach(k => { el.style[k] = ''; });
-            el.style.setProperty('--cs-btn', this.btnColor(d, i));
+            this.putBtn(el, d, i);
             el.style.setProperty('--fx-i', i);
             const pre = el.querySelector('.choice-prefix');
             // 記号の色は形の CSS で決める（前は4色の札がどの形・テーマにも付き、地の色とずれた）
@@ -350,7 +345,7 @@ App.ChoiceSkin = {
         preview.classList.add('cskin', 'cskin-' + d.cSkin);
         if (d.cPalette === 'four') preview.classList.add('cpal-four');
         document.querySelectorAll('#creator-form-container .choice-row').forEach((row, i) => {
-            row.style.setProperty('--cs-btn', this.btnColor(d, i));
+            this.putBtn(row, d, i);
             const inp = row.querySelector('.choice-text-input');
             const card = this.isFaint(d.cBgColor) ? '#ffffff' : d.cBgColor;
             const tvText = d.cSkin === 'tv' ? 'var(--tv-face-text)' : null;
@@ -366,40 +361,7 @@ App.ChoiceSkin = {
         document.getElementById('cs-photo')?.remove();
     },
 
-    // デザインのパネル（テーマのタブ）に出す設定
-    //   row: PC の「名前を左・操作を右の1行」（host_design.js dsRow）。3つまでの選択はこれで1行に
-    //   on: その設定を出すか（design_keys.js）
-    panelHtml: function (design, row, on) {
-        // 他のタブと同じ切り替え（.ds-seg）とチェック（.ds-flag）。線のボタン・説明文は出さない（W7 2026-12-20 持ち主の決め）
-        const seg = (items, grid) => `<div class="ds-seg cs-seg${grid ? ' cs-grid' : ''}" role="radiogroup">${items.join('')}</div>`;
-        const card = window.App.DesignKeys.here(design).card; // ドボンのカードは、番組の型か、線だけの型の2つ
-        const btn = (key, v, label) => {
-            const on = (card && key === 'cSkin' && design[key] !== 'tv' ? '' : design[key] || '') === v;
-            return `<button type="button" role="radio" aria-checked="${on}" class="${on ? 'on' : ''}" data-cs-key="${key}" data-cs-val="${v}">${label}</button>`;
-        };
-        const chk = (key, label, def) => {
-            const on = design[key] === undefined ? def : !!design[key];
-            return `<label class="ds-flag"><input type="checkbox" data-cs-chk="${key}" ${on ? 'checked' : ''}><span>${label}</span></label>`;
-        };
-        const rows = parseInt(design.gridRows) || 0, cols = parseInt(design.gridCols) || 0;
-        const two = ((window.App.Themes.get(design.stage) || {}).tv || {}).cols === 2; // 決めていない時に2×2に並ぶテーマ（host_core.js StageCols）
-        const arr = (rows === 2 && cols === 2) || (two && !(rows > 0 && cols > 0)) ? 'g22' : (rows === 1 && cols >= 3) ? 'row' : '';
-        const arrBtn = (v, label) => `<button type="button" role="radio" aria-checked="${arr === v}" class="${arr === v ? 'on' : ''}" data-cs-arrange="${v}">${label}</button>`;
-        const head = (t) => `<div class="ds-skin-h">${t}</div>`;
-        const line = (t, items) => row ? row(t, `<div class="ds-seg" role="radiogroup" aria-label="${t}">${items.join('')}</div>`) : `${head(t)}
-            ${seg(items)}`;
-        return `
-            ${on('cSkin') ? `${head('選択肢ボタンの形')}
-            ${card ? seg([btn('cSkin', 'tv', '番組'), btn('cSkin', '', 'シンプル')]) : seg(this.SKINS.map(s => btn('cSkin', s.id, s.name)), true)}` : ''}
-            ${on('cPalette') ? line('選択肢の色', [btn('cPalette', '', 'テーマ色'), btn('cPalette', 'four', '4色')]) : ''}
-            ${on('arrange') ? line('選択肢の並び', [arrBtn('', '縦1列'), arrBtn('g22', '2×2'), arrBtn('row', '横1列')]) : ''}
-            ${on('qSkin') ? `${head('問題文の見せ方')}
-            ${seg(this.Q_SKINS.map(s => btn('qSkin', s.id, s.name)))}
-            ${on('qNumBadge') && design.qSkin ? chk('qNumBadge', 'テロップ・ボードに問題番号', true) : ''}` : ''}
-            ${on('bgFx') ? chk('bgFx', 'スタジオ照明の背景', false) : ''}`;
-    },
-
-    // 「枠・背景」の背景の欄 — 外枠と上部の帯（host_design.js から呼ぶ）
+    // 外枠と上部の帯（「自由に作る」の「形」。free_build.js から呼ぶ）
     frameHtml: function (design, colorSwatch) {
         if (!window.App.DesignKeys.on('stageFrame')) return '';
         const on = !!design.stageFrame;
@@ -430,7 +392,7 @@ App.ChoiceSkin = {
                 const v = b.dataset.csArrange;
                 if (v === 'g22') { design.gridRows = '2'; design.gridCols = '2'; }
                 else if (v === 'row') { design.gridRows = '1'; design.gridCols = '4'; }
-                else { const two = ((window.App.Themes.get(design.stage) || {}).tv || {}).cols === 2; design.gridRows = two ? '4' : ''; design.gridCols = two ? '1' : ''; }
+                else { const two = window.App.Themes.cols(design) === 2; design.gridRows = two ? '4' : ''; design.gridCols = two ? '1' : ''; }
                 if (onChange) onChange();
                 renderBody();
             };

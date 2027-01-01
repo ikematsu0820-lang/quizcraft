@@ -1,0 +1,93 @@
+/* =========================================================
+ * free_build.css — デザインの「テーマ／自由に作る」と、形の見本（free_build.js）
+ *   見本の色と寸法は、モニターと同じ値（--tv-*。theme_presets.js setTvVars）。--u は見本の大きさの単位
+ * =======================================================*/
+.ds-seg.lk-mode { display: flex; width: 100%; margin: 0 0 8px; padding: 3px; border-radius: 10px; box-sizing: border-box; }
+.ds-seg.lk-mode button { flex: 1 1 0; height: 36px; border-radius: 8px; font-size: var(--fs-sm); }
+#creator-view.cp-on #cp-right .ds-seg.lk-mode { display: flex; }
+#creator-view.cp-on #cp-right .ds-seg.lk-mode button[data-free] { flex: 1 1 0; height: 28px; }
+.lk-h { margin: 16px 0 8px; color: #8b8b95; font-size: var(--fs-sm); font-weight: 400; }
+#design-subtab-body > .lk > .lk-h:first-child { margin-top: 4px; }
+
+/* 絵で選ぶ札（形・並び・背景の柄） */
+.lk-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+:is(#creator-view, #cm-sheet) .lk-tile {
+    --u: 1cqh; container-type: size; position: relative; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 5px; min-width: 0; height: 48px; min-height: 0; padding: 0 6px;
+    border: none; border-radius: 6px; overflow: hidden; background: var(--th-bg, #1b1b20); color: #e5e5e8; cursor: pointer; outline: 2px solid transparent; outline-offset: 2px;
+}
+:is(#creator-view, #cm-sheet) :is(.lk-tile, .lk-card)[aria-pressed="true"] { outline-color: #c9a24a; }
+.lk-tile > svg { margin: auto; }
+.lk-tone { position: absolute; right: 0; bottom: 0; width: 190%; height: 190%; }
+
+#creator-view.cp-on #cp-right .lk-grid + .ds-card { margin-top: 10px; }
+
+/* 問題文の板: i は「第1問」の札、b は字 */
+.lkq, .lkc { position: relative; display: flex; align-items: center; box-sizing: border-box; min-width: 0; }
+.lkq { height: calc(var(--u) * 52); border: calc(var(--u) * 5) solid var(--tv-q-frame); border-radius: calc(var(--u) * 4); background: var(--tv-q); }
+.lkq > i { flex: none; align-self: stretch; display: flex; align-items: center; padding: 0 calc(var(--u) * 11); background: var(--tv-tag); color: var(--tv-tag-text); font: 700 calc(var(--u) * 24)/1 var(--theme-font, sans-serif); }
+.lkq > b, .lkc > b { flex: 1 1 0; min-width: 0; height: calc(var(--u) * 7); margin: 0 calc(var(--u) * 13); border-radius: calc(var(--u) * 3); background: var(--tv-q-text); }
+.lkq-round { border-radius: calc(var(--u) * 17); }
+.lkq-round > i { border-radius: calc(var(--u) * 11) 0 0 calc(var(--u) * 11); }
+.lkq-slant > i { padding-right: calc(var(--u) * 20); clip-path: polygon(0 0, 100% 0, 70% 100%, 0 100%); font-style: italic; }
+.lkq-sticker > i { position: absolute; left: calc(var(--u) * 4); top: calc(var(--u) * -20); height: calc(var(--u) * 30); transform: rotate(-5deg); }
+.lkq-tate { border-radius: 0; }
+.lkq-tate > i { padding: 0 calc(var(--u) * 4); font-size: calc(var(--u) * 13); }
+.lkq-chalk { border: calc(var(--u) * 3) solid var(--tv-q-frame); border-radius: calc(var(--u) * 13); }
+.lkq-pixel { border: 0; border-radius: 0; box-shadow: 0 calc(var(--u) * -5) var(--tv-rim), 0 calc(var(--u) * 5) var(--tv-rim), calc(var(--u) * -5) 0 var(--tv-rim), calc(var(--u) * 5) 0 var(--tv-rim); }
+.lkq-telop { margin: 0 -6px; border: solid var(--th-accent); border-width: calc(var(--u) * 4) 0; border-radius: 0; }
+.lkq-board { border: 0; border-top: calc(var(--u) * 11) solid var(--th-accent); }
+.lkq-plain { border-width: calc(var(--u) * 3); }
+.lkq-caption { height: calc(var(--u) * 74); border: 0; align-items: flex-end; background: #7f9fb0; }
+.lkq-caption > b { margin: 0; height: 40%; border: solid #ffffff; border-width: calc(var(--u) * 11) calc(var(--u) * 20); border-radius: 0; background: #222222; }
+:is(.lkq-telop, .lkq-board, .lkq-caption, .lkq-plain, .lkq-chalk, .lkq-pixel) > i { display: none; }
+
+/* 選択肢の行: i は記号の札 */
+.lkc { height: calc(var(--u) * 32); border: calc(var(--u) * 3) solid var(--tv-rim); border-radius: calc(var(--u) * 4); background: var(--tv-face); }
+.lkc > i { flex: none; align-self: stretch; width: calc(var(--u) * 28); background: var(--tv-num); }
+.lkc > b { background: var(--tv-face-text); }
+.lkc-round { border-radius: calc(var(--u) * 16); }
+.lkc-round > i { align-self: center; width: calc(var(--u) * 20); height: calc(var(--u) * 20); margin-left: calc(var(--u) * 4); border-radius: 50%; }
+.lkc-soft { border-radius: calc(var(--u) * 11); overflow: hidden; }
+.lkc-slant > i { width: calc(var(--u) * 36); clip-path: polygon(0 0, 100% 0, 68% 100%, 0 100%); }
+.lkc-pixel { border: 0; border-radius: 0; box-shadow: 0 calc(var(--u) * -3) var(--tv-rim), 0 calc(var(--u) * 3) var(--tv-rim), calc(var(--u) * -3) 0 var(--tv-rim), calc(var(--u) * 3) 0 var(--tv-rim); }
+.lkc-panel { border: 0; border-bottom: calc(var(--u) * 5) solid var(--tv-num); border-radius: 0; background: #1a2130; }
+.lkc-button { border: 0; border-radius: calc(var(--u) * 7); background: var(--tv-num); box-shadow: inset 0 calc(var(--u) * -6) rgba(0, 0, 0, 0.35); }
+.lkc-capsule { border: 0; border-radius: 0; background: var(--tv-num); --cap: polygon(9% 0, 91% 0, 100% 50%, 91% 100%, 9% 100%, 0 50%); clip-path: var(--cap); }
+.lkc-capsule::before { content: ""; position: absolute; inset: calc(var(--u) * 4); background: #0b1430; clip-path: var(--cap); }
+.lkc-capsule > b { position: relative; }
+.lkc-card { border: 0; }
+:is(.lkc-panel, .lkc-button, .lkc-capsule) > b { background: #ffffff; }
+:is(.lkc-panel, .lkc-button, .lkc-capsule, .lkc-plain) > i { display: none; }
+
+/* 並び */
+.lk-arr { align-self: stretch; flex: 1; display: grid; gap: 4px; padding: 8px 12px; grid-template: repeat(4, 1fr) / 1fr; }
+.lk-arr-g22 { grid-template: 1fr 1fr / 1fr 1fr; }
+.lk-arr-row { grid-template: 1fr / repeat(4, 1fr); padding: 14px 6px; }
+.lk-arr > i { border-radius: 2px; background: #8b8b95; }
+:is(#creator-view, #cm-sheet) .lk-tile:has(> .lk-arr) { padding: 0; background: #1b1b20; }
+
+/* 色の行 */
+.lk-colors { display: flex; flex-wrap: wrap; gap: 8px 6px; }
+.lk-row { flex: 1 1 100%; display: flex; align-items: center; gap: 10px; }
+.lk-row > span { flex: 0 0 5em; color: #8b8b95; font-size: var(--fs-sm); }
+.lk-row > .ds-seg { flex: 1 1 auto; }
+.lk-row > .ds-seg button { flex: 1 1 0; height: 34px; font-size: var(--fs-sm); }
+
+/* 自分で作った見た目の札 */
+.lk-mines { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 14px 10px; }
+.lk-mine { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+:is(#creator-view, #cm-sheet) .lk-card { display: block; width: 100%; padding: 0; border: none; border-radius: 6px; background: none; cursor: pointer; outline: 2px solid transparent; outline-offset: 2px; }
+.lk-mini { --u: 0.5cqh; container-type: size; display: block; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden; }
+.lk-mini > .lkq { margin: 14cqh 5cqw 8cqh; }
+.lk-mini > .lkq-telop { margin-inline: 0; }
+.lk-mini > .lkq-caption { margin-top: 5cqh; }
+.lk-mini-c { display: grid; grid-template-columns: 1fr 1fr; gap: 6cqh 3cqw; padding: 0 5cqw; }
+:is(#creator-view, #cm-sheet) .lk-name { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; min-height: 28px; padding: 0; border: none; background: none; color: #e5e5e8; font-size: var(--fs-sm); text-align: left; cursor: pointer; }
+.lk-name > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lk-pals { display: flex; flex-wrap: wrap; gap: 10px; min-height: 32px; }
+
+/* 横いっぱいのボタンと、選ぶ欄の並び（配置） */
+:is(#creator-view, #cm-sheet) .ds-wide { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 40px; margin: 10px 0 0; padding: 0 12px; border: none; border-radius: 8px; background: #26262d; color: #e5e5e8; font-size: var(--fs-sm); cursor: pointer; box-sizing: border-box; }
+.ds-wide > #design-grid-summary { color: #c9a24a; }
+:is(#creator-view, #cm-sheet) .lk-save { margin-top: 20px; }
+.ds-cells { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }

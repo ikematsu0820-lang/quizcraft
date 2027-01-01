@@ -41,7 +41,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
     await p.evaluate(() => document.querySelector('#ps-overlay .ps-go')?.click()); await p.waitForTimeout(600);
     await p.evaluate(() => App.CreatorMobile.openSheet('design', 'look')); await p.waitForTimeout(500);
     const tap = async (s) => { await p.evaluate((s) => document.querySelector(s).click(), s); await p.waitForTimeout(350); };
-    const now = () => p.evaluate(() => ({ g: App.Data.currentDesign.ground, img: App.Data.currentDesign.bgImage || '', on: [...document.querySelectorAll('[data-ground][aria-pressed="true"],[data-ground-photo]')].map(e => e.dataset.ground || '写真').join() }));
+    const now = () => p.evaluate(() => ({ g: App.Data.currentDesign.ground, img: App.Data.currentDesign.bgImage || '', on: [...document.querySelectorAll('[data-ground][aria-pressed="true"],[data-bgimg-pick][aria-pressed="true"]')].map(e => e.dataset.ground || '写真').join() }));
     const is = async (name, g, on) => { const n = await now(); if (n.g !== g || n.on !== on) bad.push(`${name}: ${JSON.stringify(n)}`); return n; };
     await tap('[data-theme-id="golden"]'); await is('テーマを選んだ時', undefined, 'glass');
     await tap('[data-ground="paper"]'); await is('柄を選んだ時', 'paper', 'paper');

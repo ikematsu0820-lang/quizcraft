@@ -22,6 +22,8 @@ const G = '#00ff00', D = '#00aa00';
 const V = {
   theme: ['retro'], palette: ['1'], ground: ['stars', 'none'], logo: [P2], cornerText: ['すみの字'], bgImage: [P2], 'q.bgImage': [P2],
   fontFamily: ['brush'], accentColor: [G], mainBgColor: [D], revealBgColor: [G], textFx: ['telop', 'gold'], tfx_stroke: ['thick'], tfx_strokeColor: [G], tfx_shadow: ['solid'], tfx_shadowColor: [G], tfx_fill: [G],
+  ...Object.fromEntries(['round', 'square', 'slant', 'sticker', 'tate', 'chalk', 'pixel', 'telop', 'board', 'caption', 'plain'].map(k => ['形q ' + k, [k]])), ...Object.fromEntries(['round', 'soft', 'square', 'slant', 'pixel', 'panel', 'button', 'capsule', 'card', 'plain'].map(k => ['形c ' + k, [k]])), // 形は1つずつ全部
+  numColor: [G], tagColor: [G], revealTextColor: [G], revealBorderColor: [G],
   cSkin: ['', 'panel'], cPalette: ['', 'four'], arrange: ['2x2', '1x4', '4x1'], grid: ['2x3', '3x2'], qSkin: ['', 'telop'], qNumBadge: [false], bgFx: ['studio'], stageFrame: [true],
   pbBg: [D], pbText: [G], pbBorder: [G], pbDone: [G],
   qTextColor: [G], qFontSize: ['4vh', '9vh'], align: ['left', 'right'], qVAlign: ['', 'bottom'], qWritingMode: ['vertical'],
@@ -52,13 +54,14 @@ const shown = (p) => p.evaluate(async () => {
     const a = (s, f) => body().querySelectorAll('#design-subtab-body ' + s).forEach(e => { const k = f(e); if (k && getComputedStyle(e).visibility !== 'hidden') out.add(k); });
     const ds = (k) => (e) => e.dataset[k];
     a('[data-color-swatch-key]', ds('colorSwatchKey')); a('select[data-key]', ds('key')); a('[data-design-flag]', ds('designFlag')); a('[data-cs-key]', ds('csKey')); a('[data-cs-chk]', ds('csChk')); a('[data-fx-key]', ds('fxKey'));
+    a('[data-look-q][aria-pressed="false"]', e => '形q ' + e.dataset.lookQ); a('[data-look-c][aria-pressed="false"]', e => '形c ' + e.dataset.lookC);
     a('.rp-tile[data-rp^="rv-"]', ds('rp')); a('[data-rv-flag]', e => 'rv-' + e.dataset.rvFlag);
     [['[data-cs-arrange]', 'arrange'], ['#design-grid-config-btn', 'grid'], ['[data-tfx]', 'textFx'], ['[data-font-key]', 'fontFamily'], ['[data-theme-id]', 'theme'], ['[data-palette]', 'palette'], ['[data-ground]', 'ground'],
-      ['[data-bgimg-pick]', 'bgImage'], ['[data-qbg-pick]', 'q.bgImage'], ['[data-logo-pick]', 'logo'], ['[data-decor-text]', 'cornerText'], ['input[type="range"]', 'つまみ']].forEach(([s, k]) => a(s, () => k));
+      ['[data-look-studio]', 'bgFx'], ['[data-bgimg-pick]', 'bgImage'], ['[data-qbg-pick]', 'q.bgImage'], ['[data-logo-pick]', 'logo'], ['[data-decor-text]', 'cornerText'], ['input[type="range"]', 'つまみ']].forEach(([s, k]) => a(s, () => k));
   };
-  for (const mode of ['look', 'fx']) {
-    App.Design._lookDetailsOpen = true;
-    M.openSheet('design', mode); await wait(200);
+  for (const mode of ['look', 'free', 'fx']) { // 「テーマ」「自由に作る」「音・演出」
+    M.openSheet('design', mode === 'fx' ? 'fx' : 'look'); await wait(200);
+    if (mode === 'free') { body().querySelector('[data-free="on"]').click(); await wait(100); }
     for (const t of [...body().querySelectorAll('.design-subtab-btn')].map(x => x.dataset.tab)) {
       body().querySelector(`.design-subtab-btn[data-tab="${t}"]`).click(); await wait(60); grab();
       for (const o of new Set([...body().querySelectorAll('[data-select-object]')].map(x => x.dataset.selectObject))) { body().querySelector(`[data-select-object="${o}"]`)?.click(); await wait(50); grab(); if (!body().querySelector('#design-subtab-body :is(select, input, button:not([data-select-object]))')) out.add(`空の欄（${t} ${o}）`); }
@@ -75,6 +78,7 @@ const draw = (p, a) => p.evaluate(async ([q0, conf0, theme, scene, mut, role, sl
     if (k === 'theme') continue;
     if (k.startsWith('rv-')) conf[k.slice(3)] = v;
     else if (k === 'palette') App.Themes.applyPalette(d, +v);
+    else if (k.startsWith('形')) App.FreeBuild.setShape(d, k[1], v);
     else if (k === 'ground') App.Themes.setGround(d, v);
     else if (k === 'arrange' || k === 'grid') [d.gridRows, d.gridCols] = v.split('x');
     else if (k === 'logo') d.logoImage = v;

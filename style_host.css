@@ -4144,7 +4144,7 @@ body.cs-on #creator-view, .landing-view { --view-foot: 0px; }
 /* 問題作成画面: タブの文字・ヘッダー（問題作成/形式選択に戻る）・16:9の
    プレビュー（モニターの見た目を再現するので触らない）以外の文字は、
    プレビュー右上の切替と同じくらいの小さめの大きさに統一する。 */
-#creator-view #creator-inline-edit-area *:not(.creator-edit-subtab-btn):not(.creator-rules-subtab-btn):not(.design-subtab-btn):not(.ds-theme div *),
+#creator-view #creator-inline-edit-area *:not(.creator-edit-subtab-btn):not(.creator-rules-subtab-btn):not(.design-subtab-btn):not(.ds-theme div *, .lk-tile *, .lk-card *),
 #creator-view #creator-inline-listactions button,
 #creator-view #creator-q-type,
 #creator-view #creator-q-subtype,
@@ -4789,7 +4789,7 @@ body.cm-noscroll { overflow: hidden; }
     background: transparent !important;
     border: none !important;
 }
-#creator-view.cp-on #creator-inline-edit-area *:not(.creator-edit-subtab-btn):not(.creator-rules-subtab-btn):not(.design-subtab-btn):not(.ds-theme div *) {
+#creator-view.cp-on #creator-inline-edit-area *:not(.creator-edit-subtab-btn):not(.creator-rules-subtab-btn):not(.design-subtab-btn):not(.ds-theme div *, .lk-tile *, .lk-card *) {
     font-size: var(--fs-sm) !important;
 }
 

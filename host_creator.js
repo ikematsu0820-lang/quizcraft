@@ -236,6 +236,7 @@ window.App.Creator = {
         window.App.Data.currentDesign = window.App.Design
             ? { ...JSON.parse(JSON.stringify(window.App.Design.defaultsWithSavedSounds())), ...(firstQForDesign.design || {}) }
             : (firstQForDesign.design || {});
+        if (item.design && item.design.own) window.App.Data.currentDesign.own = item.design.own;
         if (window.App.Themes) window.App.Themes.fresh(window.App.Data.currentDesign); // 前の番組のテーマは今の見た目に
         window.App.Data.currentDesign.layout = firstQForDesign.layout || window.App.Data.currentDesign.layout || 'standard';
         window.App.Data.currentDesign.align = firstQForDesign.align || window.App.Data.currentDesign.align || 'center';
@@ -3270,11 +3271,13 @@ ${this._bulkMemo(target)}"></textarea>
         const cAlign = currentDesign.cAlign || 'left';
         const { layout: _l, align: _a, cAlign: _c, ...design } = currentDesign;
 
+        const { own: _o, ...qDesign } = design; // 自分で作って、今は使っていない見た目（free_build.js）は、セットに1つだけ持つ
+
         window.App.Data.createdQuestions.forEach(q => {
             q.layout = layout;
             q.align = align;
             q.cAlign = cAlign;
-            q.design = design;
+            q.design = qDesign;
             q.specialMode = q.specialMode || 'none';
         });
 

@@ -51,7 +51,7 @@
     display: flex; align-items: center; justify-content: center;
     min-width: 2.1em; margin: -1.8cqh 2.6cqh -1.8cqh 0 !important; padding-right: 0.35em;
     font-size: 1em !important;
-    color: #fff !important;
+    color: var(--cs-on, #fff) !important;
     background: linear-gradient(180deg, color-mix(in srgb, var(--cs-btn) 60%, #fff) 0%, var(--cs-btn) 48%, color-mix(in srgb, var(--cs-btn) 70%, #000) 100%);
     clip-path: polygon(0 0, 100% 0, 80% 100%, 0 100%);
 }
@@ -62,14 +62,14 @@
 
 /* ---------- カラーボタン ---------- */
 .cskin-button .cs-item {
-    color: #fff;
+    color: var(--cs-on, #fff);
     background: linear-gradient(180deg, color-mix(in srgb, var(--cs-btn) 62%, #fff) 0%, var(--cs-btn) 46%, color-mix(in srgb, var(--cs-btn) 72%, #000) 100%);
     border: 0.45cqh solid rgba(0, 0, 0, 0.78);
     border-radius: 1.8cqh;
     padding: 2cqh 3cqh;
     justify-content: center;
     box-shadow: 0 0.9cqh 0 color-mix(in srgb, var(--cs-btn) 40%, #000), 0 1.8cqh 2.6cqh rgba(0, 0, 0, 0.45), inset 0 0.35cqh 0 rgba(255, 255, 255, 0.45);
-    text-shadow: 0 0.35cqh 0 rgba(0, 0, 0, 0.5), 0 0 0.9cqh rgba(0, 0, 0, 0.35);
+    text-shadow: var(--cs-sh, 0 0.35cqh 0 rgba(0, 0, 0, 0.5), 0 0 0.9cqh rgba(0, 0, 0, 0.35));
     margin-bottom: 0.9cqh;
 }
 .cskin-button .cs-item::before { /* つや */
@@ -81,7 +81,7 @@
 .cskin-button .cs-badge {
     width: 1.55em; height: 1.55em; margin-right: 0.6em !important;
     display: flex; align-items: center; justify-content: center;
-    border-radius: 50%; background: #fff; color: var(--cs-btn) !important;
+    border-radius: 50%; background: #fff; color: var(--cs-disc, var(--cs-btn)) !important;
     font-size: 0.78em !important;
     box-shadow: 0 0.35cqh 0 rgba(0, 0, 0, 0.35);
 }
@@ -122,7 +122,7 @@
     display: flex; align-items: center; justify-content: center;
     min-width: 2em; margin: -1.8cqh 2.6cqh -1.8cqh 0 !important;
     font-size: 1em !important;
-    background: var(--cs-btn); color: #fff !important;
+    background: var(--cs-btn); color: var(--cs-on, #fff) !important;
 }
 
 /* ---------- 押した・正解発表 ---------- */
@@ -192,7 +192,7 @@
     display: flex; align-items: center;
     padding: 0 4.2cqh 0 2.6cqh;
     font-size: 5.2cqh; font-weight: 900; font-style: italic; letter-spacing: 0.02em; line-height: 1;
-    color: #fff; text-shadow: 0 0.3cqh 0.6cqh rgba(0, 0, 0, 0.5);
+    color: var(--qs-on, #fff); text-shadow: var(--qs-sh);
     background: linear-gradient(180deg, color-mix(in srgb, var(--qs-line) 62%, #fff) 0%, var(--qs-line) 50%, color-mix(in srgb, var(--qs-line) 70%, #000) 100%);
     clip-path: polygon(0 0, 100% 0, calc(100% - 3cqh) 100%, 0 100%);
     writing-mode: horizontal-tb;
@@ -219,7 +219,7 @@
     padding: 1cqh 0;
     text-align: center;
     font-size: 3.4cqh; font-weight: 900; letter-spacing: 0.15em; line-height: 1.2;
-    color: #fff;
+    color: var(--qs-on, #fff);
     background: linear-gradient(180deg, color-mix(in srgb, var(--qs-line) 75%, #fff), var(--qs-line));
     writing-mode: horizontal-tb;
 }
@@ -310,7 +310,7 @@
 }
 #creator-monitor-preview.qskin-telop .qs-num {
     position: absolute; left: 0; top: 0; bottom: 0; display: flex; align-items: center;
-    padding: 0 1.4em 0 0.8em; font-size: clamp(0.75rem, 1.6vw, 1.15rem); font-weight: 900; font-style: italic; color: #fff;
+    padding: 0 1.4em 0 0.8em; font-size: clamp(0.75rem, 1.6vw, 1.15rem); font-weight: 900; font-style: italic; color: var(--qs-on, #fff);
     background: linear-gradient(180deg, color-mix(in srgb, var(--qs-line) 62%, #fff), var(--qs-line) 50%, color-mix(in srgb, var(--qs-line) 70%, #000));
     clip-path: polygon(0 0, 100% 0, calc(100% - 0.9em) 100%, 0 100%);
 }
@@ -325,7 +325,7 @@
 #creator-monitor-preview.qskin-board .qs-num {
     position: absolute; top: 0; left: 0; right: 0;
     display: block; margin: 0; padding: 0.25em 0; text-align: center;
-    font-size: clamp(0.6rem, 1.2vw, 0.85rem); font-weight: 900; letter-spacing: 0.15em; color: #fff;
+    font-size: clamp(0.6rem, 1.2vw, 0.85rem); font-weight: 900; letter-spacing: 0.15em; color: var(--qs-on, #fff);
     background: linear-gradient(180deg, color-mix(in srgb, var(--qs-line) 75%, #fff), var(--qs-line));
 }
 #creator-monitor-preview.qskin-board #question-text { color: var(--qs-text) !important; text-shadow: none !important; }
@@ -365,7 +365,7 @@
 .qskin-caption .qs-num {
     position: absolute; top: 1.6cqh; left: 1.6cqh; z-index: 2;
     padding: 0.6cqh 2.2cqh; border-radius: 99px;
-    background: var(--qs-line); color: #fff; font-size: 3cqh; font-weight: 900; line-height: 1.2;
+    background: var(--qs-line); color: var(--qs-on, #fff); font-size: 3cqh; font-weight: 900; line-height: 1.2;
 }
 .qskin-caption .c-area { flex: 0 0 auto !important; }
 
@@ -385,7 +385,7 @@
 }
 #creator-monitor-preview.qskin-caption .qs-num {
     position: absolute; top: 6px; left: 6px; z-index: 2; padding: 1px 10px; border-radius: 99px;
-    background: var(--qs-line); color: #fff; font-size: clamp(0.6rem, 1.1vw, 0.8rem); font-weight: 900;
+    background: var(--qs-line); color: var(--qs-on, #fff); font-size: clamp(0.6rem, 1.1vw, 0.8rem); font-weight: 900;
 }
 #creator-monitor-preview.qskin-caption #creator-form-container { flex: 0 0 26% !important; margin-top: 1.2%; }
 

@@ -48,7 +48,9 @@ App.DesignKeys = {
             // 選択肢
             cFontSize: items, cPrefixType: items,
             cAlign: (c) => items(c) && !c.allItemImg, // 画像の下の字は、いつも真ん中
-            cPrefixColor: (c) => items(c) && !c.tv,
+            cPrefixColor: (c) => items(c) && !c.d.stage,
+            numColor: (c) => items(c) && !c.board && !!c.d.stage && !(c.pick && c.d.cPalette === 'four'), // 記号の札の色（4色の時は決まった4色）
+            tagColor: (c) => !!c.d.stage, // 「第1問」と番組名の札
             cSkin: (c) => c.pick || c.card, cPalette: (c) => c.pick || (c.card && c.few), arrange: (c) => c.pick,
             cImgMode: (c) => c.itemImg,
             tfxC: (c) => c.kind !== 'text' && !c.sum && !c.two && !c.rl,
