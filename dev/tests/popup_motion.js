@@ -41,9 +41,9 @@ const REC = () => {
       return o;
     };
     // 動きの名前と長さは、付いたその時にも控える（混んでいるとコマが何百ミリ秒も空き、動きが丸ごと間に落ちる）
-    const seen = new Set(), note = () => { const all = [...document.querySelectorAll(sel.box)], el = all[all.length - 1]; if (el && el.getClientRects().length) el.getAnimations().forEach(a => seen.add(`${a.animationName || a.transitionProperty}:${a.effect.getTiming().duration}`)); };
+    let rise; const seen = new Set(), note = () => { const all = [...document.querySelectorAll(sel.box)], el = all[all.length - 1]; if (el && el.getClientRects().length) el.getAnimations().forEach(a => { seen.add(`${a.animationName || a.transitionProperty}:${a.effect.getTiming().duration}`); if (a.animationName === 'shUp') rise = a.effect.getKeyframes()[0].transform; }); };
     const mo = new MutationObserver(note); mo.observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
-    const tick = () => { fr.push([+(performance.now() - t0).toFixed(1), read()]); if (performance.now() - t0 < ms) return requestAnimationFrame(tick); mo.disconnect(); fr[0][1].seen = [...seen]; res(fr); };
+    const tick = () => { fr.push([+(performance.now() - t0).toFixed(1), read()]); if (performance.now() - t0 < ms) return requestAnimationFrame(tick); mo.disconnect(); fr[0][1].seen = [...seen]; fr[0][1].rise = rise; res(fr); };
     requestAnimationFrame(tick);
   });
 };
@@ -107,7 +107,7 @@ async function run(p, id, name, sel, open, closes = {}, o = {}) {
     const fr = await doOpen(o.ms || 900); r.open = openSum(fr); r.trace = fr.filter(f => f[1].box).slice(0, 30).map(f => [Math.round(f[0]), f[1].box.y, f[1].box.op, f[1].bg ? f[1].bg.bg * f[1].bg.op : null]);
     if (r.open.shown) { r.still = await p.evaluate(STILL, sel.box); r.look = await p.evaluate(LOOK, sel); if (!o.rm) await shot(p, `${tag}-1`); }
     else await shot(p, `${tag}-NG`);
-    r.anims = uniq(fr); r.dark = fr.map(f => f[1].dark);
+    r.anims = uniq(fr); r.rise = fr[0][1].rise; r.dark = fr.map(f => f[1].dark);
     r.close = {};
     let first = true;
     for (const [k, act] of Object.entries(closes)) {
@@ -148,6 +148,7 @@ function check(r) {
   const up = k === low || (ph && (k === sheet || k === full));
   const [IN, OUTS] = k === 'float' ? ['transform:220', 'opacity:160'] : k === bar ? [null, 'opacity:200'] : up ? ['shUp:340', 'transform:240'] : [k === full || k === 'near' ? 'shIn:160' : 'shPop:160', 'opacity:140'];
   if (IN && !r.anims.includes(IN)) ng(r, `出方が違う（${r.anims.join(' ') || '動きなし'}）→ ${IN}`);
+  if (up && r.anims.includes(IN) && r.rise !== 'translateY(100%)') ng(r, `下から出ていない（出始め ${r.rise}）`);
   if (k === bar && !r.anims.length) ng(r, '帯が急に出る');
   if (r.id === 'pl-gift' && !r.anims.includes(OUTS)) ng(r, '急に消える');
   cl.forEach(([n, c]) => { if (c.gone && !(c.anims || []).includes(OUTS)) ng(r, `${n}: 消え方が違う（${(c.anims || []).join(' ') || '動きなし'}）→ ${OUTS}`); });
