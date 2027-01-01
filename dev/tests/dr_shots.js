@@ -11,8 +11,8 @@ const LOGO = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http:/
     await p.evaluate((m) => { if (m) App.CreatorMobile.openSheet('design', 'look'); else { const t = document.querySelector('.cp-tab[data-cp-panel="design"]'); if (!t.classList.contains('cp-tab-on')) t.click(); } }, m); await p.waitForTimeout(700);
     for (const [side, tab] of [['off', 'theme'], ['on', 'back']]) {
       await p.evaluate(([s, t]) => { document.querySelector(`[data-free="${s}"]`).click(); const x = document.querySelector(`.design-subtab-btn[data-tab="${t}"]`); if (!x.classList.contains('on') || x.classList.contains('ds-closed')) x.click(); }, [side, tab]); await p.waitForTimeout(400);
-      await p.evaluate(() => { const k = [...document.querySelectorAll('#design-subtab-body > *, #design-subtab-body .lk')].pop(); k.scrollIntoView({ block: 'end' }); }); await p.waitForTimeout(300);
-      if (!m) await p.evaluate(() => { let e = document.querySelector('#design-subtab-body'); while (e && e.scrollHeight <= e.clientHeight + 4) e = e.parentElement; if (e) e.scrollTop += 120; }); await p.waitForTimeout(200);
+      await p.evaluate(() => { const k = [...document.querySelectorAll('.ds-body > *, .ds-body .lk')].pop(); k.scrollIntoView({ block: 'end' }); }); await p.waitForTimeout(300);
+      if (!m) await p.evaluate(() => { let e = document.querySelector('.ds-body'); while (e && e.scrollHeight <= e.clientHeight + 4) e = e.parentElement; if (e) e.scrollTop += 120; }); await p.waitForTimeout(200);
       await p.screenshot({ path: `dr/${n}-${w}-${side}.png` });
     }
     if (old) { await p.evaluate(() => document.querySelector('[data-old-off="logoImage"]').click()); await p.waitForTimeout(600); await p.screenshot({ path: `dr/${n}-${w}-ask.png` }); }

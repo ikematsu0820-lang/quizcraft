@@ -27,8 +27,18 @@ jobs:
           (cd /tmp/before && python3 -m http.server 8766 >/dev/null 2>&1 &)
           sleep 1
           r() { n=$1; shift; (timeout 500 env "$@"; echo "exit $?") > dr/$n.txt 2>&1; }
+          node dev/tests/dr_shots.js > dr/shots.txt 2>&1
           r old_decor node dev/tests/old_decor.js
-          for f in 1 2 3 4 5 6 7; do r keys$f TABS=3 SHARD=$f/7 node dev/tests/design_keys.js; done
+          r free_build node dev/tests/free_build.js
+          r fold0 HALF=0 node dev/tests/fold_same.js
+          r fold1 HALF=1 node dev/tests/fold_same.js
+          r ground node dev/tests/ground_pick.js
+          r right node dev/tests/right_panel.js
+          r num0 HALF=0 node dev/tests/num_fields.js
+          r num1 HALF=1 node dev/tests/num_fields.js
+          r hover node dev/tests/hover_guard.js
+          r sizes node dev/tests/design_sizes.js
+          r keys ONLY=sort,card_game node dev/tests/design_keys.js
       - if: always()
         run: |
           git config user.name "dr-audit" && git config user.email "dr-audit@users.noreply.github.com"
