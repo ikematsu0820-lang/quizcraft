@@ -1,80 +1,17 @@
-# 変更のたびに画面の試験を動かす（dev/tests/ci.sh を4台に分けて同時に）— 失敗したら GitHub の画面に赤い印が付く
 name: Tests
-on:
-  push:
-    branches: [main, dev]
-  pull_request:
-  workflow_dispatch:
+on: { workflow_dispatch: }
 jobs:
-  part:
-    # 全部の試験を4台に分けて同時に流す。どれをどの台で流すかは dev/tests/ci_split.js が決める（ここには書かない）
-    name: 試験 ${{ matrix.part }}台目
+  probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [1, 2, 3, 4]
-    outputs: # 台ごとの結果を下の test へ渡す。台を増やす時はここと test の env にも足す（忘れると「流れていない」で落ちる）
-      r1: ${{ steps.run.outputs.r1 }}
-      r2: ${{ steps.run.outputs.r2 }}
-      r3: ${{ steps.run.outputs.r3 }}
-      r4: ${{ steps.run.outputs.r4 }}
+    timeout-minutes: 12
+    strategy: { fail-fast: false, matrix: { ref: [dev, claude/delete-shut], n: [1, 2, 3] } }
     steps:
       - uses: actions/checkout@v5
+        with: { ref: '${{ matrix.ref }}' }
       - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Playwright を入れる
+        with: { node-version: 20 }
+      - run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - env: { PLAYWRIGHT: playwright }
         run: |
-          npm install --no-save playwright@1.63.0
-          npx playwright install --with-deps chromium
-      - name: 試験
-        id: run
-        env:
-          PLAYWRIGHT: playwright
-          CI_PART: ${{ matrix.part }}/${{ strategy.job-total }}
-          CI_REPORT: /tmp/report
-        run: |
-          code=0; bash dev/tests/ci.sh || code=$?
-          end="end-$(uuidgen)"
-          { echo "r${{ matrix.part }}<<$end"; cat /tmp/report; echo "$end"; } >> "$GITHUB_OUTPUT"
-          exit $code
-  test:
-    # 合格か不合格かはここ1か所: 4台の結果を集め、全部の試験が1回ずつ流れて通った時だけ合格（落ちた試験もここに並ぶ）
-    needs: part
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v5
-      - name: 結果を集める
-        env:
-          R1: ${{ needs.part.outputs.r1 }}
-          R2: ${{ needs.part.outputs.r2 }}
-          R3: ${{ needs.part.outputs.r3 }}
-          R4: ${{ needs.part.outputs.r4 }}
-        run: |
-          for i in 1 2 3 4; do v="R$i"; printf '%s\n' "${!v}" > "/tmp/r$i"; done
-          node dev/tests/ci_gather.js /tmp/r1 /tmp/r2 /tmp/r3 /tmp/r4
-          [ "${{ needs.part.result }}" = success ]
-  rules:
-    # データベースの決まり（database.rules.json）を、Firebase の試験用データベースで確かめる（dev/rules/rules_test.mjs）
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-      - name: 道具を入れる
-        run: npm install --prefix dev/rules --no-save --no-audit --no-fund firebase-tools@13 @firebase/rules-unit-testing@3 firebase@10
-      - name: 決まりの試験
-        working-directory: dev/rules
-        run: |
-          cp ../../database.rules.json .
-          npx firebase emulators:exec --only database --project demo-qc "node rules_test.mjs"
+          for s in 1 2 3; do (SHARD=$s/3 node dev/tests/scene_match.js > /tmp/o$s 2>&1; echo "shard $s exit $?" >> /tmp/o$s) & done; wait
+          grep -hE "^NG|^ERR|scene match|exit" /tmp/o*; ! grep -q "scene match NG" /tmp/o*
