@@ -34,7 +34,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await p.waitForTimeout(500);
     // 舞台の高さを100とした、問題の枠と選択肢の場所・文字の大きさ
     //   測り直しが落ち着くまで待つ（混んでいる時は書体・画像が遅れて届く）
-    const geo = async (sel) => { let a = await once(sel); for (let k = 0; k < 12; k++) { await p.waitForTimeout(700); const b = await once(sel); if (JSON.stringify(a) === JSON.stringify(b)) return b; a = b; } return a; };
+    //   need: 問題と選択肢が出るはずの時は、その数が出るまで落ち着いたとみなさない（まだ空のまま変わらないのを「落ち着いた」と取り違え、次へを押しすぎていた）
+    const geo = async (sel, need = 0) => { let a = await once(sel); for (let k = 0; k < 12; k++) { await p.waitForTimeout(700); const b = await once(sel); if (b.length >= need && JSON.stringify(a) === JSON.stringify(b)) return b; a = b; } return a; };
     const once = (sel) => p.evaluate((sel) => {
       const doc = document.querySelector(sel).contentDocument, win = doc.defaultView;
       const R = doc.getElementById('viewer-content').getBoundingClientRect();
@@ -46,11 +47,11 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
       await p.evaluate(() => window.App.CreatorMobile.openPreview()); await p.waitForTimeout(400);
       await p.evaluate((i) => { document.querySelector(`#pv-ov [data-q="${i}"]`).click(); document.querySelector('#pv-ov [data-scene="question"]').click(); }, i);
       await p.waitForTimeout(3500);
-      const a = await geo('#pv-ov .pv-monitor iframe');
+      const a = await geo('#pv-ov .pv-monitor iframe', 3);
       await p.click('#pv-ov .pv-play'); await p.waitForTimeout(2500);
       const go = () => p.evaluate(() => document.querySelectorAll('#trial-ov .tr-b')[0]?.click());
       let real = [];
-      for (let k = 0; k < 4 && real.length < 3; k++) { await go(); await p.waitForTimeout(2500); real = await geo('#trial-ov .tr-mon iframe'); }
+      for (let k = 0; k < 4 && real.length < 3; k++) { await go(); await p.waitForTimeout(2500); real = await geo('#trial-ov .tr-mon iframe', k ? 3 : 0); }
       const far = a.length === real.length && a.length ? Math.max(...a.flatMap((r, j) => r.map((v, k) => Math.abs(v - real[j][k])))) : 999;
       same.push(far <= 0.5 ? '同じ' : `違う(${far.toFixed(1)})`);
       await p.evaluate(() => document.querySelector('#trial-ov .tr-close').click()); await p.waitForTimeout(300);
