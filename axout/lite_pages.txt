@@ -1,0 +1,14 @@
+choice: 軽い=true 司会の部品=false 解答者=同じ モニター=同じ
+buzz: 軽い=true 司会の部品=false 解答者=同じ モニター=同じ
+assoc: 軽い=true 司会の部品=false 解答者=同じ モニター=同じ
+sort: 軽い=true 司会の部品=false 解答者=同じ モニター=同じ
+rank: 軽い=true 司会の部品=false 解答者=同じ モニター=同じ
+panel: 軽い=true 司会の部品=false 解答者=同じ モニター=同じ
+dobon: 軽い=true 司会の部品=false 解答者=同じ モニター=同じ
+territory: 軽い=true 司会の部品=false 解答者=同じ モニター=同じ
+written: 軽い=true 司会の部品=false 解答者=同じ モニター=同じ
+軽いページ: 全部同じ
+
+real	2m35.621s
+user	0m8.728s
+sys	0m1.985s
