@@ -1,0 +1,5 @@
+card_sum: 設定 25
+    playerTheme theme palette ground bgImage q.bgImage logo cornerText rv-playerScoreView mainBgColor accentColor tagColor revealBgColor revealTextColor wrongColor tfx_fill tfx_stroke tfx_shadow textFx fontFamily bgFx bgmVol sfxVol fxLevel bridgeStyle
+choice: 設定 71 | 変わらない rv-revealPause fxIn
+    playerTheme theme palette ground bgImage q.bgImage logo cornerText qFontSize align qWritingMode layout cFontSize cAlign cPrefixType rv-winnerShow rv-playerScoreView rv-revealPause rv-rvNote rv-rvNoteSize rv-rvCount rv-rvDist qNumBadge stageFrame 形q square 形q slant 形q sticker 形q tate 形q chalk 形q pixel 形q telop 形q board 形q caption 形q plain 形c soft 形c square 形c slant 形c pixel 形c panel 形c button 形c capsule 形c card 形c plain arrange mainBgColor accentColor tagColor qBgColor qTextColor qBorderColor cBgColor cTextColor cBorderColor revealBgColor revealTextColor wrongColor cPalette tfx_fill tfx_stroke tfx_shadow textFx fontFamily bgFx bgmVol sfxVol liveAnswerView speedReveal fxLevel bridgeStyle fxIn fxReveal
+design keys NG
