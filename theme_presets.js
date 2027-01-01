@@ -90,15 +90,15 @@ App.Themes = {
 
     // 一覧の順番がそのまま選択画面の並び。
     // 番組のセット（tv）: 舞台・部品・色の組・動きの4枚で描く（theme_tv.css）。字には影も光も付けない。
-    //   id は前のテーマを引き継ぐ（前に作ったセットは、テーマを選び直すと新しい見た目になる）
+    //   id は前のテーマを引き継ぐ（前に作ったセットは fresh が読み替える）
     // 着せ替え（group: 'dress'）: 新聞・学校・レトロは今までの描き方のまま
     list: [
         {
             id: 'golden', name: '夜の特番', desc: '青いガラスと金の札',
-            fx: 'none', font: 'telop', accent: '#ffd24a', timer: 'ball', bridge: { style: 'band', bg: '#102f8a', text: '#ffffff' },
+            fx: 'none', font: 'telop', accent: '#ffd24a', timer: 'ball', bridge: { style: 'band', bg: '#1a4fd0', text: '#ffffff' },
             tv: {
                 ground: 'glass', ball: '1', four: true,
-                q: '#f6f8ff', qText: '#10164a', qFrame: 'color-mix(in srgb, var(--th-bg) 42%, #0a0a3c)', qRim: '#dfe9ff', key: '#d8131f', tag: 'transparent', tagText: 'var(--th-accent)',
+                q: '#f6f8ff', qText: '#10164a', qFrame: 'color-mix(in srgb, var(--th-bg) 42%, #0a0a3c)', name: 'color-mix(in srgb, var(--th-bg) 42%, #0a0a3c)', qRim: '#dfe9ff', key: '#d8131f', tag: 'transparent', tagText: 'var(--th-accent)',
                 face: 'color-mix(in srgb, var(--th-bg) 26%, #070720)', faceText: '#ffffff', rim: '#c9d8ff', depth: '#04041a', radius: '2.4cqh', num: '#ffb800', numText: '#ffffff',
                 base: 'color-mix(in srgb, var(--th-bg) 45%, #9fc0ff)', ink: '#ffffff', out: '#0a0f45', hot: '#ffd62e', good: '#ffd62e', goodText: '#1a1200',
             },
@@ -113,7 +113,7 @@ App.Themes = {
         },
         {
             id: 'classic', name: '早押し決戦', desc: '赤い光の筋と黄色の札',
-            fx: 'none', font: 'gothic', accent: '#ffe014', timer: 'ball', bridge: { style: 'count', bg: '#a30f17', text: '#ffffff' },
+            fx: 'none', font: 'gothic', accent: '#ffe014', timer: 'ball', bridge: { style: 'count', bg: '#d0141e', text: '#ffffff' },
             tv: {
                 ground: 'rays', slant: '1', cols: 2,
                 q: '#0b0b0d', qText: '#ffffff', qFrame: '#0b0b0d', qRim: 'var(--th-accent)', key: 'var(--th-accent)', tag: 'var(--th-accent)', tagText: '#0b0b0d',
@@ -149,7 +149,7 @@ App.Themes = {
         },
         {
             id: 'clean', name: '知の殿堂', desc: '青い枠と白い板',
-            fx: 'none', font: 'gothic', accent: '#c81e2a', timer: 'ball', bridge: { style: 'spotlight', bg: '#143b86', text: '#ffffff' },
+            fx: 'none', font: 'gothic', accent: '#c81e2a', timer: 'ball', bridge: { style: 'spotlight', bg: '#1c4fae', text: '#ffffff' },
             tv: {
                 ground: 'grid',
                 q: '#fffdf0', qText: '#101010', qFrame: '#e0b93c', qRim: '#fff6cf', key: '#d0121e', tag: '#c8141f', tagText: '#ffffff',
@@ -167,7 +167,7 @@ App.Themes = {
         },
         {
             id: 'neon', name: '夜の街', desc: '桃色の灯りと水色の札',
-            fx: 'none', font: 'telop', accent: '#27e6ff', timer: 'ball', bridge: { style: 'shutter', bg: '#3b0b74', text: '#ffffff' },
+            fx: 'none', font: 'telop', accent: '#27e6ff', timer: 'ball', bridge: { style: 'shutter', bg: '#5a12a8', text: '#ffffff' },
             tv: {
                 ground: 'lights', cols: 2,
                 q: '#12041f', qText: '#ffffff', qFrame: '#ff2ea6', qRim: '#ffd1ec', key: '#fff04a', tag: '#ff2ea6', tagText: '#ffffff',
@@ -188,11 +188,11 @@ App.Themes = {
             fx: 'none', font: 'gothic', accent: '#111111', timer: 'ball', bridge: { style: 'plain', bg: '#ffffff', text: '#111111' },
             tv: {
                 ground: '',
-                q: '#ffffff', qText: '#111111', qFrame: '#111111', qRim: '#111111', key: '#d0121e', tag: '#111111', tagText: '#ffffff',
+                q: '#ffffff', qText: '#111111', qFrame: '#111111', qRim: 'var(--th-accent)', key: '#d0121e', tag: '#111111', tagText: '#ffffff',
                 face: '#ffffff', faceText: '#111111', rim: '#111111', depth: '#111111', radius: '0.4cqh', num: '#111111', numText: '#ffffff',
-                base: '#111111', ink: '#111111', out: '#ffffff', hot: '#d0121e', good: '#ffd83a', goodText: '#111111',
+                base: '#111111', ink: 'var(--th-accent)', out: 'var(--th-bg)', hot: '#d0121e', good: '#ffd83a', goodText: '#111111',
             },
-            palettes: [{ name: '白と黒', bg: '#ffffff', accent: '#111111' }],
+            palettes: [{ name: '白と黒', bg: '#ffffff', accent: '#111111' }, { name: '黒と白', bg: '#111111', accent: '#f2f2f2' }],
             colors: {
                 mainBgColor: '#ffffff',
                 qTextColor: '#111111', qBgColor: '#ffffff', qBorderColor: '#111111',
@@ -261,6 +261,51 @@ App.Themes = {
         return this.list.find(t => t.id === id) || null;
     },
 
+    // テーマを選んだままの値（色の組もふくむ）— 「自分で変えた所」は、これと違う所
+    _plain: {},
+    plainOf: function (id, idx) {
+        const key = `${id}/${parseInt(idx) || 0}`;
+        return this._plain[key] || (this._plain[key] = this.applyPalette(this.apply({}, id), parseInt(idx) || 0));
+    },
+    same: function (a, b) { return String(a || '').replace(/\s/g, '').toLowerCase() === String(b || '').replace(/\s/g, '').toLowerCase(); },
+
+    // 前に保存したセットを今の番組のテーマに読み替える（2027-01-01 持ち主「全部はい」）— 前のテーマのままの値は今の値に、自分で変えた値はそのまま。
+    //   画面へ渡す所（forQuestion）と作る画面に入る所（host_creator.js loadSet）で通す。1度読み替えたら design.look が '2' になる
+    LOOK: '2',
+    OLD_KEYS: ['mainBgColor','qTextColor','qBgColor','qBorderColor','cTextColor','cBgColor','cBorderColor','revealTextColor','revealBorderColor','revealBgColor','pbBg','pbText','pbBorder','pbOk','pbOkText','pbDone','pbDoneText'],
+    OLD_PAL: { golden: [0, 0, 2, 3], neon: [0, 2, 1, 3] }, // 前の色の組 → 今の色の組（書いていないテーマは同じ番号）
+    // テーマごとに [12/22より前, 12/22〜12/31]。1つは [色（OLD_KEYS の順）, 書体|飾り|主の色|タイマー|第◯問の動き・地・字, 形, 色の組]
+    OLD: {
+            golden: [['#0b1a3a|#ffffff|rgba(11, 26, 58, 0.85)|#d4af37|#f5e6b8|rgba(212, 175, 55, 0.12)|#aa771c|#0b1a3a|#ffd700|#ffd700|#13285a|#f5e6b8|#d4af37|#ffd700|#0b1a3a|#0d1733|#4b5a80','mincho|gold|#ffd700|clock|spotlight|#0b1a3a|#ffd700','capsule||telop|studio',''], ['#0b1a3a|#ffffff|#0b1a3a|#d8b35a|#f3ead2|#0f2149|#d8b35a|#0b1a3a|#d8b35a|#d8b35a|#13285a|#f3ead2|#d8b35a|#d8b35a|#0b1a3a|#0d1733|#4b5a80','mincho|none|#d8b35a|bar_top|band|#081634|#ffffff','','#0b1a3a|#d8b35a #0d0d10|#d8b35a #0c2a22|#d8b35a #3a0b14|#e0bf70']],
+            classic: [['#0a0a0a|#ffffff|rgba(255, 255, 255, 0.05)|#00bfff|#a0a0a0|transparent|#333333||||#0f1720|#ffffff|#00bfff|#00e5ff|#001018|#141414|#4b5563','|telop|#00e5ff|bar_top|band|#0a0a0a|#ffffff','panel||telop|studio',''], ['#0b0809|#ffffff|#0b0b0d|#e0262b|#ffffff|#141417|#3a3a3f|#0b0b0d|#ffffff|#ffffff|#141417|#ffffff|#e0262b|#e0262b|#ffffff|#0d0d10|#4b4b55','gothic|none|#e0262b|bar_top|count|#0b0809|#ffffff','','#0b0809|#e0262b #06080d|#2f7cf6 #060b08|#1fbf63 #0c0806|#f07a1a']],
+            pop: [['#ffd23f|#2b2b2b|#ffffff|#ff5722|#2b2b2b|#fff4cc|#ff9800|#ffffff|#e91e63|#e91e63|#2196f3|#ffffff|#ffffff|#e91e63|#ffffff|#f3e3a0|#b08a2e','pop|pop|#ff5722|number|count|#ffd23f|#2b2b2b','button|four|board|',''], ['#9fd8ff|#15233f|#ffffff|#ff6a2a|#ffffff|#2f6fe4|#ffffff|#ffffff|#ffffff|#ff6a2a|#2f6fe4|#ffffff|#ffffff|#ff6a2a|#ffffff|#d9f1ff|#7fb3d6','rounded|none|#ff6a2a|number|count|#bfe6ff|#15233f','','#9fd8ff|#ff6a2a #bfe8a8|#e5484d #ffc9dc|#2f6fe4 #ffe08a|#e5484d']],
+            clean: [['#f4f6fa|#111827|#ffffff|#2563eb|#1f2937|#ffffff|#cbd5e1|#ffffff|#2563eb|#2563eb|#ffffff|#1f2937|#cbd5e1|#2563eb|#ffffff|#eef1f6|#94a3b8','gothic|none|#2563eb|ring|count|#f4f6fa|#111827','card|four|board|',''], ['#e9eef5|#14213d|#ffffff|#8fa3bf|#14213d|#ffffff|#a7b6ca|#ffffff|#1d3769|#1d3769|#ffffff|#14213d|#a7b6ca|#1d3769|#ffffff|#dfe5ee|#94a3b8','mincho|none|#1d3769|ring|spotlight|#e9eef5|#14213d','','#e9eef5|#1d3769 #f3efee|#7a1f2b #eef3f0|#1f5a43 #efefef|#222222']],
+            neon: [['#07000f|#ffffff|rgba(255, 0, 170, 0.10)|#ff00aa|#7df9ff|rgba(0, 255, 255, 0.06)|#00ffff|#07000f|#00ffff|#00ffff|#14002a|#7df9ff|#ff00aa|#00ffff|#07000f|#0c0016|#5a3a6a','gothic|neon|#ff00aa|ring|shutter|#07000f|#ffffff','panel|four|telop|studio',''], ['#07031c|#ffffff|#0a0520|#ff3fb4|#ffffff|#0a0520|#36e3ff|#07031c|#36e3ff|#36e3ff|#14002a|#ffffff|#36e3ff|#36e3ff|#07031c|#0c0016|#5a3a6a','gothic|none|#36e3ff|ring|shutter|#07031c|#ffffff','','#07031c|#36e3ff #050816|#ff3fb4 #05070a|#b6ff3a #0a0505|#ff8a1f']],
+            plain: [['#ffffff|#111111|#ffffff|#111111|#111111|#ffffff|#111111|#ffffff|#111111|#111111|#ffffff|#111111|#111111|#111111|#ffffff|#e5e5e5|#9ca3af','|none|#111111|bar_top|plain|#ffffff|#111111','|||',''], ['#ffffff|#111111|#ffffff|#111111|#111111|#ffffff|#111111|#ffffff|#111111|#111111|#ffffff|#111111|#111111|#111111|#ffffff|#e5e5e5|#9ca3af','|none|#111111|bar_top|plain|#ffffff|#111111','','#ffffff|#111111 #111111|#f2f2f2']],
+    },
+    fresh: function (d) {
+        if (!d || d.look === this.LOOK) return d;
+        const t = this.get(d.stage || d.themeId), old = t && t.tv && this.OLD[t.id];
+        if (!old) return d;
+        const [cols, etc, skin, pals] = old[d.stage ? 1 : 0];
+        const was = {}, pi = parseInt(d.paletteIdx) || 0, P = pals.split(' ').map(p => p.split('|'));
+        cols.split('|').forEach((v, i) => { was[this.OLD_KEYS[i]] = v; });
+        ['fontFamily', 'textFx', 'accentColor', 'timerStyle', 'bridgeStyle', 'bridgeBgColor', 'bridgeTextColor'].forEach((k, i) => { was[k] = etc.split('|')[i]; });
+        if (pi && P[pi]) Object.keys(was).forEach(k => { if (this.same(was[k], P[0][1])) was[k] = P[pi][1]; else if (this.same(was[k], P[0][0])) was[k] = P[pi][0]; });
+        const s = d.stage ? ['tv', t.id === 'pop' ? 'four' : '', 'tv', ''] : skin.split('|');
+        ['cSkin', 'cPalette', 'qSkin', 'bgFx'].forEach((k, i) => { was[k] = s[i]; });
+        if (!was.textFx) was.textFx = 'none';
+        const ni = pi ? (this.OLD_PAL[t.id] || [])[pi] ?? pi : 0, now = this.plainOf(t.id, ni);
+        Object.keys(was).forEach(k => { if (d[k] === undefined || this.same(d[k], was[k]) || (k === 'textFx' && !d[k])) d[k] = now[k]; });
+        d.stage = t.id;
+        d.pbGloss = now.pbGloss;
+        d.themeId = d.themeId || t.id;
+        if (ni) d.paletteIdx = String(ni); else delete d.paletteIdx;
+        d.look = this.LOOK;
+        this.ensureFont(d.fontFamily);
+        return d;
+    },
+
     // テーマをデザインに書き込む。サウンド・背景画像・レイアウト・文字サイズ
     // など、テーマの外側の設定には触れない。
     apply: function (design, id) {
@@ -295,9 +340,11 @@ App.Themes = {
             design.bgFx = '';
             design.stageFrame = false;
             design.stage = t.id;
+            design.look = this.LOOK;
             delete design.paletteIdx;
         } else {
             delete design.stage;
+            delete design.look;
             delete design.paletteIdx;
         }
         if (t.bridge) { // ブリッジ（第○問）も黒×白に限らず、テーマに合わせる
@@ -316,9 +363,9 @@ App.Themes = {
         const p = t && t.palettes && t.palettes[idx];
         if (!p) return design;
         const cur = t.palettes[parseInt(design.paletteIdx) || 0] || { bg: t.colors.mainBgColor, accent: t.accent };
-        const same = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
+        const same = this.same;
         Object.keys(design).forEach(k => {
-            if (typeof design[k] !== 'string' || k === 'themeId' || k === 'stage') return;
+            if (typeof design[k] !== 'string' || ['themeId', 'stage', 'look'].includes(k)) return;
             if (same(design[k], cur.accent)) design[k] = p.accent;
             else if (same(design[k], cur.bg)) design[k] = p.bg;
         });
@@ -361,14 +408,24 @@ App.Themes = {
             lights: `${svg(1600, 900, `<g fill='#fff'>${[[120, 140, 46, .2], [300, 60, 22, .35], [210, 330, 30, .16], [70, 560, 60, .14], [330, 760, 40, .2], [1500, 110, 58, .2], [1330, 60, 26, .32], [1420, 320, 34, .16], [1540, 560, 48, .18], [1300, 800, 56, .16], [760, 50, 20, .3], [960, 860, 30, .22], [600, 850, 18, .32], [1120, 60, 34, .16]].map(([x, y, r, o]) => `<circle cx='${x}' cy='${y}' r='${r}' opacity='${o}'/>`).join('')}</g>`)} 0 0 / 100% 100%, repeating-linear-gradient(115deg, transparent 0 4%, color-mix(in srgb, var(--th-accent) 22%, transparent) 4% 5%), linear-gradient(150deg, ${mix(70, '#ff2ea6')}, ${mix(100, '#000')} 60%, ${mix(60, '#000')})`,
         };
     })(),
-    TV_VARS: [['q', '--tv-q'], ['qText', '--tv-q-text'], ['qFrame', '--tv-q-frame'], ['qRim', '--tv-q-rim'], ['key', '--tv-key'], ['tag', '--tv-tag'], ['tagText', '--tv-tag-text'],
+    TV_VARS: [['q', '--tv-q'], ['qText', '--tv-q-text'], ['qFrame', '--tv-q-frame'], ['qRim', '--tv-q-rim'], ['key', '--tv-key'], ['tag', '--tv-tag'], ['tagText', '--tv-tag-text'], ['name', '--tv-name'],
         ['face', '--tv-face'], ['faceText', '--tv-face-text'], ['rim', '--tv-rim'], ['depth', '--tv-depth'], ['radius', '--tv-radius'], ['num', '--tv-num'], ['numText', '--tv-num-text'],
         ['base', '--tv-base'], ['ink', '--tv-ink'], ['out', '--tv-out'], ['hot', '--tv-hot'], ['good', '--tv-good'], ['goodText', '--tv-good-text']],
     TV_FLAGS: [['ball', 'tvk-ball'], ['sticker', 'tvk-sticker'], ['slant', 'tvk-slant']],
+    // 自分で変えた色は、テーマの部品の色より先に使う（テーマのままの色の時は、部品の色を使う）
+    OWN_VARS: [['qBgColor', '--tv-q'], ['qTextColor', '--tv-q-text'], ['qBorderColor', '--tv-q-frame'], ['cBgColor', '--tv-face'], ['cTextColor', '--tv-face-text'], ['cBorderColor', '--tv-rim'],
+        ['revealBgColor', '--tv-good'], ['revealTextColor', '--tv-good-text'], ['pbBg', '--tv-pb'], ['pbText', '--tv-pb-text'], ['pbOk', '--tv-pb-ok'], ['pbOkText', '--tv-pb-ok-text']],
     setTvVars: function (el, d) {
         const t = d && d.stage && this.get(d.stage);
         const tv = t && t.tv;
         this.TV_VARS.forEach(([k, v]) => { if (tv && tv[k] !== undefined) el.style.setProperty(v, tv[k]); else el.style.removeProperty(v); });
+        const own = tv && this.plainOf(t.id, d.paletteIdx);
+        this.OWN_VARS.forEach(([k, v]) => {
+            if (own && d[k] && !this.same(d[k], own[k])) el.style.setProperty(v, d[k]);
+            else if (!tv || v.indexOf('--tv-pb') === 0) el.style.removeProperty(v);
+        });
+        // 前からある画面（解答オープン・得点・脱落など）が使う値も、番組の部品の色にそろえる
+        if (tv) [['--th-card', 'face'], ['--th-card-text', 'face-text'], ['--th-card-line', 'rim'], ['--th-good', 'good'], ['--th-good-text', 'good-text']].forEach(([k, v]) => el.style.setProperty(k, `var(--tv-${v})`));
         el.classList.toggle('tv-on', !!tv);
         this.TV_FLAGS.forEach(([k, c]) => el.classList.toggle(c, !!(tv && tv[k])));
         // 演出の強さ（控えめ・標準・派手）— 動きの長さと光の量にかける
@@ -380,6 +437,8 @@ App.Themes = {
     isModified: function (design) {
         const t = design && this.get(design.themeId);
         if (!t) return false;
+        this.fresh(design);
+        if (t.tv) { const own = this.plainOf(t.id, design.paletteIdx); return [...Object.keys(t.colors), 'fontFamily', 'accentColor', 'textFx', 'cSkin', 'cPalette', 'qSkin'].some(k => !this.same(design[k], own[k])) || Object.keys(design).some(k => k.indexOf('tfx_') === 0 && design[k]); }
         if ((design.fontFamily || '') !== t.font) return true;
         if ((design.textFx || 'none') !== (t.fx || 'none') || Object.keys(design).some(k => k.indexOf('tfx_') === 0 && (design[k] || '') !== ((t.fxOver || {})[k] || ''))) return true;
         if (t.skin && ((design.cSkin || '') !== t.skin.c || (design.cPalette || '') !== t.skin.pal || (design.qSkin || '') !== t.skin.q)) return true;
@@ -407,6 +466,7 @@ App.Themes = {
     // --color-primary を差し替えるので、既存の「枠の色が未設定ならアクセント色」
     // の部分も自動でテーマ色になる。
     applyToElement: function (el, design) {
+        this.fresh(design);
         if (!el) return;
         const d = design || {};
         this.ensureFont(d.fontFamily);
@@ -501,6 +561,7 @@ App.Themes = {
     },
     // この問題だけのテーマ（q.themeId）— セットの見た目の上にテーマを重ねる
     forQuestion: function (q) {
+        if (q && q.design) this.fresh(q.design);
         if (!q || !q.themeId || !this.get(q.themeId)) return q;
         const d = Object.assign({}, q.design || {});
         const keep = { bgImage: d.bgImage, bgmThinking: d.bgmThinking, seQNum: d.seQNum, seResult: d.seResult, seButton: d.seButton, seCorrect: d.seCorrect, seWrong: d.seWrong, seBuzz: d.seBuzz, seFlip: d.seFlip, seTick: d.seTick, seTimeUp: d.seTimeUp, seDrumroll: d.seDrumroll, seFanfare: d.seFanfare, timerTickSound: d.timerTickSound, sndOwn: d.sndOwn, logoImage: d.logoImage, logoPos: d.logoPos, logoSize: d.logoSize, cornerText: d.cornerText, cornerPos: d.cornerPos, fxLevel: d.fxLevel, fxIn: d.fxIn, fxReveal: d.fxReveal, fxWrong: d.fxWrong };

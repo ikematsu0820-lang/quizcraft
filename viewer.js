@@ -782,8 +782,7 @@ window.App.Viewer = {
                 this.applyDefaultDesign(viewContainer, { mainBgColor: tbg, bgImage: td.titleUseBgImage ? td.bgImage : '', stage: td.stage });
                 if (window.App.ChoiceSkin && td.bgFx === 'studio' && !(td.titleUseBgImage && td.bgImage)) viewContainer.style.backgroundImage = window.App.ChoiceSkin.studioBg(tbg);
                 // 「／」は行の頭に来ないよう、前の字とつなぐ（題名が長いと「／早い人ほど高得点」と切れていた 2026-12-19）
-                // セットの名前は、先に届くセットの設定（config）を先に見る（状態の題名は前のセットのまま届くことがあった 2026-12-26 朝）
-                const title = (td.titleText || '').trim() || (st.switching ? st.programTitle : (this.config.periodTitle || st.programTitle)) || "QuizCraft";
+                const title = this.setName(td, st) || "QuizCraft";
                 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
                 // 左右・上下（問題作成のプレビュー「タイトル」で設定。既定は中央）
                 const tAlign = td.titleAlign || 'center';
@@ -3029,6 +3028,13 @@ window.App.Viewer = {
         return q.design || null;
     },
 
+    // セットの題名 — タイトルの画面と、番組名の札が同じ物を出す
+    //   先に届くセットの設定（config）を先に見る（状態の題名は前のセットのまま届くことがあった 2026-12-26 朝）
+    setName: function (d, st) {
+        st = st || {};
+        return ((d && d.titleText) || '').trim() || (st.switching ? st.programTitle : ((this.config || {}).periodTitle || st.programTitle)) || '';
+    },
+
     // ロゴ・飾りの文字（見た目 › ロゴ・飾り）— どの画面にも同じ位置に重ねる
     renderDecor: function (stage, d, st) {
         if (!stage) return;
@@ -3036,6 +3042,12 @@ window.App.Viewer = {
         const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const want = [];
         const hide = st && (st.step === 'standby' || st.step === 'host_ended');
+        // 番組のテーマ: 番組名（セットの題名）の札を右上にいつも出す（2027-01-01 持ち主 はい）。すみの文字を自分で決めたセットはその文字、ロゴが右上にある時はロゴだけ
+        //   札の分の高さは theme_tv.css .th-named が、どの場面でも同じだけ空ける
+        const name = d.stage && !d.cornerText && !(d.logoImage && (d.logoPos || 'tr') === 'tr') ? this.setName(d, st) : '';
+        const top = !hide && d.stage && (name || (d.cornerText && !/^b/.test(d.cornerPos || 'tl')));
+        stage.classList.toggle('th-named', !!top);
+        if (!hide && name) want.push({ cls: 'th-corner', pos: 'tr', html: esc(name) });
         if (!hide && d.logoImage) want.push({ cls: 'th-logo', pos: d.logoPos || 'tr', html: `<img src="${d.logoImage}" alt="" style="height:${({ s: 8, m: 12, l: 18 })[d.logoSize] || 12}cqh;">` });
         if (!hide && d.cornerText) want.push({ cls: 'th-corner', pos: d.cornerPos || 'tl', html: esc(d.cornerText) });
         const key = JSON.stringify(want);

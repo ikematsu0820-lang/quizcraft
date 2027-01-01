@@ -162,7 +162,7 @@
 ## 6. モニターのデザインの仕組み
 
 - **テーマ**（`theme_presets.js`）
-  - 番組の型（2026-12-22）: 夜の特番 golden／早押し決戦 classic／昼のバラエティ pop／知の殿堂 clean／夜の街 neon／シンプル plain。`tv` に照明・帯・札・正解の値、`palettes` に色の組。選ぶと `design.stage`・`cSkin:'tv'`・`qSkin:'tv'` が入り、`setTvVars` が `--tv-*`・`--fx-k` を付ける（見た目は `theme_tv.css`）。
+  - 番組の型（2026-12-22）: 夜の特番 golden／早押し決戦 classic／昼のバラエティ pop／知の殿堂 clean／夜の街 neon／シンプル plain。`tv` に舞台の柄（`ground` → `GROUND`）・問題の板（`q`…）・札（`tag`）・行（`face`…）・番号（`num`）・台（`base`）・地に直に書く字（`ink`・`out`）・正解（`good`…）の値と、形の印（`ball` 丸い番号・`sticker` 貼り札・`slant` 斜めの札・`cols` 4択の列）。`palettes` に色の組。選ぶと `design.stage`・`cSkin:'tv'`・`qSkin:'tv'`・`look` が入り、`setTvVars` が `--tv-*`・`--fx-k` を付ける（部品は `theme_tv.css`。択一・並べ替え・連想・カード・競馬の行は `choice_skin.js` tvRows が同じ `.tv-row` に）。自分で変えた色（`plainOf` と違う値）は部品の色より先に使う。前の値で保存したセットは `fresh` が読み替える（2027-01-01）。
   - 着せ替え（`group:'dress'`）: 新聞記事／学校／レトロゲーム。おもちゃ箱は `hidden`（一覧に出さない、保存済みは動く）。
   - 演出（`design.fxLevel`・`fxIn`・`fxReveal`・`fxWrong`）は `ChoiceSkin.FX` に選べる物。クラスは `fx-in-*`・`fx-rv-*`・`fx-ng-*`。
   - テーマを選ぶと `currentDesign` に色・書体・文字の飾りが書き込まれる。
@@ -174,7 +174,7 @@
   - 優先度で負けるときは、属性セレクタを重ねて強くする（例: 新聞記事）。
   - `panel_board.css` は後から読まれるので、同じ強さなら勝つ。
 - **文字の飾り**（`TEXT_FX`）: テロップ／金文字／ネオン／ポップ／立体。問題文・選択肢・第◯問それぞれに付けるかを選べる。
-- **ロゴ・すみの文字**: `design.logoImage`（PNGのまま600px以内）・`logoPos`・`logoSize`・`cornerText`・`cornerPos`。待機画面以外のすべての画面に出す（`Viewer.renderDecor`）。
+- **ロゴ・すみの文字**: `design.logoImage`（PNGのまま600px以内）・`logoPos`・`logoSize`・`cornerText`・`cornerPos`。待機画面以外のすべての画面に出す（`Viewer.renderDecor`）。番組のテーマは、すみの文字を決めていなければ番組名（セットの題名 `Viewer.setName`）を右上に出す。
 - **問題ごとのテーマ**: `q.themeId`。`Themes.forQuestion(q)` で、セットのデザインの上にテーマを重ねる。背景画像・ロゴ・音はセットのまま。
 - **解答者のスマホ**: 書体と、アクセント色を暗くしたグラデーション背景。`design.playerTheme === 'off'` で、書体だけにできる。
 

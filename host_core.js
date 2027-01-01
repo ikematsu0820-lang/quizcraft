@@ -140,7 +140,7 @@ window.App.StageCols = function (q, opts) {
     if (t === 'choice' && !side && n > 4) return 2;
     // 番組のセットのテーマには、4択を2×2に並べる物がある（theme_presets.js tv.cols）
     const th = d.stage && window.App.Themes && window.App.Themes.get(d.stage);
-    if (t === 'choice' && !side && n === 4 && th && th.tv && th.tv.cols && !q.multi && q.mode !== 'dobon') return th.tv.cols;
+    if (t === 'choice' && !side && n === 4 && th && th.tv && th.tv.cols && (d.cSkin || 'tv') === 'tv' && !q.multi && q.mode !== 'dobon') return th.tv.cols;
     if (t === 'sort' && q.rp && q.rp !== 'hb' && !side && n > 6) return n > 12 ? 3 : 2;
     if (q.image && !side && n > 1 && (t === 'choice' || (t === 'sort' && !q.rp))) return 2;
     if (!(opts && opts.noImg) && Array.isArray(q.cImg) && q.cImg.some(Boolean)) return window.App.ChoiceCols(q);

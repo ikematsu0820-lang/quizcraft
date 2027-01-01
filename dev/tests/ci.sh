@@ -326,6 +326,7 @@ run one_gold "390 フォルダ=2つ同じ 選択=同じ メニュー=2つ同じ 
 run keiba_names "keiba names all ok"
 run derby_nine "derby nine all ok"
 run kodds_room "kodds room ok"
+for i in 1 2 3; do SHARD=$i/3 run tv_theme "tv theme ok"; done
 run say_landscape "say landscape ok"
 run set_menu "set menu ok"
 run pc_split_rows "split rows: 1280 choice=2/2 割合=21 | 1280 choice左=2/2 割合=21 | 1280 sort=9/9 割合=21 | 1280 multi=4/4 割合=21 | 1920 choice=2/2 割合=21 | 1920 choice左=2/2 割合=21 | 1920 sort=9/9 割合=21 | 1920 multi=4/4 割合=21 | 390 choice=2/2 割合=21 | 390 choice左=2/2 割合=21 | 390 sort=9/9 割合=21"

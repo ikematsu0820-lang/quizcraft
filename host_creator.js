@@ -235,6 +235,7 @@ window.App.Creator = {
         window.App.Data.currentDesign = window.App.Design
             ? { ...JSON.parse(JSON.stringify(window.App.Design.defaultsWithSavedSounds())), ...(firstQForDesign.design || {}) }
             : (firstQForDesign.design || {});
+        if (window.App.Themes) window.App.Themes.fresh(window.App.Data.currentDesign); // 前の番組のテーマは今の見た目に
         window.App.Data.currentDesign.layout = firstQForDesign.layout || window.App.Data.currentDesign.layout || 'standard';
         window.App.Data.currentDesign.align = firstQForDesign.align || window.App.Data.currentDesign.align || 'center';
         window.App.Data.currentDesign.cAlign = firstQForDesign.cAlign || window.App.Data.currentDesign.cAlign || 'left';

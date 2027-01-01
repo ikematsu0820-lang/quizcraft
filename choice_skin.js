@@ -167,7 +167,7 @@ App.ChoiceSkin = {
     },
     // 番組のセットのテーマ: 行（択一・並べ替え・連想・カード・競馬）はどの形式も同じ部品 — 番号の札と板（theme_tv.css .tv-row）
     tvRows: function (box, q, d) {
-        if (!d.stage || q.ox) return;
+        if (!d.stage || q.ox || (q.type === 'choice' && d.cSkin !== 'tv')) return; // 選択肢の形を自分で選んだセットは、その形のまま
         box.querySelectorAll('.c-area > .choice-item').forEach((el, i) => {
             el.classList.add('tv-row');
             if (/^assoc/.test(q.type || '')) el.classList.toggle('tv-shut', !!el.querySelector(':scope > span:last-child[style*="hidden"]'));
@@ -300,6 +300,7 @@ App.ChoiceSkin = {
         const d = window.App.Data.currentDesign || {};
         const t = (C && C.currentType) || '';
         this.migrate(d);
+        if (window.App.Themes) window.App.Themes.fresh(d);
         this.clear(preview);
         this.renderCreatorPhoto(d);
         const frameEditing = window.App.LayoutEditor && window.App.LayoutEditor.isFrameEditing();
@@ -339,7 +340,7 @@ App.ChoiceSkin = {
             row.style.setProperty('--cs-btn', this.btnColor(d, i));
             const inp = row.querySelector('.choice-text-input');
             const card = this.isFaint(d.cBgColor) ? '#ffffff' : d.cBgColor;
-            const tvText = d.cSkin === 'tv' ? (d.cPalette === 'four' ? '#ffffff' : 'var(--tv-c-text)') : null;
+            const tvText = d.cSkin === 'tv' ? 'var(--tv-face-text)' : null;
             if (inp) inp.style.setProperty('color', tvText || (d.cSkin === 'card' ? this.readable(card, d.cTextColor) : '#ffffff'), 'important');
             const lab = row.querySelector('.choice-label-text');
             if (lab) { lab.style.color = ''; lab.style.textShadow = ''; }
@@ -366,7 +367,8 @@ App.ChoiceSkin = {
             return `<label class="ds-flag"><input type="checkbox" data-cs-chk="${key}" ${on ? 'checked' : ''}><span>${label}</span></label>`;
         };
         const rows = parseInt(design.gridRows) || 0, cols = parseInt(design.gridCols) || 0;
-        const arr = (rows === 2 && cols === 2) ? 'g22' : (rows === 1 && cols >= 3) ? 'row' : '';
+        const two = ((window.App.Themes.get(design.stage) || {}).tv || {}).cols === 2; // 決めていない時に2×2に並ぶテーマ（host_core.js StageCols）
+        const arr = (rows === 2 && cols === 2) || (two && !(rows > 0 && cols > 0)) ? 'g22' : (rows === 1 && cols >= 3) ? 'row' : '';
         const arrBtn = (v, label) => `<button type="button" role="radio" aria-checked="${arr === v}" class="${arr === v ? 'on' : ''}" data-cs-arrange="${v}">${label}</button>`;
         const head = (t) => `<div class="csp-head">${t}</div>`;
         const line = (t, items) => row ? row(t, `<div class="ds-seg" role="radiogroup" aria-label="${t}">${items.join('')}</div>`) : `${head(t)}
@@ -414,7 +416,7 @@ App.ChoiceSkin = {
                 const v = b.dataset.csArrange;
                 if (v === 'g22') { design.gridRows = '2'; design.gridCols = '2'; }
                 else if (v === 'row') { design.gridRows = '1'; design.gridCols = '4'; }
-                else { design.gridRows = ''; design.gridCols = ''; }
+                else { const two = ((window.App.Themes.get(design.stage) || {}).tv || {}).cols === 2; design.gridRows = two ? '4' : ''; design.gridCols = two ? '1' : ''; }
                 if (onChange) onChange();
                 renderBody();
             };
@@ -443,33 +445,29 @@ App.ChoiceSkin = {
         };
         return `${q}<div style="display:flex; gap:3px; width:86%;">${one(0)}${one(1)}</div><div style="display:flex; gap:3px; width:86%;">${one(2)}${one(3)}</div>`;
     },
-    // 番組の型の見本: モニターと同じ照明・帯・札を小さく描く（d は選んでいる時の今の設計）
+    // 番組の型の見本: モニターと同じ値（theme_presets.js の tv）で、板・札・行を小さく描く（d は選んでいる時の今の設計）
     //   cqh は入れ物の中の子で使う（入れ物そのものの gap などに書くと、外の大きな入れ物の高さで測られて札がはみ出た）
     miniTv: function (t, d) {
-        const v = t.tv;
-        const accent = (d && d.accentColor) || t.accent;
-        const bg = (d && d.mainBgColor) || t.colors.mainBgColor;
-        const light = v.light && v.light !== 'none' ? `${v.light}, ` : '';
-        const cut = v.telopCut ? 'clip-path:polygon(0 0, 100% 0, 97% 100%, 0 100%);' : '';
-        const FOUR = this.FOUR;
+        const T = window.App.Themes, v = t.tv, now = d || T.plainOf(t.id, 0);
+        const box = document.createElement('div');
+        box.style.setProperty('--th-accent', now.accentColor || t.accent);
+        box.style.setProperty('--th-bg', now.mainBgColor || t.colors.mainBgColor);
+        T.setTvVars(box, { ...now, stage: t.id });
+        const vars = this.esc(box.getAttribute('style'));
         const one = (i) => {
-            const k = v.four ? FOUR[i] : null;
-            const chip = k ? `background:${k}; color:#fff; border:none;` : `background:${v.chipBg}; color:${v.chipText}; border:0.4cqh solid ${v.chipLine};`;
-            const good = i === 1 ? `background:${v.good}; box-shadow:0 0 3cqh ${v.glow};` : `background:${v.panel};`;
-            return `<div style="flex:1; height:15cqh; display:flex; align-items:center; gap:2cqh; padding:0 2cqh; box-sizing:border-box; border-radius:${v.radius}; border:0.4cqh solid ${i === 1 ? 'transparent' : v.edge}; ${good}">
-                <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:${v.chipRadius}; ${chip} display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">${'ABCD'[i]}</span>
-                <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:${i === 1 ? v.goodText : v.cText}; opacity:${i === 1 ? 0.7 : 0.45};"></span></div>`;
+            const num = v.four ? this.FOUR[i] : 'var(--tv-num)', good = i === 1;
+            return `<div style="height:${v.cols === 2 ? 25 : 12}cqh; min-width:0; display:flex; align-items:center; box-sizing:border-box; overflow:hidden; border-radius:${v.radius}; background:${good ? 'var(--tv-good)' : 'var(--tv-face)'}; box-shadow:0 1.2cqh 0 var(--tv-depth);">
+                <span style="${v.ball ? 'width:10cqh; height:10cqh; margin-left:1.4cqh; border-radius:50%;' : 'width:15cqh; height:100%;'} flex:none; display:flex; align-items:center; justify-content:center; background:${num}; color:var(--tv-num-text); font-size:8cqh; font-weight:bold;">${'ABCD'[i]}</span>
+                <span style="flex:1; margin:0 5cqh; height:3.4cqh; border-radius:1cqh; background:${good ? 'var(--tv-good-text)' : 'var(--tv-face-text)'}; opacity:0.8;"></span></div>`;
         };
-        return `<div style="--th-accent:${accent}; container-type:size; position:absolute; inset:0; background:${light}${bg};">
-            <div style="height:100cqh; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:5cqh; padding:0 6cqw;">
-            <div style="position:relative; width:100%; height:24cqh; box-sizing:border-box; background:${v.telop}; border-top:0.6cqh solid ${v.telopLine}; border-bottom:0.6cqh solid ${v.telopLine}; ${cut}
-                display:flex; align-items:center;">
-                <span style="height:100%; padding:0 3cqw; display:flex; align-items:center; background:${v.numBg}; color:${v.numText}; font-size:8cqh; font-weight:bold;">第1問</span>
-                <span style="flex:1; margin:0 4cqw; height:3.4cqh; border-radius:1cqh; background:${v.qText}; opacity:0.75;"></span>
-            </div>
-            <div style="display:flex; gap:3cqw; width:100%;">${one(0)}${one(1)}</div>
-            <div style="display:flex; gap:3cqw; width:100%;">${one(2)}${one(3)}</div>
-        </div></div>`;
+        const tag = `<span style="${v.sticker ? 'position:absolute; left:2cqh; top:-5cqh; height:10cqh; padding:0 3cqh; transform:rotate(-4deg);' : 'height:100%; padding:0 4cqh; flex:none;'} ${v.slant ? 'clip-path:polygon(0 0, 100% 0, 86% 100%, 0 100%); padding-right:7cqh;' : ''}
+            display:flex; align-items:center; background:var(--tv-tag); color:var(--tv-tag-text); font-size:8cqh; font-weight:bold;">第1問</span>`;
+        return `<div style="${vars} container-type:size; position:absolute; inset:0; background:${this.esc(T.stageBg({ stage: t.id })) || 'none'}; background-color:var(--th-bg);">
+            <div style="height:100cqh; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; gap:5cqh; padding:0 4cqw;">
+                <div style="position:relative; height:24cqh; box-sizing:border-box; display:flex; align-items:center; background:var(--tv-q); border:2cqh solid var(--tv-q-frame); border-radius:${v.radius}; box-shadow:0 0 0 0.6cqh var(--tv-q-rim), 0 1.6cqh 0 var(--tv-depth);">
+                    ${tag}<span style="flex:1; margin:0 5cqw; height:4.4cqh; border-radius:1cqh; background:var(--tv-q-text); opacity:0.85;"></span></div>
+                <div style="display:grid; grid-template-columns:repeat(${v.cols || 1}, minmax(0, 1fr)); gap:${v.cols === 2 ? '4cqh 2cqw' : '3cqh'};">${[0, 1, 2, 3].map(one).join('')}</div>
+            </div></div>`;
     },
 };
 
