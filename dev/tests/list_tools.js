@@ -37,11 +37,12 @@ const TOOLS = {
     const p = await open(mob);
     await p.click(`#select-type-view .type-select-card[data-type="${t}"]`); await p.waitForTimeout(500);
     await p.evaluate(() => document.querySelector('#ps-overlay .ps-go')?.click()); await p.waitForTimeout(500);
+    if (mob) await p.waitForFunction(() => [...document.querySelectorAll('.cs-eback')].some(b => b.getClientRects().length), null, { timeout: 4000 }).catch(() => {}); // 書く画面が開くまで
     if (mob) { await p.evaluate(() => [...document.querySelectorAll('.cs-eback, #cm-back-btn')].find(b => b.getClientRects().length).click()); await p.waitForTimeout(600); } // 書く画面から始まる（write_first）ので、‹ で一覧へ
-    if (mob && !(await p.evaluate(() => {
+    if (mob && !(await p.waitForFunction(() => { // 混んでいると動くのが遅れるので、少し待つ。出なければ落ちる
       const see = (q) => [...document.querySelectorAll(q)].some(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.left < innerWidth && r.top < innerHeight; });
       return see('.cs-none') && !see('#question-text, .cs-epage .cs-q');
-    }))) ng(at, '書く画面の ‹ で問題一覧が出ない');
+    }, null, { timeout: 4000 }).then(() => true, () => false))) ng(at, '書く画面の ‹ で問題一覧が出ない');
     const first = await tools(p);
     if (first !== TOOLS[t]) ng(at, `下のボタン「${first}」（「${TOOLS[t]}」のはず）`);
     if (/slide_/.test(t)) await p.screenshot({ path: `${OUT}/${mob ? 390 : 1280}-${t}-1.png` });
