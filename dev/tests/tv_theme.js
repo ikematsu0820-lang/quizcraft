@@ -91,8 +91,8 @@ const [part, parts] = (process.env.SHARD || '1/1').split('/').map(Number), ONLY 
           const W = D.defaultView, M = D.getElementById('viewer-main-text'), cs = (e) => W.getComputedStyle(e), box = V.getBoundingClientRect();
           if (theme !== 'plain' && cs(V).backgroundImage === 'none') out.push('舞台の柄がない');
           const t = D.createElement('i'); V.appendChild(t);
-          const col = ['--tv-q', '--tv-q-frame', '--tv-face', '--tv-good', '--tv-base'].map(k => { t.style.backgroundColor = ''; t.style.backgroundColor = `var(${k})`; return cs(t).backgroundColor; }); t.remove();
-          if (scene !== 'bridge' && ![...M.querySelectorAll('*')].some(e => col.includes(cs(e).backgroundColor))) out.push('板も札もテーマの色でない');
+          const col = ['--tv-q', '--tv-q-frame', '--tv-face', '--tv-good', '--tv-base', '--tv-tag'].map(k => { t.style.backgroundColor = ''; t.style.backgroundColor = `var(${k})`; return cs(t).backgroundColor; }); t.remove();
+          if (!M.querySelector('.tvk-chalk .bv-tv') && ![...M.querySelectorAll('*')].some(e => col.includes(cs(e).backgroundColor))) out.push('板も札もテーマの色でない');
           const c = V.querySelector('.th-corner'), cr = c && c.getBoundingClientRect();
           if (!c || c.textContent !== '年末クイズ大会') out.push('番組名の札がない');
           const clear = (v) => v === 'transparent' || /^rgba.*, 0(\.[0-4]\d*)?\)$/.test(v) || / \/ 0(\.[0-4]\d*)?\)$/.test(v);
@@ -111,7 +111,7 @@ const [part, parts] = (process.env.SHARD || '1/1').split('/').map(Number), ONLY 
             }
           }
           if (thin) out.push(`地の上にふちどりのない字「${thin.slice(0, 60)}」`);
-          if (over && scene !== 'bridge') out.push(`字が外に出る「${over.slice(0, 12)}」`); if (hit) out.push(`番組名の札に重なる「${hit.slice(0, 12)}」`);
+          if (over) out.push(`字が外に出る「${over.slice(0, 12)}」`); if (hit) out.push(`番組名の札に重なる「${hit.slice(0, 12)}」`);
           return out;
         }, [theme, scene, again]);
         let r = await look1(false); for (let k = 0; k < 2 && r.length; k++) r = await look1(true); // 出る動きの途中だった時のために、もう一度見る

@@ -287,8 +287,9 @@ App.Themes = {
     same: function (a, b) { return String(a || '').replace(/\s/g, '').toLowerCase() === String(b || '').replace(/\s/g, '').toLowerCase(); },
 
     // 前に保存したセットを今の番組のテーマに読み替える（2027-01-01 持ち主「全部はい」）— 前のテーマのままの値は今の値に、自分で変えた値はそのまま。
-    //   画面へ渡す所（forQuestion）と作る画面に入る所（host_creator.js loadSet）で通す。1度読み替えたら design.look が '2' になる
-    LOOK: '2',
+    //   画面へ渡す所（forQuestion）と作る画面に入る所（host_creator.js loadSet）で通す。1度読み替えたら design.look が LOOK になる
+    LOOK: '3',
+    LOOK2_BRIDGE: { golden: 'band', classic: 'count', pop: 'count', clean: 'spotlight', neon: 'shutter', plain: 'plain', newspaper: 'typewriter', school: 'typewriter', retro: 'typewriter' }, // look '2' の間の「第◯問」の動き。このままのセットは番組の板（tv）に、自分で選び直した動きはそのまま
     OLD_KEYS: ['mainBgColor','qTextColor','qBgColor','qBorderColor','cTextColor','cBgColor','cBorderColor','revealTextColor','revealBorderColor','revealBgColor','pbBg','pbText','pbBorder','pbOk','pbOkText','pbDone','pbDoneText'],
     OLD_PAL: { golden: [0, 0, 2, 3], neon: [0, 2, 1, 3] }, // 前の色の組 → 今の色の組（書いていないテーマは同じ番号）
     // テーマごとに [12/22より前, 12/22〜12/31]。1つは [色（OLD_KEYS の順）, 書体|飾り|主の色|タイマー|第◯問の動き・地・字, 形, 色の組, ほか]
@@ -307,6 +308,11 @@ App.Themes = {
     fresh: function (d) {
         if (!d || d.look === this.LOOK) return d;
         const t = this.get(d.stage || d.themeId), old = t && t.tv && this.OLD[t.id];
+        if (d.look === '2') {
+            if (t && t.tv && (d.bridgeStyle || 'plain') === this.LOOK2_BRIDGE[t.id]) d.bridgeStyle = t.bridge.style;
+            d.look = this.LOOK;
+            return d;
+        }
         const gen = old && old[d.stage ? 1 : 0];
         if (!gen) return d;
         const [cols, etc, skin, pals, more] = gen;

@@ -350,6 +350,7 @@ run keiba_names "keiba names all ok"
 run derby_nine "derby nine all ok"
 run kodds_room "kodds room ok"
 for i in 1 2 3; do SHARD=$i/3 run tv_theme "tv theme ok"; done
+for i in 1 2 3; do SHARD=$i/3 run tv_marks "tv marks ok"; done
 run ground_pick "ground pick ok"
 run ox_pixel "ox pixel ok"
 run say_landscape "say landscape ok"

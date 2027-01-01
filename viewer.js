@@ -2121,7 +2121,7 @@ window.App.Viewer = {
             if (changed) counts.push([id, this._sbPrev[id], score]);
             this._sbPrev[id] = score;
             const cls = [id === answering ? 'sb-now' : '', p.isAlive === false ? 'sb-out' : '', changed ? (up ? 'sb-up' : 'sb-down') : ''].join(' ');
-            return `<div class="sb-card ${cls}" data-k="${esc(id)}"><div class="sb-name">${esc(p.name)}</div><div class="sb-score">${score}</div></div>`;
+            return `<div class="sb-card ${cls}" data-k="${esc(id)}"><div class="sb-name" style="--len:${window.App.BridgeView.wide(p.name, 1)}">${esc(p.name)}</div><div class="sb-score">${score}</div></div>`;
         }).join('') || '<div class="sb-empty">参加者を待っています</div>';
         counts.forEach(([id, a, b]) => { const c = grid.querySelector(`.sb-card[data-k="${CSS.escape(id)}"] .sb-score`); this.countUp(c, a, b); });
     },
@@ -2149,7 +2149,7 @@ window.App.Viewer = {
 
             // 色・書体はテーマの値（style_viewer.css .th-rank）
             const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            const wide = (t) => [...String(t ?? '')].reduce((n, ch) => n + (/[ -~｡-ﾟ]/.test(ch) ? 0.6 : 1), 0) || 1; // 名前の長さ（全角の字で何文字ぶんか）
+            const wide = (t) => window.App.BridgeView.wide(t, 1); // 名前の長さ（全角の字で何文字ぶんか）
             let rows = '';
             // 同じ点（時間で決める時は時間も同じ）なら同じ順位
             const aliveSorted = sorted.filter(p => p.isAlive !== false);
@@ -2169,14 +2169,9 @@ window.App.Viewer = {
                 return i >= 3 ? 0.2 : 0.9 + (2 - i) * 0.6 + (i === 0 ? 0.5 : 0);
             };
             const cnt = Math.min(alive.length, 10);
-            const win = isFinal ? Math.max(1, alive.slice(0, 10).filter(p => p.rank === 1).length) : 0; // 最終結果の1位（同点なら何人でも）
-            // 最終結果の置き場所: 1位は上の大きな段、2位からは途中経過と同じ「左を上から下へ、次に右」。伏せた行も同じ場所に置く（開いても動かない）
-            const rest = cnt - win;
-            const spot = (i) => !isFinal ? '' : i >= win ? (rest === 1 ? ' th-rank-wide' : '') : ` th-rank-head${i === win - 1 && win % 2 ? ' th-rank-wide' : ''}`;
-            const at = (i) => isFinal && i < win ? `--r:${(i >> 1) + 1};--c:${i % 2 + 1};` : '';
             alive.slice(0, 10).forEach((p, i) => {
                 if (i < hiddenN) {
-                    rows += `<div class="th-rank-row th-rank-hidden${spot(i)}" style="${at(i)}"><div class="th-rank-no">${p.rank}</div><div class="th-rank-name">？？？</div><div class="th-rank-score">—</div></div>`;
+                    rows += `<div class="th-rank-row th-rank-hidden"><div class="th-rank-no">${p.rank}</div><div class="th-rank-name">？？？</div><div class="th-rank-score">—</div></div>`;
                     return;
                 }
                 // 同じ順位の人はまとめて開く
@@ -2184,14 +2179,15 @@ window.App.Viewer = {
                 // 前の途中経過より上がった人は「↑」と、前の場所からせり上がる（H5）
                 const was = prevRank[p.name];
                 const upN = !fTop && was !== undefined && was > i ? was - i : 0;
-                rows += `<div class="th-rank-row${p.rank <= 3 ? ` th-rank-top th-rank-${p.rank}` : ''}${justOpened ? ' th-rank-open' : ''}${upN ? ' th-rank-up' : ''}${spot(i)}" data-k="${esc(p.name)}" style="${at(i)}animation-delay:${justOpened ? '0.1' : delayOf(i).toFixed(2)}s">
-                        <div class="th-rank-no">${isFinal && p.rank === 1 && alive.length > 1 ? '<em class="th-rank-win">優勝</em>' : ''}<span class="th-rank-num">${p.rank}</span>${upN ? `<i class="th-rank-arrow">↑${upN}</i>` : ''}</div>
-                        <div class="th-rank-name${wide(p.name) > 8 ? ' is-long' : ''}" style="--len:${wide(p.name).toFixed(1)};${p.gain ? ' --g:1;' : ''}"><span class="th-rank-nm">${esc(p.name)}</span>${p.gain ? `<b class="th-rank-gain">${p.gain > 0 ? '+' : ''}${p.gain}</b>` : ''}</div>
+                rows += `<div class="th-rank-row${p.rank <= 3 ? ` th-rank-top th-rank-${p.rank}` : ''}${justOpened ? ' th-rank-open' : ''}${upN ? ' th-rank-up' : ''}" data-k="${esc(p.name)}" style="animation-delay:${justOpened ? '0.1' : delayOf(i).toFixed(2)}s">
+                        <div class="th-rank-no">${p.rank}${upN ? `<i class="th-rank-arrow">↑${upN}</i>` : ''}</div>
+                        <div class="th-rank-name${wide(p.name) > 8 ? ' is-long' : ''}" style="--len:${wide(p.name)};${p.gain ? ' --g:1;' : ''}"><span class="th-rank-nm">${esc(p.name)}</span>${p.gain ? `<b class="th-rank-gain">${p.gain > 0 ? '+' : ''}${p.gain}</b>` : ''}</div>
                         <div class="th-rank-score">${p.score}<span>${conf.gameType === 'timerace' ? '問正解' : '点'}</span>${p.time !== null ? `<small>${(p.time / 1000).toFixed(2)}秒</small>` : ''}</div>
                     </div>`;
             });
             // 7人以上は行を詰める（10人で見出しと下の行が画面から切れていた）
-            container.innerHTML = `<div class="th-rank${cnt > 6 ? ' th-rank-many' : ''}${isFinal ? ' th-rank-final' : ''}${!isFinal && cnt > 5 ? ' th-rank-2col' : ''}${win > 1 ? ' th-rank-tie' : ''}" style="--n:${cnt}; --half:${Math.ceil(cnt / 2)}; --tops:${Math.ceil(win / 2)}; --rest:${Math.ceil(rest / 2)};">
+            // 途中経過も最終結果も同じ並び: 6人からは2列で、左を上から下へ、次に右（theme_tv.css）。伏せた行も同じ場所に置くので、開いても動かない
+            container.innerHTML = `<div class="th-rank${cnt > 6 ? ' th-rank-many' : ''}${cnt > 5 ? ' th-rank-2col' : ''}" style="--half:${Math.ceil(cnt / 2)};">
                     <div class="th-rank-title">${isFinal ? '最終結果' : esc((st && st.rankLabel) || '途中経過')}</div>
                     <div class="th-rank-list">${rows || '<div class="th-rank-empty">参加者がいません</div>'}</div>
                 </div>`;
@@ -2229,7 +2225,7 @@ window.App.Viewer = {
             const isOut = droppedOut.some(d => d.name === p.name);
             return `<div class="th-elim-card ${isOut ? 'out' : 'pass'}" style="animation-delay:${(0.2 + i * 0.08).toFixed(2)}s">
                     <div class="th-elim-tag">${isOut ? '脱落' : '通過'}</div>
-                    <div class="th-elim-name">${esc(p.name)}</div>
+                    <div class="th-elim-name" style="--len:${window.App.BridgeView.wide(p.name, 1)}">${esc(p.name)}</div>
                     <div class="th-elim-score">${p.score}点${fmtTime(p.time)}</div>
                 </div>`;
         }).join('');
