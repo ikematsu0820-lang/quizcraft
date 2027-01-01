@@ -39,7 +39,7 @@ const pickLong = async (p) => {
   // ---- PC ----
   let p = await open(b, 1280, 800);
   await p.evaluate(() => document.querySelector('.cp-tab[data-cp-panel="design"]')?.click()); await p.waitForTimeout(600);
-  await p.evaluate(() => { const t = document.querySelector('#cp-right .design-subtab-btn[data-tab="sound"]'); if (t && (!t.classList.contains('on') || t.classList.contains('ds-closed'))) t.click(); }); await p.waitForTimeout(600);
+  await p.evaluate(() => { const t = document.querySelector('#cp-right .design-subtab-btn[data-tab="sound"]'); if (t && t.getAttribute('aria-expanded') !== 'true') t.click(); }); await p.waitForTimeout(600);
   const w0 = await p.evaluate(() => Math.round(document.querySelector('#cp-right .ds-tabs').getBoundingClientRect().width));
   await p.evaluate(() => document.querySelector('#cp-right [data-snd-rows] [data-scene="seCorrect"]').click()); await p.waitForTimeout(500);
   const pcSheet = await p.evaluate(() => {
@@ -53,7 +53,7 @@ const pickLong = async (p) => {
   await pickLong(p);
   const pc = await p.evaluate(() => {
     const tabs = document.querySelector('#cp-right .ds-tabs').getBoundingClientRect();
-    const body = document.querySelector('#cp-right #design-subtab-body').getBoundingClientRect();
+    const body = document.querySelector('#cp-right .ds-fold:not(.fold-shut) .ds-body').getBoundingClientRect();
     const right = document.getElementById('cp-right').getBoundingClientRect().right;
     const plays = [...document.querySelectorAll('#cp-right .snd-play')].map(x => x.getBoundingClientRect().right);
     const t = document.querySelector('#cp-right .snd-name.is-set .snd-name-t');
