@@ -30,8 +30,8 @@ const measure = () => {
   put('問題文の箱', all('#creator-monitor-q-area, .cs-qwrap'), e => st(e, ...FACE) + ' y' + Math.round(e.getBoundingClientRect().top));
   put('問題文の字', all('#question-text, .cs-q'), e => text(e) + ' x' + Math.round(e.getBoundingClientRect().x - X));
   put('画像の印', all('#cm-qmore, .qimg-add, .cs-qmore'), e => st(e, 'backgroundColor', 'borderTopWidth'));
-  put('切り替え', all('#cm-mode-slot .seg-ctl, .cs-nkind .seg-ctl'), e => st(e, ...FACE));
-  put('切り替えの字', all('#cm-mode-slot .seg-ctl button.on, .cs-nkind .seg-ctl button.on'), e => { const s = getComputedStyle(e); return [s.color, s.backgroundColor, s.fontSize, s.fontWeight, s.boxShadow, e.offsetHeight].join(' '); });
+  put('切り替え', all('#cm-mode-slot .seg-ctl, #cg-wrap .seg-ctl, .cs-nkind .seg-ctl'), e => st(e, ...FACE));
+  put('切り替えの字', all('#cm-mode-slot .seg-ctl button.on, #cg-wrap .seg-ctl button.on, .cs-nkind .seg-ctl button.on'), e => { const s = getComputedStyle(e); return [s.color, s.backgroundColor, s.fontSize, s.fontWeight, s.boxShadow, e.offsetHeight].join(' '); });
   const nums = all('#ig-wrap .rp-num-box, #creator-form-container > .pbg-size .rp-num-box, .rle-top .rp-num-box');
   put('数の箱', nums, e => st(e, ...FACE).replace(/^\d+ /, ''));
   put('数の1つ目の左', nums.slice(0, 1), e => Math.round(e.getBoundingClientRect().x - X));

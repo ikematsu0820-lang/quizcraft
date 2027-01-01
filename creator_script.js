@@ -965,7 +965,7 @@ App.CreatorScript = {
         // マスを押したら、選んだ1枚を書く（マスの選び方・足し方は今まで通り — panel_board.js / card_grid.js）
         document.addEventListener('click', (e) => {
             const cell = e.target.closest && e.target.closest('#creator-view .pbg-grid .pbg-cell:is([data-k], [data-i])');
-            if (!cell || !this.gameOn()) return;
+            if (!cell || !this.gameOn() || window.App.CardGrid.marking()) return; // 「ドボン」の側なら印だけ
             setTimeout(() => {
                 const row = document.querySelector('#creator-view :is(.pb-row, .pbq-item, .ng-row, .choice-row).pbg-sel');
                 if (row) window.App.PanelCell.open(row);
