@@ -1,0 +1,4 @@
+== host_studio.js: this._sdClear(); // サドンデスの途中 → 0; //
+NG 途中で替える: 次のセットは自分のルール [null,null,"","000","buzz","none",false] ≠ [null,null,"","000","buzz","otetski",false]
+サドンデス: 40か所 NG 1
+
