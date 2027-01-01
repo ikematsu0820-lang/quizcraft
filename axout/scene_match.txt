@@ -1,0 +1,8 @@
+形式 16
+free | タイトル・第○問・問題・正解
+assoc_group | タイトル・第○問・問題・ヒント・正解
+scene match ok 2
+
+real	0m15.271s
+user	0m2.651s
+sys	0m0.822s
