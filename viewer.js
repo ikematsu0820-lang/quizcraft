@@ -2092,7 +2092,7 @@ window.App.Viewer = {
         mainText.style.alignItems = 'stretch';
         const q = this.questions && this.questions[st.qIndex];
         const img = image !== undefined ? image : (q && q.image);
-        mainText.innerHTML = `<div class="sb-wrap">${img ? `<img class="sb-photo" src="${img}" alt="">` : ''}<div class="sb-head">SCORE</div><div class="sb-grid"></div></div>`;
+        mainText.innerHTML = `<div class="sb-wrap">${img ? `<img class="sb-photo" src="${img}" alt="">` : ''}<div class="sb-head">得点</div><div class="sb-grid"></div></div>`;
         this._sbPrev = this._sbPrev || {};
         this.updateScoreBoard(mainText.querySelector('.sb-grid'), st, players);
     },
@@ -2109,7 +2109,7 @@ window.App.Viewer = {
         const at = {}; this._sbOrder.forEach((id, i) => { at[id] = i; });
         list = list.map((e, i) => ({ e, i })).sort((a, b) => (at[a.e[0]] ?? 1e6 + a.i) - (at[b.e[0]] ?? 1e6 + b.i)).map(x => x.e);
         const n = list.length;
-        const cols = n <= 4 ? Math.max(n, 1) : n <= 8 ? 4 : n <= 12 ? 4 : n <= 20 ? 5 : 6;
+        const cols = n <= 4 ? Math.max(n, 1) : n <= 6 ? 3 : n <= 8 ? 4 : n <= 12 ? 4 : n <= 20 ? 5 : 6;
         grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
         grid.style.fontSize = `${Math.max(3, Math.min(10, 40 / Math.ceil(Math.max(n, 1) / cols)))}cqh`;
         const answering = st.currentAnswerer || null;
@@ -2121,7 +2121,7 @@ window.App.Viewer = {
             if (changed) counts.push([id, this._sbPrev[id], score]);
             this._sbPrev[id] = score;
             const cls = [id === answering ? 'sb-now' : '', p.isAlive === false ? 'sb-out' : '', changed ? (up ? 'sb-up' : 'sb-down') : ''].join(' ');
-            return `<div class="sb-card ${cls}" data-k="${esc(id)}"><div class="sb-name">${esc(p.name)}</div><div class="sb-score">${score}</div></div>`;
+            return `<div class="sb-card ${cls}" data-k="${esc(id)}"><div class="sb-name" style="--len:${window.App.BridgeView.wide(p.name, 1)}">${esc(p.name)}</div><div class="sb-score">${score}</div></div>`;
         }).join('') || '<div class="sb-empty">参加者を待っています</div>';
         counts.forEach(([id, a, b]) => { const c = grid.querySelector(`.sb-card[data-k="${CSS.escape(id)}"] .sb-score`); this.countUp(c, a, b); });
     },
@@ -2149,6 +2149,7 @@ window.App.Viewer = {
 
             // 色・書体はテーマの値（style_viewer.css .th-rank）
             const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const wide = (t) => window.App.BridgeView.wide(t, 1); // 名前の長さ（全角の字で何文字ぶんか）
             let rows = '';
             // 同じ点（時間で決める時は時間も同じ）なら同じ順位
             const aliveSorted = sorted.filter(p => p.isAlive !== false);
@@ -2167,6 +2168,7 @@ window.App.Viewer = {
                 if (shown <= 8) return 0.2 + (shown - 1 - i) * 0.25 + (i === 0 ? 0.6 : 0);
                 return i >= 3 ? 0.2 : 0.9 + (2 - i) * 0.6 + (i === 0 ? 0.5 : 0);
             };
+            const cnt = Math.min(alive.length, 10);
             alive.slice(0, 10).forEach((p, i) => {
                 if (i < hiddenN) {
                     rows += `<div class="th-rank-row th-rank-hidden"><div class="th-rank-no">${p.rank}</div><div class="th-rank-name">？？？</div><div class="th-rank-score">—</div></div>`;
@@ -2179,12 +2181,13 @@ window.App.Viewer = {
                 const upN = !fTop && was !== undefined && was > i ? was - i : 0;
                 rows += `<div class="th-rank-row${p.rank <= 3 ? ` th-rank-top th-rank-${p.rank}` : ''}${justOpened ? ' th-rank-open' : ''}${upN ? ' th-rank-up' : ''}" data-k="${esc(p.name)}" style="animation-delay:${justOpened ? '0.1' : delayOf(i).toFixed(2)}s">
                         <div class="th-rank-no">${p.rank}${upN ? `<i class="th-rank-arrow">↑${upN}</i>` : ''}</div>
-                        <div class="th-rank-name">${esc(p.name)}${p.gain ? `<b class="th-rank-gain">${p.gain > 0 ? '+' : ''}${p.gain}</b>` : ''}</div>
+                        <div class="th-rank-name${wide(p.name) > 8 ? ' is-long' : ''}" style="--len:${wide(p.name)};${p.gain ? ' --g:1;' : ''}"><span class="th-rank-nm">${esc(p.name)}</span>${p.gain ? `<b class="th-rank-gain">${p.gain > 0 ? '+' : ''}${p.gain}</b>` : ''}</div>
                         <div class="th-rank-score">${p.score}<span>${conf.gameType === 'timerace' ? '問正解' : '点'}</span>${p.time !== null ? `<small>${(p.time / 1000).toFixed(2)}秒</small>` : ''}</div>
                     </div>`;
             });
             // 7人以上は行を詰める（10人で見出しと下の行が画面から切れていた）
-            container.innerHTML = `<div class="th-rank${Math.min(alive.length, 10) > 6 ? ' th-rank-many' : ''}">
+            // 途中経過も最終結果も同じ並び: 6人からは2列で、左を上から下へ、次に右（theme_tv.css）。伏せた行も同じ場所に置くので、開いても動かない
+            container.innerHTML = `<div class="th-rank${cnt > 6 ? ' th-rank-many' : ''}${cnt > 5 ? ' th-rank-2col' : ''}" style="--half:${Math.ceil(cnt / 2)};">
                     <div class="th-rank-title">${isFinal ? '最終結果' : esc((st && st.rankLabel) || '途中経過')}</div>
                     <div class="th-rank-list">${rows || '<div class="th-rank-empty">参加者がいません</div>'}</div>
                 </div>`;
@@ -2222,12 +2225,13 @@ window.App.Viewer = {
             const isOut = droppedOut.some(d => d.name === p.name);
             return `<div class="th-elim-card ${isOut ? 'out' : 'pass'}" style="animation-delay:${(0.2 + i * 0.08).toFixed(2)}s">
                     <div class="th-elim-tag">${isOut ? '脱落' : '通過'}</div>
-                    <div class="th-elim-name">${esc(p.name)}</div>
+                    <div class="th-elim-name" style="--len:${window.App.BridgeView.wide(p.name, 1)}">${esc(p.name)}</div>
                     <div class="th-elim-score">${p.score}点${fmtTime(p.time)}</div>
                 </div>`;
         }).join('');
         // 色・書体はテーマの値（style_viewer.css .th-elim）
-        container.innerHTML = `<div class="th-elim">
+        const ec = all.length <= 3 ? all.length : all.length <= 4 ? 2 : all.length <= 9 ? 3 : all.length <= 16 ? 4 : 5;
+        container.innerHTML = `<div class="th-elim" style="--c:${ec || 1}; --r:${Math.ceil(all.length / (ec || 1))};">
                 <div class="th-elim-title">${title === 'ELIMINATION' ? '脱落者発表' : '通過者発表'}</div>
                 <div class="th-elim-sub">${subTitle}</div>
                 <div class="th-elim-grid">${cards}</div>

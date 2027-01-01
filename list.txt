@@ -1,7 +1,10 @@
-node dev/tests/near_rank.js
-node dev/tests/near_pin.js
-node dev/tests/near_date.js
-node dev/tests/card_tags_cap.js
-node dev/tests/save_btn.js
-node dev/tests/qa_cells.js
+MODE=iphone node dev/tests/slide_hold.js
+MODE=plain node dev/tests/slide_hold.js
+node dev/tests/swipe_back.js
 node dev/tests/write_first.js
+node dev/tests/type_pick.js
+node dev/tests/list_tools.js
+node dev/tests/no_auto_open.js
+node dev/tests/toast_seat.js
+node dev/tests/near_date.js
+node dev/tests/empty_list.js
