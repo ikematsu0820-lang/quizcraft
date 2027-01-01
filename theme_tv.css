@@ -47,6 +47,7 @@
 /* 行は残りの高さいっぱいに。下は正解者の帯の分をいつも空けて、正解の画面でも行が動かない */
 .tv-on .qskin-tv .c-area.c-fit { margin-bottom: 11cqh; align-content: stretch; justify-content: flex-start; }
 .tv-on .qskin-tv .c-area.c-fit > .tv-row { flex: 1 1 0; max-height: 17cqh; }
+.tv-on .qskin-tv.rv-tight .c-area.c-fit > .tv-row { max-height: none; } /* 解説と分け合う時は、行の高さを字に合わせる */
 .tv-on .qskin-tv .c-area.c-fit[style*="grid"] { grid-auto-rows: minmax(0, 1fr); }
 .tv-on .qskin-tv .c-area.c-fit[style*="grid"] > .tv-row { max-height: 30cqh; }
 
@@ -158,6 +159,9 @@
 /* 正解の帯・正解者の帯 */
 .tv-on .rv-box.rv-band { border: 0; padding: 1.8cqh 4cqw; box-shadow: 0 0 0 1cqh var(--tv-q-frame), 0 0 0 1.35cqh var(--tv-q-rim), 0 2.2cqh 0 var(--tv-depth); }
 .tv-on .rv-band .rv-mark { border: 0; padding: 1cqh 1.4cqw; letter-spacing: 0.1em; font-size: 5cqh; background: #d0121e; color: #ffffff; border-radius: var(--tv-radius); }
+/* 問題の下に出す正解も、帯と同じ塗り（透かすと、地の柄の上で読めない） */
+.tv-on .rv-box.rv-inline { background: var(--tv-good); color: var(--tv-good-text); border-radius: var(--tv-radius); }
+.tv-on .rv-inline .rv-mark { padding: 0.4cqh 1.2cqw; background: #d0121e; color: #ffffff; border-radius: var(--tv-radius); }
 .tv-on .rv-strip { background: var(--tv-strip, var(--tv-q-frame)); border-radius: var(--tv-radius); box-shadow: 0 0 0 0.35cqh var(--tv-q-rim); }
 
 /* タイトルの札 */
@@ -254,11 +258,15 @@
 .tvk-slant .qskin-tv.qskin-tv .q-area::before { left: var(--f); }
 .tvk-slant .qskin-tv.qskin-tv .qs-num { font-size: 5.6cqh; font-style: italic; padding-right: 2.4cqh; box-sizing: border-box; clip-path: polygon(0 0, 100% 0, calc(100% - 4cqh) 100%, 0 100%); border-radius: 0; }
 .tvk-slant .tv-row.tv-row > .tv-no.tv-no { padding: 0 0.62em 0 0.4em; font-style: italic; clip-path: polygon(0 0, 100% 0, calc(100% - 0.36em) 100%, 0 100%); }
+/* 解説と分け合って板の余白が詰まった時は、罫線が字に重なるので出さない */
+.tv-on .qskin-tv.qskin-tv.rv-tight .q-area::before { background: var(--tv-q); }
 /* 縦書きの札（新聞の見出し） */
 .tvk-tate .qskin-tv.qskin-tv .q-area:has(> .qs-num) { --tag: 11.5cqh; }
 .tvk-tate .qskin-tv.qskin-tv .qs-num { container-type: size; }
 /* 1字ずつ縦に積む。低い板でも収まるように、字の大きさは札の高さと字の数から決める */
 .tvk-tate .qskin-tv.qskin-tv .qs-num > span { display: flex; flex-direction: column; align-items: center; font-size: min(calc(84cqh / var(--n, 3)), 44cqw); line-height: 1.08; }
+/* 問題の板が低い時は横に並べる（縦のままだと読めない小ささになる） */
+@container (min-aspect-ratio: 1.1) { .tvk-tate .qskin-tv.qskin-tv .qs-num > span { flex-direction: row; font-size: min(calc(84cqw / var(--n, 3)), 80cqh); } }
 .qs-num b { font-weight: inherit; }
 /* 角の欠けた枠（ドット絵の窓） */
 :is(.tvk-tate, .tvk-pixel) { --tv-radius2: 0cqh; }

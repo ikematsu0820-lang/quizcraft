@@ -499,9 +499,9 @@ App.Themes = {
             })(),
         };
     })(),
-    // 板の柄（tv.qPat）— 問題の板の面に重ねる。上下の罫線
+    // 板の柄（tv.qPat）— 問題の板の面に重ねる。上下の罫線（板が低い時は字に重なるので消える）
     Q_PAT: {
-        rules: ['top', 'bottom'].map(v => `linear-gradient(#141414, #141414) center ${v} 1cqh / calc(100% - 2cqh) 0.3cqh no-repeat`).join(', '),
+        rules: ['top', 'bottom'].map(v => `linear-gradient(#141414, #141414) center ${v} 1cqh / calc(100% - 2cqh) clamp(0px, calc(100% - 8cqh), 0.3cqh) no-repeat`).join(', '),
     },
     TV_VARS: [['q', '--tv-q'], ['qText', '--tv-q-text'], ['qFrame', '--tv-q-frame'], ['qRim', '--tv-q-rim'], ['key', '--tv-key'], ['tag', '--tv-tag'], ['tagText', '--tv-tag-text'], ['name', '--tv-name'],
         ['face', '--tv-face'], ['faceText', '--tv-face-text'], ['rim', '--tv-rim'], ['depth', '--tv-depth'], ['radius', '--tv-radius'], ['num', '--tv-num'], ['numText', '--tv-num-text'],
