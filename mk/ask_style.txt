@@ -1,0 +1,2 @@
+ask style ok
+exit 0
