@@ -12,14 +12,14 @@ const bad = [], log = [];
 const one = async (b, t) => {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   await ctx.addInitScript({ path: path.resolve(__dirname, '../fakefb.js') });
-  await ctx.addInitScript(() => { // 勝手に開いた物の記録: 字を打つ欄に入った・書く所が足された
+  await ctx.addInitScript(() => { // 勝手に開いた物の記録: 字を打つ欄に入った・書く所が足された（セットの名前を聞く窓は別）
     window.__auto = [];
     const TEXT = 'textarea, input:not([type]), input[type="text"], input[type="number"], input[type="date"]';
-    document.addEventListener('focusin', (e) => { if (e.target.matches && e.target.matches(TEXT)) window.__auto.push('欄:' + (e.target.id || e.target.className)); }, true);
+    document.addEventListener('focusin', (e) => { if (e.target.matches && e.target.matches(TEXT) && !e.target.closest('.qd-ov')) window.__auto.push('欄:' + (e.target.id || e.target.className)); }, true);
     document.addEventListener('DOMContentLoaded', () => new MutationObserver((ms) => ms.forEach(m => m.addedNodes.forEach(n => { if (['cs-pop', 'pc-ov', 'np-ov'].includes(n.id)) window.__auto.push('書く所:' + n.id); }))).observe(document.body, { childList: true }));
   });
   await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
-  const p = await ctx.newPage(); p.setDefaultTimeout(6000);
+  const p = await ctx.newPage(); p.setDefaultTimeout(20000);
   p.on('pageerror', e => console.log('ERR', t, e.message));
   const wait = (ms) => p.waitForTimeout(ms);
   const shot = (n) => SHOT ? p.screenshot({ path: path.join(SHOT, `${t}-${n}.png`) }) : null;
@@ -28,7 +28,7 @@ const one = async (b, t) => {
   const quiet = async (name, act, ok) => {
     await p.evaluate(() => { window.__auto.length = 0; });
     await act(); await wait(1000);
-    const r = await p.evaluate(() => ({ auto: [...new Set(window.__auto)], on: (() => { const a = document.activeElement; return a && /^(TEXTAREA|INPUT)$/.test(a.tagName) ? a.id || a.className : ''; })(),
+    const r = await p.evaluate(() => ({ auto: [...new Set(window.__auto)], on: (() => { const a = document.activeElement; return a && /^(TEXTAREA|INPUT)$/.test(a.tagName) && !a.closest('.qd-ov') ? a.id || a.className : ''; })(),
       write: !!document.querySelector('#creator-view.cm-edit:not(.hidden)') || [...document.querySelectorAll('#cs-screen .cs-q')].some(e => e.getBoundingClientRect().width && !e.closest('[inert]')) }));
     seen.push(`${name}${r.write ? '' : '（一覧）'}=${r.auto.join('・') || 'なし'}`);
     if (!ok && (r.auto.length || r.on)) bad.push(`${t} ${name}: 勝手に開いた ${r.auto.join('・')} ${r.on}`);
@@ -48,7 +48,10 @@ const one = async (b, t) => {
   await p.goto(APP); await wait(800);
   await p.evaluate(() => { window.open = () => null; App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.selectType); }); await wait(300);
   // 1. 形式を選ぶ　2. 一覧なら「問題作成」
-  let write = await quiet('形式を選ぶ', () => tap(`#select-type-view .type-select-card[data-type="${t}"]`));
+  let write = await quiet('形式を選ぶ', async () => {
+    await tap(`#select-type-view .type-select-card[data-type="${t}"]`); await wait(500);
+    await tap('#ps-overlay .ps-go'); // 遊び方を選ぶ形式は「このルールで作成」
+  });
   if (!write) { await clear(); write = await quiet('問題作成', async () => { if (!await tap(NEW)) bad.push(`${t}: 問題作成が無い`); }); }
   if (!write) bad.push(`${t}: 書く画面が開かない`);
   await clear();
