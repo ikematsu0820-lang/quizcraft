@@ -21,7 +21,7 @@ jobs:
       - env:
           PLAYWRIGHT: ${{ github.workspace }}/node_modules/playwright
         run: |
-          mkdir -p dr
+          set +e; mkdir -p dr
           python3 -m http.server 8765 >/dev/null 2>&1 &
           git worktree add /tmp/before origin/dev -f >/dev/null
           (cd /tmp/before && python3 -m http.server 8766 >/dev/null 2>&1 &)
