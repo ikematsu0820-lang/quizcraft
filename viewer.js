@@ -566,6 +566,7 @@ window.App.Viewer = {
         const stage = document.getElementById('viewer-content');
         if (!stage) return;
         const mode = (this.config || {}).mode;
+        window.App.LetterPick.monitor(stage, this.config, (this.questions || [])[st && st.qIndex], st); // 早押しの「文字」のマス
         const name = st && st.currentAnswerer ? (st.currentAnswererName || '') : '';
         let chip = document.getElementById('viewer-answerer-chip');
         // 順番・指名（リレーも）でも、今だれの番かを大きく（右下の小さな時計だけだった — テスター70・95）
@@ -592,7 +593,7 @@ window.App.Viewer = {
         if (!chip) { chip = document.createElement('div'); chip.id = 'viewer-answerer-chip'; stage.appendChild(chip); }
         // 一問一答は問題の下が空くので、解答中の人を問題の下に大きく（F13）。選択肢などが下にある形式は右上に小さく
         const q = (this.questions || [])[st.qIndex] || {};
-        chip.classList.toggle('vw-chip-big', /^free/.test(q.type || ''));
+        chip.classList.toggle('vw-chip-big', /^free/.test(q.type || '') || stage.classList.contains('lp-on')); // 「文字」は下が空いている
         const cc = this.playerColor(st.currentAnswerer, name);
         if (cc) chip.style.setProperty('--pc', cc); else chip.style.removeProperty('--pc');
         chip.innerHTML = `<span>解答中</span><i></i><b>${esc(name)}</b>`;

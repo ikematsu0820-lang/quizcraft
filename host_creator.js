@@ -762,6 +762,8 @@ window.App.Creator = {
             // Wiki検索の書き方 — 正解の記事（wiki_search.js）
             this._wiki = (data && data.wiki) ? JSON.parse(JSON.stringify(data.wiki)) : null;
             this.renderWikiBlock();
+            this._pick = window.App.LetterPick.load(data);
+            this.renderPickBlock();
         }
         else if (type.startsWith('assoc')) {
 
@@ -777,6 +779,8 @@ window.App.Creator = {
 
             // 正解キーワードはプレビュー直下の行に（見つけやすいように）
             outsideAnswerInput('creator-assoc-answer', (data && data.correct) ? (Array.isArray(data.correct) ? data.correct.join('、') : data.correct) : '');
+            this._pick = window.App.LetterPick.load(data);
+            this.renderPickBlock();
 
             // Sub-type
             setupOptSubtype([
@@ -2192,6 +2196,15 @@ window.App.Creator = {
         drawPicked();
         return box;
     },
+    // 早押しの「文字」「4択」の候補（letter_pick.js）— 正解の欄のすぐ下。スマホの一問一答は creator_script.js の書くページにも
+    renderPickBlock: function () {
+        const LP = window.App.LetterPick, CS = window.App.CreatorScript;
+        if (!this._pick) this._pick = LP.load(null);
+        if (CS && CS.renderPick) CS.renderPick();
+        const a = document.getElementById('creator-assoc-answer') || document.getElementById('creator-text-answer');
+        LP.mount(a && a.closest('label'), a, this._pick, () => this.currentType || '', 'creator-pick-block');
+    },
+    pickData: function (correct) { return window.App.LetterPick.data(this._pick, this.currentType || '', String([].concat(correct || [])[0] || '').trim()); },
     renderWikiBlock: function () {
         document.getElementById('creator-wiki-block')?.remove();
         const CS = window.App.CreatorScript;
@@ -2366,11 +2379,13 @@ window.App.Creator = {
             Object.assign(newQ, this.fieldsOf('free', { ans: document.getElementById('creator-text-answer').value.trim() }));
             const wk = this.wikiData();
             if (wk) newQ.wiki = wk;
+            Object.assign(newQ, this.pickData(newQ.correct));
         } else if (normalizedType.startsWith('assoc')) {
             const opts = [];
             document.querySelectorAll('.assoc-text-input').forEach(inp => { if (inp.value.trim() || this.rowImg(inp.closest('.assoc-row'))) opts.push(inp.value.trim()); });
             Object.assign(newQ, this.fieldsOf('assoc', { ans: document.getElementById('creator-assoc-answer').value.trim(), c: opts }));
             newQ.q = window.App.assocQ(newQ);
+            Object.assign(newQ, this.pickData(newQ.correct));
         } else if (normalizedType.startsWith('multi') || normalizedType.startsWith('ranking')) {
             const opts = [];
             document.querySelectorAll('.multi-text-input').forEach(inp => { if (inp.value.trim() || this.rowImg(inp.closest('.multi-row'))) opts.push(inp.value.trim()); });
@@ -2515,6 +2530,7 @@ window.App.Creator = {
             data.correct = ans ? [ans] : [];
             const wk = this.wikiData();
             if (wk) data.wiki = wk;
+            Object.assign(data, this.pickData(data.correct));
         } else if (type.startsWith('assoc')) {
             const ans = ((document.getElementById('creator-assoc-answer') || {}).value || '').trim();
             data.correct = ans ? [ans] : [];

@@ -405,7 +405,9 @@ App.Studio = {
                         const winner = players[this.buzzWinner];
                         const q = App.Data.studioQuestions[App.State.currentQIndex];
                         // Only auto-judge if they have answered AND not yet judged
-                        if (winner.lastAnswer !== null && winner.lastAnswer !== undefined && !winner.lastResult) {
+                        if (window.App.LetterPick.on()) {
+                            if (!winner.lastResult) window.App.LetterPick.host(this, this.buzzWinner, winner); // 文字・4択: 1文字ごとに見る
+                        } else if (winner.lastAnswer !== null && winner.lastAnswer !== undefined && !winner.lastResult) {
                             if (q && ['choice', 'sort', 'letter_select'].includes(q.type)) {
                                 this.judgeBuzzAuto(this.buzzWinner, winner, q);
                             } else if (q && window.App.RuleEngine.wikiOn(App.Data.currentConfig, q) && !this.wbOn('queue')) {
@@ -995,6 +997,7 @@ App.Studio = {
     },
 
     syncRoomQuestions: function (roomId) {
+        window.App.LetterPick.fill(App.Data.currentConfig, App.Data.studioQuestions); // 「文字」「4択」の足りない候補
         const packed = App.SetImages.pack(App.Data.studioQuestions);
         packed.questions = packed.questions.map(q => this.readAloudOn(q) ? { ...q, q: '' } : q)
             .map(q => (q && /^assoc/.test(q.type || '')) ? { ...q, q: App.assocQ(q) } : q);
@@ -2802,7 +2805,7 @@ App.Studio = {
         if (conf.mode === 'buzz' && this.buzzWinner === playerId) {
             // 解答権を手放すだけ（もう一度押せる）
             this.buzzWinner = null;
-            window.db.ref(`rooms/${roomId}/players/${playerId}`).update({ buzzTime: null });
+            window.db.ref(`rooms/${roomId}/players/${playerId}`).update({ buzzTime: null, ...(window.App.LetterPick.on() ? { lastAnswer: null, answerTime: null } : {}) });
             window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: null, currentAnswererName: null, isBuzzActive: true });
             document.getElementById('studio-sub-info')?.classList.add('hidden');
             this.resumeTimer();
@@ -2928,6 +2931,7 @@ App.Studio = {
             judgeCue: null,
             buzzOrder: null,      // 早押しで押した順（解答者の「2番目に押しました」）
             multiBy: null,        // 多答の開いた答えを答えた人
+            pickNow: null,        // 「文字」で選んでいる途中の文字（letter_pick.js）
             gaveTo: null,         // 「誤答◯回で相手に点」で点が入った人
             multiRest: null,      // 「残りを開く」で開いた答え（だれも言っていない）
             ansDone: null,        // 正解を出した後の印（正解者の画面でも答えを出したまま）
@@ -3488,7 +3492,7 @@ App.Studio = {
             info.innerHTML = `<span style="color:orange; font-weight:bold;">早押し: ${name}</span>`;
             info.classList.add('anim-pop-in');
             setTimeout(() => info.classList.remove('anim-pop-in'), 400);
-            window.db.ref(`rooms/${App.State.currentRoomId}/status`).update(App.Scenes.st.buzzed({ id: this.buzzWinner, name }, (this._lastBuzzOrder = candidates.map(c => c[0]))));
+            window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ ...App.Scenes.st.buzzed({ id: this.buzzWinner, name }, (this._lastBuzzOrder = candidates.map(c => c[0]))), ...(window.App.LetterPick.on() ? { pickNow: null } : {}) });
             // 誰かが押したら時計を止める（ルール「制限時間」の詳細設定）。読み上げ中の待ちは、文字送りが止まるのでいつも止める
             this._pauseRead();
             if (this._timerConf().pauseOnBuzz) this.pauseTimer();
@@ -3698,7 +3702,7 @@ App.Studio = {
                     lastResult: 'lose',
                     buzzTime: null,
                     // 手書きは前の答えを消しておく（もう一度押す時に書き直して送る）
-                    ...(this.wbOn() ? { lastAnswer: null, answerTime: null } : {}),
+                    ...(this.wbOn() || window.App.LetterPick.on() ? { lastAnswer: null, answerTime: null } : {}),
                     periodScore: (p.periodScore || 0) - loss,
                     totalScore: (p.totalScore || 0) - loss,
                     ...this._resultFields(p, false)
@@ -4370,7 +4374,10 @@ App.Studio = {
         // Special Dobon Logic
         const isDobon = (q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi' || q.multi));
 
-        if (isDobon) {
+        const LP = window.App.LetterPick, conf0 = App.Data.currentConfig || {};
+        if (LP.key(conf0, q)) {
+            isCor = LP.judge(conf0, q, ans) === 'ok';
+        } else if (isDobon) {
             const ansIdx = parseInt(ans);
             if (Array.isArray(q.correct) && q.correct.includes(ansIdx)) {
                 isCor = false; // Hit the trap

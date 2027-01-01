@@ -543,8 +543,18 @@ App.CreatorScript = {
         // Wiki検索の書き方 — 正解の記事
         this._wiki = q && q.wiki ? JSON.parse(JSON.stringify(q.wiki)) : null;
         this.renderWiki();
+        this._pick = window.App.LetterPick.load(q);
+        this.renderPick();
         this.renderComposerHead();
         this.autoGrow();
+    },
+
+    // 早押しの「文字」「4択」の候補（letter_pick.js）
+    renderPick: function () {
+        const el = document.getElementById('cs-screen');
+        if (!el) return;
+        if (!this._pick) this._pick = window.App.LetterPick.load(null);
+        window.App.LetterPick.mount(el.querySelector('.cs-alts'), el.querySelector('.cs-a'), this._pick, () => (this.C() && this.C().currentType) || '', 'cs-pick-block');
     },
 
     // 正解の記事（ルールの書き方が「Wiki検索」の時だけ）— 欄は host_creator.js buildWikiBox
@@ -804,6 +814,7 @@ App.CreatorScript = {
         C.titleEnabled = !!this._title;
         if (window.App.QuestionImage) window.App.QuestionImage.current = this._img || null;
         C.qReveal = Object.assign({}, C.qReveal || {}, { commentary: this._note || null });
+        C._pick = this._pick ? JSON.parse(JSON.stringify(this._pick)) : null;
         C._wiki = this._wiki ? JSON.parse(JSON.stringify(this._wiki)) : null;
     },
 

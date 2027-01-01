@@ -560,6 +560,7 @@ App.RulePanel = {
     changed: function () {
         if (this._onChange) this._onChange();
         else this.render(this._conf, this._questions, null);
+        this.pickChanged();
         // 上の遊び方の札も、変えたその場で合わせる（「賭ける」にしても「同じ点」のままだった）
         try { window.App.PlayStyle && window.App.PlayStyle.updateChip(); } catch (e) { /* noop */ }
     },
@@ -759,8 +760,15 @@ App.RulePanel = {
         box.querySelectorAll('[data-rp="pbWrite"]').forEach(b => { b.onclick = () => { PBw.setWrite(b.dataset.val === 'write'); this.changed(); }; });
         box.querySelectorAll('[data-rp="answerBy"]').forEach(b => {
             b.onclick = () => {
-                const v = b.dataset.val;
-                if (!subSel || v === 'button' || v === by) return;
+                let v = b.dataset.val;
+                // 文字・4択は口頭の問題のまま、設定だけ変える。時計が無ければ5秒から
+                const pick = v === 'letter' || v === 'four' ? v : null;
+                if (v === RE.howKey(conf, ctx)) return;
+                conf.ansPick = pick;
+                if (pick && !(Number(conf.answerSec) > 0)) conf.answerSec = 5;
+                if (pick) v = 'oral';
+                if (v === by) { this.changed(); return; }
+                if (!subSel || v === 'button') return;
                 const opt = subOpts.find(o => o.endsWith('_' + v));
                 if (!opt) return;
                 subSel.value = opt;
@@ -799,8 +807,15 @@ App.RulePanel = {
     },
 
     // 答え方 — 形式で決まる物は出さない。選べるのが1つだけなら、タイルではなく1行で伝える
+    // 解答形式を変えたら、作る画面の正解の下の「候補」も出し直す
+    pickChanged: function () { const C = window.App.Creator; if (C && C.renderPickBlock) C.renderPickBlock(); },
     answerByHtml: function (tiles, by, ctx) {
-        const open = tiles.filter(t => !t.disabled || t.value === by);
+        const open = tiles.filter(t => !t.disabled || t.value === by), RE = this.RE();
+        // 早押しの口頭は、スマホで選ぶ「文字」「4択」も（letter_pick.js）
+        if (RE.can('ansPick', { ...ctx, isOral: ctx.isOral || (by === 'written' && open.some(t => t.value === 'oral')) }, this._conf).ok) {
+            open.push(...['letter', 'four'].map(v => ({ value: v, label: RE.HOW[v].label })));
+            by = RE.howKey(this._conf, ctx);
+        }
         if (open.length > 1) return `${this.head('解答形式')}${this.tiles('answerBy', open, by)}`;
         const cur = tiles.find(t => t.value === by) || open[0];
         return `${this.head('解答形式')}<p class="rp-fixed"><b>${cur ? cur.label : ''}</b></p>`;
@@ -1435,7 +1450,7 @@ App.RulePanel = {
             ${flowOn ? this.flowRows(conf) : ''}
             ${on && !flowOn ? this.row(kind === 'personal' ? '1人' : kind === 'pool' ? '全体' : '1問', this.num('rp-t-secs', secs, '秒', { min: 1 })) : ''}
             ${this.adv(`
-            ${canSec ? `${this.row('答える時間', this.num('rp-answer-sec', ansSec, '秒', { zero: 'なし' }))}${ansExpire}` : ''}
+            ${canSec ? `${this.row(this.RE().answerSecName(conf, ctx), this.num('rp-answer-sec', ansSec, '秒', { zero: 'なし' }))}${ansExpire}` : ''}
             ${expire ? `${hd('時間切れ')}${expire}` : ''}
             ${adv}
             ${conf.mode === 'buzz' && /^free/.test(ctx.firstType || '') && !conf.readAloud ? `${hd('問題文')}${this.row('文字送り', this.select('rp-type-cps', [{ v: '0', t: 'なし' }, { v: '5', t: 'ゆっくり' }, { v: '8', t: 'ふつう' }, { v: '12', t: '速い' }], String(Number(conf.typeCps) || 0)))}` : ''}

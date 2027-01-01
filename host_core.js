@@ -33,6 +33,8 @@ window.App.Data = {
 // ものを配列で返す（空配列なら完成）。問題作成のリストの赤表示と、出題者
 // 画面の読み込み時のチェックで共通に使う。
 window.App.QuizCheck = {
+    // 早押しの「4択」で、外れを1つも書いていない（文字で選ぶ時の長い正解も4択になる）
+    _noFour: function (q) { const LP = window.App.LetterPick; return !!LP && LP.key((window.App.Data && window.App.Data.currentConfig) || {}, q) === 'four' && !LP.fours(q).length; },
     missing: function (q) {
         const miss = [];
         if (!q) return ['問題'];
@@ -70,9 +72,11 @@ window.App.QuizCheck = {
         } else if (t.startsWith('free')) {
             // 口頭でも手書きでも、正解が入っていなければ未完成
             if (correct.length === 0) miss.push('正解');
+            else if (this._noFour(q)) miss.push('外れ');
         } else if (t.startsWith('assoc')) {
             if (c.length < 1) miss.push('ヒント');
             if (correct.length === 0) miss.push('正解');
+            else if (this._noFour(q)) miss.push('外れ');
         } else if (t.startsWith('multi') || t.startsWith('ranking')) {
             if (c.length < 1) miss.push('正解');
         } else if (t === 'letter_select') {

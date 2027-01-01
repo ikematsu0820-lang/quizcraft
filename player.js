@@ -1192,6 +1192,7 @@ function updateUI() {
     resultOverlay.classList.add('hidden');
     rankingOverlay.classList.add('hidden');
     buzzArea.classList.add('hidden'); // ★追加: 毎回隠して、必要な時だけ出す
+    window.App.LetterPick.hidePlayer();
 
     // クイズエリア（問題文・選択肢）は、待機中以外は基本表示する方針に変更
     if (['question', 'answering', 'answer', 'reveal_q', 'reveal_correct'].includes(st.step)) {
@@ -1458,6 +1459,11 @@ function updateUI() {
                 // 自分が早押し勝者 -> 解答権獲得
                 quizArea.classList.remove('hidden');
                 buzzArea.classList.add('hidden');
+                // 「文字」「4択」: 押しボタンの代わりに候補を出す（letter_pick.js）
+                const ic0 = document.getElementById('player-input-container');
+                if (!p.lastResult && window.App.LetterPick.player({ after: buzzArea, conf: roomConfig, q: currentQuestion, qi: st.qIndex, p, send: (v) => { playerScene('seButton', { fileOnly: true }); window.db.ref(`rooms/${myRoomId}/players/${myPlayerId}`).update({ lastAnswer: v, answerTime: firebase.database.ServerValue.TIMESTAMP }); } })) {
+                    if (ic0 && !ic0.classList.contains('multi-mode-container')) ic0.classList.add('pl-hide');
+                } else {
                 // 口頭で答える時は、押しボタンが金に光って押した順の「1」（前は白い箱「あなたの解答権！ 答えは口頭で」2026-12-22）
                 if (!isWrittenBuzz() && currentQuestion && /_oral$|^assoc|^multi|^ranking/.test(currentQuestion.type || '')) {
                     buzzArea.classList.remove('hidden');
@@ -1482,6 +1488,7 @@ function updateUI() {
                     const inp = document.querySelector('#player-input-container input');
                     if (inp) inp.focus();
                 }, 100);
+                }
             }
             else if (st.currentAnswerer && isWrittenBuzz() && !wbPushFirst() && p.lastResult !== 'lose') {
                 // 手書き×早押しで他の人が解答中 — 手書き欄はそのまま使えるように

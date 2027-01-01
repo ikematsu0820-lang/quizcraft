@@ -7,9 +7,9 @@
    --------------------------------------------------- */
 /* Body styles inherited from style_common.css */
 
-/* Input Override for Host Specifics（スタート画面の部屋コード .qs-code と、点を直接打つ欄 .qc-num は自前の見た目。
+/* Input Override for Host Specifics（スタート画面の部屋コード .qs-code と、点を直接打つ欄 .qc-num、候補の欄 .lp-in は自前の見た目。
    解答者の画面の欄は style_player.css・wiki_search.css が決める — ここが勝って、52pxの欄が36pxに縮んでいた 2027-01-01） */
-input:not(.qs-code):not(.cm-note-in):not(:where(.qc-num, #player-game-view *)),
+input:not(.qs-code):not(.cm-note-in):not(:where(.qc-num, .lp-in, #player-game-view *)),
 select,
 textarea:not(:where(.cm-note-in, .pc-ta)),
 .config-select {
@@ -32,7 +32,7 @@ textarea:not(:where(.cm-note-in, .pc-ta)),
     vertical-align: middle;
 }
 
-input:not(.qs-code):not(.cm-note-in):not(:where(.qc-num, #player-game-view *)):focus,
+input:not(.qs-code):not(.cm-note-in):not(:where(.qc-num, .lp-in, #player-game-view *)):focus,
 select:focus,
 textarea:not(:where(.cm-note-in, .pc-ta)):focus {
     border-color: var(--color-primary) !important;

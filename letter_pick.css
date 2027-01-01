@@ -1,0 +1,56 @@
+/* letter_pick.css — 早押しで「文字」「4択」を選ぶ部品（解答者・モニター・司会者・作る画面）。動きは letter_pick.js */
+.lp-cells { display: flex; justify-content: center; }
+.lp-cells i { display: flex; align-items: center; justify-content: center; font-style: normal; border-radius: 8px; }
+
+/* 解答者 — マスと2×2の大きなキー。指の届く下に置く */
+#player-pick { position: fixed; left: 16px; right: 16px; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 5; display: flex; flex-direction: column; align-items: center; gap: min(5vh, 40px); max-width: 560px; margin: 0 auto; }
+#player-pick.hidden { display: none; }
+#player-game-view:has(#player-pick:not(.hidden)) { padding-bottom: calc(440px + env(safe-area-inset-bottom, 0px)); }
+#player-pick .lp-cells { gap: min(8px, 1.6vw); width: 100%; }
+#player-pick .lp-cells i { flex: 1 1 0; min-width: 0; max-width: clamp(28px, 13vw, 60px); height: clamp(36px, 15vw, 68px); background: var(--pl-s2, rgba(255, 255, 255, 0.08)); color: var(--pl-ink, #f4f4f5); font-size: min(36px, 8vw, calc(58vw / var(--lp-n, 3))); font-weight: 700; line-height: 1; }
+#player-pick .lp-cells i.is-now { background: rgba(232, 199, 111, 0.22); }
+#player-pick .lp-cells i.is-ng { color: var(--pl-bad, #ef4444); }
+#player-pick .lp-cells i.lp-dot, #viewer-pick i.lp-dot, #hc-pick i.lp-dot { flex: 0 0 auto; width: auto; min-width: 0.5em; background: none; }
+.lp-keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; width: 100%; }
+.lp-keys button { height: min(17vh, 128px); min-height: 64px; padding: 6px 10px; border: 0; border-radius: 14px; background: #2b2b32; box-shadow: 0 5px 0 #17171b; color: var(--pl-ink, #f4f4f5); font-family: inherit; font-size: clamp(36px, 14vw, 60px); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; touch-action: manipulation; }
+.lp-keys.is-word button { font-size: clamp(16px, 6vw, 28px); }
+.lp-keys button:active, .lp-keys button.is-pick { transform: translateY(3px); box-shadow: 0 2px 0 #17171b; }
+.lp-keys.is-lock button:not(.is-pick) { opacity: 0.35; }
+.lp-keys button:focus-visible { outline: 2px solid var(--pl-gold2, #e8c76f); outline-offset: 2px; }
+@media (min-width: 900px) and (min-height: 501px) { #player-pick { bottom: auto; top: 150px; } }
+@media (max-height: 500px) {
+    #player-pick { bottom: 16px; gap: 18px; max-width: none; }
+    .lp-keys { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .lp-keys button { height: min(28vh, 112px); font-size: 44px; }
+    .lp-keys.is-word button { font-size: 20px; }
+    #player-pick .lp-cells i { max-width: 44px; height: 48px; font-size: 26px; }
+    #player-game-view:has(#player-pick:not(.hidden)) { padding-bottom: 210px; }
+}
+
+/* モニター — 問題の枠の下、解答中の名前の上。出す前から場所を空けておく（押した時に枠が動かない） */
+#viewer-pick { position: absolute; left: 3cqw; right: 3cqw; bottom: 19cqh; z-index: 6; gap: min(1.4cqw, calc(16cqw / var(--lp-n, 3))); pointer-events: none; }
+#viewer-pick i { width: min(9cqw, calc(76cqw / var(--lp-n, 3))); height: 16cqh; background: color-mix(in srgb, var(--th-text, #fff) 12%, transparent); color: var(--th-text, #fff); font-size: min(6cqw, calc(54cqw / var(--lp-n, 3))); font-weight: 900; line-height: 1; }
+#viewer-pick i.is-now { background: color-mix(in srgb, var(--th-accent, #c9a24a) 38%, transparent); }
+#viewer-pick i.is-ng { color: #ef4444; }
+#viewer-content.lp-on #viewer-main-text { box-sizing: border-box; min-height: 0; padding-bottom: 36cqh; }
+
+/* 4択の連想は、解答中の名前を左下に（右下は答える時間。文字は下の真ん中） */
+#viewer-content.lp-four #viewer-answerer-chip:not(.vw-chip-big) { left: 2.5cqw; right: auto; }
+
+/* 司会者 — 正解の下 */
+#hc-pick { justify-content: flex-start; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+#hc-pick:empty { display: none; }
+#hc-pick i { width: 44px; height: 50px; background: var(--qc-s2); color: var(--qc-text); font-size: var(--fs-lg, 20px); font-weight: 500; }
+#hc-pick i.is-now { background: color-mix(in srgb, var(--qc-accent) 26%, transparent); }
+#hc-pick i.is-ng { color: var(--qc-bad); }
+
+/* 作る画面 — 正解の欄の下 */
+.lp-box { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 460px; }
+.lp-hd { display: flex; align-items: center; justify-content: space-between; color: var(--mp-label); font-size: var(--fs-sm, 14px); }
+.lp-hd .lp-re { min-height: 36px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--mp-gold); font: inherit; cursor: pointer; }
+.lp-row { display: grid; grid-template-columns: 48px repeat(4, minmax(0, 1fr)); gap: 8px; align-items: center; }
+.lp-row > span { color: var(--mp-label); font-size: var(--fs-sm, 14px); }
+.lp-row b, .lp-box .lp-in { box-sizing: border-box; width: 100%; height: var(--mp-h, 44px); margin: 0; padding: 0; border: 0; border-radius: var(--mp-r, 8px); background: var(--mp-face); color: var(--qc-text); font-family: inherit; font-size: var(--fs-lg, 20px); font-weight: 400; text-align: center; }
+.lp-row b { display: flex; align-items: center; justify-content: center; color: var(--qc-good); }
+.lp-box .lp-w { padding: 0 14px; font-size: var(--fs-md, 16px); text-align: left; }
+.lp-box .lp-in:focus { outline: 2px solid var(--mp-gold); outline-offset: -2px; box-shadow: none; }

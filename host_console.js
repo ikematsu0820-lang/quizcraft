@@ -345,8 +345,10 @@ App.HostConsole = {
         //   ダウトも、選んだ記号で自動で判定する（前は〇✕と「正解：横浜」（ダウトの答え）が出ていた）
         const dout = q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi' || q.multi);
         //   順番・指名・1人も、端末で選んだ答えを自動で判定する（F13 — 前は「選ぶと自動で判定します」の下に〇✕も出ていた）
-        const auto = dout || (['choice', 'sort', 'letter_select'].includes(q.type) && ['normal', 'turn', 'nominate', 'solo'].includes((window.App.Data.currentConfig || {}).mode));
+        //   早押しの「文字」「4択」も、スマホで選んだ答えを自動で判定する
+        const auto = dout || window.App.LetterPick.on() || (['choice', 'sort', 'letter_select'].includes(q.type) && ['normal', 'turn', 'nominate', 'solo'].includes((window.App.Data.currentConfig || {}).mode));
         document.getElementById('console-judge-panel')?.classList.toggle('hc-auto-judge', auto);
+        window.App.LetterPick.paintHost(S);
         // パネルを全部開いた（ボードが終わった）あとは〇✕を出さない（押しても何も起きなかった）
         // 陣取りは盤面の画面の〇✕で判定する（下にも出すと、マスを選ぶ前から別の問題の「正解：◯◯」が出ていた）
         const tpOn = !!(window.App.Territory && window.App.Territory.isOn && window.App.Territory.isOn(window.App.Data.currentConfig));
