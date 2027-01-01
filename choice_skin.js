@@ -80,12 +80,12 @@ App.ChoiceSkin = {
         return this.isFaint(c) ? '#0d1626' : c;
     },
 
-    // 第◯問の札 — 数字は1つのまとまりにする（縦書きの札で、10問目からも横に並ぶ）
+    // 第◯問の札 — 1字ずつ（数字はまとめて）入れる。縦に積む札で、どの書体でも同じ並びになる（writing-mode は書体によって字がずれた）
     numTag: function (tag, text) {
         const box = document.createElement('span');
-        tag.textContent = '';
-        tag.append(box);
-        String(text).split(/(\d+)/).forEach(s => { if (!s) return; const b = /^\d/.test(s) ? document.createElement('b') : null; if (b) b.textContent = s; box.append(b || s); });
+        (String(text).match(/\d+|\D/g) || []).forEach(s => { const b = document.createElement('b'); b.textContent = s; box.append(b); });
+        box.style.setProperty('--n', Math.max(3, box.childElementCount));
+        tag.replaceChildren(box);
     },
 
     qNumLabel: function (st, fallbackIdx) {
@@ -468,8 +468,8 @@ App.ChoiceSkin = {
                 <span style="${v.ball ? 'width:10cqh; height:10cqh; margin-left:1.4cqh; border-radius:50%;' : 'width:15cqh; height:100%;'} flex:none; display:flex; align-items:center; justify-content:center; background:${num}; color:var(--tv-num-text); font-size:8cqh; font-weight:bold;">${'ABCD'[i]}</span>
                 <span style="flex:1; margin:0 5cqh; height:3.4cqh; border-radius:1cqh; background:${good ? 'var(--tv-good-text)' : 'var(--tv-face-text)'}; opacity:0.8;"></span></div>`;
         };
-        const tag = `<span style="${v.sticker ? 'position:absolute; left:2cqh; top:-5cqh; height:10cqh; padding:0 3cqh; transform:rotate(-4deg);' : 'height:100%; padding:0 4cqh; flex:none;'} ${v.tate ? 'writing-mode:vertical-rl; justify-content:center; padding:0 1.4cqh; font-size:6cqh; line-height:1;' : ''} ${v.slant ? 'clip-path:polygon(0 0, 100% 0, 86% 100%, 0 100%); padding-right:7cqh;' : ''}
-            display:flex; align-items:center; background:var(--tv-tag); color:var(--tv-tag-text); ${v.tate ? '' : 'font-size:8cqh;'} font-weight:bold;">${v.tate ? '第<b style="text-combine-upright:all;">1</b>問' : '第1問'}</span>`;
+        const tag = `<span style="${v.sticker ? 'position:absolute; left:2cqh; top:-5cqh; height:10cqh; padding:0 3cqh; transform:rotate(-4deg);' : 'height:100%; padding:0 4cqh; flex:none;'} ${v.tate ? 'flex-direction:column; justify-content:center; padding:0 1.8cqh; font-size:6cqh; line-height:1.05;' : ''} ${v.slant ? 'clip-path:polygon(0 0, 100% 0, 86% 100%, 0 100%); padding-right:7cqh;' : ''}
+            display:flex; align-items:center; background:var(--tv-tag); color:var(--tv-tag-text); ${v.tate ? '' : 'font-size:8cqh;'} font-weight:bold;">${v.tate ? '<b>第</b><b>1</b><b>問</b>' : '第1問'}</span>`;
         return `<div style="${vars} container-type:size; position:absolute; inset:0; background:${this.esc(T.stageBg({ stage: t.id })) || 'none'}; background-color:var(--th-bg);">
             <div style="height:100cqh; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; gap:5cqh; padding:0 4cqw;">
                 <div style="position:relative; height:24cqh; box-sizing:border-box; display:flex; align-items:center; background:var(--tv-q); border:${v.chalk || v.pixel ? 1 : 2}cqh solid var(--tv-q-frame); border-radius:${v.radius}; box-shadow:0 0 0 0.6cqh var(--tv-q-rim), 0 1.6cqh 0 var(--tv-depth);">

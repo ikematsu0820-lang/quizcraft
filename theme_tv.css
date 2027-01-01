@@ -257,15 +257,15 @@
 /* 縦書きの札（新聞の見出し） */
 .tvk-tate .qskin-tv.qskin-tv .q-area:has(> .qs-num) { --tag: 11.5cqh; }
 .tvk-tate .qskin-tv.qskin-tv .qs-num { container-type: size; }
-/* 低い板でも3文字が収まるように、字の大きさは札の高さから決める */
-.tvk-tate .qskin-tv.qskin-tv .qs-num > span { writing-mode: vertical-rl; font-size: min(28cqh, 44cqw); letter-spacing: 0.04em; }
-.qs-num b { font-weight: inherit; text-combine-upright: all; }
+/* 1字ずつ縦に積む。低い板でも収まるように、字の大きさは札の高さと字の数から決める */
+.tvk-tate .qskin-tv.qskin-tv .qs-num > span { display: flex; flex-direction: column; align-items: center; font-size: min(calc(84cqh / var(--n, 3)), 44cqw); line-height: 1.08; }
+.qs-num b { font-weight: inherit; }
 /* 角の欠けた枠（ドット絵の窓） */
 :is(.tvk-tate, .tvk-pixel) { --tv-radius2: 0cqh; }
 .tvk-pixel { --px: 0.6cqh; --tv-edge: 0 calc(-1 * var(--px)) 0 var(--tv-rim), 0 var(--px) 0 var(--tv-rim), calc(-1 * var(--px)) 0 0 var(--tv-rim), var(--px) 0 0 var(--tv-rim); }
 .tvk-pixel .qskin-tv.qskin-tv .q-area { --f: 0cqh; box-shadow: var(--tv-edge); }
 .tv-on.tvk-pixel .tv-ball .tv-ball-orb { border-radius: 0; }
-#creator-monitor-preview.tvk-tate #creator-monitor-q-area > .qs-num > span { writing-mode: vertical-rl; }
+#creator-monitor-preview.tvk-tate #creator-monitor-q-area > .qs-num > span { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
 #creator-monitor-preview.tvk-chalk #creator-monitor-q-area { box-shadow: none; }
 /* チョークの囲み: 細い白い線と、地の黒板の色 */
 .tvk-chalk .qskin-tv.qskin-tv .q-area { --f: 0.7cqh; box-shadow: none; }
