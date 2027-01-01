@@ -88,7 +88,9 @@ let bad = 0, ok = 0;
       eq('誤答しても点は動かない', await g.pts(), [30, 30, 10]);
       eq('決まらなければ', await g.next(), '次の問題へ');
       eq('口頭へ', [await g.q(), ...(await g.sud()), await g.sit(), await db('config/mode')], [3, 'oral', 'サドンデス 2', 'たろう・はなこ', '001', 'buzz']);
-      await g.shot('3-oral-title'); await g.toQ(); await g.shot('4-oral-question');
+      await g.shot('3-oral-title');
+      eq('解答者の大きな題が画面の中', await p.evaluate(() => { const d = document.getElementById('p0').contentDocument, r = d.createRange(); r.selectNodeContents(d.querySelector('.prep-qnum')); const b = r.getBoundingClientRect(); return b.left >= 0 && b.right <= 390; }), true);
+      await g.toQ(); await g.shot('4-oral-question');
       eq('口頭の問題は空', [await db('questions/3/type'), (await db('questions/3/q')) || ''], ['free_oral', '']);
       // 1つ戻る: 口頭に入る前（用意した問題）へ
       for (let i = 0; i < 6 && await g.q() === 3; i++) { await p.evaluate(() => App.HostConsole.back()); await p.waitForTimeout(900); }
@@ -130,10 +132,12 @@ let bad = 0, ok = 0;
       eq('すぐ口頭の早押し', [await g.q(), ...(await g.sud()), await g.db('config/mode')], [2, 'oral', 'サドンデス', 'たろう・はなこ', 'buzz']);
       await g.toQ();
       eq('「…」に出る', await p.evaluate(() => { App.HostConsole.syncMenuOnly(); return !document.getElementById('hc-sd-end').classList.contains('hidden'); }), true);
-      await p.evaluate(() => document.getElementById('hc-sd-end').click()); await p.waitForTimeout(700);
+      eq('口頭のボタン', await g.label(), '次の問題へ');
+      eq('正解の欄は出さない', await p.evaluate(() => document.getElementById('console-card-correct').getClientRects().length), 0);
+      await p.evaluate(() => document.getElementById('hc-sd-end').click()); await p.waitForTimeout(500);
+      await p.evaluate(() => [...document.querySelectorAll('.qd-ov button')].find(x => x.textContent.trim() === '終える').click()); await p.waitForTimeout(900);
       eq('同順位で終わる', [await g.db('status/step'), await g.db('config/mode'), await g.sit(), await g.win(), await g.rank()], ['final_ranking', 'normal', '000', '000', [1, 1, 3]]);
-      await p.evaluate(() => App.HostConsole.back()); await p.waitForTimeout(1200);
-      eq('それも1つ戻せる', [await g.q(), ...(await g.sud()), await g.sit()], [2, 'oral', 'サドンデス', 'たろう・はなこ', '001']);
+      eq('上の見出しも最終結果', /^最終結果/.test(await g.place()), true);
     }, { bare: true }),
     // 前のセット（最後の2問を取っておく）: 混ぜても同点用は後ろのまま。引き継ぎの番号は本編の数まで
     () => play('前のセット', { ...BUZZ, suddenCount: 2, shuffleQuestions: true }, [1, 2, 3, 4, 5].map(n => oral(n)), [10, 10, 0], async (g) => {

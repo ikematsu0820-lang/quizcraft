@@ -1268,6 +1268,7 @@ App.Studio = {
     },
 
     setStep: function (stepId) {
+        this._finalOn = false;
         this._stepAt = Date.now(); // 段が変わった時刻 — 直後の2度押しを止める（syncMainButton・hc-judge）
         // 参加者が0人のまま第1問を始めようとした時は、確かめてから
         if (stepId === 1 && (App.State.currentQIndex || 0) === 0 && !this._zeroStartOk && !window.__isTrial && !window.__qcSkipZeroCheck
@@ -1520,10 +1521,10 @@ App.Studio = {
 
                 if (isBuzz) {
                     // Buzz Mode: Start IMMEDIATELY
-                    btnMain.textContent = "正解を表示";
+                    btnMain.textContent = currentQ.oral ? '次の問題へ' : "正解を表示"; // 口で出す問題（sudden.js）には、出す正解が無い
                     btnMain.classList.remove('action-ready');
                     btnMain.classList.add('action-next');
-                    btnMain.onclick = this.asCorrect(() => this.setStep(5)); // Go to Answer
+                    btnMain.onclick = currentQ.oral ? () => this.goNext() : this.asCorrect(() => this.setStep(5)); // Go to Answer
 
                     syncBadge.textContent = "BUZZ OPEN";
                     syncBadge.style.background = "#e74c3c";
@@ -2429,6 +2430,7 @@ App.Studio = {
     // 最終結果は 3位 → 2位 → 1位 と、押すたびに1人ずつ発表する（持ち主と決めた）
     //   status.finalReveal … 上位のうち何人を見せたか（下から）。上位の数 finalTop まで来たら全員
     _revealFinalRanking: function () {
+        this._finalOn = true; // 最終結果の間（host_console.js updateTop3）
         this._applyAllCorrectBonus();
         // 上位は3位まで。同じ順位の人はまとめて発表するので、3位が同点なら3人より多くなる
         const ranks = this._finalRanks();
@@ -4598,7 +4600,7 @@ App.Studio = {
         const q = App.Data.studioQuestions[App.State.currentQIndex];
         if (q && cardQ) {
             // Truncate if too long?
-            cardQ.textContent = q.q || (q.image ? '' : '(No Text)');
+            cardQ.textContent = q.q || (q.oral ? '口頭の問題' : q.image ? '' : '(No Text)');
             // 画像だけの問題（スライドショーのロゴなど）は、画像を小さく
             if (!q.q && typeof q.image === 'string' && q.image.startsWith('data:')) {
                 const im = document.createElement('img');
@@ -4607,6 +4609,7 @@ App.Studio = {
                 cardQ.appendChild(im);
             }
         }
+        if (q && cardCorrect) cardCorrect.parentElement.classList.toggle('hidden', !!q.oral); // 口で出す問題は、正解の欄も無い
         if (q && cardCorrect) {
             // 盤の見出し — カードは「カード」（前は「正解 公開中」で、ドボンのカードが正解に見えた 2026-12-25 朝）
             const lab = cardCorrect.previousElementSibling;

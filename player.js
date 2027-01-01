@@ -1284,7 +1284,7 @@ function updateUI() {
         ` : `
             <div class="prep-display-box">
                 <div class="prep-kicker">つぎは</div>
-                <div class="prep-qnum">${displayQNum}</div>
+                <div class="prep-qnum" style="--n:${displayQNum.length}">${displayQNum}</div>
             </div>
             ${turnOrderHtml}
             <div id="player-lobby-roster"></div>

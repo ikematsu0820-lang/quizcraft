@@ -123,7 +123,7 @@ App.HostConsole = {
             [['hc-exit', 'メニューに戻る', () => document.getElementById('host-close-studio-btn-simple')?.click()],
              ['hc-mon-here', 'この端末でモニターを見る', () => document.querySelector('#unified-toggle-container [data-role="viewer"]')?.click()],
              ['hc-pb-end', 'このパネルを終える', () => this.S()?.pbEnd?.()],
-             ['hc-sd-end', '同順位で終える', () => this.S()?.sdStop?.()]].forEach(([id, t, fn]) => {
+             ['hc-sd-end', '同順位で終える', async () => { if (await window.App.Dialog.confirm('同順位で終えますか？', { ok: '終える' })) this.S()?.sdStop?.(); }]].forEach(([id, t, fn]) => {
                 const b = document.createElement('button');
                 b.type = 'button'; b.id = id; b.className = 'hc-back hc-menu-only hidden'; b.textContent = t; b.onclick = fn;
                 row.appendChild(b);
@@ -274,7 +274,7 @@ App.HostConsole = {
         const card = body && body.parentElement;
         const S = this.S();
         if (!card || !S || !S.buzzWaits) return;
-        const wait = stepId === 1 && S.buzzWaits(q) && !/^assoc/.test((q || {}).type || '');
+        const wait = stepId === 1 && S.buzzWaits(q) && !/^assoc/.test((q || {}).type || '') && !(q || {}).oral;
         const key = window.App.State.currentQIndex;
         if (!wait) this._peek = null;
         let btn = card.querySelector('.hc-cover');
@@ -846,7 +846,7 @@ App.HostConsole = {
         const RE = window.App.RuleEngine;
         const list = RE.sortPlayers(Object.values(players || {}).filter(p => p && p.name), conf, 'periodScore');
         const S = this.S();
-        if (S && typeof S.currentStepId === 'number') this.updateProgress(S.currentStepId); // 解答・判定が入ったら札も合わせる
+        if (S && typeof S.currentStepId === 'number' && !S._finalOn) this.updateProgress(S.currentStepId); // 解答・判定が入ったら札も合わせる
         const show = list.length > 0 && S && S.currentStepId > 0;
         el.classList.toggle('hidden', !show);
         if (!show) return;
@@ -985,7 +985,6 @@ App.HostConsole = {
     });
     H.wrap('goNext', '次の問題へ');
     H.wrap('showNote', '解説を表示');
-    H.wrap('sdStop', '同順位で終える');
     H.wrap('judgeBuzz', function (ok) { return ok ? '〇の判定' : '✕の判定'; });
     H.wrap('judgeWrittenQueue', function (_, ok) { return ok ? '〇の判定' : '✕の判定'; });
     H.wrap('updatePlayerScore', function (_, ok) { return ok ? '〇の判定' : '✕の判定'; });
