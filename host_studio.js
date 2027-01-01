@@ -2486,7 +2486,7 @@ App.Studio = {
         this._openSetListSameRoom();
     },
     // 点数を引き継いで次の早押しのセットへ持っていくルール（誤答後・誤答者・ほかの人とその細かい値）
-    CARRY_BUZZ_KEYS: ['buzzWrongAction', 'buzzPenalty', 'buzzRequeue', 'buzzPenaltyTime', 'buzzRestCount', 'assocRetry'],
+    CARRY_BUZZ_KEYS: ['buzzWrongAction', 'buzzPenalty', 'buzzRequeue', 'buzzPenaltyTime', 'buzzRestCount', 'assocRetry', 'wrongGive'],
     // 同じ部屋のまま、セットの一覧へ（前のセットのフォルダから。リハーサルは開き直すので sessionStorage から）
     _openSetListSameRoom: function () {
         if (App.Dashboard && App.Dashboard.openSavedItems) { let f = App.State.lastSetFolder; if (f === undefined) { try { f = sessionStorage.getItem('qcLastSetFolder'); } catch (e) { f = null; } } App.Dashboard._folder = f || null; App.Dashboard.openSavedItems(); }
@@ -2928,6 +2928,7 @@ App.Studio = {
             judgeCue: null,
             buzzOrder: null,      // 早押しで押した順（解答者の「2番目に押しました」）
             multiBy: null,        // 多答の開いた答えを答えた人
+            gaveTo: null,         // 「誤答◯回で相手に点」で点が入った人
             multiRest: null,      // 「残りを開く」で開いた答え（だれも言っていない）
             ansDone: null,        // 正解を出した後の印（正解者の画面でも答えを出したまま）
             wallQ: null,          // 解答のカードを出した印（viewer.js の正解の画面）
@@ -3159,8 +3160,9 @@ App.Studio = {
         // 連想「外した人：次のヒントで復活」: ヒントが開いたら、外した人がまた押せる（W3 2026-12-20 持ち主）
         const rconf = App.Data.currentConfig || {};
         if (!isMultiAns && nowRevealed && rconf.assocRetry === 'hint' && rconf.mode === 'buzz' && [2, 3].includes(this.currentStepId)) {
+            const gone = this._wrongOuts(); // 「誤答◯回で相手に点」で押せなくなった人は戻さない
             Object.entries(App.Data.players || {}).forEach(([pid, p]) => {
-                if (!p || p.isAlive === false || p.lastResult !== 'lose' || pid === this.buzzWinner) return;
+                if (!p || p.isAlive === false || p.lastResult !== 'lose' || pid === this.buzzWinner || gone[pid]) return;
                 window.db.ref(`rooms/${roomId}/players/${pid}`).update({ lastResult: null, lastAnswer: null, buzzTime: null, otetskiQ: null, buzzBannedUntil: null });
             });
         }
@@ -3398,12 +3400,38 @@ App.Studio = {
     anyoneCanBuzz: function (players, wrongId) {
         const penalty = this._buzzPen();
         const stuck = penalty === 'otetski' || penalty === 'rest';
+        const out = this._wrongOuts();
         return Object.entries(players || {}).some(([pid, p]) => {
             if (!p || !p.name || p.isAlive === false || p.cleared || p.lastResult === 'win') return false;
             if (p.buzzRest && p.buzzRest > 0 && pid !== wrongId) return false;
+            if (out[pid]) return false;
             if (pid === wrongId || p.lastResult === 'lose') return !stuck;
             return true;
         });
+    },
+    // 「誤答◯回で相手に点」— この問題でもう押せなくなった人 { id: true }。誤答の数は _qTries（判定のたびに控える。「1つ戻る」でも戻る）から
+    _wrongOuts: function () {
+        const n = this._stealFrom ? 0 : window.App.RuleEngine.wrongGiveN(App.Data.currentConfig, (App.Data.studioQuestions || [])[App.State.currentQIndex]);
+        const c = {}, out = {};
+        if (n) (this._qTries || []).forEach(t => { c[t.id] = (c[t.id] || 0) + 1; if (c[t.id] >= n) out[t.id] = true; });
+        return out;
+    },
+    // 誤答のあと、押せる人が1人だけ残ったら、その人に正解の点を入れて問題を終える。入れたら true
+    //   正解した人ではないので、正解の数・連続正解・正解者の名前には入れない（点は司会者の札と同じ形で届く）
+    _giveIfLast: function (players) {
+        const out = this._wrongOuts();
+        if (!Object.keys(out).length) return false;
+        const left = Object.entries(players || {}).filter(([pid, p]) => p && p.name && !out[pid] && p.isAlive !== false && !p.cleared && !(p.buzzRest > 0));
+        if (left.length !== 1) return false;
+        const [pid, p] = left[0], roomId = App.State.currentRoomId, conf = App.Data.currentConfig || {};
+        const d = window.App.RuleEngine.givePts(conf, App.Data.studioQuestions[App.State.currentQIndex], Math.max(1, Object.values(this.revealedMultiIndices || {}).filter(Boolean).length));
+        if (d) window.db.ref(`rooms/${roomId}/players/${pid}`).update({ periodScore: (Number(p.periodScore) || 0) + d, totalScore: (Number(p.totalScore) || 0) + d, ptsGift: { d, at: Date.now() } });
+        window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: null, currentAnswererName: null, isBuzzActive: false, allWrongAt: Date.now(), gaveTo: { n: p.name, g: d } });
+        App.Ui.showToast(`${p.name} に${d}点`);
+        this.buzzWinner = null;
+        document.getElementById('studio-sub-info').classList.add('hidden');
+        this.setStep(4);
+        return true;
     },
 
     clearBuzzWindow: function () {
@@ -3586,7 +3614,7 @@ App.Studio = {
     applyBuzzPenalty: function (playerId, action) {
         if (!playerId) return;
         const conf = App.Data.currentConfig || {};
-        const penalty = this._buzzPen();
+        const pen = this._buzzPen(), penalty = pen !== 'rest' && this._wrongOuts()[playerId] ? 'otetski' : pen; // 誤答の数がいっぱいなら、この問題はもう押せない
         const roomId = App.State.currentRoomId;
         const ref = window.db.ref(`rooms/${roomId}/players/${playerId}`);
         const qAtJudge = App.State.currentQIndex;
@@ -3678,6 +3706,8 @@ App.Studio = {
                 this.clearAnswerTimer();
                 // 誤答した人へのペナルティ（ルールの詳細設定「誤答した人」）
                 this.applyBuzzPenalty(this.buzzWinner, action);
+                // 「誤答◯回で相手に点」: 押せる人が1人だけ残ったら、その人に点を入れて終える（先に押していても、その人に解答権は渡さない）
+                if (this._giveIfLast(App.Data.players)) return;
 
                 if (action === 'end') {
                     // その問題終了: 全員の解答権を無しにして正解発表へ
@@ -4244,6 +4274,9 @@ App.Studio = {
             const openAt = openSnap.val() || this._answerOpenAt || null;
             window.db.ref(`rooms/${roomId}/players`).once('value', snap => {
                 const correct = [], grab = RE.grabOn(conf, q); // 早い者勝ち: 取った誤答のカードの分も、ここで一緒に引く
+                // 複数正解「正解の数で競う」— 〇は、一番多く当てた1人だけ
+                const most = RE.mostOn(conf, q);
+                const mostId = most ? RE.mostWinId(q, Object.entries(snap.val() || {}).filter(([, p]) => p && !p.cleared && p.isAlive !== false).map(([id, p]) => ({ id, lastAnswer: p.lastAnswer }))) : null;
                 // 解答順（間違えた人も入れた順）で点・減点を決めるルールの時だけ使う
                 const byAnswer = RE.rankByAnswer(conf);
                 const order = byAnswer || RE.lossByRank(conf) ? this._answerRanks(snap.val(), openAt) : {};
@@ -4253,20 +4286,21 @@ App.Studio = {
                     if (!p || p.lastResult) return; // 判定済み
                     if (p.cleared || p.isAlive === false) return; // 勝ち抜け・脱落した人は答えない
                     const answered = !(p.lastAnswer === null || p.lastAnswer === undefined);
-                    const isCor = answered && this._isCorrectAnswer(q, p);
+                    const isCor = answered && (most ? pSnap.key === mostId : this._isCorrectAnswer(q, p));
                     if (isCor) {
                         correct.push({ ref: pSnap.ref, p, ms: RE.answerElapsedMs(p, openAt) });
                     } else {
                         // 部分点（並べ替えは合った位置の数、流れる2択は合った言葉の数）— 点が付く時は減点しない
                         const part = RE.partialOf(conf, App.Data.studioQuestions, q, p.lastAnswer);
+                        const near2 = most ? RE.mostHits(q, p.lastAnswer) : 0; // 当てたが一番ではない人 — 点なし・減点なし
                         // 無回答は最初は点を引かない（ルールの誤答「無回答」）
-                        const loss = part.pts > 0 ? -part.pts : grab ? RE.grabMiss(conf, q, p.lastAnswer) : answered ? this._wrongLoss(q, p, orderOf(pSnap.key)) : RE.noAnswerLoss(conf, q, this.betOf(p), p.periodScore || 0);
+                        const loss = part.pts > 0 ? -part.pts : grab ? RE.grabMiss(conf, q, p.lastAnswer) : near2 > 0 ? 0 : answered ? this._wrongLoss(q, p, orderOf(pSnap.key)) : RE.noAnswerLoss(conf, q, this.betOf(p), p.periodScore || 0);
                         pSnap.ref.update({
                             periodScore: (p.periodScore || 0) - loss,
                             totalScore: (p.totalScore || 0) - loss,
                             lastResult: 'lose',
                             lastGain: part.pts > 0 ? part.pts : null,
-                            partialHits: part.pts > 0 ? part.hits : null,
+                            partialHits: part.pts > 0 ? part.hits : near2 || null,
                             lastElapsedMs: answered ? RE.answerElapsedMs(p, openAt) : null,
                             ...this._resultFields(p, false)
                         });
@@ -4979,16 +5013,17 @@ App.Studio = {
         const res = (p) => p.lastResult || p.pendingResult || null;
         const near = RE.isNear(App.Data.currentConfig || {}, q);
         const diff = (p) => { const d = near ? RE.nearDiff(q, p.lastAnswer) : null; return d === null ? Infinity : d; };
+        const out = (p) => near && RE.nearOut(App.Data.currentConfig || {}, q, p.lastAnswer); // 超えたら失格
         const byTime = (a, b) => (Number(a.answerTime) || 0) - (Number(b.answerTime) || 0) || String(a.id).localeCompare(String(b.id));
         // ニアピンは近い順に並べる
-        const list = players.filter(has).sort(near ? ((a, b) => (diff(a) - diff(b)) || byTime(a, b)) : byTime);
+        const list = players.filter(has).sort(near ? ((a, b) => (out(a) - out(b)) || (diff(a) - diff(b)) || byTime(a, b)) : byTime);
         // ニアピン: 全員が答えたか、締め切ったら、一番近い人（同じ差は全員）に〇・ほかは✕（あとで司会者が変えられる）
         const waitingN = players.filter(p => !has(p) && p.isAlive !== false && !p.cleared).length;
         //   答えが増えたら付け直す。司会者が手で変えたら、その問題はもう自動で付けない
         const nk = `${qi}:near`;
         if (near && !this._kbAuto[nk] && list.length && (waitingN === 0 || [3, 4].includes(this.currentStepId)) && this.currentStepId < 5) {
             const wins = new Set(RE.nearWinIds(App.Data.currentConfig || {}, q, list));
-            this._nearRank = { qi, ranks: RE.nearRanks(q, list) };
+            this._nearRank = { qi, ranks: RE.nearRanks(App.Data.currentConfig || {}, q, list) };
             list.forEach(p => { const want = wins.has(p.id) ? 'win' : 'lose'; if (res(p) !== want) this.updatePlayerScore(p.id, want === 'win', true); });
         }
         // 正解と同じ文字は、先に〇を付ける（あとで司会者が変えられる）
@@ -5014,7 +5049,7 @@ App.Studio = {
                 const locked = !single && !!p.lastResult;
                 return `<div class="kbj-row${r === 'win' ? ' ok' : r === 'lose' ? ' ng' : ''}">
                     <span class="kbj-name">${esc(p.name || '---')}</span>
-                    <span class="kbj-ans">${esc(p.lastAnswer)}${near && diff(p) !== Infinity ? `<small class="kbj-diff">差 ${esc(+diff(p).toFixed(4))}${esc(RE.isNearDate(q) ? '日' : '')}</small>` : ''}</span>
+                    <span class="kbj-ans">${esc(p.lastAnswer)}${near && diff(p) !== Infinity ? `<small class="kbj-diff">${out(p) ? '失格・' : ''}差 ${esc(+diff(p).toFixed(4))}${esc(RE.isNearDate(q) ? '日' : '')}</small>` : ''}</span>
                     <button type="button" class="kbj-b kbj-ok${r === 'win' ? ' on' : ''}" data-kbj="${p.id}" data-ok="1" ${locked ? 'disabled' : ''}>〇</button>
                     <button type="button" class="kbj-b kbj-ng${r === 'lose' ? ' on' : ''}" data-kbj="${p.id}" data-ok="0" ${locked ? 'disabled' : ''}>✕</button>
                 </div>`;
@@ -5199,7 +5234,7 @@ App.Studio = {
             const dobT = this._isDoutQ(q); // カードのドボン: 「セーフ／ドボン」で数える（2026-12-21 持ち主）
             // 結果の数は見出しの右に（説明の文は出さない）
             const sum = !anyAnswered && ((nWin + nLose + nPart) > 0 || this.currentStepId >= 4)
-                ? `${dobT ? 'セーフ' : '正解'} ${nWin}・${nPart ? `部分点 ${nPart}・` : ''}${dobT ? 'ドボン' : '不正解'} ${nLose}${nNone ? `・未解答 ${nNone}` : ''}` : '';
+                ? `${dobT ? 'セーフ' : '正解'} ${nWin}・${nPart ? `${App.RuleEngine.partWord(App.Data.currentConfig, q)} ${nPart}・` : ''}${dobT ? 'ドボン' : '不正解'} ${nLose}${nNone ? `・未解答 ${nNone}` : ''}` : '';
             if (deskHead && sum) deskHead.innerHTML = `<span>${this._esc(deskHead.textContent)}</span><em>${sum}</em>`;
             board.innerHTML = ''; board._html = '';
         } else {
@@ -5767,7 +5802,7 @@ App.Studio = {
                 // ニアピンの近い順 — 答えた人みんなの中の順位で点を付け直す
                 const all = [];
                 snap.forEach(ps => { const p = ps.val(); if (p && p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '') all.push({ id: ps.key, lastAnswer: p.lastAnswer }); });
-                const rk = RE.nearRanks(q, all);
+                const rk = RE.nearRanks(conf, q, all);
                 snap.forEach(ps => { const p = ps.val(); if (p && !p.lastResult && p.pendingResult === 'win') repts[ps.key] = RE.correctPoints(conf, q, { nearRank: rk[ps.key], exact: RE.nearDiff(q, p.lastAnswer) === 0, streak: (p.streak || 0) + 1 }); });
             } else if (RE && (['first', 'ranked', 'time'].includes(conf.scoreType) || Number(conf.fastBonus) > 0)) {
                 const openAt = this._answerOpenAt || null;

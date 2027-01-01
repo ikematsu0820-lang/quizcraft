@@ -617,6 +617,10 @@ App.RulePanel = {
         const loss = Number(c.wrongDeduct) || (c.mode === 'buzz' ? Number(c.buzzDeduct) || 0 : 0);
         if (RE.hasRankLoss(c) && c.gameType !== 'survival' && c.gameType !== 'timerace') out.push(`誤答 ${RE.rankLossText(c)}`);
         else if (loss > 0 && !RE.lossByRank(c) && c.scoreType !== 'bet' && c.gameType !== 'survival' && c.gameType !== 'timerace') out.push(`誤答 −${loss}点`);
+        const give = RE.wrongGiveN(c, (this._questions || [])[0]);
+        if (give) out.push(`誤答${give}回で相手に点`);
+        if (c.nearOver === 'out') out.push('超えたら失格');
+        if (c.multiMost) out.push('正解の数で競う');
         const win = {
             score: '得点制',
             survival: `サバイバル ${c.survivalLives || 1}回で脱落`,
@@ -886,7 +890,7 @@ App.RulePanel = {
         } else if (st === 'uniform') {
             const v = conf.uniformPts !== undefined && conf.uniformPts !== '' ? conf.uniformPts : '';
             // 何に点が入るかを名前で — 数字予想は一番近い人、多答は答え1つごと（2026-12-24 確認 4・7）
-            const lbl = ctx.nearPin ? '一番近い人' : ctx.isMulti && !ctx.isPanel ? '1つ当てるごと' : '正解';
+            const lbl = ctx.nearPin ? '一番近い人' : conf.multiMost ? '最多正解' : ctx.isMulti && !ctx.isPanel ? '1つ当てるごと' : '正解';
             basic = this.row(lbl, this.num('rp-uniform', v === '' ? 1 : v, '点'));
         } else if (st === 'first') {
             const n = parseInt(conf.firstN) || 1;
@@ -945,9 +949,16 @@ App.RulePanel = {
         // ニアピン: ぴったり当てた人に上乗せ
         if (ctx.nearPin && st !== 'diff') basic += this.row('ピタリ賞', this.num('rp-near-exact', Number(conf.nearExactBonus) || 0, '点', { zero: 'なし' }));
 
+        if (RE.can('nearOver', ctx, conf).ok) basic += this.row('超えたら', this.select('rp-near-over', [{ v: 'none', t: 'なし' }, { v: 'out', t: '失格' }], conf.nearOver === 'out' ? 'out' : 'none'));
+
         // ボーナス — 一番早い正解者・連続正解（毎回同じ／1問ごとに増える）・全問正解（正解のあとすぐ次へは、司会者なしの待合室で選ぶ）
         const streak = Number(conf.streakBonus) || 0;
         let adv = '';
+        // 択一の複数正解 — 正解が2つ以上の問題があるか、もう選んである時は主な項目に出す
+        if (RE.can('multiMost', ctx, conf).ok) {
+            const mostRow = this.row('複数正解', this.select('rp-multi-most', [{ v: 'all', t: '全部で正解' }, { v: 'most', t: '正解の数で競う' }], conf.multiMost ? 'most' : 'all'));
+            if (conf.multiMost || (this._questions || []).some(q => q && q.multiCorrect)) basic += mostRow; else adv += mostRow;
+        }
         if (RE.can('fastBonus', ctx, conf).ok) adv += this.row('一番乗り', this.num('rp-fast', Number(conf.fastBonus) || 0, '点', { zero: 'なし' }));
         if (RE.can('streakBonus', ctx).ok) adv += this.row('連続正解', `<div style="display:flex; gap:6px; flex-wrap:wrap;">${this.num('rp-streak', streak, '点', { zero: 'なし' })}${streak > 0 ? this.select('rp-streak-grow', [{ v: 'same', t: '一定' }, { v: 'grow', t: '増加' }], conf.streakGrow ? 'grow' : 'same') : ''}</div>`);
         // 連答権（G20）— 連続が切れるのは自分の誤答だけか、ほかの人の正解でも切れるか
@@ -998,6 +1009,9 @@ App.RulePanel = {
         box.querySelectorAll('[id^="rp-pos-"]').forEach(el => { el.oninput = el.onchange = () => { const i = Number(el.id.slice(7)); conf.posPts[i] = Math.max(0, parseInt(el.value) || 0); this.soft(); }; });
         on('rp-bet-zero', v => { conf.betZeroMax = Math.max(1, parseInt(v) || 1); });
         on('rp-near-exact', v => { conf.nearExactBonus = Math.max(0, parseInt(v) || 0); });
+        on('rp-near-over', v => { conf.nearOver = v === 'out' ? 'out' : null; });
+        const mm = box.querySelector('#rp-multi-most');
+        if (mm) mm.onchange = () => { conf.multiMost = mm.value === 'most' || null; this.changed(); };
         on('rp-diff-exact', v => { conf.diffExact = Math.max(0, parseInt(v) || 0); });
         on('rp-diff-rate', v => { conf.diffRate = Math.max(1, parseInt(v) || 1); });
         box.querySelectorAll('[id^="rp-band-"]').forEach(el => {
@@ -1058,6 +1072,11 @@ App.RulePanel = {
         if (conf.mode === 'buzz') {
             // 早押し — 問題の扱いと、誤答した人の解答権（詳細）
             basic = this.Cfg()._modeDetailFieldsHtml('buzz', conf, ctx.qType, ctx.isDobon);
+            // 誤答◯回で相手に点（「答え直しなし」「休み」は1回で押せなくなるので、入れるか入れないかだけ）
+            if (RE.can('wrongGive', ctx, conf).ok) {
+                const n = parseInt(conf.wrongGive) || 0;
+                basic += this.row('相手に点', RE.oneMissOut(conf) ? this.select('rp-wrong-give', [{ v: '0', t: 'なし' }, { v: '1', t: '誤答1回' }], n > 0 ? '1' : '0') : this.num('rp-wrong-give', n, '回の誤答', { zero: 'なし', max: 9 }));
+            }
         } else if (RE.can('turnWrong', ctx).ok) {
             const a = RE.turnWrongNext(conf, ctx.qType) ? 'next' : 'end';
             basic = this.row('誤答後', this.select('rp-turn-wrong', [
@@ -1117,6 +1136,8 @@ App.RulePanel = {
         if (adv) box.appendChild(adv);
         // 早押しの欄の中の古い「減点」は、共通の減点にまとめたので出さない
         box.querySelectorAll('#config-buzz-deduct-row').forEach(r => r.remove());
+        const wg = box.querySelector('#rp-wrong-give');
+        if (wg) wg.onchange = () => { conf.wrongGive = Math.max(0, parseInt(wg.value) || 0) || null; this.soft(); };
         const mk = box.querySelector('#rp-multi-keep');
         if (mk) mk.onchange = () => { conf.multiKeep = mk.value === 'on'; if (conf.multiKeep && !(Number(conf.answerSec) > 0)) conf.answerSec = 30; this.changed(); };
         const asr = box.querySelector('#rp-assoc-retry');

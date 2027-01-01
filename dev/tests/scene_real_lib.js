@@ -71,6 +71,8 @@ exports.MORE = [
   ['解説 ドボン', 'card_game', {}, { commentary: '海なし県は8つ。' }],
   ['解説 競馬 下から1つずつ', 'rank_pick', { rpReveal: 'one' }, { commentary: '2025年の売上。' }],
   ['解説 数字予想', 'num_group', {}, { commentary: '剣ヶ峰の高さ。' }],
+  ['数字予想 超えたら失格', 'num_group', { nearOver: 'out', scoreType: 'near' }],
+  ['択一 正解の数で競う', 'choice', { mode: 'normal', multiMost: true }, { correct: [1, 2], multiCorrect: true }],
   ['陣取り', 'free', { mode: 'buzz', gameType: 'territory', tpRows: 3, tpCols: 3 }, { tpCell: 0 }],
 ];
 exports.NAMES = ['さくら', 'けんた', 'みさき', 'ゆうた'];

@@ -1638,12 +1638,12 @@ window.App.Viewer = {
         const cb = ref.on('value', snap => {
             if (seq !== this._renderSeq) { ref.off('value', cb); return; }
             const list = Object.values(snap.val() || {}).filter(p => p && p.name && p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '')
-                .map(p => ({ name: p.name, ans: p.lastAnswer, d: RE.nearDiff(q, p.lastAnswer), g: p.lastResult === 'win' && Number(p.lastGain) > 0 ? Number(p.lastGain) : 0 })).filter(x => x.d !== null)
-                .sort((a, b) => a.d - b.d);
-            const ranks = list.map(x => list.filter(y => y.d < x.d).length + 1);
+                .map(p => ({ name: p.name, ans: p.lastAnswer, d: RE.nearDiff(q, p.lastAnswer), out: RE.nearOut(this.config, q, p.lastAnswer), g: p.lastResult === 'win' && Number(p.lastGain) > 0 ? Number(p.lastGain) : 0 })).filter(x => x.d !== null)
+                .sort((a, b) => (a.out - b.out) || a.d - b.d);
+            const ranks = list.map(x => x.out ? 0 : list.filter(y => !y.out && y.d < x.d).length + 1); // 0 … 超えて失格
             const pin = list.some(x => x.d === 0);
             const rows = list.slice(0, 5).map((x, i) => `<div class="vn-row${x.d === 0 ? ' pin' : ''}${ranks[i] === 1 ? ' top' : ''}">
-                <span class="vn-rank">${ranks[i]}位</span><b class="vn-name">${esc(x.name)}</b><span class="vn-ans">${esc(x.ans)}</span>
+                <span class="vn-rank">${ranks[i] ? `${ranks[i]}位` : '失格'}</span><b class="vn-name">${esc(x.name)}</b><span class="vn-ans">${esc(x.ans)}</span>
                 <span class="vn-diff">${x.d === 0 ? 'ピタリ！' : `差 ${esc(x.d)}${esc(RE.isNearDate(q) ? '日' : '')}`}</span>${x.g ? `<span class="vn-gain">+${x.g}</span>` : ''}</div>`).join('');
             container.style.flexDirection = 'column'; container.style.justifyContent = 'center'; container.style.alignItems = 'center';
             container.innerHTML = `<div class="vn${pin ? ' has-pin' : ''}">

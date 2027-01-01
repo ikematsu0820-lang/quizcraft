@@ -29,6 +29,7 @@ const Q = {
   trio: { type: 'sort', rp: 'bet', bets: ['trio'], q: 'Q', c: ['a', 'b', 'c', 'd', 'e'], correct: 'ABC' },
   hb: { type: 'sort', rp: 'hb', q: 'Q', c: ['a', 'b', 'c', 'd'], correct: 'ABC' }, rl: { type: 'sort', rp: 'rl', q: 'Q', c: [], correct: '東京' },
   grid: { type: 'sort', rp: 'rl', q: 'Q', c: [], correct: '0:0', rlBoard: { b: [{ x: 2, r: 1, c: 2, w: ['a', 'b'] }, { x: 5, r: 1, c: 2, w: ['c', 'd'] }] } },
+  most: { type: 'choice', q: 'Q', c: ['a', 'b', 'c', 'd'], correct: [0, 1, 2], multiCorrect: true, shuffle: false },
   flow: { type: 'choice', q: 'Q', c: ['a', 'b'], correct: [0] }, two: { type: 'choice', q: 'Q', sides: ['左', '右'], c: ['a', 'b'], correct: '01', shuffle: false },
 };
 const clock = { timeLimitEnabled: 'on', timeLimitSeconds: 10, timerKind: 'per_q' };
@@ -44,7 +45,8 @@ const SHOW = {
   fastBonus: [{ mode: 'normal' }, 'choice', 2], streakBonus: [{ mode: 'normal' }, 'choice', 2], streakGrow: [{ mode: 'normal', streakBonus: 2 }, 'choice', true], streakBreak: [{ mode: 'normal', streakBonus: 2 }, 'choice', 'others'],
   allCorrectBonus: [{ mode: 'normal' }, 'choice', 5], hostPts: [{ mode: 'buzz', scoreType: 'host' }, 'oral', [10, -5]],
   nearBands: [{ mode: 'normal', nearPin: true, scoreType: 'diff' }, 'near', [{ w: 0, p: 8 }, { w: 2, p: 1 }]], diffMode: [{ mode: 'normal', nearPin: true, scoreType: 'diff' }, 'near', 'minus'],
-  diffExact: [{ mode: 'normal', nearPin: true, scoreType: 'diff', diffMode: 'minus' }, 'near', 6], diffRate: [{ mode: 'normal', nearPin: true, scoreType: 'diff', diffMode: 'minus' }, 'near', 3], nearExactBonus: [{ mode: 'normal', nearPin: true }, 'near', 4],
+  diffExact: [{ mode: 'normal', nearPin: true, scoreType: 'diff', diffMode: 'minus' }, 'near', 6], diffRate: [{ mode: 'normal', nearPin: true, scoreType: 'diff', diffMode: 'minus' }, 'near', 3], nearExactBonus: [{ mode: 'normal', nearPin: true }, 'near', 4], nearOver: [{ mode: 'normal', nearPin: true }, 'near', 'out'],
+  multiMost: [{ mode: 'normal' }, 'most', true], wrongGive: [{ mode: 'buzz', buzzPenalty: 'none' }, 'oral', 2],
   sortPartial: [{ mode: 'normal' }, 'sort', 'per'], sortPartPts: [{ mode: 'normal', sortPartial: 'per' }, 'sort', 3], sortPartMin: [{ mode: 'normal', sortPartial: 'min' }, 'sort', 3], sortPartMinPts: [{ mode: 'normal', sortPartial: 'min' }, 'sort', 4],
   lossBy: [{ mode: 'normal', wrongDeduct: 2, lossRankPts: [2] }, 'choice', 'rank'], lossRankPts: [{ mode: 'normal', lossBy: 'rank', lossRankPts: [2] }, 'choice', [4, 1]], lossRankOther: [{ mode: 'normal', lossBy: 'rank', lossRankPts: [2] }, 'choice', 1],
   noAnswerLoss: [{ mode: 'normal', wrongDeduct: 2 }, 'choice', 'same'], stealOnMiss: [{ mode: 'nominate' }, 'oral', true], stealBonus: [{ mode: 'nominate', stealOnMiss: true }, 'oral', 2],
@@ -167,6 +169,9 @@ check('ルールの設定が全部 出す／出さない に入っている', ke
   todo.push(() => judge('パネル 点のないマス', { mode: 'nominate', scoreType: 'uniform', uniformPts: 4 }, Q.panel, async (p, room, b) => { await p.evaluate(() => window.App.Studio.nominatePlayer('p0')); await p.waitForTimeout(300); await p.evaluate(() => window.App.Studio.pbSelect(3)); await b(); await p.evaluate(() => window.App.Studio.pbJudge(true)); }, ['今']));
   todo.push(() => judge('カウントアップ', { mode: 'turn', ngWin: 'near', uniformPts: 6, ngLoss: 2 }, Q.num, async (p) => { await p.evaluate(() => { const g = window.App.Studio._ng; g.totals.p0 = 90; g.totals.p1 = 50; window.App.Studio.ngFinish({}); }); }, ['勝った人', '負けた人']));
   todo.push(() => judge('数字予想 近い順', { mode: 'normal', nearPin: true, scoreType: 'near', rankPts: [6, 2], rankOtherPts: 0 }, Q.near, async (p, room) => { await answer(p, room, [['p0', '101', 1000], ['p1', '120', 2000], ['p2', '300', 1500]]); await p.waitForTimeout(400); await to(p, 5); }, ['1位', '2位', '3位から'], 3));
+  todo.push(() => judge('数字予想 超えたら失格', { mode: 'normal', nearPin: true, nearOver: 'out', scoreType: 'near', rankPts: [6, 2], rankOtherPts: 0 }, Q.near, async (p, room) => { await answer(p, room, [['p0', '90', 1000], ['p1', '50', 2000], ['p2', '101', 1500]]); await p.waitForTimeout(400); await to(p, 5); }, ['1位', '2位', 0], 3));
+  todo.push(() => judge('複数正解 正解の数で競う', { mode: 'normal', multiMost: true, scoreType: 'uniform', uniformPts: 7, wrongDeduct: 3 }, Q.most, async (p, room) => { await answer(p, room, [['p0', [0, 1], 1000], ['p1', [0, 3], 1500], ['p2', [2], 900]]); await p.waitForTimeout(400); await to(p, 5); }, ['最多正解', '誤答', 0], 3));
+  todo.push(() => judge('早押し 誤答2回で相手に点', { mode: 'buzz', scoreType: 'uniform', uniformPts: 7, wrongDeduct: 0, buzzDeduct: 0, buzzPenalty: 'none', wrongGive: 2 }, Q.oral, async (p, room, b) => { await b(); await buzz(p, room, 'p1', false); await buzz(p, room, 'p1', false); }, ['正解', 0]));
   todo.push(() => judge('競馬 決まった点', { mode: 'normal', rpStake: 'fixed', rpPts: 9, rpBet_tan: 4 }, Q.tan, async (p, room) => { await p.evaluate((room) => { window.__fakeDb.ref(`rooms/${room}/players/p0`).update({ rpBet: 'tan' }); window.__fakeDb.ref(`rooms/${room}/players/p1`).update({ rpBet: 'tri' }); }, room); await answer(p, room, [['p0', '1着', 1000], ['p1', '〇', 2000]]); await p.waitForTimeout(400); await to(p, 5); }, ['単勝', '3連単']));
   const ngBtn = async (p) => { await p.waitForTimeout(600); await p.evaluate(() => document.querySelector('#hc-judge .hc-judge-ng').click()); };
   todo.push(() => judge('指名 口頭の✕', { mode: 'nominate', scoreType: 'uniform', uniformPts: 4, wrongDeduct: 3 }, Q.oral, async (p, room, b) => { await b(); await p.evaluate(() => window.App.Studio.nominatePlayer('p0')); await ngBtn(p); }, ['誤答']));
