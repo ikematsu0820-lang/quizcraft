@@ -394,26 +394,13 @@
 #creator-monitor-preview.cskin .choice-correct-chk { position: absolute !important; right: 22px; top: 50%; transform: translateY(-50%); margin: 0 !important; z-index: 3; }
 #creator-monitor-preview.cskin .choice-frame > button { position: absolute !important; right: 3px; top: 50%; transform: translateY(-50%); z-index: 3; }
 
-/* 選択肢を「目いっぱい」の高さにした時は、記号を左上に（真ん中だと文字と並んで見づらい） */
+/* 画像のある選択肢: 記号は左上の角に、文字は真ん中に */
 .c-stretch .cs-item { position: relative; }
-:is(.cskin-button, .cskin-panel, .cskin-capsule) .c-stretch .cs-badge,
-.c-stretch .cs-item:not(.cskin-card *) .cs-badge {
-    position: absolute !important; top: 1.6cqh; left: 1.6cqh; margin: 0 !important; z-index: 2;
-}
-.cskin-card .c-stretch .cs-badge { position: static !important; }
-
-/* 目いっぱいの時: 記号は背景の役（大きく薄い文字を左上に敷く）、選択肢の文字はど真ん中 */
-:is(.cskin-button, .cskin-panel, .cskin-capsule) .c-stretch .cs-badge {
-    width: auto !important; height: auto !important; background: none !important; box-shadow: none !important; border-radius: 0 !important;
-    font-size: 2.6em !important; line-height: 1 !important; color: #fff !important; opacity: 0.28; z-index: 0 !important;
-    top: 1.2cqh !important; left: 2cqh !important; -webkit-text-stroke: 0 !important; text-shadow: none !important;
-}
-.cskin-capsule .c-stretch .cs-badge::after { content: '' !important; }
-.c-stretch .cs-item .cs-label { position: relative; z-index: 1; flex: 1 1 auto; text-align: center !important; justify-content: center !important; }
-:is(.cskin-button, .cskin-panel, .cskin-capsule) .c-stretch .cs-badge { font-size: min(2.6em, 11cqh) !important; }
+.c-stretch .cs-item .cs-badge { position: absolute !important; top: 1.2cqh; left: 1.2cqh; margin: 0; z-index: 2; }
+.c-stretch .cs-item .cs-label { position: relative; z-index: 1; flex: 1 1 auto; text-align: center !important; justify-content: center; }
 
 /* ---------- デザインの詳細設定（panelHtml）— 他のタブと同じ切り替え ---------- */
-.csp-head { margin: 14px 0 6px; color: #8b8b95; font-size: var(--fs-sm); }
+.ds-skin-h { margin: 14px 0 6px; color: #8b8b95; font-size: var(--fs-sm); }
 .ds-seg.cs-seg { display: flex; width: 100%; box-sizing: border-box; }
 .ds-seg.cs-seg button { flex: 1 1 0; min-width: 0; padding: 0 4px; white-space: nowrap; }
 .ds-seg.cs-seg.cs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }

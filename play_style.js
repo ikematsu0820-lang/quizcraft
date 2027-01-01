@@ -256,8 +256,8 @@ App.PlayStyle = {
             // 見た目: 一問一答は問題文を真ん中に大きく（initWithType('free') と同じ）、流れる4択は択一の並び（選択肢が潰れていた）
             if (!same) {
                 const d = window.App.Data.currentDesign || (window.App.Data.currentDesign = {});
-                if (this.slideGroup(to) === 'free') Object.assign(d, { layout: 'center', qBoxSize: '60vh', qFontSize: '9vh', qVAlign: 'middle' });
-                else { d.layout = 'standard'; ['qBoxSize', 'qFontSize', 'qVAlign'].forEach(k => delete d[k]); }
+                if (this.slideGroup(to) === 'free') Object.assign(d, { layout: 'center', qFontSize: '9vh', qVAlign: 'middle' });
+                else { d.layout = 'standard'; ['qFontSize', 'qVAlign'].forEach(k => delete d[k]); }
             }
             // 形式の選び（#creator-q-type）も同じ系統に — スマホの台本の形（creator_script.js active）はこれを見る
             const tsel = document.getElementById('creator-q-type');
