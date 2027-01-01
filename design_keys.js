@@ -31,7 +31,7 @@ App.DesignKeys = {
             itemImg: all.some(q => A.HasItemImg(q)), allItemImg: all.length > 0 && all.every(q => A.HasItemImg(q)),
             tv: !!d.stage && d.stage !== 'plain',
             wall: conf.mode === 'normal' && kind === 'text' && !conf.readAloud, // 一斉の文字の答えは、解答のカードの並びに正解を重ねる（出し方は1つ）
-            judge: A.Reveal.hasJudge(conf),
+            judge: A.Reveal.hasJudge(conf) && type !== 'numgame' && type !== 'blackjack', // カウントアップは、引いた数で決まる（〇✕を付けない）
         };
     },
     KEYS: (() => {
@@ -64,7 +64,7 @@ App.DesignKeys = {
             revealSort: (c) => c.kind === 'sort' && !c.rl,
             revealPause: (c) => ['text', 'choice', 'sort'].includes(c.kind) && !c.wall && !c.rl,
             rvCount: (c) => ['text', 'choice', 'sort'].includes(c.kind) && !c.bet && !c.card && !c.conf.nearPin,
-            winnerShow: (c) => !c.board,
+            winnerShow: (c) => !c.board && !c.sum, // カウントアップは、正解・得点の画面が無い（scenes.js order）
             rvDist: (c) => c.pick || c.ox,
             // 演出
             fxIn: (c) => !c.board && !c.sum && c.conf.mode !== 'buzz' && !(c.conf.slideshow && c.type.startsWith('choice')), // 早押し・流れる問題は、すぐその場に出す
