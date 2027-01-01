@@ -1,0 +1,5 @@
+letter pick ok
+
+real	0m49.464s
+user	0m10.838s
+sys	0m3.247s
