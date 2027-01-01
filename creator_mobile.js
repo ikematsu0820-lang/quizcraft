@@ -685,7 +685,7 @@ App.CreatorMobile = {
         const d = window.App.Data.currentDesign || {};
         // ルール画面（rule_engine.js WHO）と同じ呼び名
         const MODE = { normal: '一斉', buzz: '早押し', nominate: '指名', turn: '順番' };
-        const SCORE = { uniform: '一律', ranked: '早い人ほど高得点', time: '残り秒数', hint: '少ないヒントほど高得点', first: `先着${parseInt(conf.firstN) || 1}人だけ得点`, host: '司会が決める' };
+        const SCORE = { uniform: '一律', ranked: '早い人ほど高得点', time: '残り秒数', hint: '少ないヒントほど高得点', first: `先着${parseInt(conf.firstN) || 1}人だけ得点`, host: '司会が決める', pos: '順位ごと', near: '近い順', diff: '差で点', bet: '賭ける' };
         // 入力画面の上の「遊び方：◯◯」と同じ呼び名（rule_engine.js の WHO・HOW）
         const PS = window.App.PlayStyle;
         const playLabel = PS && PS.shortLabel ? PS.shortLabel() : '';
@@ -1053,10 +1053,10 @@ App.CreatorInput = {
         if (!M || !M.isMobile()) return;
         const wrap = document.getElementById('creator-editor-wrap');
         if (!wrap) return;
-        wrap.querySelectorAll('input[type="text"], input:not([type]), input[type="number"], textarea, select').forEach(el => {
-            const px = parseFloat(getComputedStyle(el).fontSize) || 0;
-            if (px < this.MIN_MOBILE_PX) el.style.setProperty('font-size', `${this.MIN_MOBILE_PX}px`, 'important');
-        });
+        // 先に全部測ってから、まとめて直す（1つずつ測っては直すと、欄の数だけ画面を測り直す）
+        [...wrap.querySelectorAll('input[type="text"], input:not([type]), input[type="number"], textarea, select')]
+            .filter(el => (parseFloat(getComputedStyle(el).fontSize) || 0) < this.MIN_MOBILE_PX)
+            .forEach(el => el.style.setProperty('font-size', `${this.MIN_MOBILE_PX}px`, 'important'));
     },
 
     // スマホの入力画面は見やすさ優先 — 見た目（文字の大きさ・色・縦書き・
