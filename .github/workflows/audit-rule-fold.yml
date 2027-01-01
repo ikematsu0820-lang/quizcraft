@@ -1,0 +1,39 @@
+# 作業用（dev・main には入れない）
+name: rule fold audit
+on:
+  push:
+    branches: ['claude/audit-rule-fold']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 50
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk >/dev/null
+      - env:
+          PLAYWRIGHT: playwright
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          git fetch -q origin dev; git worktree add -q /tmp/old origin/dev
+          mkdir -p rf/shots
+          node dev/tests/fold_before.js /tmp/old rf/ba 前 > rf/before.txt 2>&1 || true
+          node dev/tests/fold_before.js "$PWD" rf/ba 後 > rf/after.txt 2>&1 || true
+          HALF=0 SHOW=1 SHOT=$PWD/rf/shots timeout 500 node dev/tests/rule_fold.js > rf/rule_fold0.txt 2>&1 || echo "EXIT $?" >> rf/rule_fold0.txt
+          HALF=1 SHOW=1 SHOT=$PWD/rf/shots timeout 500 node dev/tests/rule_fold.js > rf/rule_fold1.txt 2>&1 || echo "EXIT $?" >> rf/rule_fold1.txt
+          for t in right_panel slideshow flow_quiz flow_grab creator_settings win_short; do timeout 300 node dev/tests/$t.js > rf/$t.txt 2>&1 || echo "EXIT $?" >> rf/$t.txt; done
+          HALF=0 timeout 300 node dev/tests/num_fields.js > rf/num0.txt 2>&1 || true
+          HALF=1 timeout 300 node dev/tests/num_fields.js > rf/num1.txt 2>&1 || true
+          git config user.name "rule-fold-audit" && git config user.email "rule-fold-audit@users.noreply.github.com"
+          git checkout -q --orphan out
+          git rm -rq --cached . && git add -f rf && git commit -qm "rule fold audit ${GITHUB_SHA::7}"
+          git push -qf origin "HEAD:refs/heads/claude/out-rule-fold"
