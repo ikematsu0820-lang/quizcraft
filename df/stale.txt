@@ -1,0 +1,2 @@
+fold same ok（1形式・押した物128）
+exit 0
