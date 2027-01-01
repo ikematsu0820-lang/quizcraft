@@ -1,6 +1,7 @@
 // 確認用: デザインの欄に出ている設定は、どれも動かせば画面が変わる（2027-01-01 持ち主「この辺の形骸化気になる」）
 //   形式ごとに、スマホのデザイン・演出のシートに出る設定を全部書き出し、1つずつ値を変えて、モニター（解答者の画面）のどれかの場面の絵が変わるかを見る。
 //   変わらない設定が出たら、design_keys.js の表でその形式に出さないか、描く側を直す。新しい設定を足した時は、下の V に試す値を足す
+//   前のセットに付いている時だけ出る物（ロゴ・すみの文字・解答者画面の色）は old_decor.js が見る
 //   使い方: SHARD=1/4 node dev/tests/design_keys.js（ONLY=choice,panel_quiz で形式を、THEME=classic でテーマを選べる）
 const { launch } = require('./open_lib.js'); const L = require('./scene_real_lib.js');
 const path = require('path');
@@ -20,7 +21,7 @@ Object.assign(CASES, {
 });
 const G = '#00ff00', D = '#00aa00';
 const V = {
-  theme: ['retro'], palette: ['1'], ground: ['stars', 'none'], logo: [P2], cornerText: ['すみの字'], bgImage: [P2], 'q.bgImage': [P2],
+  theme: ['retro'], palette: ['1'], ground: ['stars', 'none'], bgImage: [P2], 'q.bgImage': [P2],
   fontFamily: ['brush'], accentColor: [G], mainBgColor: [D], revealBgColor: [G], textFx: ['telop', 'gold'], tfx_stroke: ['thick'], tfx_strokeColor: [G], tfx_shadow: ['solid'], tfx_shadowColor: [G], tfx_fill: [G],
   ...Object.fromEntries(['round', 'square', 'slant', 'sticker', 'tate', 'chalk', 'pixel', 'telop', 'board', 'caption', 'plain'].map(k => ['形q ' + k, [k]])), ...Object.fromEntries(['round', 'soft', 'square', 'slant', 'pixel', 'panel', 'button', 'capsule', 'card', 'plain'].map(k => ['形c ' + k, [k]])), // 形は1つずつ全部
   numColor: [G], tagColor: [G], revealTextColor: [G], revealBorderColor: [G],
@@ -30,7 +31,7 @@ const V = {
   cTextColor: [G], cFontSize: ['4vh', '9vh'], cAlign: ['center', 'right', 'left'], cPrefixColor: [G], cPrefixType: ['lower', 'number'],
   qBorderColor: [G], qBgColor: [D], layout: ['left', 'bottom', 'top'], qImgLayout: ['side'], cBorderColor: [G], cBgColor: [D], cImgMode: ['only'],
   'rv-winnerShow': ['scores', 'off'], 'rv-revealStyle': ['full', 'inline'], 'rv-revealPause': ['tame'], 'rv-rvNote': ['next', 'off'], 'rv-rvNoteSize': ['m'], 'rv-rvCount': ['on'], 'rv-rvDist': ['off'],
-  fxIn: ['line', 'cut'], fxReveal: ['tame', 'fade'], bridgeStyle: ['zoom'], playerTheme: ['off'], playerImages: ['off'],
+  fxIn: ['line', 'cut'], fxReveal: ['tame', 'fade'], bridgeStyle: ['zoom'], playerImages: ['off'],
 };
 // 前提のある設定（型を選んだ時だけ欄が出る物）は、前提を入れた下地で見る
 const PRE = { tfx_strokeColor: { tfx_stroke: 'thick' }, tfx_shadowColor: { tfx_shadow: 'solid' } };
@@ -43,7 +44,7 @@ const LIVE = {
 const TIGHT = { 'choice 画像の選択肢': ['rv-rvNoteSize'], ...Object.fromEntries(['sort', 'rank_hb', 'slide_two'].map(k => [k, ['revealBgColor']])), panel_many: ['cTextColor'] }; // 正解の色・選択肢の字の色は、この形式では最終結果の1位の板・板の字だけに出る（design_live.js の LAST が見る）。画像に高さを使うので、短い解説は「中」も「大」も残りに収まる大きさになる
 // 出さない理由が「変わらない」ではない物（形式の札・名前 → そうか）
 const NOT = { arrange: () => true }; // 並びは、書く画面の縦×横で決める（item_grid.js）
-const PLAYER = ['playerTheme', 'playerImages'];
+const PLAYER = ['playerImages'];
 const SCENES = ['question', 'answer', 'board', 'result', 'start', 'card', 'rest', 'end', 'place1', 'bridge', 'scores', 'note', 'title'];
 
 // 形式のシートに出ている設定を全部（タブ・対象を1つずつ開いて）
@@ -57,7 +58,7 @@ const shown = (p) => p.evaluate(async () => {
     a('[data-look-q][aria-pressed="false"]', e => '形q ' + e.dataset.lookQ); a('[data-look-c][aria-pressed="false"]', e => '形c ' + e.dataset.lookC);
     a('.rp-tile[data-rp^="rv-"]', ds('rp')); a('[data-rv-flag]', e => 'rv-' + e.dataset.rvFlag);
     [['[data-cs-arrange]', 'arrange'], ['#design-grid-config-btn', 'grid'], ['[data-tfx]', 'textFx'], ['[data-font-key]', 'fontFamily'], ['[data-theme-id]', 'theme'], ['[data-palette]', 'palette'], ['[data-ground]', 'ground'],
-      ['[data-look-studio]', 'bgFx'], ['[data-bgimg-pick]', 'bgImage'], ['[data-qbg-pick]', 'q.bgImage'], ['[data-logo-pick]', 'logo'], ['[data-decor-text]', 'cornerText'], ['input[type="range"]', 'つまみ']].forEach(([s, k]) => a(s, () => k));
+      ['[data-look-studio]', 'bgFx'], ['[data-bgimg-pick]', 'bgImage'], ['[data-qbg-pick]', 'q.bgImage'], ['input[type="range"]', 'つまみ']].forEach(([s, k]) => a(s, () => k));
   };
   for (const mode of ['look', 'free', 'fx']) { // 「テーマ」「自由に作る」「音・演出」
     M.openSheet('design', mode === 'fx' ? 'fx' : 'look'); await wait(200);
@@ -81,7 +82,6 @@ const draw = (p, a) => p.evaluate(async ([q0, conf0, theme, scene, mut, role, sl
     else if (k.startsWith('形')) App.FreeBuild.setShape(d, k[1], v);
     else if (k === 'ground') App.Themes.setGround(d, v);
     else if (k === 'arrange' || k === 'grid') [d.gridRows, d.gridCols] = v.split('x');
-    else if (k === 'logo') d.logoImage = v;
     else if (k === 'q.bgImage') { q.bgImage = v; d.bgImage = v; } else { d[k] = v; if (['layout', 'align', 'cAlign'].includes(k)) q[k] = v; }
   }
   q.commentary = '解説の文';

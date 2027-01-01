@@ -631,28 +631,15 @@ App.Design = {
                 <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(110px, 1fr)); gap:14px 10px;">
                     ${Themes.list.filter(t => t.group === 'dress').map(card).join('')}
                 </div>`,
-                decor: `
-                ${head('ロゴ・飾り')}
-                ${face((() => {
-                    const POS = [{ v: 'tl', t: '左上' }, { v: 'tr', t: '右上' }, { v: 'bl', t: '左下' }, { v: 'br', t: '右下' }];
-                    const posChips = (key, def) => POS.map(o => `<button type="button" data-decor="${key}" data-val="${o.v}" style="${chip((design[key] || def) === o.v)} padding:6px 2px; font-size:var(--fs-sm);">${o.t}</button>`).join('');
-                    const logo = design.logoImage || '';
-                    const hasLogo = /^(data:|http)/.test(logo);
-                    return `
-                    <div class="ds-decor">
-                        <div style="display:flex; gap:var(--ds-g, 8px); align-items:center;">
-                            <button type="button" data-logo-pick style="flex:0 0 72px; height:48px; border-radius:8px; cursor:pointer; border:none; background:${hasLogo ? `var(--qc-s2, #222228) center/contain no-repeat url(${logo})` : 'var(--qc-s2, #222228)'}; color:#c9c9cf; font-size:var(--fs-sm); white-space:nowrap;">${hasLogo ? '' : 'ロゴ画像'}</button>
-                            ${hasLogo ? '<button type="button" data-logo-clear style="flex:0 0 auto; height:48px; padding:0 10px; border:none; border-radius:8px; background:none; color:var(--qc-bad, #ff8888); cursor:pointer; font-size:var(--fs-sm);">削除</button>' : ''}
-                            <input type="file" accept="image/*" data-logo-input style="display:none;">
-                        </div>
-                        ${hasLogo ? `<div style="display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:4px; margin-top:6px;">${posChips('logoPos', 'tr')}</div>
-                        <div style="display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:4px; margin-top:4px;">${[{ v: 's', t: '小' }, { v: 'm', t: '中' }, { v: 'l', t: '大' }].map(o => `<button type="button" data-decor="logoSize" data-val="${o.v}" style="${chip((design.logoSize || 'm') === o.v)} padding:6px 2px; font-size:0.72rem;">${o.t}</button>`).join('')}</div>` : ''}
-                        <input type="text" data-decor-text value="${String(design.cornerText || '').replace(/"/g, '&quot;')}" placeholder="すみに出す文字" style="width:100%; box-sizing:border-box; margin:10px 0 0; padding:8px 10px; background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff; font-size:var(--fs-sm);">
-                        ${design.cornerText ? `<div style="display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:4px; margin-top:6px;">${posChips('cornerPos', 'tl')}</div>` : ''}
-                    </div>`;
-                })())}
-                ${head('解答者画面')}
-                ${face(flag('playerTheme', '解答者画面にもテーマ色'))}`,
+                // ロゴ・すみの文字・解答者画面の色は、新しいセットでは付けない（2027-01-01 持ち主「ここの部分いらないな」）。前のセットに付いている物だけ、外せるように出す
+                decor: (() => {
+                    const esc = window.App.ChoiceSkin.esc;
+                    const row = (key, what, name) => `<div class="lk-old">${what}<button type="button" data-old-off="${key}" data-old-name="${name}">外す</button></div>`;
+                    const deco = only('logoImage', row('logoImage', `<span class="lk-old-pic" role="img" aria-label="ロゴ" style="background-image:url(&quot;${esc(design.logoImage || '')}&quot;);"></span>`, 'ロゴ'))
+                        + only('cornerText', row('cornerText', `<span>${esc(design.cornerText || '')}</span>`, 'すみの文字'));
+                    return (deco ? head('ロゴ・飾り') + face(deco) : '')
+                        + only('playerTheme', head('解答者画面') + face(flag('playerTheme', '解答者画面にもテーマ色')));
+                })(),
                 fonts: `
                     ${head('書体')}
                     <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px;">${fontChips}</div>`,
@@ -940,45 +927,14 @@ App.Design = {
                     }
                 };
             }
-            // ロゴ・飾りの文字（どの画面にも出す）
-            body.querySelectorAll('button[data-decor]').forEach(btn => {
-                btn.onclick = () => { design[btn.dataset.decor] = btn.dataset.val; if (onChange) onChange(); renderBody(); };
-            });
-            const decorText = body.querySelector('input[data-decor-text]');
-            if (decorText) {
-                decorText.oninput = () => { design.cornerText = decorText.value; if (onChange) onChange(); };
-                decorText.onchange = () => renderBody();
-            }
-            const logoPick = body.querySelector('button[data-logo-pick]');
-            const logoInput = body.querySelector('input[data-logo-input]');
-            if (logoPick && logoInput) {
-                logoPick.onclick = () => logoInput.click();
-                logoInput.onchange = (e) => {
-                    const file = e.target.files[0];
-                    if (!file) return;
-                    // 透明を残すため PNG のまま、長い辺 600px までに縮める
-                    const reader = new FileReader();
-                    reader.onload = (ev) => {
-                        const img = new Image();
-                        img.onload = () => {
-                            const k = Math.min(1, 600 / Math.max(img.width, img.height));
-                            const cv = document.createElement('canvas');
-                            cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
-                            cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-                            design.logoImage = cv.toDataURL('image/png');
-                            if (onChange) onChange();
-                            renderBody();
-                        };
-                        img.onerror = () => { design.logoImage = ev.target.result; if (onChange) onChange(); renderBody(); };
-                        img.src = ev.target.result;
-                    };
-                    reader.readAsDataURL(file);
+            // 前のセットに付いているロゴ・すみの文字を外す（付け直せないので聞いてから）
+            body.querySelectorAll('button[data-old-off]').forEach(btn => {
+                btn.onclick = async () => {
+                    if (!(await window.App.Dialog.confirm(`${btn.dataset.oldName}を外しますか？`, { ok: '外す', danger: true }))) return;
+                    design[btn.dataset.oldOff] = '';
+                    if (onChange) onChange();
+                    renderBody();
                 };
-            }
-            body.querySelector('button[data-logo-clear]')?.addEventListener('click', () => {
-                design.logoImage = '';
-                if (onChange) onChange();
-                renderBody();
             });
             // オン／オフの設定（オフの時だけ 'off' を持つ）— 解答者のスマホにも画像 など
             body.querySelectorAll('input[data-design-flag]').forEach(chk => {

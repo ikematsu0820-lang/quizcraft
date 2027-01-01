@@ -35,6 +35,7 @@ App.DesignKeys = {
         };
     },
     KEYS: (() => {
+        const wasOff = new WeakSet(); // 色の切り替えは、オンにしても開いている間は残す（押し間違えても戻せる）
         const ask = (c) => !c.board && !c.sum && !c.two; // 問題文を1つの枠に出す形
         const askText = (c) => ask(c) && c.text;
         const items = (c) => !c.ox && !c.two;
@@ -66,6 +67,9 @@ App.DesignKeys = {
             rvCount: (c) => ['text', 'choice', 'sort'].includes(c.kind) && !c.bet && !c.card && !c.conf.nearPin,
             winnerShow: (c) => !c.board,
             rvDist: (c) => c.pick || c.ox,
+            // 前のセットに付いている時だけ出す物（2027-01-01 持ち主「ここの部分いらないな」）。新しいセットでは付けられない
+            logoImage: (c) => !!c.d.logoImage, cornerText: (c) => !!c.d.cornerText,
+            playerTheme: (c) => { if (c.d.playerTheme === 'off') wasOff.add(c.d); return wasOff.has(c.d); },
             // 演出
             fxIn: (c) => !c.board && !c.sum && c.conf.mode !== 'buzz' && !(c.conf.slideshow && c.type.startsWith('choice')), // 早押し・流れる問題は、すぐその場に出す
             fxReveal: (c) => c.pick,
