@@ -26,8 +26,9 @@ let bad = 0; const check = (name, ok, got) => { if (ok) console.log('ok  ' + nam
   const snap = (p, n) => (SHOT ? p.screenshot({ path: `${SHOT}/${n}.png` }) : null);
   // 見えている物の、折れ・切れ・はみ出し
   const cut = (p, sel) => p.evaluate(sel => [...document.querySelectorAll(sel)].filter(e => e.getClientRects().length && e.textContent.trim()).filter(e => {
-    const r = document.createRange(); r.selectNodeContents(e); const t = [...r.getClientRects()].filter(x => x.width > 1), m = e.getBoundingClientRect();
-    return new Set(t.map(x => Math.round(x.top))).size > 1 || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' || t.some(x => x.left < m.left - 1 || x.right > m.right + 1 || x.right > innerWidth);
+    const t = [], m = e.getBoundingClientRect(), walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); // 文字だけを測る（横の › の印は入れない）
+    while (walk.nextNode()) { const r = document.createRange(); r.selectNodeContents(walk.currentNode); t.push(...[...r.getClientRects()].filter(x => x.width > 1)); }
+    return t.some(x => x.top > t[0].top + 4) || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' || t.some(x => x.left < m.left - 1 || x.right > m.right + 1 || x.right > innerWidth);
   }).map(e => e.textContent.trim()), sel);
   const ROW = '#creator-inline-rules .aw-row';
 
@@ -90,7 +91,7 @@ let bad = 0; const check = (name, ok, got) => { if (ok) console.log('ok  ' + nam
     const read = () => p.evaluate(() => { const r = document.querySelector('.rc-box'); if (!r) return 'なし'; const e = [...r.querySelectorAll('dt, span')].find(x => x.textContent.trim() === '誤答後'); return e ? e.nextElementSibling.textContent.trim() : '行なし'; });
     await p.evaluate(() => document.querySelector('#host-lobby .hl-rule').click()); await p.waitForTimeout(500);
     check(`${T} 待合室`, await read() === want, await read());
-    await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+    await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('.rc-box')); // 混んでいても、閉じ終わってから次を開く
     await p.evaluate(() => { const r = `rooms/${App.State.currentRoomId}/players`; ['たろう', 'はなこ'].forEach((n, i) => window.__fakeDb.ref(`${r}/p${i}`).set({ name: n, isAlive: true, periodScore: 0, totalScore: 0 })); App.RuleCard.open(); }); await p.waitForTimeout(600);
     check(`${T} 「？」`, await read() === want, await read());
     const c = await cut(p, '.rc-box dd, .rc-box dt'); check(`${T} 折れ・切れなし`, !c.length, c);
