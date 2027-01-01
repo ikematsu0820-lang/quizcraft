@@ -171,7 +171,7 @@ App.AutoHost = {
         if (this.afterNext && (step === 4 || step === 5)) wait = 900;
         // 配点「賭ける」: 全員が賭けるまで待つ（最長15秒）
         if (step === 1 && S.isBetting && S.isBetting()) {
-            const ps = Object.values(App.Data.players || {}).filter(p => p && p.isAlive !== false && !p.cleared);
+            const ps = Object.values(App.Data.players || {}).filter(p => p && p.isAlive !== false && !p.cleared && !p.sit);
             wait = ps.length && ps.every(p => S.betOf(p) !== null) ? 1200 : 15000;
         }
         if (Date.now() - this._last.at < wait) return;

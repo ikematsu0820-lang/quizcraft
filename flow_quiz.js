@@ -103,7 +103,7 @@ App.Flow = {
             let last = null;
             list.forEach(x => {
                 this.row(x.id).update({ ngPick: null });
-                const live = x.p.isAlive !== false && !x.p.cleared && !(S._sudden && !S._sudden[x.id]);
+                const live = x.p.isAlive !== false && !x.p.cleared && !x.p.sit; // sit … サドンデスで見ている人
                 if (!live || this.won(S) || x.i < 0 || x.i >= n || Math.abs(x.i - cur) > 1 || takes.some(k => k.i === x.i)) return;
                 takes.push({ i: x.i, id: x.id, name: x.p.name || '---' });
                 this.row(x.id).update({ lastAnswer: takes.filter(k => k.id === x.id).map(k => k.i), answerTime: x.t || x.at, answerPressAt: x.at });

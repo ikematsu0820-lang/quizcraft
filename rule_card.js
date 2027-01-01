@@ -31,7 +31,9 @@ App.RuleCard = {
         let miss = true; // 誤答の点を出すか
 
         // ---- 正解の点 ----
-        if (L) {
+        if (c.sudden) { // サドンデスの間（sudden.js）: 点は動かない
+            gain.push(['正解', '勝ち残り']); miss = false;
+        } else if (L) {
             L.v.forEach((v, i) => gain.push([L.safe.includes(i + 1) ? `${i + 1}段・保証` : `${i + 1}段`, String(v), i === (at.level || 0)]));
             miss = false;
         } else if (solo && !RE.AUTO_JUDGE_TYPES.includes(q.type)) {
@@ -255,7 +257,7 @@ App.RuleCard = {
         } else {
             add('勝利条件', gt === 'timerace' ? 'タイムレース' : gt === 'territory' ? 'パネルの枚数' : '得点制');
             if (gt === 'score' && c.tieBreak === 'time') add('1位同点', '合計時間');
-            if (gt === 'score' && c.tieBreak === 'sudden') add('1位同点', `サドンデス ${Math.max(1, parseInt(c.suddenCount) || 1)}問`);
+            if (gt === 'score' && c.tieBreak === 'sudden') add('1位同点', window.App.Sudden.NAME);
         }
         if (RE.partialMissMatters(c, ctx) && c.partialMiss === true) add('部分点の人', 'ミスに数える');
 
