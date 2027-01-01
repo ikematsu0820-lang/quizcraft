@@ -17,6 +17,7 @@ const path = require('path'); const L = require('./scene_real_lib.js'); const { 
       await snap('design-' + side);
     }
     if (n === 'after' && !m) { await p.evaluate(() => document.querySelector('.rp-row:has([data-rp="rv-playerScoreView"]) .rp-pick')?.click()); await p.waitForTimeout(500); await snap('choose'); }
+    await L.pick(p, 'card_sum'); await panel('design'); await p.evaluate(() => { const x = document.querySelector('.design-subtab-btn[data-tab="reveal"]'); if (x && (!x.classList.contains('on') || x.classList.contains('ds-closed'))) x.click(); }); await p.waitForTimeout(400); await snap('sum');
     await ctx.close();
   })));
   await b.close();
