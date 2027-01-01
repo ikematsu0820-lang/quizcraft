@@ -2317,6 +2317,7 @@ function sortOrderText(letters, mark, unordered) {
     }
     // 1行に1つ、上から順に（矢印でつなぐと、行の切れ目で矢印だけが残って読みにくかった）
     //   mark(ch, i) … 部分点の時に、合った物 'hit'・外れた物 'miss'（外れた物だけ取り消し線）
+    const unit = window.App.RankUnit(currentQuestion) && '<small>位</small>';
     const rows = String(letters || '').split('').filter(ch => /[A-Z]/.test(ch)).map((ch, i) => {
         const txt = c[ch.charCodeAt(0) - 65];
         const m = mark ? mark(ch, i) : '';
@@ -2324,7 +2325,7 @@ function sortOrderText(letters, mark, unordered) {
         const tp = m === 'miss' && mark && mark.right && !unordered ? mark.right.indexOf(ch) + 1 : 0;
         const truth = tp > 0 ? `<small class="sr-true">正解 ${tp}${currentQuestion && currentQuestion.rp ? '位' : '番目'}</small>` : '';
         // 順不同の券種（顔ぶれ）は順位の番号を付けない（1・2と付き、順番も当てる形に見えた — テスター92）
-        return `<span class="sort-res-item${m ? ' is-' + m : ''}">${unordered ? '' : `<i>${i + 1}</i>`}<b>${ch}</b><span>${esc(txt)}</span>${truth}${m ? `<em class="sr-mk">${PL.ic(m === 'hit' ? 'check' : 'wrong', 16)}</em>` : ''}</span>`;
+        return `<span class="sort-res-item${m ? ' is-' + m : ''}">${unordered ? '' : `<i>${i + 1}${unit}</i>`}<b>${window.App.SortMark(currentQuestion, ch.charCodeAt(0) - 65)}</b><span>${esc(txt)}</span>${truth}${m ? `<em class="sr-mk">${PL.ic(m === 'hit' ? 'check' : 'wrong', 16)}</em>` : ''}</span>`;
     }).join('');
     return `<span class="sort-res-list">${rows}</span>`;
 }

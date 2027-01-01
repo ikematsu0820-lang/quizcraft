@@ -211,6 +211,10 @@
 36 rank_pick#1
 8 sort_slot_undo#1
 16 keiba_heads#1
+18 keiba_marks#1
+45 keiba_marks#2
+45 keiba_marks#3
+30 keiba_marks#4
 6 rank_rules_live#1
 23 rank_bet#1
 26 rank_bet#2

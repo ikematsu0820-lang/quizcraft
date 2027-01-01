@@ -1713,7 +1713,7 @@ window.App.Viewer = {
                 const head = [showBet ? b.name : '', x ? `×${x}` : '', stk && RPK.betBy(p) ? `${RPK.betBy(p)}点` : ''].filter(Boolean).join(' ');
                 // ルーレットは張った所の名前だけ（前は「1 香川」と順位のような番号が付いた 2026-12-28 持ち主）
                 //   順番のない券種は1行に横並び（前は「・」が大きな黒丸に見えた）
-                ans = q.rp === 'rl' ? (rt || String(ans)) : (head ? `${head}\n` : '') + (b && !b.ordered ? items.join('　') : items.map((t, k) => `${k + 1}  ${t}`).join('\n'));
+                ans = q.rp === 'rl' ? (rt || String(ans)) : (head ? `${head}\n` : '') + (b && !b.ordered ? items.join('　') : items.map((t, k) => `${k + 1}${App.RankUnit(q)}  ${t}`).join('\n'));
                 sortLines = true;
             } else if (typeof ans === 'string' && ans.startsWith('data:image')) {
                 isImage = true;
@@ -2400,7 +2400,7 @@ window.App.Viewer = {
                     // 連想は正解を出す時に、まだ開いていないヒントも全部見せる（前は最後まで開かないままだった）
                     const isHidden = isMultiType && !isRevealed && !isMissed && !(isAssoc && isAnswerPhase);
 
-                    const prefixLabel = q.type.startsWith('ranking') ? `${i + 1}位` : isAssoc ? `ヒント${i + 1}` : isMultiType ? `${i + 1}` : (q.type === 'choice' ? App.ChoiceLabel(i, App.PrefixOf(q)) : String.fromCharCode(65 + i));
+                    const prefixLabel = q.type.startsWith('ranking') ? `${i + 1}位` : isAssoc ? `ヒント${i + 1}` : isMultiType ? `${i + 1}` : (q.type === 'choice' ? App.ChoiceLabel(i, App.PrefixOf(q)) : App.SortMark(q, i));
                     const byName = isRevealed && !isAssoc && st.multiBy && st.multiBy[i] ? String(st.multiBy[i]).replace(/</g, '&lt;') : '';
 
                     if (isDense) {
@@ -2846,10 +2846,7 @@ window.App.Viewer = {
         }
         if (q.type === 'letter_select') return q.steps ? q.steps.map(s => s.correct).join('') : q.correct;
         if (q.type === 'sort' && q.rp === 'rl' && window.App.RankPick) return window.App.RankPick.correctText(q, this.config || {});
-        if (q.type === 'sort') {
-            if (Array.isArray(q.correct)) return q.correct.map(idx => q.c[idx]).map((x, i) => `${i + 1}. ${x}`).join('　');
-            if (typeof q.correct === 'string') return (q.rp && window.App.RankPick ? q.correct.slice(0, window.App.RankPick.revealLen(q, this.config || {})) : q.correct).split('').map(char => q.c[char.charCodeAt(0) - 65]).map((x, i) => `${i + 1}. ${x}`).join('　');
-        }
+        if (q.type === 'sort') return window.App.Scenes.answerText(q, this.config || {}); // 司会者の画面と同じ字
         return Array.isArray(q.correct) ? q.correct.join(' / ') : q.correct;
     },
 
@@ -2886,7 +2883,7 @@ window.App.Viewer = {
 
 
         const rows = correctOrder.map((origIdx, rank) => {
-            const label = String.fromCharCode(65 + origIdx);
+            const label = App.SortMark(q, origIdx);
             const text = (q.c && q.c[origIdx] !== undefined) ? q.c[origIdx] : label;
             const itemImg = Array.isArray(q.cImg) && q.cImg[origIdx] ? `<img src="${q.cImg[origIdx]}" alt="" style="height:6vh; max-width:12vw; object-fit:contain; border-radius:6px; flex:0 0 auto;">` : '';
             // 丸の中は順番の数字なので、色は1つにそろえる（記号ごとの4色だと、色に意味があるように見えた）
@@ -2902,7 +2899,7 @@ window.App.Viewer = {
             const n = correctOrder.length;
             const fs = n <= 4 ? 7 : n <= 6 ? 5.5 : n <= 8 ? 4.2 : 3.2;
             return `<div style="flex:1 1 0;min-height:0;display:flex;align-items:center;gap:2vw;padding:0 2vw;animation:${anim};border-bottom:1px solid rgba(255,255,255,0.08);">
-                <div class="sa-n" style="box-sizing:border-box;width:1.75em;height:1.75em;min-width:1.75em;border-radius:50%;background:var(--tv-num, ${color});border:var(--tv-line0, 3px) solid rgba(255,255,255,0.85);display:flex;align-items:center;justify-content:center;font-size:${fs * 0.8}vh;font-weight:900;color:${App.ChoiceSkin && App.ChoiceSkin.isLight && App.ChoiceSkin.isLight(color) ? 'var(--tv-num-text, #1a1a1a)' : 'var(--tv-num-text, #fff)'};flex-shrink:0;box-shadow:0 2px 10px rgba(0,0,0,0.35);">${rank + 1}</div>
+                <div class="sa-n" style="box-sizing:border-box;width:1.75em;height:1.75em;min-width:1.75em;border-radius:50%;background:var(--tv-num, ${color});border:var(--tv-line0, 3px) solid rgba(255,255,255,0.85);display:flex;align-items:center;justify-content:center;font-size:${fs * 0.8}vh;font-weight:900;color:${App.ChoiceSkin && App.ChoiceSkin.isLight && App.ChoiceSkin.isLight(color) ? 'var(--tv-num-text, #1a1a1a)' : 'var(--tv-num-text, #fff)'};flex-shrink:0;box-shadow:0 2px 10px rgba(0,0,0,0.35);">${rank + 1}${App.RankUnit(q) && '<small style="font-size:0.55em;">位</small>'}</div>
                 ${hide ? '' : itemImg}<div class="sa-t" style="font-size:${fs}vh;font-weight:900;color:var(--tv-face-text, ${revealText});line-height:1.2;">${hide ? '' : text}</div>
             </div>`;
         }).join('');
@@ -2919,7 +2916,7 @@ window.App.Viewer = {
                 <div class="sa-rows" style="width:90%;max-width:90vw;flex:1;min-height:0;display:flex;flex-direction:column;gap:0.7vh;${d.stage ? 'padding:0.5vh;' : `background:${revealBg};border:3px solid ${revealBorder};border-radius:14px;padding:1.2vh 1.2vw;`}overflow:hidden;">
                     ${rows}
                 </div>
-                ${restIdx.length && (oneByOne ? (restStep || shownFrom === 0) : true) ? `<div class="rp-rest" style="flex-shrink:0;width:90%;max-width:90vw;margin-top:1vh;display:flex;flex-wrap:wrap;justify-content:center;gap:0.6vh 2.2vw;font-size:2.6vh;font-weight:700;color:${revealText};opacity:0.85;animation:${oneByOne ? (restNow ? 'slideInLeft 0.5s ease-out both' : 'none') : `slideInLeft 0.5s ease-out ${(restUp ? 0.4 : 0.4 + correctOrder.length * 0.3).toFixed(2)}s both`};">${restIdx.map((ix, k) => `<span style="white-space:nowrap;"><b style="opacity:0.7;margin-right:0.6vw;">${correctOrder.length + k + 1}位</b>${(q.c && q.c[ix] !== undefined) ? q.c[ix] : String.fromCharCode(65 + ix)}</span>`).join('')}</div>` : ''}
+                ${restIdx.length && (oneByOne ? (restStep || shownFrom === 0) : true) ? `<div class="rp-rest" style="flex-shrink:0;width:90%;max-width:90vw;margin-top:1vh;display:flex;flex-wrap:wrap;justify-content:center;gap:0.6vh 2.2vw;font-size:2.6vh;font-weight:700;color:${revealText};opacity:0.85;animation:${oneByOne ? (restNow ? 'slideInLeft 0.5s ease-out both' : 'none') : `slideInLeft 0.5s ease-out ${(restUp ? 0.4 : 0.4 + correctOrder.length * 0.3).toFixed(2)}s both`};">${restIdx.map((ix, k) => `<span style="white-space:nowrap;"><b style="opacity:0.7;margin-right:0.6vw;">${correctOrder.length + k + 1}位</b>${(q.c && q.c[ix] !== undefined) ? q.c[ix] : App.SortMark(q, ix)}</span>`).join('')}</div>` : ''}
                 ${commentary ? `<div style="font-size:2vh;color:#aaa;margin-top:1vh;text-align:center;max-width:90vw;">${commentary}</div>` : ''}
             </div>
         `;

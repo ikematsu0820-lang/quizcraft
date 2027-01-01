@@ -3,7 +3,7 @@
  *
  *   中身は並べ替え（type: 'sort'）の形をそのまま使う。
  *     q.c       … 候補（混ぜて出す — host_studio.js shuffleQuestions）
- *     q.correct … 当たり（上位◯位）の記号を順位の順に（例 'CAD'）。候補より少ない
+ *     q.correct … 当たり（上位◯位）の記号を順位の順に（例 'CAD'）。候補より少ない。画面の記号は App.SortMark（競馬は 3・1・4 — host_core.js）
  *     q.rp      … 'order' 前の順位モード（上位◯位を順番通りに当てる。3連単・馬単・ランキング当て）
  *                 'set'   前の顔ぶれモード（上位◯位に入るものを順不同で当てる。3連複・馬連・複勝）
  *                 'hb'    ヒット＆ブローモード（位置まで合えばヒット、入っていればブロー。当てるまで何回でも）
@@ -280,7 +280,7 @@ App.RankPick = {
             const empty = rows.filter(r => !this.named(C, r)), full = rows.filter(r => this.named(C, r));
             const cut = rows.length - n;
             const gone = full.slice(full.length - Math.max(0, cut - empty.length));
-            const name = (r) => { const t = (r.querySelector('.sort-text-input').value || '').trim(); return t ? `「${t}」` : `${String.fromCharCode(65 + rows.indexOf(r))}の馬`; };
+            const name = (r) => { const t = (r.querySelector('.sort-text-input').value || '').trim(); return t ? `「${t}」` : `${window.App.SortMark({ rp: C.rankPick }, rows.indexOf(r))}番の馬`; };
             if (gone.length && !(await window.App.Dialog.confirm(gone.length > 1 ? `${name(gone[0])}など${gone.length}頭を消しますか？` : `${name(gone[0])}を消しますか？`, { ok: '消す', danger: true }))) { this.syncHeads(); return; }
             [...empty.slice(Math.max(0, empty.length - cut)), ...gone].reverse().forEach(r => { if (r.isConnected) r.querySelector('.btn-remove-sort').click(); });
         }
@@ -417,11 +417,12 @@ App.RankPick = {
         const max = RE && RE.betMax ? RE.betMax(conf, Number(p && p.periodScore) || 0) : 3;
         return Math.max(1, Math.min(max, this.betBy(p) || 1));
     },
+    wakuText: function (ws) { return ws.map(w => `${w}枠`).join('・'); }, // 枠番はいつも「3枠」（番号だけだと馬番に見える）
     // 画面に出す答え — ルーレットは張った所の名前、枠連は「枠3・枠6」（それ以外は空 = 今までの記号の並び）
     ansText: function (q, ans) {
         if (!q || !q.rp) return '';
         if (q.rp === 'rl') return App.Roulette ? App.Roulette.ansText(this.cfg(), ans, q) : String(ans || '');
-        if (/^\d+$/.test(String(ans || ''))) return String(ans).split('').map(d => `${d}枠`).join('・');
+        if (/^\d+$/.test(String(ans || ''))) return this.wakuText(String(ans).split(''));
         return '';
     },
     // 正解の文字 — ルーレットだけ（roulette.js correctText）
@@ -559,13 +560,13 @@ App.RankPick = {
         const D = window.App.Dialog;
         if (!D) return false;
         const conf = App.Data.currentConfig || {};
-        const items = (q.c || []).map((txt, i) => ({ txt, label: String.fromCharCode(65 + i) }));
+        const items = (q.c || []).map((txt, i) => ({ txt, label: String.fromCharCode(65 + i), mark: window.App.SortMark(q, i) }));
         const l = this.betsOf(q);
         const n = Math.min(Math.max(1, l.includes('tri') || l.includes('trio') ? Math.max(this.topN(q, conf), this.betNeed(q)) : this.betNeed(q)), Math.max(1, items.length - 1));
         const pick = [];
         for (let i = 0; i < n; i++) {
             const left = items.filter(it => !pick.includes(it.label));
-            const v = await D.choose('', left.map(it => ({ label: `${it.label}  ${it.txt}`, value: it.label })), { title: `当たり ${i + 1}位`, list: true });
+            const v = await D.choose('', left.map(it => ({ label: `${it.mark}  ${it.txt}`, value: it.label })), { title: `当たり ${i + 1}位`, list: true });
             if (!v) return false;
             pick.push(v);
         }
@@ -983,7 +984,7 @@ App.RankPick = {
     renderPlayer: function (box, q, roomId, playerId) {
         if (q && q.rp === 'rl' && App.Roulette) return App.Roulette.renderPlayer(box, q, roomId, playerId);
         const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const items = (q.c || []).map((txt, i) => ({ txt, label: String.fromCharCode(65 + i) }));
+        const items = (q.c || []).map((txt, i) => ({ txt, label: String.fromCharCode(65 + i), mark: window.App.SortMark(q, i) }));
         const rc = (typeof roomConfig !== 'undefined' && roomConfig) || {};
         const mode = q.rp === 'hb' ? 'hb' : 'bet';
         const N = Math.max(1, Math.min(this.countOf(q, rc), (q.c || []).length || 1)); // 順位・顔ぶれで当てる数
@@ -1032,7 +1033,7 @@ App.RankPick = {
             bets.innerHTML = allowed.map(k => { const b = this.bet(k, N, H); const pts = this.payText(rc, q, k); return `<button type="button" class="rp-bet" data-bet="${k}"><b>${b.name}</b><span>${pts}</span></button>`; }).join('');
             bets.querySelectorAll('button').forEach(btn => { btn.onclick = () => {
                 if (hb.done || hb.bet === btn.dataset.bet) return;
-                hb.bet = btn.dataset.bet; setN(); pick = []; wgrid.innerHTML = ''; paint();
+                hb.bet = btn.dataset.bet; setN(); pick = []; wgrid.innerHTML = ''; paint(); this.fitNames(box);
             }; });
         }
 
@@ -1094,6 +1095,7 @@ App.RankPick = {
         row.append(reset, send);
         (foot || box).appendChild(row);
 
+        const unit = window.App.RankUnit(q) && '<small>位</small>';
         const paint = () => {
             const wk = isWaku();
             slots.innerHTML = Array.from({ length: Math.max(n, nMax) }, (_, i) => {
@@ -1101,7 +1103,7 @@ App.RankPick = {
                 // 枠連は「3枠」とその枠の候補（前は「3 枠」だけで、どの候補の枠か分からなかった 2026-12-28）
                 if (wk) return `<div class="sort-seq-slot${pick[i] ? ' on' : ''}"><i>・</i>${pick[i] ? `<b class="sr-waku">${pick[i]}枠</b><span>${esc(items.filter((_, k) => String(W[k]) === pick[i]).map(x => x.txt).join('・'))}</span>` : '<span></span>'}</div>`;
                 const d = items.find(x => x.label === pick[i]);
-                return `<div class="sort-seq-slot${d ? ' on' : ''}"><i>${ordered() ? i + 1 : '・'}</i>${d ? `<b>${d.label}</b><span>${esc(d.txt)}</span>` : '<span></span>'}</div>`;
+                return `<div class="sort-seq-slot${d ? ' on' : ''}"><i>${ordered() ? `${i + 1}${unit}` : '・'}</i>${d ? `<b>${d.mark}</b><span>${esc(d.txt)}</span>` : '<span></span>'}</div>`;
             }).join('');
             if (mode === 'bet') {
                 if (wk && !wgrid.childElementCount) [...new Set(W)].forEach(w => {
@@ -1109,7 +1111,7 @@ App.RankPick = {
                     b.type = 'button';
                     b.className = 'rp-cand';
                     b.dataset.w = String(w);
-                    b.innerHTML = `<b>${w}</b><span>${esc(items.filter((_, i) => W[i] === w).map(x => x.txt).join('・'))}</span>`;
+                    b.innerHTML = `<b class="rp-cand-w">${w}枠</b><span>${esc(items.filter((_, i) => W[i] === w).map(x => x.txt).join('・'))}</span>`;
                     b.onclick = () => {
                         if (hb.done) return;
                         const k = String(w), cnt = pick.filter(x => x === k).length, two = W.filter(x => x === w).length >= 2;
@@ -1177,7 +1179,7 @@ App.RankPick = {
             b.type = 'button';
             b.className = 'rp-cand';
             b.dataset.l = it.label;
-            b.innerHTML = `<b>${it.label}</b><span>${esc(it.txt)}</span>`;
+            b.innerHTML = `<b>${it.mark}</b><span>${esc(it.txt)}</span>`;
             // もう一度押すと外す（押し間違いを1つだけ直せるように）
             b.onclick = () => {
                 if (hb.done) return;
@@ -1187,7 +1189,7 @@ App.RankPick = {
             };
             grid.appendChild(b);
         });
-        this.fitNames(grid);
+        this.fitNames(box); // 枠の札も
         reset.onclick = () => { pick = []; paint(); };
         send.onclick = () => {
             if (!n || pick.length !== n || hb.done || outOfTries()) return;

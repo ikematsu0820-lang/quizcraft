@@ -4721,10 +4721,10 @@ App.Studio = {
                 //   順位の入っていない候補も1行に
                 const fold = !!(RPk && RPk.isKeiba && RPk.isKeiba(q));
                 const shownTop = fold ? top.slice(0, 3) : top;
-                // 順位の横に解答者と同じ記号（A・B・C…）— 予想は記号（E A C D）で届くので、記号と項目を対で見せる（2026-12-30 持ち主「横に選択肢ないと、順番ピンとこない」）
-                const key = (ix) => `<u class="hc-key">${String.fromCharCode(65 + ix)}</u>`;
-                const names = (l) => l.map(ix => `${String.fromCharCode(65 + ix)} ${this._esc(q.c[ix])}`).join('・');
-                const foldRow = (fold && top.length > 3 ? `<div class="hc-choice"><b>4〜</b><span>${names(top.slice(3))}</span></div>` : '')
+                // 順位の横に解答者と同じ記号（A・B・C…、競馬は馬番）— 予想は記号（E A C D）で届くので、記号と項目を対で見せる（2026-12-30 持ち主「横に選択肢ないと、順番ピンとこない」）
+                const key = (ix) => `<u class="hc-key${App.isRace(q) ? ' hc-no' : ''}">${App.SortMark(q, ix)}</u>`;
+                const names = (l) => l.map(ix => `${key(ix)}${this._esc(q.c[ix])}`).join('');
+                const foldRow = (fold && top.length > 3 ? `<div class="hc-choice"><b>4位〜</b><span>${names(top.slice(3))}</span></div>` : '')
                     + (fold && rest.length ? `<div class="hc-choice"><b>—</b><span>${names(rest)}</span></div>` : '');
                 cardCorrect.innerHTML = `<div class="hc-choices">${shownTop.map((ix, r) => `<div class="hc-choice"><b>${r + 1}${unit}</b>${key(ix)}<span>${this._esc(q.c[ix])}</span></div>`).join('')}${foldRow}${fold ? '' : rest.map(ix => `<div class="hc-choice"><b>—</b>${key(ix)}<span>${this._esc(q.c[ix])}</span></div>`).join('')}</div>`;
             } else {

@@ -194,6 +194,18 @@ window.App.ChoiceLabel = function (i, type) {
     return String.fromCharCode(65 + i); // 大文字（以前のローマ数字の設定もここ）
 };
 
+// 並べ替え・予想の項目の記号（画面に出す字）— 競馬は馬番の 1・2・3…、並べ替えとヒット＆ブローは A・B・C…（2027-01-01 持ち主「競馬のコーナーは選択肢をアルファベットではなくて、数字に」）
+//   どの画面もここから出す。答え・正解・セットに入る値（'CAJ'）は全部の形式で A・B・C… のままで、出す時にここで替える — 前のセット・途中の部屋・判定は変わらない
+//   q … 問題。書いている途中は { rp: App.Creator.rankPick }。残っていたら dev/tests/keiba_marks.js が落ちる
+window.App.isRace = function (q) {
+    return !!(q && q.rp && window.App.RankPick && window.App.RankPick.modeOf(q) === 'bet');
+};
+window.App.SortMark = function (q, i) {
+    return window.App.isRace(q) ? String(i + 1) : String.fromCharCode(65 + i);
+};
+// 着順の数字の後ろに付く字。競馬は馬番も数字なので、番号だけの着順と並ぶと見分けられない
+window.App.RankUnit = function (q) { return window.App.isRace(q) ? '位' : ''; };
+
 window.App.SetImages = {
     PREFIX: '@img:',
     KEYS: ['bgImage', 'logoImage', 'bgmThinking', 'seQNum', 'seResult', 'seButton', 'seCorrect', 'seWrong', 'seBuzz', 'seFlip', 'seTick', 'seTimeUp', 'seDrumroll', 'seFanfare'],

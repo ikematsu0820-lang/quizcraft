@@ -1673,6 +1673,10 @@ body.pl-venue #question-text-disp { display: none !important; }
 .sort-res-item { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .sort-res-item > i { flex: none; width: 1.2em; font-style: normal; text-align: right; opacity: 0.6; }
 .sort-res-item > span { min-width: 0; overflow-wrap: anywhere; }
+/* 競馬: 着順は「1位」、馬番は札（どちらも数字なので、形で見分ける — host_core.js RankUnit） */
+:is(.sort-res-item, .sort-seq-slot) > i:has(> small) { width: auto; white-space: nowrap; }
+:is(.sort-res-item, .sort-seq-slot) > i > small { font-family: inherit; font-size: var(--fs-xs); }
+#player-input-container .rp-waku .rp-cand b.rp-cand-w { width: auto; padding: 0 6px; white-space: nowrap; }
 .sort-res-item b { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.6em; height: 1.6em; border-radius: 6px; background: var(--pl-accent, #2979ff); color: var(--pl-on-accent, #fff); font-size: var(--fs-sm, 0.8em); }
 .sort-res-arrow { margin: 0 6px; font-style: normal; color: var(--color-text-sub); }
 #player-game-view.pl-out #player-quiz-area { padding-bottom: 72px; }
@@ -2528,6 +2532,8 @@ body #player-game-view:not(.multi-layout-active) #player-quiz-area:not(.hidden) 
 #player-input-container:has(> .rp-bets) .sort-seq-slot { min-height: 44px; padding: 0 8px; gap: 6px; }
 #player-input-container:has(> .rp-bets) .sort-seq-slot i { width: auto; }
 #player-input-container:has(> .rp-bets) .sort-seq-slot b { width: 26px; height: 26px; font-size: 14px; }
+/* スマホの狭い枠では、名前を小さな字の2行で（1行だと「キ…」しか読めない） */
+@media (max-width: 767px) { #player-input-container:has(> .rp-bets) .sort-seq-slot > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; overflow-wrap: anywhere; font-size: var(--fs-xs); line-height: 1.25; } }
 .sort-seq-slot.rp-off { visibility: hidden; }
 #player-input-container:has(> .rp-bets) > .rp-cands { margin: 0 0 10px; gap: 6px; align-self: stretch; }
 .rp-cands.rp-c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }

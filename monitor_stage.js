@@ -20,7 +20,7 @@ App.Samples = {
         const abc = i < 26 ? String.fromCharCode(65 + i) : i + 1;
         if (/^assoc/.test(q.type || '')) return `ヒント${i + 1}`;
         if (q.sides) return `言葉${i + 1}`;
-        if (q.type === 'sort') return `${q.rp ? '候補' : '項目'}${abc}`;
+        if (q.type === 'sort') return `${q.rp ? '候補' : '項目'}${App.SortMark(q, i)}`;
         return `選択肢${abc}`;
     },
     fill: function (q) {

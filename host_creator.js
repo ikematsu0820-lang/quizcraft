@@ -1833,7 +1833,7 @@ window.App.Creator = {
         `;
 
         row.innerHTML = `
-            <span class="sort-label row-label" style="color:#00e5ff;font-weight:900;font-family:'Arial Black',sans-serif;margin-right:min(16px,3vw);font-size:min(1.1rem,3vw);min-width:min(22px,4vw);text-shadow:0 0 8px rgba(0,229,255,0.4);">${String.fromCharCode(65 + index)}</span>
+            <span class="sort-label row-label" style="color:#00e5ff;font-weight:900;font-family:'Arial Black',sans-serif;margin-right:min(16px,3vw);font-size:min(1.1rem,3vw);min-width:min(22px,4vw);text-shadow:0 0 8px rgba(0,229,255,0.4);">${window.App.SortMark({ rp: this.rankPick }, index)}</span>
             <textarea rows="1" class="sort-text-input row-input grow-ta" placeholder="" style="flex:1;background:transparent;border:none;color:#ddd;font-size:min(1rem,2.8vw);outline:none;padding:2px 0;">${String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</textarea>
             <button type="button" class="sort-rank-box" aria-label="順番" style="width:min(36px,5vw);height:min(36px,5vw);border:none;box-shadow:inset 0 0 0 2px #444;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:900;font-size:min(1rem,2.5vw);color:#c9a24a;background:rgba(0,0,0,0.3);margin-left:8px;flex-shrink:0;padding:0;">${rank || ''}</button>
             <input type="hidden" class="sort-order-input" value="${rank || ''}">
@@ -1918,7 +1918,7 @@ window.App.Creator = {
     updateSortLabels: function (parent) {
         parent.querySelectorAll('.sort-row').forEach((row, i) => {
             const label = row.querySelector('.sort-label');
-            if (label) label.textContent = String.fromCharCode(65 + i);
+            if (label) label.textContent = window.App.SortMark({ rp: this.rankPick }, i);
             // Also update radio value if single
             const radio = row.querySelector('input[type="radio"]');
             if (radio) radio.value = i;

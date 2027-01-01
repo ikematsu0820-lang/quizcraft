@@ -375,7 +375,8 @@ App.CreatorScript = {
             tags = c.map((x, k) => ({ s: window.App.ChoiceName(named, k), on: ok.has(k) }));
         } else if (t === 'sort') {
             const { on, off } = window.App.Creator.sortIdx(q); // 予想は当たりだけに番号（前は当たりでない候補にも 4・5… と付いていた 2027-01-01）
-            tags = on.map((i, k) => ({ s: c[i], n: k + 1, on: true })).concat(off.map((i, k) => (q.rp ? { s: c[i], on: false } : { s: c[i], n: on.length + k + 1, on: true })));
+            const unit = window.App.RankUnit(q); // 競馬は「1位」（番号だけだと馬番に見える）
+            tags = on.map((i, k) => ({ s: c[i], n: `${k + 1}${unit}`, on: true })).concat(off.map((i, k) => (q.rp ? { s: c[i], on: false } : { s: c[i], n: on.length + k + 1, on: true })));
         } else if (t === 'numgame') {
             // 数字予想: 目標（金）と、項目と数（枠だけ）
             const u = q.unit || '';
@@ -1034,6 +1035,7 @@ App.CreatorScript = {
         // ゲーム形式は問題文だけ（1枚の中身は panel_cell.js）
         if (!K && !(this.gameOn() && focus && focus.kind === 'q')) return;
         const P = K === 'choice' && this.C().twoOn() ? { ...this.POP.choice, name: '言葉', no: 'num' } : K ? this.POP[K] : { name: '', no: 'num' };
+        const mark = (k) => (P.no !== 'abc' ? k + 1 : window.App.SortMark({ rp: K === 'sort' && this.C().rankPick }, k));
         const [ROW, INP] = K ? II.ROWS[K] : ['.cs-none', '.cs-none'];
         const isAssoc = K === 'assoc';
         const qEl = document.getElementById('question-text');
@@ -1065,7 +1067,7 @@ App.CreatorScript = {
         if (sec === 'hint') {
             const d = (window.App.Data && window.App.Data.currentDesign) || {};
             const gc = parseInt(d.gridRows) > 0 && parseInt(d.gridCols) > 0 ? parseInt(d.gridCols) : 0;
-            const map = this.miniMap(hints.length, gc, focus && focus.k >= 0 ? focus.k : 0, (k) => (P.no === 'abc' ? String.fromCharCode(65 + k) : k + 1));
+            const map = this.miniMap(hints.length, gc, focus && focus.k >= 0 ? focus.k : 0, mark);
             if (map) ov.querySelector('.csp-head').insertAdjacentHTML('afterend', map);
         }
         if (sec !== 'q') ov.querySelector('.csp-qrow').remove();
@@ -1078,7 +1080,7 @@ App.CreatorScript = {
         const grow = (ta) => { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + ta.offsetHeight - ta.clientHeight) + 'px'; }; // 枠の太さも足す（足りないと右にスクロールの帯が出た）
         // iPhone の日本語の確定の Enter は isComposing が false・keyCode 229 で届く（確定しただけで次の欄へ移っていた 2026-12-26）
         const ime = (e) => e.isComposing || e.keyCode === 229;
-        const number = () => box.querySelectorAll('.csp-no').forEach((n, k) => { n.textContent = P.no === 'abc' ? String.fromCharCode(65 + k) : k + 1; });
+        const number = () => box.querySelectorAll('.csp-no').forEach((n, k) => { n.textContent = mark(k); });
         // 連想: 番号をつかんで上下に動かし、ヒントの順番を入れ替える（PCの入力画面と同じ持ち方 — 2026-12-26 持ち主「ヒント順番変えられるように」）
         //   画像（r._img）も行と一緒に動く。完了で入力画面の行も同じ順に並べ直す（commitHints）
         const drag = (r) => {

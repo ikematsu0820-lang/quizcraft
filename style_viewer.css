@@ -1039,14 +1039,16 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 .kb-row em small { margin-left: 0.15em; font-size: 0.45em; font-family: inherit; }
 .kb-big em { font-size: 8cqh; }
 .kb-face { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 1.6cqw; height: 100%; }
-.kb-face i { flex: none; font-style: normal; font-family: 'Arial Black', sans-serif; color: var(--th-accent, #c9a24a); font-size: 0.6em; }
+/* 馬番は、問題の画面の番号と同じ色の札（着順の数字と見分ける）。1けたと2けたで名前の始まる位置をそろえる */
+.kb-face i { flex: none; display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 1.75em; height: 1.5em; padding: 0 0.2em; border-radius: 0.3em; font-style: normal; font-weight: 900; line-height: 1; color: var(--tv-num-text, var(--th-on-accent, #111)); background: var(--tv-num, var(--th-accent, #c9a24a)); font-size: 0.6em; }
+.kb-rest .kb-face i { min-width: 1.4em; height: 1.4em; padding: 0 0.1em; }
 .kb-face b { min-width: 0; font-weight: 900; line-height: 1.15; white-space: nowrap; transform-origin: 0 50%; } /* 長い名前は keiba_board.js fit が詰める・2行にする */
 .kb-face b.is-two { display: flex; flex-direction: column; }
 .kb-big .kb-face { font-size: 9cqh; }
 .kb-img { flex: none; height: 80%; max-width: 20cqw; object-fit: contain; border-radius: 0.8cqh; }
 .kb-flip { animation: kbFlip 0.55s cubic-bezier(0.2, 0.9, 0.3, 1) both; transform-origin: 50% 50%; }
 @keyframes kbFlip { from { opacity: 0; transform: rotateX(90deg); } to { opacity: 1; transform: none; } }
-.kb-rest .kb-row { gap: 0.5cqw; padding: 0 0.9cqw; }
+.kb-rest .kb-row { gap: 0.4cqw; padding: 0 0.7cqw; }
 .kb-rest .kb-row em { min-width: 0; font-size: 3.6cqh; }
 .kb-rest .kb-row em small { font-size: 0.6em; } /* 画面の高さの2%より小さいと、プレビューが「文字切れ」と知らせる */
 .kb-rest .kb-face { font-size: 3.8cqh; gap: 0.5cqw; }

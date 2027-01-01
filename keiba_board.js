@@ -107,7 +107,7 @@ App.KeibaBoard = {
             const d = delayOf(r);
             const anim = on && d !== null ? ` style="animation-delay:${d.toFixed(2)}s"` : '';
             const img = on && Array.isArray(q.cImg) && q.cImg[ix] ? `<img class="kb-img" src="${esc(q.cImg[ix])}" alt="">` : '';
-            const face = on ? `<span class="kb-face${d !== null ? ' kb-flip' : ''}"${anim}><i>${String.fromCharCode(65 + ix)}</i>${img}<b>${esc((q.c || [])[ix])}</b></span>` : '<span class="kb-face kb-shut"></span>';
+            const face = on ? `<span class="kb-face${d !== null ? ' kb-flip' : ''}"${anim}><i>${App.SortMark(q, ix)}</i>${img}<b>${esc((q.c || [])[ix])}</b></span>` : '<span class="kb-face kb-shut"></span>';
             return `<div class="kb-row${r <= 3 ? ' kb-big' : ''}${on ? ' on' : ''}"><em>${r}<small>位</small></em>${face}</div>`;
         };
         const restRanks = [];
@@ -115,7 +115,7 @@ App.KeibaBoard = {
         // 全部開いたら、当たった券種の倍率（持ち点を賭ける時）・枠連の当たりの枠番
         const pay = done && Array.isArray(st.rpPayout) ? st.rpPayout.map(x => x && x.k ? `<span>${esc(x.k)}<b>×${esc(x.x)}</b></span>` : '').join('') : '';
         const ww = done && R.betsOf(q).includes('waku') ? R.wakuWin(q) : null;
-        const waku = ww ? `<span>枠連<b>${ww.join('・')}</b></span>` : '';
+        const waku = ww ? `<span>枠連<b>${R.wakuText(ww)}</b></span>` : '';
         box.style.flexDirection = ''; box.style.justifyContent = ''; box.style.alignItems = '';
         this._side = this.sideHtml(V, q, st, open, done);
         box.innerHTML = `<div class="kb">

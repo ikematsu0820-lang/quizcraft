@@ -180,8 +180,11 @@
     display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; box-sizing: border-box;
     border-radius: 8px; background: var(--qc-s1); color: var(--qc-text); font-size: var(--fs-sm); font-weight: 400;
 }
-#host-control-view .hc-choice b { flex: 0 0 28px; color: var(--qc-sub); font-size: var(--fs-xs); font-weight: 400; text-align: center; }
+#host-control-view .hc-choice b { flex: 0 0 28px; color: var(--qc-sub); font-size: var(--fs-xs); font-weight: 400; text-align: center; white-space: nowrap; }
 #host-control-view .hc-choice .hc-key { flex: 0 0 14px; margin-left: -4px; color: var(--qc-text); font-size: var(--fs-sm); font-weight: 500; text-decoration: none; text-align: center; } /* 並べ替え・順位予想の記号（順位の横） */
+#host-control-view .hc-choice .hc-no { flex: 0 0 auto; display: inline-block; min-width: 22px; margin: 0 2px 0 0; border-radius: 4px; background: var(--qc-s3); line-height: 20px; } /* 競馬の馬番は札にして、着順の数字と見分ける */
+#host-control-view .hc-choice span .hc-no { margin-right: 6px; }
+#host-control-view .hc-choice span .hc-no:not(:first-child) { margin-left: 12px; }
 #host-control-view .hc-choice span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #host-control-view .hc-choice i { font-style: normal; color: var(--qc-good); font-size: var(--fs-xs); font-weight: 500; white-space: nowrap; background: none; padding: 0; }
 #host-control-view .hc-choice em { font-style: normal; min-width: 28px; color: var(--qc-sub); font-size: var(--fs-xs); text-align: right; white-space: nowrap; }
