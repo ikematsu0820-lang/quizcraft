@@ -2,6 +2,7 @@
 //   ・全部のテーマ × 全部の形式 × 全部の場面: 舞台の柄がある／板か札がテーマの色／番組名の札が右上にあり、字と重ならない／字が画面の外に出ない
 //   ・前に保存したセット: テーマのままの色は今の色に、自分で変えた色はそのまま。テーマなしは変わらない
 //   ・自分で変えた色が、モニターの部品に出る
+//   ・新しいセットは「夜の特番」で始まる
 //   形式の見本は scene_real_lib.js の FIX。SHARD=1/2 で手分け、ONLY=golden:sort で一部だけ、SHOTDIR で写真
 const path = require('path'); const fs = require('fs');
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
@@ -49,6 +50,24 @@ const [part, parts] = (process.env.SHARD || '1/1').split('/').map(Number), ONLY 
       return out;
     });
     bad.push(...r);
+    // 新しいセットはどの形式も「夜の特番」で始まる。保存したセットは、テーマを選んでいなければそのまま（2027-01-01 持ち主「夜の特番から始める」）
+    bad.push(...await p0.evaluate(() => {
+      const out = [], C = App.Creator, D = App.Data, T = App.Themes; App.State.currentShowId = 'S';
+      const plain = App.Design.defaultsWithSavedSounds(), keep = ['layout', 'align', 'cAlign', 'qFontSize', 'cFontSize', 'bgImage'];
+      [...document.querySelectorAll('#select-type-view .type-select-card[data-type]')].map(e => e.dataset.type).concat('').forEach(t => {
+        if (t) C.initWithType(t); else C.init();
+        const d = D.currentDesign, say = (x) => out.push(`新しいセット ${t || '形式なし'}: ${x}`);
+        if (d.themeId !== 'golden' || d.stage !== 'golden' || T.isModified(d)) say(`「夜の特番」で始まらない（${d.themeId || 'なし'}）`);
+        if (t !== 'free') keep.forEach(k => { if (d[k] !== plain[k]) say(`${k} まで変わった`); });
+      });
+      const q = (design) => ({ type: 'choice', q: 'x', c: ['a', 'b'], correct: [0], design });
+      [['テーマなし', {}, undefined], ['学校', T.apply({}, 'school'), 'school']].forEach(([n, d, want]) => {
+        C.loadSet('K', { title: 'T', questions: [q(d)], config: {} });
+        const g = D.currentDesign; if (g.themeId !== want || (!want && g.stage)) out.push(`保存した${n}のセットのテーマが変わった（${g.themeId}）`);
+        if (!want && g.mainBgColor !== plain.mainBgColor) out.push('保存したテーマなしのセットの背景が変わった');
+      });
+      return out;
+    }));
   }
   const jobs = themes.flatMap(t => Object.keys(L.FIX).map(c => [t, c])).filter(([t, c], i) => ONLY[0] ? (t === ONLY[0] || ONLY[0] === '*') && (!ONLY[1] || c === ONLY[1]) : themes.indexOf(t) % parts === part - 1);
   let n = 0;
