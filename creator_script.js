@@ -1463,10 +1463,10 @@ App.CreatorScript = {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
 })();
 
-// ルール・デザインのシート: 左右にスワイプで横のタブへ（左へ払うと右のタブ、右へ払うと左のタブ。端では止まる）
+// デザインのシート: 左右にスワイプで横のタブへ（左へ払うと右のタブ、右へ払うと左のタブ。端では止まる）
 (function () {
     let sx = 0, sy = 0, st = 0, ok = false;
-    const TABS = '.creator-rules-subtab-btn, .design-subtab-btn';
+    const TABS = '#cm-sheet .design-subtab-btn';
     const panelOf = (t) => t && t.closest && t.closest('#cm-sheet .cm-sheet-panel');
     // 横に動かす部品（つまみ・横に流れる並び・プレビュー）の上では切り替えない
     const skip = (t, panel) => {
@@ -1489,7 +1489,7 @@ App.CreatorScript = {
         const t = e.changedTouches[0];
         const dx = t.clientX - sx, dy = t.clientY - sy;
         if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5 || Date.now() - st > 800) return;
-        const tabs = [...document.querySelectorAll('#cm-sheet ' + TABS.split(', ').join(', #cm-sheet '))].filter(b => b.offsetParent && !b.disabled);
+        const tabs = [...document.querySelectorAll(TABS)].filter(b => b.offsetParent && !b.disabled);
         const cur = tabs.findIndex(b => b.classList.contains('on') || b.classList.contains('active'));
         if (cur < 0) return;
         const next = tabs[cur + (dx < 0 ? 1 : -1)];

@@ -76,7 +76,7 @@ const CASES = {
     await c.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="choice"]').click()); await c.waitForTimeout(500);
     await c.evaluate(() => document.querySelector('#ps-overlay .ps-go')?.click()); await c.waitForTimeout(800);
     await c.evaluate(() => Object.assign(window.App.Data.currentConfig, { mode: 'normal', scoreType: 'ranked', rankPts: [10, 5, 3], rankOtherPts: 1 }));
-    await c.evaluate((sp) => { if (sp) window.App.CreatorMobile.openSheet('rules'); else { const t = document.querySelector('.cp-tab[data-cp-panel="rules"]'); if (t && !t.classList.contains('on')) t.click(); else window.App.Creator.toggleInlinePanel('rules'); } }, dev === 'スマホ');
+    await c.evaluate((sp) => { if (sp) window.App.CreatorMobile.openSheet('rules', 'wrong'); else { const t = document.querySelector('.cp-tab[data-cp-panel="rules"]'); if (t && !t.classList.contains('on')) t.click(); else window.App.Creator.toggleInlinePanel('rules'); } }, dev === 'スマホ');
     await c.waitForTimeout(500);
     const seg = async (label, opt) => { await c.evaluate(({ label, opt }) => { const row = [...document.querySelectorAll('#creator-inline-rules .rp-row')].find(r => r.querySelector('.rp-row-label')?.textContent.trim() === label); [...row.querySelectorAll('button')].find(x => x.textContent.trim() === opt).click(); }, { label, opt }); await c.waitForTimeout(250); };
     const type = (sel, v) => c.evaluate(({ sel, v }) => { const e = document.querySelector(sel); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, { sel, v });

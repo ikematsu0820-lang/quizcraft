@@ -25,9 +25,9 @@ const TYPE = process.env.TYPE || 'free';
     for (const tab of ['format', 'correct', 'wrong', 'win', 'time']) {
       await p.evaluate(({ sp, tab }) => {
         const M = window.App.CreatorMobile;
-        if (sp && M && M.openSheet) { if (!document.querySelector('#cm-sheet:not(.hidden) [data-rules-subtab]')) M.openSheet('rules'); }
+        if (sp && M && M.openSheet) { M.openSheet('rules'); }
         else { const t = document.querySelector('.cp-tab[data-cp-panel="rules"]'); if (t && !t.classList.contains('on')) t.click(); }
-        document.querySelectorAll(`[data-rules-subtab="${tab}"]`).forEach(x => { if (x.offsetParent) x.click(); });
+        document.querySelectorAll(`#creator-rules-sub-${tab} > .rp-sec-head[aria-expanded="false"]`).forEach(x => { if (x.offsetParent) { x.click(); x.scrollIntoView(); } });
         document.querySelectorAll('details.rule-adv, .rule-adv-toggle').forEach(d => { if (d.tagName === 'DETAILS') d.open = true; });
       }, { sp: w < 600, tab });
       await p.waitForTimeout(400);

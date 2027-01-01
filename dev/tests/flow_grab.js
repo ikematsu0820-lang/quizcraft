@@ -191,8 +191,8 @@ const GRAB = { ...BASE, flowBy: 'grab', flowLoss: 5 };
   for (const mob of [true, false]) {
     const at = mob ? 'スマホ' : 'PC', p = await page(mob ? { width: 390, height: 844 } : { width: 1280, height: 800 }, mob);
     await p.evaluate(() => { App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.selectType); document.querySelector('#select-type-view .type-select-card[data-type="slide_flow"]').click(); }); await sleep(900);
-    // スマホはルールのシート、PCは右の欄の見出しを開く
-    const rules = async () => { await p.evaluate((mob) => { if (mob) return App.CreatorMobile.openSheet('rules', 'format'); document.querySelectorAll('#creator-inline-rules .rp-sec-head[aria-expanded="false"]').forEach(x => x.click()); }, mob); await sleep(600); };
+    // 見出しを全部開く（スマホはルールのシート、PCは右の欄）
+    const rules = async () => { await p.evaluate((mob) => { if (mob) App.CreatorMobile.openSheet('rules'); document.querySelectorAll('#creator-inline-rules .rp-sec-head[aria-expanded="false"]').forEach(x => x.click()); }, mob); await sleep(600); };
     await rules();
     const val = (n, v) => p.evaluate(([n, v]) => { const x = document.querySelector(`#creator-inline-rules [data-rp="${n}"][data-val="${v}"]`); if (!x || !x.getClientRects().length) return false; x.click(); return true; }, [n, v]);
     const box = () => p.evaluate(() => ['flowby', 'flowhide'].flatMap(n => [...document.querySelectorAll(`#creator-inline-rules [data-rp="${n}"]`)].map(x => { const r = x.getBoundingClientRect(); return [r.left, r.top, r.width].map(Math.round).join(); })));

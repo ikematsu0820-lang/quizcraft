@@ -19,7 +19,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
       document.querySelector(`#select-type-view .type-select-card[data-type="${st === 'board' ? 'panel_genre' : 'panel_quiz'}"]`).click(); await w(1000);
       App.Data.currentConfig.mode = 'buzz';
       const a = document.getElementById('cm-add-btn'); if (a && a.offsetParent) a.click(); await w(600);
-      document.querySelector('[data-cm-sheet=rules]').click(); await w(700);
+      document.querySelector('[data-cm-sheet=rules]').click(); await w(700); document.querySelectorAll('#creator-inline-rules .rp-sec-head[aria-expanded="false"]').forEach(x => x.click());
     }, st);
     const rows = () => p.evaluate(() => { const w = document.getElementById('creator-rules-sub-correct'); return w && w.offsetParent ? [...w.querySelectorAll('.rp-row-label')].filter(e => e.offsetParent).map(e => e.textContent).join('/') : 'なし'; });
     res.push(`${st}: ${await rows()}`);

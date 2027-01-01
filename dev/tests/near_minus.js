@@ -25,7 +25,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     // ルール: 一律に戻してから、配点の札を見る
     await c.evaluate(() => { window.App.Data.currentConfig.scoreType = 'uniform'; window.App.CreatorScript.pageOpen = false; });
     await c.click('#cs-screen .cs-eback'); await c.waitForTimeout(500);
-    await c.click('#cs-screen .cs-dialbtn'); await c.waitForTimeout(300); await c.click('.cs-fab[data-sheet="rules"]'); await c.waitForTimeout(700);
+    await c.click('#cs-screen .cs-dialbtn'); await c.waitForTimeout(300); await c.click('.cs-fab[data-sheet="rules"]'); await c.waitForTimeout(700); await c.evaluate(() => document.querySelectorAll('#creator-inline-rules .rp-sec-head[aria-expanded="false"]').forEach(x => x.click()));
     const tiles = await c.evaluate(() => [...document.querySelectorAll('[data-rp="scoreType"]')].filter(b => b.offsetParent).map(b => b.textContent.trim()).join('/'));
     out.push(`tiles ${tiles}`);
     await c.evaluate(() => [...document.querySelectorAll('[data-rp="scoreType"]')].find(b => b.dataset.val === 'diff').click()); await c.waitForTimeout(400);

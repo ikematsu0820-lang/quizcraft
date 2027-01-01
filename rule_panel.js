@@ -134,7 +134,7 @@ App.RulePanel = {
     },
 
     // 1画面（主な項目だけ）と詳細設定の5タブは、2026-12-22 にやめた（持ち主「全部を一度に」）。
-    //   今は全部の行を1枚に、1問の流れの順の見出しで並べる（arrange）。上の帯は見出しへ飛ぶだけ。
+    //   今は全部の行を1枚に、1問の流れの順の見出しで並べる（arrange）。見出しは▾で開け閉め（fold）。
     //   mainRules（rule_engine.js）は前の1画面の印で、今は使っていない
     BODY_IDS: ['creator-inline-mode-body', 'creator-inline-correct', 'creator-inline-wrong-body', 'creator-inline-gametype', 'creator-inline-timelimit'],
     isMainView: function () { return true; },
@@ -229,12 +229,11 @@ App.RulePanel = {
         const hostPts = root.querySelector('.rp-host-pts'), ptsBody = this.secBody('correct');
         if (hostPts && ptsBody) ptsBody.appendChild(hostPts);
         // 見出しの付いた箱を流れの順に。使わない見出し・空の見出しは隠す（applyView）
-        const bar = document.getElementById('creator-rules-subtabs');
         const order = ['format', 'correct', 'wrong', 'win', 'time', 'q', 'show', 'board', 'reveal'];
         const pc = this.onPc();
         if (pc) this.pcRows(root);
         const use = new Map(secs);
-        let last = bar;
+        let last = document.getElementById('creator-rules-summary');
         secs.forEach(([k]) => { const w = this.secWrap(k); if (w && last) { last.after(w); last = w; } });
         order.forEach(k => {
             const w = this.secWrap(k);
@@ -247,23 +246,24 @@ App.RulePanel = {
                 if (t === use.get(k) || (this.SAME_HEAD[k] || []).includes(t) || !nx || nx.matches('.rp-head')) h.remove();
             });
             let head = w.querySelector(':scope > .rp-sec-head');
-            if (head && (head.tagName === 'BUTTON') !== pc) { head.remove(); head = null; }
             if (!head) {
-                head = document.createElement(pc ? 'button' : 'div');
+                head = document.createElement('button');
+                head.type = 'button';
                 head.className = 'rp-sec-head';
-                if (pc) { head.type = 'button'; head.onclick = () => this.fold(k, w.classList.contains('rp-shut')); }
+                head.onclick = () => this.fold(k, w.classList.contains('rp-shut'));
                 w.prepend(head);
             }
             head.textContent = use.get(k) || '';
             if (body) body.classList.toggle('rp-card', pc);
             // 「2問×1点では届かない」の知らせが入っている見出しは、たたんで隠さない
-            if (pc) this.fold(k, this._open.has(k) || !!w.querySelector('#rp-win-short')); else w.classList.remove('rp-shut');
+            this.fold(k, this._open.has(k) || !!w.querySelector('#rp-win-short'));
             const filled = !!(use.has(k) && body && body.querySelector('input, select, button, .rp-row, .rp-check'));
             w.dataset.rpSec = filled ? k : '';
         });
     },
 
-    // PC（右の欄）: 見出しは▾で開け閉め。最初は全部たたむ（2026-12-31 持ち主「🔽みたいなので、縮めておいて」）。
+    // 見出しは▾で開け閉め。最初は全部たたむ（2026-12-31 持ち主「🔽みたいなので、縮めておいて」）。スマホのシートもPCの右の欄も同じ
+    //   （2027-01-01 持ち主「こうやって、縮めるのスマホバージョンでもやってほしいな」。開け閉めを画面で分けない — 試験 rule_fold）。
     //   開けた見出しは、別のセットを開くまで覚える（host_creator.js resetPanels で空に）。1つ開けても、ほかは閉じない
     _open: new Set(),
     onPc: function () {
@@ -421,29 +421,15 @@ App.RulePanel = {
             const w = this.secWrap(k);
             if (w) w.classList.toggle('hidden', !secs.some(([x]) => x === k));
         });
-        // 上の帯 — 見出しへ飛ぶ（3つ以上ある時だけ）
-        const bar = document.getElementById('creator-rules-subtabs');
-        if (bar) {
-            bar.innerHTML = secs.map(([k, t]) => `<button type="button" class="creator-rules-subtab-btn" data-rules-subtab="${k}">${t}</button>`).join('');
-            bar.classList.toggle('hidden', secs.length < 3 || this.onPc()); // PCは見出しが▾で開け閉めなので、飛ぶ帯は出さない
-            const go = (k, smooth) => {
-                const w = this.secWrap(k);
-                bar.querySelectorAll('.creator-rules-subtab-btn').forEach(b => b.classList.toggle('on', b.dataset.rulesSubtab === k));
-                if (w && this.onPc()) this.fold(k, true);
-                if (w && !w.classList.contains('hidden')) w.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
-            };
-            bar.querySelectorAll('.creator-rules-subtab-btn').forEach(b => { b.onclick = () => go(b.dataset.rulesSubtab, true); });
-            const first = bar.querySelector('.creator-rules-subtab-btn');
-            if (first) first.classList.add('on');
-            // 設定の一覧などから「勝敗」を押して開いた時は、そこまで動かす（1回だけ）
-            const C = window.App.Creator;
-            const want = C && C.rulesSubTab && C.rulesSubTab !== 'main' ? C.rulesSubTab : null;
-            if (want) {
-                C.rulesSubTab = 'main';
-                const k = kind === 'card' && want === 'wrong' ? 'correct' : want;
-                if (secs.some(([x]) => x === k)) requestAnimationFrame(() => go(k, false));
-            }
-        }
+        // 設定の一覧などから「勝敗」を押して開いた時は、その見出しを開けて、そこまで動かす（1回だけ）
+        const C = window.App.Creator;
+        const want = C && C.rulesSubTab && C.rulesSubTab !== 'main' ? C.rulesSubTab : null;
+        if (!want) return;
+        C.rulesSubTab = 'main';
+        const to = kind === 'card' && want === 'wrong' ? 'correct' : want;
+        if (!secs.some(([k]) => k === to)) return;
+        this.fold(to, true);
+        requestAnimationFrame(() => this.secWrap(to)?.scrollIntoView({ block: 'start' }));
     },
 
     // スライドショー — ルールは遊び方（書く画面の上のタブ）で決まる。ここは点と秒数だけ（詳細設定も無い。2026-12-18 持ち主の指示）
@@ -594,13 +580,13 @@ App.RulePanel = {
             row.after(p);
         }
         p.textContent = t;
-        if (this.onPc()) this.fold('win', true);
+        this.fold('win', true);
     },
 
     renderSummary: function () {
         const box = document.getElementById('creator-rules-summary');
         if (!box) return;
-        box.innerHTML = ''; // 上の札（早押し・口頭／1点…）は下のタブと同じことなので出さない。箱はタブの位置を測る目印に残す
+        box.innerHTML = ''; // 上の札（早押し・口頭／1点…）は下の見出しと同じことなので出さない。箱は、見出しを並べ始める目印に残す
     },
 
     // 今のルールを短い札に（解答権・解答形式 ／ 配点 ／ 誤答 ／ 勝敗 ／ 時間）
