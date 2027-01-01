@@ -962,10 +962,11 @@ App.CreatorScript = {
             return el && !e.target.closest(SKIP) && this.popKind() ? el : null;
         };
         const open = (el) => { if (el.matches('#creator-monitor-q-area, .assoc-row, .multi-row, .sort-row, #creator-assoc-answer') || (el.matches('.choice-row') && !document.getElementById('cg-wrap'))) this.popEdit(focusOf(el)); else window.App.PanelCell.open(el); };
-        // 押した時だけ浮かせる（画面を開いた時に問題文へ自動で入る分では浮かせない — カードで開いてすぐ浮いていた）
-        let touchAt = 0;
-        document.addEventListener('pointerdown', () => { touchAt = Date.now(); }, true);
-        document.addEventListener('keydown', (e) => { if (e.key === 'Tab') touchAt = Date.now(); }, true);
+        // 浮かせるのは、その欄を押した時と Tab で入った時だけ。プログラムが欄へ入れた分（focus()）では、どの形式でも浮かせない
+        //   （前は「最後に押してから0.8秒以内」で見ていて、画面を開くボタンを押した分まで数え、開いた瞬間に浮いていた 2027-01-01 持ち主）
+        let by = null;
+        document.addEventListener('pointerdown', (e) => { by = target(e); }, true);
+        document.addEventListener('keydown', (e) => { by = e.key === 'Tab' ? 'tab' : null; }, true);
         // マスを押したら、選んだ1枚を書く（マスの選び方・足し方は今まで通り — panel_board.js / card_grid.js）
         document.addEventListener('click', (e) => {
             const cell = e.target.closest && e.target.closest('#creator-view .pbg-grid .pbg-cell:is([data-k], [data-i])');
@@ -1001,7 +1002,9 @@ App.CreatorScript = {
             const el = target(e);
             if (!el || document.getElementById('cs-pop')) return;
             e.target.blur();
-            if (Date.now() - touchAt < 800) open(el);
+            const ok = by === 'tab' || by === el;
+            by = null;
+            if (ok) open(el);
         }, true);
     },
     popEdit: function (focus) {

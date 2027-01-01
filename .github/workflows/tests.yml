@@ -1,4 +1,4 @@
-# 変更のたびに画面の試験を動かす（dev/tests/ci.sh）— 失敗したら GitHub の画面に赤い印が付く
+# 変更のたびに画面の試験を動かす（dev/tests/ci.sh を4台に分けて同時に）— 失敗したら GitHub の画面に赤い印が付く
 name: Tests
 on:
   push:
@@ -6,9 +6,20 @@ on:
   pull_request:
   workflow_dispatch:
 jobs:
-  test:
+  part:
+    # 全部の試験を4台に分けて同時に流す。どれをどの台で流すかは dev/tests/ci_split.js が決める（ここには書かない）
+    name: 試験 ${{ matrix.part }}台目
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    outputs: # 台ごとの結果を下の test へ渡す。台を増やす時はここと test の env にも足す（忘れると「流れていない」で落ちる）
+      r1: ${{ steps.run.outputs.r1 }}
+      r2: ${{ steps.run.outputs.r2 }}
+      r3: ${{ steps.run.outputs.r3 }}
+      r4: ${{ steps.run.outputs.r4 }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v4
@@ -19,9 +30,34 @@ jobs:
           npm install --no-save playwright@1.63.0
           npx playwright install --with-deps chromium
       - name: 試験
+        id: run
         env:
           PLAYWRIGHT: playwright
-        run: bash dev/tests/ci.sh
+          CI_PART: ${{ matrix.part }}/${{ strategy.job-total }}
+          CI_REPORT: /tmp/report
+        run: |
+          code=0; bash dev/tests/ci.sh || code=$?
+          end="end-$(uuidgen)"
+          { echo "r${{ matrix.part }}<<$end"; cat /tmp/report; echo "$end"; } >> "$GITHUB_OUTPUT"
+          exit $code
+  test:
+    # 合格か不合格かはここ1か所: 4台の結果を集め、全部の試験が1回ずつ流れて通った時だけ合格（落ちた試験もここに並ぶ）
+    needs: part
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: 結果を集める
+        env:
+          R1: ${{ needs.part.outputs.r1 }}
+          R2: ${{ needs.part.outputs.r2 }}
+          R3: ${{ needs.part.outputs.r3 }}
+          R4: ${{ needs.part.outputs.r4 }}
+        run: |
+          for i in 1 2 3 4; do v="R$i"; printf '%s\n' "${!v}" > "/tmp/r$i"; done
+          node dev/tests/ci_gather.js /tmp/r1 /tmp/r2 /tmp/r3 /tmp/r4
+          [ "${{ needs.part.result }}" = success ]
   rules:
     # データベースの決まり（database.rules.json）を、Firebase の試験用データベースで確かめる（dev/rules/rules_test.mjs）
     runs-on: ubuntu-latest

@@ -111,6 +111,11 @@
 .tv-on #viewer-kodds > div { border-radius: var(--tv-radius); background: var(--tv-q-frame); }
 .tv-on .pbv-legend { color: var(--tv-ink); font-weight: 900; -webkit-text-stroke: 0.6cqh var(--tv-out); paint-order: stroke fill; }
 
+/* 早押しの「文字」のマス: 行と同じ板。下の段は letter_pick.css（--lp-foot）が空けているので、正解者の帯の分は重ねて空けない */
+.tv-on #viewer-pick i:not(.lp-dot) { background: var(--tv-face); color: var(--tv-face-text); border-radius: var(--tv-radius); box-shadow: inset 0 0 0 0.45cqh var(--tv-rim), 0 0.9cqh 0 var(--tv-depth); }
+.tv-on #viewer-pick i.is-now { background: var(--tv-good); color: var(--tv-good-text); }
+.tv-on.lp-assoc .qskin-tv .c-area.c-fit { margin-bottom: 1.4cqh; }
+
 /* 発表の行（競馬・数字予想）は、地と同じ色のテーマでも見えるようにふちを付ける */
 .tv-on :is(.kb-row, .kb-p, .vn-row) { box-shadow: inset 0 0 0 0.35cqh var(--tv-rim); }
 
