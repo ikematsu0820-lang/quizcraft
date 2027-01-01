@@ -1,0 +1,6 @@
+pc: before false shown true | empty 0 | items 富士山+d,富士市+d,富士フイルム+d,富士急ハイランド+d,富士山本宮浅間大社+d | closed 0 | answer 富士山 | saved {"ids":[101],"titles":["富士山"],"desc":false,"dab":true} ["富士山"] | next chips 0
+phone: before false shown true | empty 0 | items 富士山+d,富士市+d,富士フイルム+d,富士急ハイランド+d,富士山本宮浅間大社+d | closed 0 | answer 富士山 | saved {"ids":[101],"titles":["富士山"],"desc":false,"dab":true} ["富士山"] | next chips 0
+
+real	0m15.361s
+user	0m1.116s
+sys	0m0.342s
