@@ -25,7 +25,7 @@ jobs:
           python3 - <<'P'
           import re
           s=open('dev/tests/ci.sh',encoding='utf8').read().split('\n')
-          keep=re.compile(r'run (design_keys|design_live|host_pts|rule_card|num_fields|slideshow|panel_rule_pts|list_tools|scene_match)\b')
+          keep=re.compile(r'run (host_pts|rule_card|num_fields|slideshow|panel_rule_pts|panel_open|rule_fold|fold_same|hover_guard|steady|deck_play|deck_edit|sudden\w*|after_wrong|ask_style|right_panel|near_minus|type_points)\b')
           s=[l for l in s if not re.match(r'^(\w+=\S+ )*run \w',l) or keep.search(l)]
           open('dev/tests/ci.sh','w',encoding='utf8').write('\n'.join(s))
           P
