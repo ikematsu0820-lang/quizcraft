@@ -1,0 +1,5 @@
+card_sum: 設定 22
+deck: 設定 36
+choice: 設定 68
+design keys ok
+exit 0

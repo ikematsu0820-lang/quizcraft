@@ -1,0 +1,2 @@
+old decor ok（51通り）
+exit 0

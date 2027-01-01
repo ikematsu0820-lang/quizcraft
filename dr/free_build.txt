@@ -1,0 +1,2 @@
+free build ok
+exit 0
