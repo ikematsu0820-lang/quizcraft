@@ -1,0 +1,2 @@
+score: あと2回ミスで脱落 | btn: hidden
+exit 0
