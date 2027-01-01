@@ -30,7 +30,7 @@ const V = {
   qTextColor: [G], qFontSize: ['4vh', '9vh'], align: ['left', 'right'], qVAlign: ['', 'bottom'], qWritingMode: ['vertical'],
   cTextColor: [G], cFontSize: ['4vh', '9vh'], cAlign: ['center', 'right', 'left'], cPrefixColor: [G], cPrefixType: ['lower', 'number'],
   qBorderColor: [G], qBgColor: [D], layout: ['left', 'bottom', 'top'], qImgLayout: ['side'], cBorderColor: [G], cBgColor: [D], cImgMode: ['only'],
-  'rv-winnerShow': ['scores', 'off'], 'rv-revealStyle': ['full', 'inline'], 'rv-revealPause': ['tame'], 'rv-rvNote': ['next', 'off'], 'rv-rvNoteSize': ['m'], 'rv-rvCount': ['on'], 'rv-rvDist': ['off'],
+  'rv-winnerShow': ['scores', 'off'], 'rv-revealStyle': ['full', 'inline'], 'rv-revealPause': ['tame'], 'rv-rvNote': ['next', 'off'], 'rv-rvNoteSize': ['m'], 'rv-rvCount': ['on'], 'rv-rvDist': ['off'], 'rv-playerScoreView': ['none'],
   fxIn: ['line', 'cut'], fxReveal: ['tame', 'fade'], bridgeStyle: ['zoom'], playerImages: ['off'],
 };
 // 前提のある設定（型を選んだ時だけ欄が出る物）は、前提を入れた下地で見る
@@ -45,7 +45,7 @@ const TIGHT = { 'choice 画像の選択肢': ['rv-rvNoteSize'], ...Object.fromEn
 // 出さない理由が「変わらない」ではない物（形式の札・名前 → そうか）
 const NOT = { arrange: () => true }; // 並びは、書く画面の縦×横で決める（item_grid.js）
 const NO_JUDGE = ['card_sum', 'rank_pick', 'rank_rl', 'rank_hb']; // 司会者が1人ずつ〇✕を付けない形式（judge_sound.js と同じ）。判定の設定は出さない
-const PLAYER = ['playerImages'];
+const PLAYER = ['playerImages', 'rv-playerScoreView'];
 const SCENES = ['question', 'answer', 'board', 'result', 'start', 'card', 'rest', 'end', 'place1', 'bridge', 'scores', 'note', 'title'];
 
 // 形式のシートに出ている設定を全部（タブ・対象を1つずつ開いて）

@@ -3865,7 +3865,7 @@ App.Studio = {
 
     syncRanks: function (players) {
         const conf = App.Data.currentConfig || {};
-        if (conf.playerScoreView !== 'score_rank' || !players) return;
+        if (App.Reveal.scoreView(conf) !== 'score_rank' || !players) return;
         const roomId = App.State.currentRoomId;
         const list = Object.entries(players).filter(([, p]) => p && p.name);
         // 順位の付け方はモニター・司会者と同じ（同点の扱いも。前は点だけで数えていた）
