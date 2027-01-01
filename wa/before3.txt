@@ -1,0 +1,17 @@
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:8765/index.html
+Call log:
+  - navigating to "http://127.0.0.1:8765/index.html", waiting until "load"
+
+    at page (/tmp/before/dev/tests/scene_match.js:32:13)
+    at async /tmp/before/dev/tests/scene_match.js:35:15 {
+  log: [
+    '  - navigating to "http://127.0.0.1:8765/index.html", waiting until "load"'
+  ],
+  name: 'Error'
+}
+
+Node.js v20.20.2
