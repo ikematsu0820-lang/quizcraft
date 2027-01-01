@@ -21,12 +21,9 @@ jobs:
         run: |
           mkdir -p wa
           r() { n=$1; shift; (timeout 280 env "$@"; echo "exit $?") > wa/$n.txt 2>&1; }
-          git worktree add /tmp/before origin/dev -f >/dev/null
-          (python3 -m http.server 8765 >/dev/null 2>&1 &); (cd /tmp/before && python3 -m http.server 8766 >/dev/null 2>&1 &); sleep 1
-          for i in 1 2 3 4 5 6; do P=''; for j in a b c; do
-            r after$i$j ONLY=card_game node dev/tests/scene_match.js & P="$P $!"
-            r before$i$j ONLY=card_game APP_URL=http://127.0.0.1:8766/index.html node /tmp/before/dev/tests/scene_match.js & P="$P $!"
-          done; wait $P || true; done
+          (python3 -m http.server 8765 >/dev/null 2>&1 &); sleep 1
+          P=''; for t in after_wrong rule_card ask_style lobby_fit; do r $t node dev/tests/$t.js & P="$P $!"; done; wait $P || true
+          P=''; for t in rule_fold sudden_list sudden_death ui_guard; do r $t node dev/tests/$t.js & P="$P $!"; done; wait $P || true
       - if: always()
         run: |
           git config user.name "wa-audit" && git config user.email "wa-audit@users.noreply.github.com"
