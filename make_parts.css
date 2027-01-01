@@ -45,6 +45,8 @@
 #cs-screen .cs-ebody :is(.cs-qwrap, .cs-nkind .seg-ctl, .cs-arow, .cs-titlechip) {
     border: none !important; border-radius: var(--mp-r) !important; background: var(--mp-face) !important; box-shadow: none !important;
 }
+/*   PCの道具の角は4px（style_app.css の --r-ctl）。書く欄だけは面と同じ角 — 面と書く欄で角の元を分けない */
+#creator-view.cp-on:not(.cp-design) #cp-center :is(input, textarea) { --r-ctl: var(--mp-r); }
 /*   面の中の書く欄は透明。字は16px */
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#question-text, #question-title, :is(.choice-row, .sort-row, .assoc-row, .multi-row, .ng-row, .mp-ans, #cm-note-row, .two-name) :is(textarea, input:not([type="checkbox"], [type="radio"], [type="hidden"]))),
 #cs-screen .cs-ebody :is(.cs-q, .cs-arow :is(textarea, input)) {
