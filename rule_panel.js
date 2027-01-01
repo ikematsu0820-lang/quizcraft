@@ -537,7 +537,7 @@ App.RulePanel = {
         const own = Array.isArray(conf.hostPts) && conf.hostPts.length > 0;
         const txt = own || forced ? (list || []).map(n => RE.chipText(n)).join(' ') : '';
         const html = (forced ? '' : this.row('その場の点', this.select('rp-host-on', [{ v: 'off', t: 'なし' }, { v: 'on', t: '札を出す' }], on ? 'on' : 'off')))
-            + (on ? this.row('点の札', `<input type="text" id="rp-host-pts" value="${txt}" placeholder="配点と同じ" inputmode="text" autocomplete="off" style="${this.SEL}">`) : '');
+            + (on ? this.row('点の札', `<input type="text" id="rp-host-pts" value="${txt}" placeholder="配点と同じ" data-num="list" min="-999" autocomplete="off" style="${this.SEL}">`) : '');
         const wrap = document.createElement('div');
         wrap.className = 'rp-host-pts';
         wrap.innerHTML = html;
@@ -915,19 +915,7 @@ App.RulePanel = {
             // 持ち点まで賭ける。持ち点が少ない人（0点の人も）が賭けられる点
             basic = this.row('少ない人の賭け', this.num('rp-bet-zero', RE.betMax(conf, 0), '点まで', { min: 1 }));
         } else if (st === 'pos') {
-            // ランキングの答えの数まで（セットで一番多い数）。初めは上の順位ほど高い点
-            const lens = (this._questions || window.App.Data.createdQuestions || []).filter(q => q && /^ranking/.test(q.type || '')).map(q => Math.max((q.c || []).length, Array.isArray(q.correct) ? q.correct.length : 0));
-            const formN = document.querySelectorAll('#creator-view .multi-text-input').length;
-            const saved = Array.isArray(conf.posPts) ? conf.posPts : [];
-            const n = Math.max(1, formN, ...lens, saved.length || 0) || 5;
-            conf.posPts = Array.from({ length: n }, (_, i) => (saved[i] !== undefined ? Number(saved[i]) : Math.max(1, n - i)));
-            basic = conf.posPts.map((v, i) => this.row(`${i + 1}位の答え`, this.num(`rp-pos-${i}`, v, '点'))).join('');
-            // ランキングでない多答の問題の点（前は順位ごとにすると欄が消え、何点になるか読めなかった 確認 7）
-            const qsAll = this._questions || window.App.Data.createdQuestions || [];
-            if (qsAll.some(q => q && /^multi/.test(q.type || ''))) {
-                const v = conf.uniformPts !== undefined && conf.uniformPts !== '' ? conf.uniformPts : 1;
-                basic += this.row('ランキング以外', this.num('rp-uniform', v, '点'));
-            }
+            basic = this.posRows(conf);
         } else if (st === 'diff') {
             // 差で点 — ピタリ・◯以内の段（日付の問題は日、数は正解の単位）
             const qsAll = this._questions || window.App.Data.createdQuestions || [];
@@ -1021,7 +1009,7 @@ App.RulePanel = {
         on('rp-sort-min', v => { conf.sortPartMin = Math.max(1, parseInt(v) || 1); });
         on('rp-sort-minpts', v => { conf.sortPartMinPts = Math.max(1, parseInt(v) || 1); });
         on('rp-time-per', v => { conf.timePtsPer = Math.max(1, parseInt(v) || 1); });
-        box.querySelectorAll('[id^="rp-pos-"]').forEach(el => { el.oninput = el.onchange = () => { const i = Number(el.id.slice(7)); conf.posPts[i] = Math.max(0, parseInt(el.value) || 0); this.soft(); }; });
+        this.wirePos(box, conf);
         on('rp-bet-zero', v => { conf.betZeroMax = Math.max(1, parseInt(v) || 1); });
         on('rp-near-exact', v => { conf.nearExactBonus = Math.max(0, parseInt(v) || 0); });
         on('rp-near-over', v => { conf.nearOver = v === 'out' ? 'out' : null; });
@@ -1042,16 +1030,33 @@ App.RulePanel = {
     },
 
     // パネルの得点 — マスの点（点を書かなかったマスは「点のないマス」）／取った枚数／司会が決める
+    // 配点「順位ごと」の欄（ランキング。一覧でもマス目でも同じ物）
+    posRows: function (conf) {
+        // 答えの数まで（セットで一番多い数）。初めは上の順位ほど高い点、答えが増えた分は今の表の最後の点（判定と同じ — 開いただけで点が変わらないように）
+        const RE = this.RE(), qs = window.App.Data.createdQuestions || []; // 書いている途中の空の問題は数えない
+        const size = (q) => q.panel ? (q.panels || []).filter(p => p && !p.blank).length : Math.max((q.c || []).length, Array.isArray(q.correct) ? q.correct.length : 0);
+        const saved = (Array.isArray(conf.posPts) ? conf.posPts : []).map(Number);
+        const n = Math.max(saved.length, ...qs.filter(q => RE.isRanking(q)).map(size)) || 5;
+        conf.posPts = Array.from({ length: n }, (_, i) => (i < saved.length ? saved[i] : saved.length ? saved[saved.length - 1] : n - i));
+        let html = conf.posPts.map((v, i) => this.row(`${i + 1}位の答え`, this.num(`rp-pos-${i}`, v, '点'))).join('');
+        // ランキングでない多答の問題の点（前は順位ごとにすると欄が消え、何点になるか読めなかった 確認 7）
+        if (qs.some(q => q && /^multi/.test(q.type || '') && !RE.isRanking(q))) html += this.row('ランキング以外', this.num('rp-uniform', conf.uniformPts !== undefined && conf.uniformPts !== '' ? conf.uniformPts : 1, '点'));
+        return html;
+    },
+    wirePos: function (box, conf) {
+        box.querySelectorAll('[id^="rp-pos-"]').forEach(el => { el.oninput = el.onchange = () => { conf.posPts[Number(el.id.slice(7))] = Math.max(0, parseInt(el.value) || 0); this.soft(); }; });
+    },
     renderPanelPts: function (box) {
         const conf = this._conf, RE = this.RE(), ctx = this.ctx();
         const canHost = RE.can('scoreHost', ctx, conf).ok;
-        const cur = conf.scoreType === 'host' && canHost ? 'host' : conf.panelScore === 'count' ? 'count' : 'pts';
-        if (cur !== 'host') conf.scoreType = 'uniform';
-        const items = [{ value: 'pts', label: 'マスの点' }, { value: 'count', label: '枚数' }].concat(canHost ? [{ value: 'host', label: '司会が決める' }] : []);
+        const canPos = RE.can('scorePos', ctx).ok; // ランキングのある盤だけ
+        const cur = conf.scoreType === 'host' && canHost ? 'host' : conf.panelScore === 'count' ? 'count' : conf.scoreType === 'pos' && canPos ? 'pos' : 'pts';
+        conf.scoreType = ['host', 'pos'].includes(cur) ? cur : 'uniform';
+        const items = [{ value: 'pts', label: 'マスの点' }, { value: 'count', label: '枚数' }].concat(canPos ? [{ value: 'pos', label: '順位ごと' }] : []).concat(canHost ? [{ value: 'host', label: '司会が決める' }] : []);
         let html = `${this.head('得点')}${this.tiles('pbScore', items, cur)}`;
-        if (cur === 'pts') {
+        if (cur === 'pts' || cur === 'pos') {
             const v = conf.uniformPts !== undefined && conf.uniformPts !== '' ? conf.uniformPts : 1;
-            html += this.row('点のないマス', this.num('rp-uniform', v, '点'));
+            html += cur === 'pos' ? this.posRows(conf) : this.row('点のないマス', this.num('rp-uniform', v, '点'));
             const streak = Number(conf.streakBonus) || 0;
             let adv = '';
             if (RE.can('streakBonus', ctx).ok) adv += this.row('連続正解', `<div style="display:flex; gap:6px; flex-wrap:wrap;">${this.num('rp-streak', streak, '点', { zero: 'なし' })}${streak > 0 ? this.select('rp-streak-grow', [{ v: 'same', t: '一定' }, { v: 'grow', t: '増加' }], conf.streakGrow ? 'grow' : 'same') : ''}</div>`);
@@ -1059,12 +1064,13 @@ App.RulePanel = {
             html += this.adv(adv);
         }
         box.innerHTML = html;
+        this.wirePos(box, conf);
         box.querySelectorAll('[data-rp="pbScore"]').forEach(b => {
             b.onclick = () => {
                 const v = b.dataset.val;
                 if (v === cur) return;
                 conf.panelScore = v === 'count' ? 'count' : null;
-                conf.scoreType = v === 'host' ? 'host' : 'uniform';
+                conf.scoreType = ['host', 'pos'].includes(v) ? v : 'uniform';
                 this.changed();
             };
         });

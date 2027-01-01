@@ -1,4 +1,4 @@
-// 確認用: 数字予想の作る画面（スマホ）— 正解の上に「数字／日付」。数は数字のキーボード＋単位、日付はカレンダー（2026-12-29 持ち主）
+// 確認用: 数字予想の作る画面（スマホ）— 正解の上に「数字／日付」。数は数字の盤＋単位、日付はカレンダー（2026-12-29 持ち主）
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
@@ -18,10 +18,10 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const st = () => p.evaluate(() => {
     const el = document.getElementById('cs-screen'); const vis = (s) => !!el.querySelector(s)?.offsetParent;
     const on = el.querySelector('.cs-nkind button.on');
-    return `${vis('.cs-nkind') ? (on ? on.textContent : '?') : '切替なし'}/a=${vis('.cs-a') ? (el.querySelector('.cs-a').getAttribute('inputmode') || 'text') : '-'}/単位=${vis('.cs-unit') ? 'あり' : '-'}/日付=${vis('.cs-date') ? el.querySelector('.cs-date-v').textContent : '-'}`;
+    return `${vis('.cs-nkind') ? (on ? on.textContent : '?') : '切替なし'}/a=${vis('.cs-a') ? (el.querySelector('.cs-a').matches(App.NumPad.FIELD) ? '盤' : 'text') : '-'}/単位=${vis('.cs-unit') ? 'あり' : '-'}/日付=${vis('.cs-date') ? el.querySelector('.cs-date-v').textContent : '-'}`;
   });
   const s1 = await st();
-  await p.fill('#cs-screen .cs-q', '富士山の高さは？'); await p.fill('#cs-screen .cs-a', '3776'); await p.fill('#cs-screen .cs-unit', 'm');
+  await p.fill('#cs-screen .cs-q', '富士山の高さは？'); await p.click('#cs-screen .cs-a'); await p.waitForTimeout(450); for (const k of '3776') await p.click(`#np-ov .np-k[data-k="${k}"]`); await p.click('#np-ov .np-ok'); await p.waitForTimeout(350); await p.fill('#cs-screen .cs-unit', 'm');
   await p.screenshot({ path: `${OUT}/near-kind-num.png` });
   const wd = await p.evaluate(() => { const a = document.querySelector('#cs-screen .cs-a').getBoundingClientRect().width, u = document.querySelector('#cs-screen .cs-unit').getBoundingClientRect().width; return a > u * 2 && u < 120 ? '幅OK' : `幅NG a=${Math.round(a)} u=${Math.round(u)}`; });
   await p.click('#cs-screen .cs-next'); await p.waitForTimeout(500);
