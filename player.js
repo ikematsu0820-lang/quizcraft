@@ -1897,7 +1897,7 @@ function updateTimeLimitDisplay(st) {
     const num = box.querySelector('.pl-clock-num b');
     const unit = box.querySelector('.pl-clock-num small');
     const tick = () => {
-        const remain = window.App.TimerView.remainingMs(t, Date.now() + _serverTimeOffset);
+        const remain = window.App.TimerView.shownMs(t, Date.now() + _serverTimeOffset);
         const total = Number(t.totalMs) || 1;
         const sec = Math.ceil(Math.max(0, remain) / 1000);
         fill.style.width = `${Math.max(0, Math.min(100, (remain / total) * 100))}%`;

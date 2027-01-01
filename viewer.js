@@ -1401,8 +1401,11 @@ window.App.Viewer = {
         }
         const q = this.questions[st.qIndex] || this.questions[0] || {};
         const design = q.design || {};
+        // 前の問題が時間切れで終わり、時計が出たまま次の問題に続いた時 — 時間切れの音は、替わった所で1回
+        const on = `${st.qIndex}`, was = stage && stage.querySelector(':scope > .tv-root');
+        if (t.up && was && was.dataset.q !== on) window.App.TimerView.timeUp(design);
         const tick = () => {
-            const remain = window.App.TimerView.remainingMs(t, Date.now() + this._serverOffset);
+            const remain = window.App.TimerView.shownMs(t, Date.now() + this._serverOffset);
             window.App.TimerView.render(stage, design, remain, t.totalMs, { sound: true });
             if (remain <= 0 && this.viewerTimeLimitTimerId) {
                 clearInterval(this.viewerTimeLimitTimerId);
@@ -1410,6 +1413,8 @@ window.App.Viewer = {
             }
         };
         tick();
+        const root = stage && stage.querySelector(':scope > .tv-root');
+        if (root) root.dataset.q = on;
         if (t.running) this.viewerTimeLimitTimerId = setInterval(tick, 100);
     },
 
