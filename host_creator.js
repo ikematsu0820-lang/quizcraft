@@ -54,6 +54,8 @@ window.App.Creator = {
         window.App.Data.currentDesign = window.App.Design
             ? JSON.parse(JSON.stringify(window.App.Design.defaultsWithSavedSounds()))
             : {};
+        // 新しいセットは、番組のテーマ「夜の特番」で始める（選び忘れても黒い画面にならない。2027-01-01 持ち主）。前に保存したセットは loadSet が読むので変わらない
+        if (window.App.Themes) window.App.Themes.apply(window.App.Data.currentDesign, 'golden');
         // 音はセットごと。新しいセットは最初からある音で始める（2026-12-29 持ち主。sound_scenes.js）
         window.App.Sound.fresh(window.App.Data.currentDesign);
         window.App.State.editingSetId = null;
