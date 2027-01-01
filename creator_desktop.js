@@ -269,7 +269,7 @@ App.CreatorDesktop = {
             const k = C.activeInlinePanel;
             // デザイン・ルールはセット全体なので何も書かない。問題ごとの時だけ、どの問題かを出す
             scope.textContent = (k === 'design' || k === 'rules') ? ''
-                : (C.editingIndex === null ? '' : `Q${C.editingIndex + 1}`);
+                : (C.editingIndex === null ? '' : window.App.Sudden.no(window.App.Sudden.qs(), window.App.Sudden.conf(), C.editingIndex));
         }
     },
 
@@ -278,8 +278,7 @@ App.CreatorDesktop = {
         const el = document.getElementById('cp-edit-title');
         if (!el) return;
         const qs = window.App.Data.createdQuestions || [];
-        const at = typeof C.insertAt === 'number' ? C.insertAt : null;
-        el.textContent = C.editingIndex !== null ? `Q${C.editingIndex + 1}` : `Q${at !== null ? at + 1 : qs.length + 1}`; // 等幅の番号だけ（前は「新しい問題（Q1）」「Q1 を編集」 2026-12-13）
+        el.textContent = C.editingIndex !== null ? window.App.Sudden.no(qs, window.App.Sudden.conf(), C.editingIndex) : window.App.Sudden.slotNo(C); // 等幅の番号だけ（前は「新しい問題（Q1）」「Q1 を編集」 2026-12-13）
         // ＋（この後ろに足す）は、問題を開いている時だけ。パネルの盤面は1セット1盤面なので出さない
         const board = !!(window.App.CreatorMobile && window.App.CreatorMobile.isBoardSet && window.App.CreatorMobile.isBoardSet());
         document.getElementById('cp-ins')?.classList.toggle('hidden', C.editingIndex === null || board);
@@ -334,17 +333,20 @@ App.CreatorDesktop = {
                 setTimeout(() => (document.querySelector('#pbq-board .pbq-item.pbg-sel .pbq-q') || document.getElementById('question-text'))?.focus(), 0);
             };
         } else {
-            box.innerHTML = qs.map((q, i) => {
+            const SD = window.App.Sudden;
+            box.innerHTML = SD.rows(qs.map((q, i) => {
                 const missing = check ? check.missing(q) : [];
                 const on = C.editingIndex === i;
                 return `
                     <div class="cp-qrow${on ? ' cp-on-row' : ''}${missing.length ? ' cm-bad' : ''}" data-idx="${i}" title="${this.esc(q.q)}">
                         <span class="cm-handle" aria-label="ドラッグで並べ替え">⋮⋮</span>
-                        <span class="cp-qnum">Q${i + 1}</span>
+                        <span class="cp-qnum">${SD.no(qs, SD.conf(), i, true)}</span>
                         <span class="cp-qtext">${this.rowBody(q, missing)}</span>
-                        <button type="button" class="cm-qdel" data-idx="${i}" aria-label="Q${i + 1}を削除">×</button>
+                        <button type="button" class="cm-qdel" data-idx="${i}" aria-label="${SD.no(qs, SD.conf(), i)}を削除">×</button>
                     </div>`;
-            }).join('');
+            }));
+            const add = box.querySelector('.sd-add');
+            if (add) add.onclick = () => this.newSudden();
             box.querySelectorAll('.cp-qrow').forEach(row => {
                 row.onclick = (e) => {
                     if (e.target.closest('.cm-qdel') || e.target.closest('.cm-handle')) return;
@@ -358,13 +360,12 @@ App.CreatorDesktop = {
 
         if (window.Sortable && !box._cpSortable) {
             box._cpSortable = window.Sortable.create(box, {
-                handle: '.cm-handle', animation: 150, draggable: '.cp-qrow',
+                handle: '.cm-handle', animation: 150, draggable: '.cp-qrow, .sd-head',
                 onEnd: (evt) => {
                     if (evt.oldIndex === evt.newIndex) return;
                     const arr = window.App.Data.createdQuestions;
                     const editing = C.editingIndex !== null ? arr[C.editingIndex] : null;
-                    const [moved] = arr.splice(evt.oldIndex, 1);
-                    arr.splice(evt.newIndex, 0, moved);
+                    window.App.Sudden.drop(box);
                     if (editing) C.editingIndex = arr.indexOf(editing);
                     C.renderList();
                 },
@@ -399,6 +400,7 @@ App.CreatorDesktop = {
         const qs = window.App.Data.createdQuestions;
         const list = [...new Set(idxs)].filter(i => i >= 0 && i < qs.length).sort((a, b) => b - a);
         if (!list.length) return;
+        const no = window.App.Sudden.no(qs, window.App.Sudden.conf(), list[list.length - 1]);
         const items = list.map(i => ({ i, q: qs.splice(i, 1)[0] })).reverse();
         this._undo = { items };
         if (C.editingIndex !== null) {
@@ -413,7 +415,7 @@ App.CreatorDesktop = {
         }
         window.App.CreatorDraft && window.App.CreatorDraft.saveSoon();
         const t = String(items[0].q.q || '');
-        this.showUndo(items.length > 1 ? `${items.length}問を削除` : `Q${items[0].i + 1}「${t.slice(0, 7)}${t.length > 7 ? '…' : ''}」を削除`);
+        this.showUndo(items.length > 1 ? `${items.length}問を削除` : `${no}「${t.slice(0, 7)}${t.length > 7 ? '…' : ''}」を削除`);
     },
     // 元に戻すの帯: 一覧の下の端に重ねて出す（一覧を縮めない）。4秒で消え、ほかの所を押す・打つとすぐ消える（2026-12-29 持ち主）
     showUndo: function (text) {
@@ -490,6 +492,16 @@ App.CreatorDesktop = {
         this.renderList();
         this.renderEditTitle();
         setTimeout(() => document.getElementById('question-text')?.focus(), 30);
+    },
+
+    // 「サドンデス」の見出しの＋: 同点用の問題を書く
+    newSudden: async function () {
+        const C = this.C();
+        C.insertAt = null;
+        await this.newQuestion();
+        if (C.editingIndex !== null || C.hasDraftQ()) return; // 移らなかった
+        C.insertAt = 'sd';
+        this.renderEditTitle();
     },
 
     newQuestion: async function () {
