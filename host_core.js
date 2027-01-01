@@ -316,7 +316,7 @@ window.App.Ui = {
     //   （前は下から96px と決めていて、「問題作成」「保存」に重なった 2027-01-01 持ち主）。試験 toast_seat
     TOAST_FEET: '.cs-newbar, .cm-bottom-bar, .cs-ebar, .cs-dialbtn, .cs-undo',
     seatToast: function (container) {
-        const tops = [...document.querySelectorAll(this.TOAST_FEET)].map(e => e.getBoundingClientRect())
+        const tops = [...document.querySelectorAll(this.TOAST_FEET)].filter(e => !e.closest('.cs-ghost-list, .qc-peek')).map(e => e.getBoundingClientRect())
             .filter(r => r.width && r.height && r.bottom > window.innerHeight / 2 && r.top < window.innerHeight).map(r => r.top);
         container.style.setProperty('--toast-foot', tops.length ? `${Math.round(window.innerHeight - Math.min(...tops) + 2)}px` : 'env(safe-area-inset-bottom, 0px)');
     }

@@ -18,8 +18,8 @@ const bad = []; let n = 0;
   };
   const press = (p, sel) => p.evaluate((s) => { const e = [...document.querySelectorAll(s)].find(b => b.getClientRects().length); if (e) e.click(); return !!e; }, sel);
   const look = async (p, tag) => {
-    n++;
-    await p.evaluate(() => App.Ui.showToast('2問を追加しました')); await p.waitForTimeout(450); // 出る動きが終わってから
+    n++; await p.waitForFunction(() => !document.querySelector('.cm-slide-in, .cm-slide-out, .qc-enter, .qc-leave, .cs-ghost-list')); // 画面の動きが終わってから
+    await p.evaluate(() => App.Ui.showToast('2問を追加しました')); await p.waitForFunction(() => { const t = document.querySelector('.toast-msg'), a = t && t.getAnimations()[0]; return !a || a.currentTime > 400; }); // 出る動きが終わってから
     const r = await p.evaluate(() => {
       const t = document.querySelector('.toast-msg').getBoundingClientRect(), out = [];
       if (t.top < 0 || t.bottom > innerHeight || t.left < 0 || t.right > innerWidth) out.push('画面の外');
