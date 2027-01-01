@@ -1,0 +1,7 @@
+exit 0 node dev/tests/card_tags_cap.js
+exit 0 node dev/tests/save_btn.js
+exit 0 node dev/tests/near_pin.js
+exit 0 node dev/tests/near_rank.js
+exit 0 node dev/tests/near_date.js
+exit 0 node dev/tests/qa_cells.js
+exit 0 node dev/tests/write_first.js
