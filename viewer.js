@@ -593,7 +593,7 @@ window.App.Viewer = {
         if (!chip) { chip = document.createElement('div'); chip.id = 'viewer-answerer-chip'; stage.appendChild(chip); }
         // 一問一答は問題の下が空くので、解答中の人を問題の下に大きく（F13）。選択肢などが下にある形式は右上に小さく
         const q = (this.questions || [])[st.qIndex] || {};
-        chip.classList.toggle('vw-chip-big', /^free/.test(q.type || '') || stage.classList.contains('lp-on')); // 「文字」は下が空いている
+        chip.classList.toggle('vw-chip-big', /^free/.test(q.type || ''));
         const cc = this.playerColor(st.currentAnswerer, name);
         if (cc) chip.style.setProperty('--pc', cc); else chip.style.removeProperty('--pc');
         chip.innerHTML = `<span>解答中</span><i></i><b>${esc(name)}</b>`;
