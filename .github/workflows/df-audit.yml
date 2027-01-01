@@ -22,16 +22,13 @@ jobs:
         run: |
           mkdir -p df
           git worktree add /tmp/before origin/dev -f >/dev/null
-          mkdir /tmp/mut; cp -r *.js *.css index.html /tmp/mut/; (cd /tmp/mut && [ -d /tmp/before/sfx ] && cp -r /tmp/before/sfx .)
-          sed -i "s|f.addEventListener('click', () => { at = f; }, true);|f.addEventListener('click', () => { at = f; }, true); f.addEventListener('click', e => { if (e.target.matches('.fold-head')) container.querySelectorAll('.ds-fold').forEach(o => { if (o !== f) App.Fold.set(o, 'design', o.dataset.tab, false); }); }, true);|" /tmp/mut/host_design.js
-          cp -r /tmp/mut /tmp/mut2; cp host_design.js /tmp/mut2/
-          sed -i "s/requestAnimationFrame(() => { if (stale \&\& body.isConnected) drawOpen(body); stale = false; });/stale = false;/" /tmp/mut2/host_design.js
-          diff -q host_design.js /tmp/mut2/host_design.js > df/diff.txt || true; diff -q host_design.js /tmp/mut/host_design.js >> df/diff.txt || true
+          (python3 -m http.server 8765 >/dev/null 2>&1 &); (cd /tmp/before && python3 -m http.server 8766 >/dev/null 2>&1 &); sleep 1
           r() { n=$1; shift; (timeout 280 env "$@"; echo "exit $?") > df/$n.txt 2>&1; }
-          r mut ONLY=free node dev/tests/fold_same.js &
-          r stale ONLY=free ROOT=/tmp/mut2 node dev/tests/fold_same.js &
-          (python3 -m http.server 8765 >/dev/null 2>&1 &)
-          r hov node dev/tests/hover_guard.js &
+          r keys_new ONLY=card_sum node dev/tests/design_keys.js &
+          (cd /tmp/before; timeout 280 env ONLY=card_sum APP_URL=http://127.0.0.1:8766/index.html node dev/tests/design_keys.js) > df/keys_old.txt 2>&1 &
+          wait
+          r scene_new ONLY=card node dev/tests/scene_match.js &
+          r keys_new2 ONLY=card_sum node dev/tests/design_keys.js &
           wait
       - if: always()
         run: |
