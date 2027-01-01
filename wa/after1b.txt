@@ -1,0 +1,4 @@
+形式 16
+card_game | タイトル・第○問・問題・カード・正解・セーフ
+scene match ok 1
+exit 0
