@@ -61,7 +61,10 @@ App.SetSend = {
     // 何個か選ぶ状態に入る・出るボタンの名前 — 問題一覧（スマホ・PC）と保存したセットの一覧で同じ（2026-12-31 持ち主「選ぶを選択にして欲しいな」）
     pickWord: function (on) { return on ? 'やめる' : '選択'; },
 
-    // スマホ: カードに丸を付け、押すと選ぶ。上の帯は「◯問・やめる」、下の帯は「別のセットへ」だけ
+    // 選んだ物への操作のボタン: まだ0個の間は薄く（場所も字もそのまま）、1つ選ぶと押せる。問題一覧（スマホ・PC）と保存したセットの一覧で同じ（2027-01-01 持ち主のスクショ — 0個の間、下の帯が空だった）
+    ready: function (btns, n) { [...btns].forEach(b => { if (b) b.disabled = !n; }); },
+
+    // スマホ: カードに丸を付け、押すと選ぶ。上の帯は「◯問・やめる」、下の帯は「別のセットへ」「削除」
     decorate: function (box) {
         const scr = document.getElementById('cs-screen');
         if (!scr || !box) return;
@@ -76,7 +79,7 @@ App.SetSend = {
         }
         const n = this.pickedNow().length;
         scr.classList.toggle('cs-picking', this.picking);
-        scr.classList.toggle('cs-pick0', this.picking && !n);
+        this.ready(scr.querySelectorAll('.cs-send, .cs-pickdel'), n);
         const no = scr.querySelector('.cs-pickno');
         if (no) no.textContent = this.picking ? `${n}問` : '';
         if (!this.picking) return;
@@ -92,7 +95,7 @@ App.SetSend = {
         });
     },
 
-    // PC: 行に丸を付け、押すと選ぶ。一覧の下は「別のセットへ」だけ
+    // PC: 行に丸を付け、押すと選ぶ。一覧の下は「別のセットへ」「削除」
     decoratePc: function (box) {
         const left = document.getElementById('cp-left');
         if (!left || !box) return;
@@ -108,8 +111,9 @@ App.SetSend = {
         left.classList.toggle('cp-picking', this.picking);
         const send = document.getElementById('cp-send');
         if (send) send.textContent = n ? `別のセットへ（${n}問）` : '別のセットへ';
-        // 0問の時は隠すだけで場所は空けておく（1問目を選んだ時に一覧が縮まない）
-        [send, document.getElementById('cp-pickdel')].forEach(b => { if (b) { b.classList.toggle('hidden', !this.picking); b.style.visibility = n ? '' : 'hidden'; } });
+        const btns = [send, document.getElementById('cp-pickdel')].filter(Boolean);
+        btns.forEach(b => b.classList.toggle('hidden', !this.picking));
+        this.ready(btns, n);
         if (!this.picking) return;
         box.querySelectorAll('.cp-qrow').forEach(row => {
             const q = qs[parseInt(row.dataset.idx, 10)];

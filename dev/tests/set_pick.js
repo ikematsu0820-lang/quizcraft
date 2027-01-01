@@ -1,4 +1,4 @@
-// 確認用: 保存したセットの一覧で何個か選び、まとめてフォルダへ（set_pick.js。2026-12-31 持ち主）
+// 確認用: 保存したセットの一覧で何個か選び、まとめてフォルダへ（set_pick.js。2026-12-31 持ち主）。まとめて削除は folder_delete.js
 //   選んでも行が動かない・番組は選べない・フォルダを移っても選んだまま・まとめてフォルダへ。
 //   「別のセットへ」はセットの中の問題一覧だけにあって、この一覧には無い（2027-01-01 持ち主「セットの中に入ってからの話かな」）
 //   結果の文字を出す。写真は out/sp-*.png
@@ -54,6 +54,13 @@ const seed = () => {
     await click(mob ? '#cs-screen .cs-card .cs-card-in' : '#cp-left .cp-qrow'); await W8(150);
     const sends = () => E(() => [...document.querySelectorAll('button')].filter(x => x.offsetParent && getComputedStyle(x).visibility !== 'hidden' && /別のセットへ/.test(x.textContent)).length);
     ok('セットの中の問題一覧には「別のセットへ」', await sends() === 1, await sends());
+    // 下の2つのボタン: まだ0個の間は薄いまま見えていて、選ぶと押せる。一覧が違っても並び・場所・色・薄さが同じ（2027-01-01 持ち主「選択したら、削除もあってもいい」）
+    const btns = async (a, b) => { await W8(350); return E((ss) => ss.map(s => { const x = document.querySelector(s), c = getComputedStyle(x), r = x.getBoundingClientRect(); return [x.disabled, c.visibility, c.opacity, c.backgroundColor, c.color, c.fontSize, c.fontWeight, ...[r.left, r.top, r.width, r.height].map(v => Math.round(v * 10) / 10)].join(' '); }).join(' | '), [a, b]); }; // 薄さは0.2秒かけて変わる
+    const qBtns = mob ? ['#cs-screen .cs-send', '#cs-screen .cs-pickdel'] : ['#cp-send', '#cp-pickdel'];
+    const q1 = await btns(...qBtns);
+    await click(mob ? '#cs-screen .cs-card .cs-card-in' : '#cp-left .cp-qrow'); await W8(150);
+    const q0 = await btns(...qBtns);
+    ok('問題一覧: 0問では薄く、選ぶと押せる', /^true visible 0.35 .* \| true visible 0.35 /.test(q0) && /^false visible 1 .* \| false visible 1 /.test(q1), `${q0} / ${q1}`);
     await click(qPick);
     ok('ボタンの名前はどの一覧でも「選択」⇄「やめる」', names.join() === '選択,選択,やめる', names.join());
 
@@ -62,11 +69,17 @@ const seed = () => {
     const p0 = await pos();
     await click('#saved-items-view .sp-pick'); await W8(150);
     ok('選んでも行は同じ場所', p0 === await pos(), await pos());
-    ok('0個ではボタンを出さず場所は空ける', !(await text('#sv-bar .sp-fold')) && await E(() => document.getElementById('sv-bar').offsetHeight > 50));
+    const s0 = await btns('#sv-bar .sp-fold', '#sv-bar .sp-del');
+    ok('0個では薄いまま見せる', /^true visible 0.35 .* \| true visible 0.35 /.test(s0), s0);
+    await E(() => document.querySelectorAll('#sv-bar button').forEach(x => x.click())); await W8(200);
+    ok('0個では押しても何も出ない', !(await text('.qd-box')));
     await tap('早押し②'); await tap('早押し①');
     ok('数', await text('#saved-items-view .sp-n') === '2セット・3問', await text('#saved-items-view .sp-n'));
     ok('選んだ後も行は同じ場所', p0 === await pos());
-    ok('ボタンはフォルダだけ', await text('#sv-bar') === 'フォルダに入れる' && await sends() === 0, `${await text('#sv-bar')} ${await sends()}`);
+    ok('ボタンはフォルダと削除', await text('#sv-bar') === 'フォルダに入れる削除' && await sends() === 0, `${await text('#sv-bar')} ${await sends()}`);
+    const s1 = await btns('#sv-bar .sp-fold', '#sv-bar .sp-del');
+    if (mob) ok('下の帯が問題一覧とぴったり同じ', s0 === q0 && s1 === q1, `\n${s0}\n${q0}\n${s1}\n${q1}`);
+    else ok('選ぶと押せる', s1 === s0.replace(/true visible 0.35/g, 'false visible 1'), s1);
     ok('横にはみ出さない', await E(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#saved-items-view .view-header > *, #sv-bar > *')].every(e => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().right <= innerWidth)));
     await shot('pick');
 
@@ -75,7 +88,7 @@ const seed = () => {
     await click('#saved-items-view .header-back-btn'); await W8(200);
     ok('フォルダを移っても選んだまま', await text('#saved-items-view .sp-n') === '1セット・2問', await text('#saved-items-view .sp-n'));
     await tap('たくいつ'); await tap('パネル');
-    ok('形式が違ってもボタンは同じ', await text('#sv-bar') === 'フォルダに入れる', await text('#sv-bar'));
+    ok('形式が違ってもボタンは同じ', await text('#sv-bar') === 'フォルダに入れる削除', await text('#sv-bar'));
     await shot('mix');
     await tap('番組1'); ok('番組は選べない', await text('#saved-items-view .sp-n') === '3セット・4問', await text('#saved-items-view .sp-n'));
     // 下まで動かしても、数と「やめる」が見える・最後の行が隠れない
@@ -90,7 +103,7 @@ const seed = () => {
 
     // 同じ部屋で次のセットを選んでいる間は出さない
     await E(() => { App.State.reuseRoomId = 'R'; App.Dashboard.runFilter(); });
-    ok('次のセットを選ぶ時は「選択」なし', !(await text('.sp-pick')) && !(await text('#sv-bar .sp-fold')) && !(await text('#sv-bar .sv-make')));
+    ok('次のセットを選ぶ時は「選択」なし', !(await text('.sp-pick')) && !(await text('#sv-bar .sp-fold')) && !(await text('#sv-bar .sp-del')) && !(await text('#sv-bar .sv-make')));
     await ctx.close();
     return out;
   }));
