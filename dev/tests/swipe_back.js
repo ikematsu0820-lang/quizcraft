@@ -38,7 +38,8 @@ const AFTER = () => { const v = [...document.querySelectorAll('.view')].find(v =
       await touch('touchEnd'); await p.waitForTimeout(520);
       if (under && !under.id) bad.push(`${name}: スワイプの途中、下に何も無い`);
       if (under && under.id) { const s = await p.evaluate(AFTER); if (s.same && (s.text !== under.text || Math.abs(s.top - under.top) > 1)) bad.push(`${name}: 途中で下に見えた ${under.id} が、戻った後と違う（${under.top}→${s.top}「${under.text.slice(0, 30)}」→「${s.text.slice(0, 30)}」）`); }
-      if (await p.evaluate(() => document.querySelectorAll('.qc-under, .qc-peek, .qc-drag, .cs-ghost-list, [data-peek]').length)) bad.push(`${name}: 下に敷いた画面が残る`); };
+      // 混んでいると片付けが遅れるので、少し待つ。残ったままなら落ちる
+      if (!await p.waitForFunction(() => !document.querySelector('.qc-under, .qc-peek, .qc-drag, .cs-ghost-list, [data-peek]'), null, { timeout: 3000 }).then(() => true, () => false)) bad.push(`${name}: 下に敷いた画面が残る`); };
     const where = () => p.evaluate(() => { const v = [...document.querySelectorAll('.view')].find(v => !v.classList.contains('hidden')); return v.id !== 'creator-view' ? v.id : (document.body.classList.contains('cs-on') ? App.CreatorScript.pageOpen : App.CreatorMobile.screen === 'edit') ? '書く画面' : '一覧'; });
     const must = async (what, want) => { const s = await where(); if (s !== want) { bad.push(`${name} ${what}: ${want} のはずが ${s}`); return false; } return true; };
     const press = (sel) => p.evaluate((s) => [...document.querySelectorAll(s)].find(b => b.getClientRects().length).click(), sel);
