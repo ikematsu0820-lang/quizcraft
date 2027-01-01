@@ -27,11 +27,11 @@ jobs:
           git worktree add /tmp/before origin/dev -f >/dev/null
           (cd /tmp/before && python3 -m http.server 8766 >/dev/null 2>&1 &)
           sleep 1
-          node dev/tests/hpi_shots.js > hpi/shots.txt 2>&1 & A=$!
-          P=""; for t in host_pts rule_card slideshow panel_rule_pts panel_open; do (timeout 280 node dev/tests/$t.js; echo "exit $?") > hpi/$t.txt 2>&1 & P="$P $!"; [ $t = rule_card ] && { wait $A; }; done
-          (HALF=1 timeout 280 node dev/tests/num_fields.js; echo "exit $?") > hpi/num_fields.txt 2>&1 & P="$P $!"
-          wait $P || true
-          cp dev/tests/out/host-pts-*.png hpi/ 2>/dev/null || true
+          for n in 1 2 3 4; do
+            (timeout 200 node dev/tests/flow_corners.js; echo "exit $?") > hpi/mine_$n.txt 2>&1 & A=$!
+            (cd /tmp/before && timeout 200 node dev/tests/flow_corners.js; echo "exit $?") > hpi/dev_$n.txt 2>&1 & B=$!
+            wait $A $B
+          done
       - if: always()
         run: |
           git config user.name "hpi-audit" && git config user.email "hpi-audit@users.noreply.github.com"
