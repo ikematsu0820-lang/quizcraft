@@ -243,18 +243,10 @@ App.RulePanel = {
                 const nx = h.nextElementSibling;
                 if (t === use.get(k) || (this.SAME_HEAD[k] || []).includes(t) || !nx || nx.matches('.rp-head')) h.remove();
             });
-            let head = w.querySelector(':scope > .rp-sec-head');
-            if (!head) {
-                head = document.createElement('button');
-                head.type = 'button';
-                head.className = 'rp-sec-head';
-                head.onclick = () => this.fold(k, w.classList.contains('rp-shut'));
-                w.prepend(head);
-            }
-            head.textContent = use.get(k) || '';
+            window.App.Fold.head(w, 'rules', k, use.get(k) || '', 'rp-sec-head');
             if (body) body.classList.toggle('rp-card', pc);
             // 「2問×1点では届かない」の知らせが入っている見出しは、たたんで隠さない
-            this.fold(k, this._open.has(k) || !!w.querySelector('#rp-win-short'));
+            this.fold(k, window.App.Fold.isOpen('rules', k) || !!w.querySelector('#rp-win-short'));
             const filled = !!(use.has(k) && body && body.querySelector('input, select, button, .rp-row, .rp-check'));
             w.dataset.rpSec = filled ? k : '';
         });
@@ -262,18 +254,13 @@ App.RulePanel = {
 
     // 見出しは▾で開け閉め。最初は全部たたむ（2026-12-31 持ち主「🔽みたいなので、縮めておいて」）。スマホのシートもPCの右の欄も同じ
     //   （2027-01-01 持ち主「こうやって、縮めるのスマホバージョンでもやってほしいな」。開け閉めを画面で分けない — 試験 rule_fold）。
-    //   開けた見出しは、別のセットを開くまで覚える（host_creator.js resetPanels で空に）。1つ開けても、ほかは閉じない
-    _open: new Set(),
+    //   開け閉めと、どれが開いているかは fold.js の1か所（デザインと同じ物）
     onPc: function () {
         const D = window.App.CreatorDesktop, root = document.getElementById('creator-inline-rules');
         return !!(D && D.isDesktop() && root && root.closest('#cp-right'));
     },
     fold: function (key, open) {
-        const w = this.secWrap(key);
-        if (!w) return;
-        if (open) this._open.add(key); else this._open.delete(key);
-        w.classList.toggle('rp-shut', !open);
-        w.querySelector(':scope > .rp-sec-head')?.setAttribute('aria-expanded', String(!!open));
+        window.App.Fold.set(this.secWrap(key), 'rules', key, open);
     },
     // PC: 行の形をそろえる — 単位は数の箱の中、誤答の行（host_config.js）も名前と操作の1行に
     pcRows: function (root) {
@@ -1089,11 +1076,11 @@ App.RulePanel = {
         } else if (RE.can('turnWrong', ctx).ok) {
             const a = RE.turnWrongNext(conf, ctx.qType) ? 'next' : 'end';
             basic = this.row('誤答後', this.select('rp-turn-wrong', [
-                { v: 'end', t: '終了' },
-                { v: 'next', t: '次の人へ' },
+                { v: 'end', t: RE.AFTER_WRONG.end },
+                { v: 'next', t: RE.AFTER_WRONG.pass },
             ], a));
         } else if (conf.mode === 'turn' && (ctx.isMulti || ctx.isDobon)) {
-            basic = `<p class="rp-fixed"><b>${ctx.isDobon ? '終了' : '次の人へ'}</b></p>`;
+            basic = `<p class="rp-fixed"><b>${ctx.isDobon ? RE.AFTER_WRONG.end : RE.AFTER_WRONG.pass}</b></p>`;
         }
 
         // 連想の早押しで外した人（W3 2026-12-20 持ち主: ルールで選べる）— 「誤答者」の選択の中の「次のヒントで復活」で選ぶ（2026-12-24 確認 3）

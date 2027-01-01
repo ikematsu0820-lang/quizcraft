@@ -75,12 +75,12 @@ const measure = (sel) => {
     }
     h = await heads(); if (h.some(x => x !== 'true')) add('ルール', [`選ぶと閉じる: ${h}`]);
     await p.evaluate(() => document.querySelector('.cp-tab[data-cp-panel="design"]').click()); await p.waitForTimeout(300);
-    if (await p.evaluate(() => !!document.querySelector('#design-subtab-body:not(.hidden)'))) add('デザイン', ['初めにたたまれていない']);
+    if (await p.evaluate(() => !!document.querySelector('#cp-right .ds-tabs .fold-head[aria-expanded="true"]'))) add('デザイン', ['初めにたたまれていない']);
     for (const side of ['off', 'on']) { // 「テーマ」と「形と色」（free_build.js）
     await p.evaluate(s => document.querySelector(`#cp-right [data-free="${s}"]`).click(), side); await p.waitForTimeout(200);
     const tabs = await p.evaluate(() => [...document.querySelectorAll('#cp-right .design-subtab-btn')].map(x => x.dataset.tab));
     for (const k of tabs) {
-      await p.evaluate(k => { const x = document.querySelector(`#cp-right .design-subtab-btn[data-tab="${k}"]`); if (!x.classList.contains('on') || x.classList.contains('ds-closed')) x.click(); }, k); await p.waitForTimeout(120);
+      await p.evaluate(k => { const x = document.querySelector(`#cp-right .design-subtab-btn[data-tab="${k}"]`); if (x.getAttribute('aria-expanded') !== 'true') x.click(); }, k); await p.waitForTimeout(120);
       add('デザイン ' + k, await p.evaluate(measure, '#cp-right .ds-card'));
       // 飾りを選ぶと、付ける所のスイッチが出る（なしの間は出さない 2027-01-01）
       if (k === 'font') {
