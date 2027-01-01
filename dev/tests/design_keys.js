@@ -53,7 +53,7 @@ const shown = (p) => p.evaluate(async () => {
   const M = App.CreatorMobile, wait = (n) => new Promise(r => setTimeout(r, n)), out = new Set();
   const body = () => document.querySelector('#cm-sheet-body');
   const grab = () => {
-    const a = (s, f) => body().querySelectorAll('#design-subtab-body ' + s).forEach(e => { const k = f(e); if (k && getComputedStyle(e).visibility !== 'hidden') out.add(k); });
+    const a = (s, f) => body().querySelectorAll('.ds-body ' + s).forEach(e => { const k = f(e); if (k && getComputedStyle(e).visibility !== 'hidden') out.add(k); });
     const ds = (k) => (e) => e.dataset[k];
     a('[data-color-swatch-key]', ds('colorSwatchKey')); a('select[data-key]', ds('key')); a('[data-design-flag]', ds('designFlag')); a('[data-cs-key]', ds('csKey')); a('[data-cs-chk]', ds('csChk')); a('[data-fx-key]', ds('fxKey'));
     a('[data-look-q][aria-pressed="false"]', e => '形q ' + e.dataset.lookQ); a('[data-look-c][aria-pressed="false"]', e => '形c ' + e.dataset.lookC);
@@ -66,7 +66,7 @@ const shown = (p) => p.evaluate(async () => {
     if (mode === 'free') { body().querySelector('[data-free="on"]').click(); await wait(100); }
     for (const t of [...body().querySelectorAll('.design-subtab-btn')].map(x => x.dataset.tab)) {
       body().querySelector(`.design-subtab-btn[data-tab="${t}"]`).click(); await wait(60); grab();
-      for (const o of new Set([...body().querySelectorAll('[data-select-object]')].map(x => x.dataset.selectObject))) { body().querySelector(`[data-select-object="${o}"]`)?.click(); await wait(50); grab(); if (!body().querySelector('#design-subtab-body :is(select, input, button:not([data-select-object]))')) out.add(`空の欄（${t} ${o}）`); }
+      for (const o of new Set([...body().querySelectorAll('[data-select-object]')].map(x => x.dataset.selectObject))) { body().querySelector(`[data-select-object="${o}"]`)?.click(); await wait(50); grab(); if (!body().querySelector('.ds-body :is(select, input, button:not([data-select-object]))')) out.add(`空の欄（${t} ${o}）`); }
     }
     const P = App.CreatorMobile; P.closeSheet(); App.Design._selectedObject = 'question';
   }
@@ -159,11 +159,12 @@ const draw = (p, a) => p.evaluate(async ([q0, conf0, theme, scene, mut, role, sl
           if (sc !== 'question') await draw(p, [q, rule, theme, 'question', mut, role]);
           if ((await draw(p, [q, rule, theme, sc, mut, role, 1, motion])).f === base.f) continue;
           if (!motion && (await shot(role)).toString('base64') === base.s) continue;
-          // もう1度描いて元の絵に戻るなら、たまたまの揺れ（動きの途中を撮った）。効いた印にしない。動きは前の絵から替わった時だけ出るので、元の絵に戻してから同じ順で描く
-          if (sc !== 'question') await draw(p, [q, rule, theme, 'question', pre, role]);
-          await draw(p, [q, rule, theme, sc, pre, role, 1, motion]);
-          if (sc !== 'question') await draw(p, [q, rule, theme, 'question', mut, role]);
-          if ((await draw(p, [q, rule, theme, sc, mut, role, 1, motion])).f !== base.f) { hit = true; if (!role) seen[k] = sc; break; }
+          // もう1度描いて元の絵に戻るなら、たまたまの揺れ（混んで途中を撮った）。効いた印にしない。出る時に1度だけ動く物は、続けて描くと付かないので見ない
+          if (!motion && k !== 'rv-revealPause') {
+            if (sc !== 'question') await draw(p, [q, rule, theme, 'question', mut, role]);
+            if ((await draw(p, [q, rule, theme, sc, mut, role, 1, motion])).f === base.f) continue;
+          }
+          hit = true; if (!role) seen[k] = sc; break;
         }
       }
       if (!hit && !(TIGHT[name] || []).includes(k)) dead.push(k);

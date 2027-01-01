@@ -110,7 +110,7 @@ App.SetMerge = {
     // 別のセットへ渡す問題の写し — 見た目はセットで1つなので外し、口頭／手書きは渡す先に合わせる。陣取りのマスの場所は付けない
     carryCopy: function (src, suffix) {
         const q = JSON.parse(JSON.stringify(window.App.PanelBoard ? window.App.PanelBoard.fresh(src) : src));
-        delete q.design; delete q.layout; delete q.align; delete q.cAlign; delete q.tpCell;
+        delete q.design; delete q.layout; delete q.align; delete q.cAlign; delete q.tpCell; delete q.sd; // sd … 同点用の印も渡さない（sudden.js）
         if (suffix && /_(oral|written)$/.test(q.type || '')) q.type = q.type.replace(/_(oral|written)$/, '_' + suffix);
         return q;
     },

@@ -241,8 +241,8 @@ App.Config = {
                 <div style="display:flex; gap:8px; align-items:center; margin-bottom:6px;">
                     ${rowHead('誤答後')}
                     ${col(`<select id="config-buzz-wrong-action" class="btn-block config-select" style="margin:0; padding:4px;">
-                        <option value="next" ${buzzAction === 'next' ? 'selected' : ''}>続行</option>
-                        <option value="end" ${buzzAction === 'end' ? 'selected' : ''}>終了</option>
+                        <option value="next" ${buzzAction === 'next' ? 'selected' : ''}>${window.App.RuleEngine.AFTER_WRONG.next}</option>
+                        <option value="end" ${buzzAction === 'end' ? 'selected' : ''}>${window.App.RuleEngine.AFTER_WRONG.end}</option>
                     </select>`, '')}
                 </div>
                 ${adv}

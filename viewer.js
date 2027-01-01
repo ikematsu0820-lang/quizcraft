@@ -843,6 +843,7 @@ window.App.Viewer = {
                     // 演出の型（帯・数字がドン・シャッターなど）は bridge_view.js
                     mainText.innerHTML = '<div id="viewer-bridge-box" style="width:100%; height:100%;"></div>';
                     window.App.BridgeView.render(mainText.firstChild, d, label);
+                    if (st.sd) this.sdNames(mainText.firstChild, st.sd.names, d);
                 } else {
                     const fontSize = d.bridgeFontSize || (label.length > 8 ? '7vw' : '12vw');
                     mainText.innerHTML = `<div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center;"><div style="font-size:${fontSize}; color:${d.bridgeTextColor || '#fff'}; font-weight:900; text-align:center;">${label}</div></div>`;
@@ -1257,7 +1258,7 @@ window.App.Viewer = {
             box.id = 'viewer-live-answers';
             stage.appendChild(box);
         }
-        const players = Object.values(this._players || {}).filter(p => p && p.isAlive !== false);
+        const players = Object.values(this._players || {}).filter(p => p && p.isAlive !== false && !p.sit);
         const RE = window.App.RuleEngine, lq = (this.questions || [])[st.qIndex];
         const answered = players.filter(p => RE.answered(this.config, lq, p.lastAnswer, st.step === 'closed'));
         box.className = `live-${mode}`;
@@ -1978,6 +1979,16 @@ window.App.Viewer = {
         box.innerHTML = arr.map((w, i) => `<div class="vw-wb-row"><span class="vw-wb-rank">${i + 1}抜け</span><b>${esc(w.name)}</b>${w.gain ? `<span class="vw-wb-gain">+${w.gain}</span>` : ''}</div>`).join('');
     },
 
+    // サドンデスに入る時の画面に、残っている人の名前を（多い時は入る分だけ）
+    sdNames: function (box, names, d) {
+        const l = names || [], el = document.createElement('div');
+        el.className = 'vw-sd-names tv-ink'; // 番組のテーマでは地の上の字の色（theme_tv.css）
+        el.style.color = d.bridgeTextColor || '#fff';
+        l.slice(0, 8).forEach(n => { const s = document.createElement('span'); s.textContent = n; el.appendChild(s); });
+        if (l.length > 8) el.insertAdjacentHTML('beforeend', `<span>ほか${l.length - 8}人</span>`);
+        box.appendChild(el);
+    },
+
     readAloud: function (q) {
         const RE = window.App.RuleEngine;
         return !!(RE && RE.readAloud && q && RE.readAloud(this.config || {}, { qType: q.type }));
@@ -2022,7 +2033,7 @@ window.App.Viewer = {
         mainText.style.alignItems = 'stretch';
         const q = this.questions && this.questions[st.qIndex];
         const img = image !== undefined ? image : (q && q.image);
-        mainText.innerHTML = `<div class="sb-wrap">${img ? `<img class="sb-photo" src="${img}" alt="">` : ''}<div class="sb-head">得点</div><div class="sb-grid"></div></div>`;
+        mainText.innerHTML = `<div class="sb-wrap">${img ? `<img class="sb-photo" src="${img}" alt="">` : ''}<div class="sb-head">${st && st.sd && !players ? st.sd.t : '得点'}</div><div class="sb-grid"></div></div>`;
         this._sbPrev = this._sbPrev || {};
         this.updateScoreBoard(mainText.querySelector('.sb-grid'), st, players);
     },
@@ -2032,7 +2043,7 @@ window.App.Viewer = {
         if (!st || !grid) return;
         const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         // 並びは点の順。並べ直すのは正解を出した時だけ（出題中に場所が動かないように 2026-12-23 持ち主）
-        let list = Object.entries(playersArg || this._players || {}).filter(([, p]) => p && p.name);
+        let list = Object.entries(playersArg || this._players || {}).filter(([, p]) => p && p.name && !p.sit); // サドンデスは残っている人だけ
         const RE = window.App.RuleEngine;
         const byScore = () => (RE && RE.comparator ? list.slice().sort((a, b) => RE.comparator(this.config || {}, 'periodScore')(a[1], b[1])) : list.slice().sort((a, b) => (b[1].periodScore || 0) - (a[1].periodScore || 0))).map(([id]) => id);
         if (!this._sbOrder || ['reveal_correct', 'answer'].includes(st.step)) this._sbOrder = byScore();
@@ -2074,6 +2085,7 @@ window.App.Viewer = {
                 gain: gainOf[p._key] || 0,
                 score: p.periodScore || 0,
                 time: showTime && p.periodCorrectTime !== undefined ? p.periodCorrectTime : null,
+                sd: conf.tieBreak === 'sudden' && !!p.sdWin,
                 isAlive: p.isAlive !== false
             }));
 
@@ -2112,7 +2124,7 @@ window.App.Viewer = {
                 rows += `<div class="th-rank-row${p.rank <= 3 ? ` th-rank-top th-rank-${p.rank}` : ''}${justOpened ? ' th-rank-open' : ''}${upN ? ' th-rank-up' : ''}" data-k="${esc(p.name)}" style="animation-delay:${justOpened ? '0.1' : delayOf(i).toFixed(2)}s">
                         <div class="th-rank-no">${p.rank}${upN ? `<i class="th-rank-arrow">↑${upN}</i>` : ''}</div>
                         <div class="th-rank-name${wide(p.name) > 8 ? ' is-long' : ''}" style="--len:${wide(p.name)};${p.gain ? ' --g:1;' : ''}"><span class="th-rank-nm">${esc(p.name)}</span>${p.gain ? `<b class="th-rank-gain">${p.gain > 0 ? '+' : ''}${p.gain}</b>` : ''}</div>
-                        <div class="th-rank-score">${p.score}<span>${conf.gameType === 'timerace' ? '問正解' : '点'}</span>${p.time !== null ? `<small>${(p.time / 1000).toFixed(2)}秒</small>` : ''}</div>
+                        <div class="th-rank-score">${p.score}<span>${conf.gameType === 'timerace' ? '問正解' : '点'}</span>${p.time !== null ? `<small>${(p.time / 1000).toFixed(2)}秒</small>` : p.sd ? '<small>サドンデス</small>' : ''}</div>
                     </div>`;
             });
             // 7人以上は行を詰める（10人で見出しと下の行が画面から切れていた）

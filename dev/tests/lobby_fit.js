@@ -105,7 +105,7 @@ let bad = 0; const check = (n, ok, got) => { if (!ok) { bad++; console.log('NG',
       await p.evaluate(() => document.querySelector('#host-lobby .hl-mon').click()); await p.waitForTimeout(500); check(`${w} モニターのシート`, await p.sheet() === 'モニター 接続 番号でつなぐ 効果音 タイトル 閉じる', await p.sheet()); await p.screenshot({ path: `${OUT}/lobby-mon-${w}.png` });
       await p.evaluate(() => { document.querySelector('.hl-sfx-chk').click(); document.querySelector('.hl-sheet .hl-ttl-chk').click(); }); await p.waitForTimeout(200); const st = await p.status(); check(`${w} 効果音とタイトル`, st.monitorSfx === false && st.titleOff === true && await p.evaluate(() => !document.querySelector('#host-lobby .hl-ttl-chk').checked), st);
       await p.evaluate(() => document.querySelector('.hl-sheet .qd-cancel').click()); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('#host-lobby .hl-rule').click()); await p.waitForTimeout(500);
-      check(`${w} 配点とルール`, /誤答後 続行 誤答者 答え直しあり ほかの人 押した順のまま/.test(await p.sheet()), await p.sheet()); await p.screenshot({ path: `${OUT}/lobby-rule-${w}.png` });
+      check(`${w} 配点とルール`, /誤答後 問題続行 誤答者 答え直しあり ほかの人 押した順のまま/.test(await p.sheet()), await p.sheet()); await p.screenshot({ path: `${OUT}/lobby-rule-${w}.png` });
       await p.evaluate(() => document.querySelector('.rc-edit [data-k="req"]').click()); await p.waitForTimeout(400); await p.evaluate(() => [...document.querySelectorAll('.qd-li')].find(x => /全員押し直し/.test(x.textContent)).click()); await p.waitForTimeout(600);
       check(`${w} その回だけ変える`, /ほかの人 全員押し直し/.test(await p.sheet()) && await p.evaluate(() => window.__fakeDb._get(`rooms/${window.App.State.currentRoomId}/config/buzzRequeue`)) === 'reset', await p.sheet());
       await p.context().close();

@@ -7,7 +7,7 @@
 #creator-view.cp-on #cp-right .ds-seg.lk-mode { display: flex; }
 #creator-view.cp-on #cp-right .ds-seg.lk-mode button[data-free] { flex: 1 1 0; height: 28px; }
 .lk-h { margin: 16px 0 8px; color: #8b8b95; font-size: var(--fs-sm); font-weight: 400; }
-#design-subtab-body > .lk > .lk-h:first-child { margin-top: 4px; }
+.ds-body > .lk > .lk-h:first-child { margin-top: 4px; }
 
 /* 絵で選ぶ札（形・並び・背景の柄） */
 .lk-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }

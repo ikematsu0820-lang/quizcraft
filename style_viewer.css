@@ -1101,3 +1101,6 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 #viewer-content.has-kodds .cs-framed .c-has-img .choice-item.has-c-img { flex-direction: row; gap: 1.4cqw; padding-left: 3.4cqw; }
 #viewer-content.has-kodds .cs-framed .c-has-img .c-img { flex: 0 0 auto; width: 5.4cqw; height: 88%; }
 #viewer-content.has-kodds .cs-framed .c-has-img .has-c-img > :not(.choice-prefix):not(.c-img) { width: calc(100% - 6.8cqw); text-align: left; } /* 名前の始まる位置をそろえる（発表の板と同じ） */
+/* サドンデスに入る画面の、残っている人の名前（viewer.js sdNames） */
+.vw-sd-names { position: absolute; left: 6cqw; right: 6cqw; bottom: 12cqh; display: flex; flex-wrap: wrap; justify-content: center; gap: 1cqh 4cqw; font-size: 6cqh; font-weight: 900; line-height: 1.3; }
+.vw-sd-names span { max-width: 40cqw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

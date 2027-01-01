@@ -25,8 +25,8 @@ if (sets.length) bad.push(`新しく付ける所がある: ${sets}`);
       const wait = (n) => new Promise(r => setTimeout(r, n)), out = { found: [], word: [], cut: [], small: [] };
       document.querySelector(`[data-free="${side}"]`).click(); await wait(60);
       for (const k of [...document.querySelectorAll('.design-subtab-btn')].map(x => x.dataset.tab)) {
-        const t = document.querySelector(`.design-subtab-btn[data-tab="${k}"]`); if (!t.classList.contains('on') || t.classList.contains('ds-closed')) t.click(); await wait(40);
-        const body = document.querySelector('#design-subtab-body');
+        const t = document.querySelector(`.design-subtab-btn[data-tab="${k}"]`); if (!t.classList.contains('on') && t.getAttribute('aria-expanded') !== 'true') t.click(); await wait(40);
+        const body = (t.closest('.ds-fold') || document).querySelector('.ds-body');
         for (const e of body.querySelectorAll('[data-old-off], [data-design-flag="playerTheme"]')) {
           if (!e.getClientRects().length) continue;
           out.found.push(`${k}:${e.dataset.oldOff || e.dataset.designFlag + (e.checked ? '=on' : '=off')}`);
@@ -64,7 +64,7 @@ if (sets.length) bad.push(`新しく付ける所がある: ${sets}`);
     await p.evaluate((o) => { Object.assign(App.Data.currentDesign, o); }, OLD); await reopen('前のセット');
     const same = async (what) => { if (await vals() !== want(OLD)) ng(`前のセット: ${what}で値が変わる ${await vals()}`); };
     await same('保存して開く'); await panel(); await same('デザインを開く'); await both('前のセット', ['logoImage', 'cornerText', 'playerTheme=off']); await same('側の切り替え');
-    const tab = (side, k) => p.evaluate(async ([side, k]) => { const wait = (n) => new Promise(r => setTimeout(r, n)); document.querySelector(`[data-free="${side}"]`).click(); await wait(60); const t = document.querySelector(`.design-subtab-btn[data-tab="${k}"]`); if (!t.classList.contains('on') || t.classList.contains('ds-closed')) t.click(); await wait(60); }, [side, k]);
+    const tab = (side, k) => p.evaluate(async ([side, k]) => { const wait = (n) => new Promise(r => setTimeout(r, n)); document.querySelector(`[data-free="${side}"]`).click(); await wait(60); const t = document.querySelector(`.design-subtab-btn[data-tab="${k}"]`); if (!t.classList.contains('on') && t.getAttribute('aria-expanded') !== 'true') t.click(); await wait(60); }, [side, k]);
     const tap = async (s, n = 120) => { if (!await p.evaluate((s) => { const e = [...document.querySelectorAll(s)].filter(x => x.getClientRects().length).pop(); if (e) e.click(); return !!e; }, s)) ng(`${s} が無い`); await p.waitForTimeout(n); };
     await tab('off', 'theme');
     for (const id of await p.evaluate(() => [...document.querySelectorAll('[data-theme-id]')].map(x => x.dataset.themeId))) await tap(`[data-theme-id="${id}"]`, 40);
