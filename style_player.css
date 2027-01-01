@@ -2237,7 +2237,7 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
 @media (min-aspect-ratio: 1/1) { #player-game-view .player-choice-list.pcl-cards { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); } }
 /* スマホの横持ち: 札は全部が1画面に入る高さまで縮むので、番号と字を横に並べる（縦に積むと、字が下に切れて読めなかった 2027-01-01） */
 @media (orientation: landscape) and (max-height: 540px) {
-    #player-game-view .player-choice-list.pcl-cards .answer-btn { flex-direction: row; padding: 0 8px !important; }
+    #player-game-view .player-choice-list.pcl-cards .answer-btn { flex-direction: row; }
     #player-game-view .player-choice-list.pcl-cards .answer-btn .choice-text { -webkit-line-clamp: 1; line-height: 1.15; }
     #player-game-view .player-choice-list.pcl-cards .answer-btn.is-no .choice-text { font-size: 20px; line-height: 1; }
     #player-game-view .player-choice-list.pcl-cards .btn-disabled-choice .choice-prefix { width: 18px; height: 18px; background-size: contain; }
