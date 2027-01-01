@@ -1,0 +1,2 @@
+Files host_design.js and /tmp/mut2/host_design.js differ
+Files host_design.js and /tmp/mut/host_design.js differ
