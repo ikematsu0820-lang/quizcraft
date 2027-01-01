@@ -5,7 +5,7 @@
 //   3. デザイン: 全部開けて中の物を1つずつ押しても、どの見出しも閉じない・押した見出しの場所が動かない・ほかの見出しの中身が古いまま残らない
 //   4. 「名前を付けて残す」は1つだけ。「残りわずか」の動く見本は、ほかの見出しを触っても止まらない
 //   5. スマホのデザインは横のタブのまま（▾は無い）
-//   HALF=0・1 で形式を半分ずつ。SHOT=出力先 で写真も撮る
+//   HALF=0・1 で形式を半分ずつ、ONLY=choice で1つだけ。SHOT=出力先 で写真も撮る
 const path = require('path'); const fs = require('fs');
 const APP = 'file://' + path.resolve(process.env.ROOT || path.resolve(__dirname, '../..'), 'index.html');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
@@ -76,7 +76,7 @@ const SHOT = process.env.SHOT; if (SHOT) fs.mkdirSync(SHOT, { recursive: true })
           const text = (f) => { const x = f.querySelector('.ds-body').cloneNode(true); x.querySelector('#design-timer-demo')?.remove(); return x.innerHTML; };
           let n = 0; const total = box.querySelectorAll(SEL).length;
           for (let i = 0; i < total; i++) {
-            const e = box.querySelectorAll(SEL)[i]; if (!e || !e.getClientRects().length || e.disabled) continue;
+            const e = box.querySelectorAll(SEL)[i]; if (!e || !(e.getClientRects().length || e.closest('.rp-pick-list')) || e.disabled) continue; // 「今の値と ›」の中身（隠れた札）も押す
             const f = e.closest('.ds-fold'), k = f.dataset.tab, what = `${k}の「${(e.getAttribute('aria-label') || e.textContent || e.parentElement.textContent).trim().slice(0, 10)}」`;
             f.scrollIntoView({ block: 'start' }); const top = f.getBoundingClientRect().top, end = box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
             e.click(); await wait(); n++;
