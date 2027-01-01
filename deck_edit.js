@@ -235,7 +235,7 @@ const borrow = (on) => {
         const node = document.getElementById(pc ? 'cp-right' : 'creator-inline-design');
         lent = { node, parent: node.parentNode, next: node.nextSibling, hid: node.classList.contains('hidden'), pc };
         ds.append(node); node.classList.remove('hidden');
-        App.Design._activeDesignTab = 'theme'; App.Design._dsCollapsed = false;
+        App.Design._activeDesignTab = 'theme'; // PCの▾の見出しの開け閉めは fold.js が覚える
         if (pc) { orig.toggleInlinePanel('design'); return; }
     }
     App.Creator.renderActivePanelContent('design');
