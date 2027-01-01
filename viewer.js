@@ -2168,9 +2168,15 @@ window.App.Viewer = {
                 if (shown <= 8) return 0.2 + (shown - 1 - i) * 0.25 + (i === 0 ? 0.6 : 0);
                 return i >= 3 ? 0.2 : 0.9 + (2 - i) * 0.6 + (i === 0 ? 0.5 : 0);
             };
+            const cnt = Math.min(alive.length, 10);
+            const win = isFinal ? Math.max(1, alive.slice(0, 10).filter(p => p.rank === 1).length) : 0; // 最終結果の1位（同点なら何人でも）
+            // 最終結果の置き場所: 1位は上の大きな段、2位からは途中経過と同じ「左を上から下へ、次に右」。伏せた行も同じ場所に置く（開いても動かない）
+            const rest = cnt - win;
+            const spot = (i) => !isFinal ? '' : i >= win ? (rest === 1 ? ' th-rank-wide' : '') : ` th-rank-head${i === win - 1 && win % 2 ? ' th-rank-wide' : ''}`;
+            const at = (i) => isFinal && i < win ? `--r:${(i >> 1) + 1};--c:${i % 2 + 1};` : '';
             alive.slice(0, 10).forEach((p, i) => {
                 if (i < hiddenN) {
-                    rows += `<div class="th-rank-row th-rank-hidden"><div class="th-rank-no">${p.rank}</div><div class="th-rank-name">？？？</div><div class="th-rank-score">—</div></div>`;
+                    rows += `<div class="th-rank-row th-rank-hidden${spot(i)}" style="${at(i)}"><div class="th-rank-no">${p.rank}</div><div class="th-rank-name">？？？</div><div class="th-rank-score">—</div></div>`;
                     return;
                 }
                 // 同じ順位の人はまとめて開く
@@ -2178,16 +2184,14 @@ window.App.Viewer = {
                 // 前の途中経過より上がった人は「↑」と、前の場所からせり上がる（H5）
                 const was = prevRank[p.name];
                 const upN = !fTop && was !== undefined && was > i ? was - i : 0;
-                rows += `<div class="th-rank-row${p.rank <= 3 ? ` th-rank-top th-rank-${p.rank}` : ''}${justOpened ? ' th-rank-open' : ''}${upN ? ' th-rank-up' : ''}" data-k="${esc(p.name)}" style="animation-delay:${justOpened ? '0.1' : delayOf(i).toFixed(2)}s">
+                rows += `<div class="th-rank-row${p.rank <= 3 ? ` th-rank-top th-rank-${p.rank}` : ''}${justOpened ? ' th-rank-open' : ''}${upN ? ' th-rank-up' : ''}${spot(i)}" data-k="${esc(p.name)}" style="${at(i)}animation-delay:${justOpened ? '0.1' : delayOf(i).toFixed(2)}s">
                         <div class="th-rank-no">${isFinal && p.rank === 1 && alive.length > 1 ? '<em class="th-rank-win">優勝</em>' : ''}<span class="th-rank-num">${p.rank}</span>${upN ? `<i class="th-rank-arrow">↑${upN}</i>` : ''}</div>
                         <div class="th-rank-name${wide(p.name) > 8 ? ' is-long' : ''}" style="--len:${wide(p.name).toFixed(1)};${p.gain ? ' --g:1;' : ''}"><span class="th-rank-nm">${esc(p.name)}</span>${p.gain ? `<b class="th-rank-gain">${p.gain > 0 ? '+' : ''}${p.gain}</b>` : ''}</div>
                         <div class="th-rank-score">${p.score}<span>${conf.gameType === 'timerace' ? '問正解' : '点'}</span>${p.time !== null ? `<small>${(p.time / 1000).toFixed(2)}秒</small>` : ''}</div>
                     </div>`;
             });
             // 7人以上は行を詰める（10人で見出しと下の行が画面から切れていた）
-            const cnt = Math.min(alive.length, 10);
-            const win = isFinal ? Math.max(1, alive.slice(0, 10).filter(p => p.rank === 1).length) : 0; // 最終結果の1位（同点なら何人でも）
-            container.innerHTML = `<div class="th-rank${cnt > 6 ? ' th-rank-many' : ''}${isFinal ? ' th-rank-final' : ''}${!isFinal && cnt > 5 ? ' th-rank-2col' : ''}${win > 1 ? ' th-rank-tie' : ''}" style="--n:${cnt}; --half:${Math.ceil(cnt / 2)};">
+            container.innerHTML = `<div class="th-rank${cnt > 6 ? ' th-rank-many' : ''}${isFinal ? ' th-rank-final' : ''}${!isFinal && cnt > 5 ? ' th-rank-2col' : ''}${win > 1 ? ' th-rank-tie' : ''}" style="--n:${cnt}; --half:${Math.ceil(cnt / 2)}; --tops:${Math.ceil(win / 2)}; --rest:${Math.ceil(rest / 2)};">
                     <div class="th-rank-title">${isFinal ? '最終結果' : esc((st && st.rankLabel) || '途中経過')}</div>
                     <div class="th-rank-list">${rows || '<div class="th-rank-empty">参加者がいません</div>'}</div>
                 </div>`;

@@ -176,15 +176,17 @@
 .tv-on .th-rank-row.th-rank-1 { color: var(--tv-good-text); background: var(--tv-good); }
 .tv-on .th-rank-row.th-rank-hidden { opacity: 1; filter: none; background: color-mix(in srgb, var(--tv-face) 45%, var(--tv-base)); }
 .th-rank-win { display: none; font-style: normal; }
-/* 最終結果: 1位は上の大きな板。2位からは2列 */
-.tv-on .th-rank-final .th-rank-list { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 30cqh); grid-auto-rows: minmax(0, 14cqh); --w: 42cqh; --fs: 6.4cqh; }
-.tv-on .th-rank-final:not(.th-rank-tie) .th-rank-row:first-child { grid-column: 1 / -1; --w: 92cqh; font-size: 12cqh; gap: 4cqh; padding-right: 5cqh; }
-.tv-on .th-rank-final:not(.th-rank-tie, .th-rank-many) .th-rank-row:is(:nth-child(2), :nth-child(4)):last-child { grid-column: 1 / -1; }
+/* 最終結果: 1位は上の大きな板。2位からは途中経過の2列と同じ並び（左を上から下へ、次に右）。--tops は1位の段の数、--rest は2位からの段の数 */
+.tv-on .th-rank-final .th-rank-list { --top-h: 30cqh; --row-h: 14cqh; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--tops), minmax(0, var(--top-h))); grid-auto-rows: minmax(0, var(--row-h)); --w: 42cqh; --fs: 6.4cqh; }
+.tv-on .th-rank-final:not([style*="--rest:0"]) .th-rank-list { grid-auto-flow: column; grid-template-rows: repeat(var(--tops), minmax(0, var(--top-h))) repeat(var(--rest), minmax(0, var(--row-h))); }
+.tv-on .th-rank-final .th-rank-head { grid-row: var(--r); grid-column: var(--c); }
+.tv-on .th-rank-final .th-rank-row.th-rank-wide { grid-column: 1 / -1; }
+.tv-on .th-rank-final:not(.th-rank-tie) .th-rank-head { --w: 92cqh; font-size: 12cqh; gap: 4cqh; padding-right: 5cqh; }
 .tv-on .th-rank-final .th-rank-1 .th-rank-win { display: block; font-size: 0.72em; }
 .tv-on .th-rank-final .th-rank-1 .th-rank-num { display: none; }
 .tv-on .th-rank-final .th-rank-1 .th-rank-no { background: var(--tv-win, #d0121e); color: #ffffff; min-width: 2.2em; }
-.tv-on .th-rank-final.th-rank-many .th-rank-list { grid-template-rows: minmax(0, 22cqh); grid-auto-rows: minmax(0, 1fr); gap: 1.5cqh 1.6cqw; --fs: 5.2cqh; }
-.tv-on .th-rank-final.th-rank-many:not(.th-rank-tie) .th-rank-row:first-child { font-size: 10cqh; }
+.tv-on .th-rank-final.th-rank-many .th-rank-list { --top-h: 22cqh; --row-h: 1fr; gap: 1.5cqh 1.6cqw; --fs: 5.2cqh; }
+.tv-on .th-rank-final.th-rank-many:not(.th-rank-tie) .th-rank-head { font-size: 10cqh; }
 /* 通過・脱落: 札を画面いっぱいに。脱落は沈める */
 .tv-on .th-elim { align-items: stretch; justify-content: flex-start; gap: 2cqh; padding: 2.4cqh 4cqw 3.4cqh; }
 .tv-on .th-elim-sub { margin: 0; text-align: center; font-size: 4cqh; opacity: 1; color: var(--tv-ink); font-weight: 900; -webkit-text-stroke: 0.9cqh var(--tv-out); paint-order: stroke fill; }
