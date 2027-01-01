@@ -27,9 +27,9 @@ jobs:
           git worktree add /tmp/before origin/dev -f >/dev/null
           (cd /tmp/before && python3 -m http.server 8766 >/dev/null 2>&1 &)
           sleep 1
-          for n in 1 2 3 4; do
-            (timeout 200 node dev/tests/flow_corners.js; echo "exit $?") > hpi/mine_$n.txt 2>&1 & A=$!
-            (cd /tmp/before && timeout 200 node dev/tests/flow_corners.js; echo "exit $?") > hpi/dev_$n.txt 2>&1 & B=$!
+          for n in 1 2 3; do
+            (timeout 200 node dev/tests/swipe_back.js; echo "exit $?") > hpi/mine_$n.txt 2>&1 & A=$!
+            (cd /tmp/before && timeout 200 node dev/tests/swipe_back.js; echo "exit $?") > hpi/dev_$n.txt 2>&1 & B=$!
             wait $A $B
           done
       - if: always()
