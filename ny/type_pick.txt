@@ -1,0 +1,9 @@
+NG 1280 free: 選ばれている=
+NG 1280 assoc_group: 選ばれている=
+NG 1280 choice: 選ばれている=
+NG 1280 sort: 選ばれている=
+NG 390 free: 選ばれている=
+NG 390 assoc_group: 選ばれている=
+NG 390 choice: 選ばれている=
+NG 390 sort: 選ばれている=
+exit 1
