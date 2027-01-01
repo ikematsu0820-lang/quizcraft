@@ -1087,11 +1087,11 @@ App.RulePanel = {
         } else if (RE.can('turnWrong', ctx).ok) {
             const a = RE.turnWrongNext(conf, ctx.qType) ? 'next' : 'end';
             basic = this.row('誤答後', this.select('rp-turn-wrong', [
-                { v: 'end', t: '終了' },
-                { v: 'next', t: '次の人へ' },
+                { v: 'end', t: RE.AFTER_WRONG.end },
+                { v: 'next', t: RE.AFTER_WRONG.pass },
             ], a));
         } else if (conf.mode === 'turn' && (ctx.isMulti || ctx.isDobon)) {
-            basic = `<p class="rp-fixed"><b>${ctx.isDobon ? '終了' : '次の人へ'}</b></p>`;
+            basic = `<p class="rp-fixed"><b>${ctx.isDobon ? RE.AFTER_WRONG.end : RE.AFTER_WRONG.pass}</b></p>`;
         }
 
         // 連想の早押しで外した人（W3 2026-12-20 持ち主: ルールで選べる）— 「誤答者」の選択の中の「次のヒントで復活」で選ぶ（2026-12-24 確認 3）

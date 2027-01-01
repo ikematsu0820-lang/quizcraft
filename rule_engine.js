@@ -375,6 +375,17 @@ App.RuleEngine = {
         if (conf.turnWrongAction) return conf.turnWrongAction === 'next';
         return !conf.slideshow && String(qType || '').startsWith('assoc');
     },
+    // 誤答後（誤答したら問題をどうするか）の言葉は、全部ここから（2027-01-01 持ち主「問題続行と問題終了にしてほしい」）。
+    //   ルールの選択肢（早押し host_config.js・順番 rule_panel.js）・「？」と待合室（rule_card.js）・スマホの設定の一覧（creator_mobile.js）が同じ物を見る。直に書くと試験 after_wrong で落ちる
+    AFTER_WRONG: { next: '問題続行', end: '問題終了', pass: '次の人へ' },
+    // 今のルールの「誤答後」の言葉。決まりが無い遊び方（一斉・指名・カードなど）は ''
+    afterWrong: function (conf, ctx) {
+        const c = conf || {}, W = this.AFTER_WRONG;
+        if (ctx.mode === 'buzz') return c.buzzWrongAction === 'end' && !ctx.wbContinue ? W.end : W.next;
+        if (ctx.mode !== 'turn') return '';
+        if (this.can('turnWrong', ctx).ok) return this.turnWrongNext(c, ctx.firstType) ? W.pass : W.end;
+        return ctx.isMulti ? W.pass : '';
+    },
     normalize: function (conf, questions) {
         if (!conf) return [];
         let ctx = this.context(conf, questions);
@@ -470,10 +481,10 @@ App.RuleEngine = {
         // 正解した人は抜けて続けるのに、誤答で問題を終えると食い違う — 誤答は「他の人が押せる」に
         if (ctx.wbContinue && conf.buzzWrongAction === 'end') {
             conf.buzzWrongAction = 'next';
-            changed.push('「正解した人は抜けて続ける」なので、誤答しても問題は継続（他の人が解答可）にしました');
+            changed.push('「正解した人は抜けて続ける」なので、誤答後を「' + this.AFTER_WRONG.next + '」にしました');
         }
         if (conf.turnWrongAction && !this.can('turnWrong', ctx).ok) delete conf.turnWrongAction;
-        // 連想の順番は、外したら次の人へ（ヒントが増えた所で次の人が挑む）。初めの値だけ（「終了」を選んだセットはそのまま 2026-12-19 持ち主の通し試し R3）
+        // 連想の順番は、外したら次の人へ（ヒントが増えた所で次の人が挑む）。初めの値だけ（「問題終了」を選んだセットはそのまま 2026-12-19 持ち主の通し試し R3）
         if (ctx.mode === 'turn' && ctx.isAssoc && !conf.turnWrongAction && !conf.slideshow && this.can('turnWrong', ctx).ok) conf.turnWrongAction = 'next';
         if (Number(conf.fastBonus) > 0 && !this.can('fastBonus', ctx, conf).ok) conf.fastBonus = 0;
         if (Number(conf.streakBonus) > 0 && !this.can('streakBonus', ctx).ok) conf.streakBonus = 0;
