@@ -500,7 +500,7 @@
 #host-control-view .hc-judge-ok { background: #15803d; }
 #host-control-view .hc-judge-ng { background: #c62828; }
 
-/* 点の札（ルールの「その場の点」・配点「司会が決める」のセットだけ — host_console.js syncPts）: 名前を選んで点を押す */
+/* その場の点（ルールの「その場の点」・配点「司会が決める」のセットだけ — host_console.js syncPts）: 名前を選び、点を打って ＋− を押す。上の段は前のセットで書いた札 */
 #host-control-view .hc-pts { display: flex; flex-direction: column; gap: 8px; margin: 0 auto; }
 #host-control-view .hc-pts.hidden { display: none; }
 #host-control-view .hc-pts-who { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
@@ -511,6 +511,18 @@
 }
 #host-control-view .hc-pts-who button.on { background: var(--qc-accent-soft); color: var(--qc-accent); font-weight: 500; } /* 点を入れる相手は「今」なので金（前は白い文字だけで、だれを選んだか分かりにくかった 2026-12-30 朝） */
 #host-control-view .hc-pts-val { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 6px; }
+#host-control-view .hc-pts-own:empty { display: none; }
+#host-control-view .hc-pts-in { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } /* 打つ欄と ＋− は同じ幅。点が変わっても動かない */
+#host-control-view .hc-pts-pair { grid-column: span 2; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#host-control-view .hc-pts-n { display: flex; align-items: center; gap: 4px; min-width: 0; height: 44px; margin: 0; padding: 0 12px; box-sizing: border-box; border-radius: 8px; background: var(--qc-bg); color: var(--qc-sub); font-size: var(--fs-sm); cursor: text; }
+#host-control-view .hc-pts-n:focus-within { box-shadow: 0 0 0 2px var(--qc-accent); }
+#host-control-view .hc-pts-n input {
+    flex: 1; width: auto; min-width: 0; height: 100%; margin: 0; padding: 0; border: none; border-radius: 0; background: none; color: var(--qc-text); box-shadow: none; outline: none;
+    font-family: inherit; font-size: var(--fs-md); font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; appearance: textfield;
+}
+#host-control-view .hc-pts-n input::placeholder { color: var(--qc-dim); }
+#host-control-view .hc-pts-n input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+#host-control-view .hc-pts.is-early .hc-pts-n { pointer-events: none; }
 #host-control-view .hc-pts-val button { background: var(--qc-s2); color: var(--qc-text); font-size: var(--fs-md); font-weight: 500; }
 #host-control-view .hc-pts button:active { filter: brightness(1.15); }
 
@@ -793,7 +805,7 @@
 #host-control-view.pb-play:not(.pb-open) #console-btn-phase-main { display: none; }
 #host-control-view.pb-play:not(.pb-open) .studio-bottom-bar:not(:has(.hc-judge:not(.hidden), .hc-pts:not(.hidden))) { padding-top: 0; padding-bottom: 0; }
 
-/* 点の札は一番下で動かさない。〇✕と「正解を表示」はその上で入れ替わる（前は「正解を表示」が出るたびに札が上下した） */
+/* その場の点は一番下で動かさない。〇✕と「正解を表示」はその上で入れ替わる（前は「正解を表示」が出るたびに札が上下した） */
 #host-control-view.pb-play .hc-pts { order: 1; }
 
 /* スマホ: 上の帯は1段（第○問・参加者・…）。部屋コードは参加者のページ、メニューに戻るは「…」の中 */

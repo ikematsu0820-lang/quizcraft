@@ -510,36 +510,26 @@ App.RulePanel = {
     },
 
     // ---------------------------------------------------------
-    // 司会者の点の札（どの形式でも点の見出しの最後に）— 最初から「札を出す」。「なし」（hostPts: false）のセットだけ司会者の画面に出ない
-    //   配点「司会が決める」の時は札がいつも要るので、なし／あり は出さず札の点だけ
+    // その場の点（どの形式でも点の見出しの最後に）— 司会者の画面に出すかだけ。点は遊ぶ時に司会者が数字で打つ（2027-01-01 持ち主）
+    //   配点「司会が決める」の時はいつも要るので、出すかも聞かない
+    //   前のセットで自分で書いた札の点（hostPts の並び）は、ここに出さなくても残す。「なし」にしても、開いている間に戻せば元の点のまま
     // ---------------------------------------------------------
     appendHostPts: function (box) {
         const conf = this._conf, RE = this.RE(), ctx = this.ctx();
-        if (!box || !RE.can('hostPts', ctx, conf).ok) return;
-        const forced = conf.scoreType === 'host';
-        const list = RE.hostChips(conf);
-        const on = !!list;
-        // 自分で書いていない札は、その問題やマスの配点に付いてくる（rule_card.js chipPts）— 数でなく「配点と同じ」と薄く出す。消すとここに戻る
-        const own = Array.isArray(conf.hostPts) && conf.hostPts.length > 0;
-        const txt = own || forced ? (list || []).map(n => RE.chipText(n)).join(' ') : '';
-        const html = (forced ? '' : this.row('その場の点', this.select('rp-host-on', [{ v: 'off', t: 'なし' }, { v: 'on', t: '札を出す' }], on ? 'on' : 'off')))
-            + (on ? this.row('点の札', `<input type="text" id="rp-host-pts" value="${txt}" placeholder="配点と同じ" data-num="list" min="-999" autocomplete="off" style="${this.SEL}">`) : '');
+        if (!box || conf.scoreType === 'host' || !RE.can('hostPts', ctx, conf).ok) return;
         const wrap = document.createElement('div');
         wrap.className = 'rp-host-pts';
-        wrap.innerHTML = html;
+        wrap.innerHTML = this.row('その場の点', this.select('rp-host-on', [{ v: 'off', t: 'なし' }, { v: 'on', t: '出す' }], RE.hostGive(conf) ? 'on' : 'off'));
         box.appendChild(wrap);
         const sel = wrap.querySelector('#rp-host-on');
-        if (sel) sel.onchange = () => {
-            if (sel.value === 'on') delete conf.hostPts; // 書いていない札は、配点と同じ
-            else conf.hostPts = false;
+        sel.onchange = () => {
+            const was = this._hostOwn;
+            if (sel.value === 'off') {
+                this._hostOwn = Array.isArray(conf.hostPts) ? { conf, list: conf.hostPts } : null;
+                conf.hostPts = false;
+            } else if (was && was.conf === conf) conf.hostPts = was.list;
+            else delete conf.hostPts;
             this.changed();
-        };
-        const inp = wrap.querySelector('#rp-host-pts');
-        if (inp) inp.onchange = () => {
-            const v = RE.parseChips(inp.value);
-            if (v.length) conf.hostPts = v; else delete conf.hostPts;
-            inp.value = v.length || forced ? RE.hostChips(conf).map(n => RE.chipText(n)).join(' ') : '';
-            this.soft();
         };
     },
 
@@ -871,7 +861,7 @@ App.RulePanel = {
             .concat(RE.can('scoreNear', ctx).ok ? [{ value: 'near', label: '近い順' }] : [])
             .concat(RE.can('scoreDiff', ctx).ok ? [{ value: 'diff', label: '差で点' }] : [])
             .concat(RE.can('scoreBet', ctx).ok && !ctx.nearPin ? [{ value: 'bet', label: '賭ける' }] : [])
-            // 司会が決める — 〇✕は正解の数だけ数え、点は司会者の画面の点の札で入れる（2026-12-28 持ち主）
+            // 司会が決める — 〇✕は正解の数だけ数え、点は司会者が自分の画面で入れる（2026-12-28 持ち主）
             .concat(RE.can('scoreHost', ctx, conf).ok ? [{ value: 'host', label: '司会が決める' }] : []);
         // 数字予想は短い名前で4つ横並びに（2026-12-29 持ち主 — 前は「一律 ›」の先に隠れていた）
         if (ctx.nearPin) types.forEach(t => { if (t.value === 'uniform') t.label = '1位だけ'; if (t.value === 'host') t.label = '司会'; });
@@ -884,7 +874,7 @@ App.RulePanel = {
         const rankBy = () => RE.can('answerOrder', ctx, conf).ok ? this.row('順位', this.select('rp-rank-by', [{ v: 'correct', t: '正解順' }, { v: 'answer', t: '解答順' }], conf.rankBy === 'answer' ? 'answer' : 'correct')) : '';
         let basic = '';
         if (st === 'host') {
-            // 点の札（appendHostPts）だけ。部分点・ボーナスは入らないので出さない
+            // 部分点・ボーナスは入らないので、配点のほかは出さない
             box.innerHTML = `${this.head('配点')}${this.tiles('scoreType', types, st)}`;
             box.querySelectorAll('[data-rp="scoreType"]').forEach(b => { b.onclick = () => { conf.scoreType = b.dataset.val; this.changed(); }; });
             return;

@@ -5,7 +5,7 @@
 //      文字の欄は全部 WORDS に入っている — 欄を足したら、数字なら type="number" か data-num、言葉なら WORDS に足す（どちらでもないと落ちる）
 //   2. 画面: 「新しいセット」の全部の形式の 書く画面・ルール・デザインで、見えている数字の欄を押すと盤が出て、欄にフォーカスが残らない
 //   3. 数字予想の正解: 大きい数・小数・マイナスを盤で打てる。前に作った正解は、開いて「決定」しても変わらない。PCはキーボードのまま
-//   4. 数の並び（点の札・1人プレイの段）: 押した数だけ直す・足す・消す
+//   4. 数の並び（1人プレイの段）: 押した数だけ直す・足す・消す。司会者が遊ぶ時に打つ「その場の点」は host_pts.js が見る
 const path = require('path'); const fs = require('fs');
 const ROOT = path.resolve(__dirname, '../..'), OUT = path.join(__dirname, 'out', 'num_fields'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.join(ROOT, 'index.html');
@@ -161,17 +161,6 @@ for (const f of files) {
     }
     await p.context().close();
   });
-  // 数の並び: 点の札
-  jobs.push(async () => {
-    const p = await open(390, 844); await start(p, 'free'); await p.evaluate(() => App.CreatorMobile.openSheet('rules', 'correct')); await p.waitForTimeout(500);
-    const S = '#rp-host-pts', tap = async () => { await p.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center' }), S); await p.waitForTimeout(150); await tapEl(p, S); };
-    const now = () => p.evaluate((s) => `${document.querySelector(s).value}|${JSON.stringify(App.Data.currentConfig.hostPts || null)}`, S);
-    await tap(); await K(p, '10>-5>20'); eq('点の札 打つ', await val(p), '10 −5 20*'); await p.screenshot({ path: `${OUT}/390-list.png` }); await ok(p); eq('点の札', await now(), '+10 −5 +20|[10,-5,20]');
-    await tap(); await ok(p); eq('点の札 そのまま', await now(), '+10 −5 +20|[10,-5,20]');
-    await tap(); await p.evaluate(() => document.querySelectorAll('#np-ov .np-t')[1].click()); await K(p, '-8'); eq('点の札 2つ目だけ', await val(p), '10 8* 20'); await ok(p); eq('点の札 直す', await now(), '+10 +8 +20|[10,8,20]');
-    await tap(); await p.evaluate(() => document.querySelectorAll('#np-ov .np-t')[2].click()); await K(p, '<<<'); eq('点の札 消す', await val(p), '10 8*'); await ok(p); eq('点の札 減らす', await now(), '+10 +8|[10,8]');
-    await p.context().close();
-  });
   // 数の並び: 1人プレイの段（「−」は出さない。大きい賞金も切らない）
   jobs.push(async () => {
     const p = await open(390, 844); await start(p, 'free');
@@ -180,6 +169,10 @@ for (const f of files) {
     await p.evaluate(() => [...document.querySelectorAll('#np-ov .np-t')].pop().click()); await K(p, '10000000'); await p.screenshot({ path: `${OUT}/390-ladder.png` }); await ok(p);
     eq('段ごとの価値', await p.evaluate(() => window.__c.ladderValues), '100,200,300,500,1000,2000,4000,8000,16000,10000000');
     await tapEl(p, '#conf-ladder-safe'); await p.evaluate(() => App.NumPad.key('next')); await K(p, '10'); await ok(p); eq('保証ライン', await p.evaluate(() => window.__c.ladderSafe), '5,10');
+    const S = '#conf-ladder-safe', safe = () => p.evaluate(() => window.__c.ladderSafe), at = (i) => p.evaluate((i) => document.querySelectorAll('#np-ov .np-t')[i].click(), i);
+    await tapEl(p, S); await ok(p); eq('並び そのまま', await safe(), '5,10');
+    await tapEl(p, S); await at(0); await K(p, '3'); eq('並び 1つ目だけ', await val(p), '3* 10'); await ok(p); eq('並び 直す', await safe(), '3,10');
+    await tapEl(p, S); await at(1); await K(p, '<<<'); eq('並び 消す', await val(p), '3*'); await ok(p); eq('並び 減らす', await safe(), '3');
     await p.context().close();
   });
   // 解答者の数字予想のキー: 作る画面の盤と同じ打ち方（2027-01-01 持ち主「はい」— 正解はマイナスにできるのに、解答者のキーに「−」が無かった）
