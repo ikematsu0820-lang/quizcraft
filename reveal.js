@@ -109,7 +109,7 @@ App.Reveal = {
         const list = Object.values(this.players()).filter(p => p && p.name);
         // 複数正解「正解の数で競う」— 判定が届く前も、司会者と同じ決まりで一番多い1人だけ
         const RE = window.App.RuleEngine, most = RE.mostOn(this.viewerConf(), q);
-        const mostId = most ? RE.mostWinId(q, Object.entries(this.players()).filter(([, p]) => p && p.name && p.isAlive !== false && !p.cleared).map(([id, p]) => ({ id, lastAnswer: p.lastAnswer }))) : null;
+        const mostId = most ? RE.mostWinId(q, Object.entries(this.players()).filter(([, p]) => p && p.name && p.isAlive !== false && !p.cleared && !p.sit).map(([id, p]) => ({ id, lastAnswer: p.lastAnswer }))) : null;
         const right1 = (p) => most ? p === this.players()[mostId] : this.isRight(p, q);
         const judged = this.hasJudge(this.viewerConf());
         const winners = (st.revealWinners && st.revealWinners.length) ? st.revealWinners

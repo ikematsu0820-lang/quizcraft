@@ -59,6 +59,7 @@ App.Trial = {
         this.begin(conf, usable);
     },
     begin: function (conf, questions) {
+        conf.tieBreak = conf.tieBreak === 'sudden' ? 'none' : conf.tieBreak; // 1問だけの再生では、サドンデスに入らない
         this.id = `TEST-T${Math.floor(Math.random() * 9000) + 1000}`;
         this.q = questions[0];
         this.conf = conf;

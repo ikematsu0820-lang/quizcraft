@@ -1688,7 +1688,7 @@ function updateUI() {
         const answered = p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '' && !isReanswering;
         const lockedOut = (st.isNominateMode && st.currentAnswerer !== myPlayerId)
             || (st.isTurnMode && st.currentAnswerer && st.currentAnswerer !== myPlayerId)
-            || !!p.lastResult || p.isAlive === false || !!p.cleared;
+            || !!p.lastResult || p.isAlive === false || !!p.cleared || !!p.sit;
         choiceFooter.style.display = (answering && !answered && !lockedOut) ? '' : 'none';
     }
 
@@ -1705,7 +1705,7 @@ function updateUI() {
     renderScoreHeader(p);
     updateSpeedBadge(st, p); // 結果を描き直した後に、印の下へ置き直す
     // 見学中は答えられない（押し面・入力欄を出さない）— サドンデスで同点でない人も（G13）
-    if (p.cleared || p.isAlive === false || (st.onlyPlayers && !st.onlyPlayers[myPlayerId])) {
+    if (p.cleared || p.isAlive === false || p.sit) {
         document.getElementById('player-buzz-area')?.classList.add('hidden');
         // 正解の発表の間は、その問題の結果（〇✕・正解・自分の答え）は見せる — 脱落した問題の結果が出ていなかった
         const showingResult = ['reveal_correct', 'reveal_player', 'judging'].includes(st.step) && !!document.querySelector('#player-input-container .result-wrap');
@@ -1733,9 +1733,9 @@ function renderStateBanner(st, p) {
     const esc = (t) => String(t || '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
     const by = !q ? '' : (/_oral$/.test(q.type || '') || /^(multi|ranking|assoc)$/.test(q.type || '') || q.panel) ? 'oral' : /_written$/.test(q.type || '') ? 'written' : 'button';
     let kind = '', title = '', sub = '';
-    // サドンデス（G13）: 同点の人だけが答える — ほかの人は見ているだけ
-    if (open && st.onlyPlayers && !st.onlyPlayers[myPlayerId]) {
-        kind = 'other'; title = 'サドンデス'; sub = '同点の人だけが答える問題';
+    // サドンデス: 同点の人だけが答える — ほかの人（sit）には、だれの勝負かを出す
+    if (open && p.sit && st.sd) {
+        kind = 'other'; title = 'サドンデス'; sub = (st.sd.names || []).join('・');
     } else if (open && p.isAlive !== false && !p.cleared) {
         // カードのドボン: 引いて大丈夫だった時は「セーフ」、当たりを引いた時は「ドボン」（2026-12-21 持ち主: 3画面ともセーフ／ドボンにそろえる）
         const isDobQ = !!(q && (q.mode === 'dobon' || q.mode === 'multi' || mode === 'dobon'));
@@ -1798,7 +1798,7 @@ function renderStateBanner(st, p) {
     // 答えたあと・締め切り・発表中・観戦中も、このランプ1つで伝える（前は白い札「解答済み」「みんなの解答をモニターに出しています」— 2026-12-22）
     const hasAns = p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '';
     const REb = window.App.RuleEngine;
-    const out = (!!p.cleared && !(p.clearedQ !== undefined && Number(p.clearedQ) === Number(st.qIndex) && ['reveal_q', 'answering', 'closed', 'judging'].includes(st.step))) || p.isAlive === false;
+    const out = (!!p.cleared && !(p.clearedQ !== undefined && Number(p.clearedQ) === Number(st.qIndex) && ['reveal_q', 'answering', 'closed', 'judging'].includes(st.step))) || p.isAlive === false || !!p.sit;
     if (!kind && q && out && st.step !== 'final_ranking') { kind = 'watch'; title = '観戦中'; }
     else if (!kind && q && REb.grabOn(roomConfig, q) && (open || window.App.Flow.won(st, q) >= 0)) { /* 早い者勝ち: 間違えても次のカードを取れる。取られた後は、カードに取った人が出ている */ }
     else if (!kind && q && open && hasAns && REb.answered(roomConfig, q, p.lastAnswer, st.step === 'closed') && !isReanswering && (!p.lastResult || resultHiddenUntilReveal(st))) { kind = 'done'; title = '解答済み'; }
@@ -2643,18 +2643,23 @@ function setPlayerQNo(t) {
     el.textContent = t || '';
 }
 function isPhoneOnly() { return !!(localStatus && (localStatus.playMode === 'phone' || localStatus.playerMonitor)); }
+// 上の帯の番号 — サドンデスの間はその名前（status.sd）
+function playerQNo() {
+    const st = localStatus;
+    if (st && st.sd) return st.sd.t;
+    return st && typeof st.qIndex === 'number' ? `第${window.App.RuleEngine.qNo(st.qIndex, st.qNumBase)}問` : '';
+}
 function playerQText(q) {
     // 会場（モニターあり）では問題文はモニターで見てもらう（持ち主と決めた）
     if (!isPhoneOnly()) {
         document.body.classList.add('pl-venue');
         // 「問題はモニターで」の添え書きはやめた（持ち主の指示。番号だけ）。番号は上の名前・点数の帯に入れて1行に（2026-12-14）
-        const qno = localStatus && typeof localStatus.qIndex === 'number' ? `第${window.App.RuleEngine.qNo(localStatus.qIndex, localStatus.qNumBase)}問` : '';
-        setPlayerQNo(qno);
+        setPlayerQNo(playerQNo());
         return '';
     }
     document.body.classList.remove('pl-venue');
     // スマホだけの時も上の帯に「第◯問」（前は消していて、どの問題か分からなかった 2026-12-22 13時の確認）
-    setPlayerQNo(localStatus && typeof localStatus.qIndex === 'number' ? `第${window.App.RuleEngine.qNo(localStatus.qIndex, localStatus.qNumBase)}問` : '');
+    setPlayerQNo(playerQNo());
     // 一問一答の「読み上げ」は問題文が届かないので空のまま（「問題は司会者が読み上げます」の一文はやめた 2026-12-22 持ち主と決めた）
     return (q && q.q) || '';
 }
