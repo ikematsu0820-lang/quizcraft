@@ -16,7 +16,7 @@ const path = require('path'); const L = require('./scene_real_lib.js'); const { 
       await p.evaluate(([s, t]) => { document.querySelector(`[data-free="${s}"]`).click(); const x = document.querySelector(`.design-subtab-btn[data-tab="${t}"]`); if (!x.classList.contains('on') || x.classList.contains('ds-closed')) x.click(); }, [side, tab]); await p.waitForTimeout(300);
       await snap('design-' + side);
     }
-    if (n === 'after' && !m) { await p.evaluate(() => document.querySelector('.rp-row:has([data-rp="rv-playerScoreView"]) .rp-pick')?.click()); await p.waitForTimeout(500); await snap('choose'); }
+    if (n === 'after' && !m) { await p.evaluate(() => document.querySelector('.rp-row:has([data-rp="rv-playerScoreView"]) .rp-pick')?.click()); await p.waitForTimeout(500); await snap("choose"); await p.keyboard.press("Escape"); await p.waitForTimeout(400); }
     await L.pick(p, 'card_sum'); await panel('design'); await p.evaluate(() => { const x = document.querySelector('.design-subtab-btn[data-tab="reveal"]'); if (x && (!x.classList.contains('on') || x.classList.contains('ds-closed'))) x.click(); }); await p.waitForTimeout(400); await snap('sum');
     await ctx.close();
   })));

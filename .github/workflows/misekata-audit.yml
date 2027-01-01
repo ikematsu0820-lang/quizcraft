@@ -27,6 +27,7 @@ jobs:
           (cd /tmp/before && python3 -m http.server 8766 >/dev/null 2>&1 &)
           sleep 1
           r() { n=$1; shift; (timeout 280 env "$@"; echo "exit $?") > mk/$n.txt 2>&1; }
+          r score_view node dev/tests/score_view.js
           timeout 200 node dev/tests/mk_shots.js > mk/shots.txt 2>&1 || true
       - if: always()
         run: |
