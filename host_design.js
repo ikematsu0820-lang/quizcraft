@@ -16,7 +16,7 @@ App.Design = {
     _hasChoicesObject: function () {
         if (window.App.Creator && window.App.Creator.currentType === 'sort' && window.App.Creator.rankPick === 'rl') return false; // ルーレットの盤の色と字は決まっている（roulette.css）
         const t = (window.App.Creator && window.App.Creator.currentType) || '';
-        return t.startsWith('choice') || t === 'sort' || t.startsWith('multi') || t.startsWith('ranking') || t.startsWith('assoc');
+        return t.startsWith('choice') || t === 'sort' || t === 'deck' || t.startsWith('multi') || t.startsWith('ranking') || t.startsWith('assoc');
     },
 
     // 正解表示の色（revealTextColor/revealBorderColor/revealBgColor）が
@@ -392,7 +392,7 @@ App.Design = {
         };
         const cellRow = (h) => h.trim() ? `<div class="ds-cells">${h}</div>` : '';
         const playerImg = () => only('playerImages', `<label class="ds-flag"><input type="checkbox" data-design-flag="playerImages" ${design.playerImages === 'off' ? '' : 'checked'}><span>解答者画面にも画像</span></label>`);
-        const gridBtn = () => document.querySelector('#ig-wrap, #pb-list, #pbq-board') ? '' /* 並べ方（縦×横）は書く画面の問題の下に移した（択一・並べ替え・パネル 2026-12-29 持ち主） */
+        const gridBtn = () => here.deck || document.querySelector('#ig-wrap, #pb-list, #pbq-board') ? '' /* 並べ方（縦×横）は書く画面の問題の下に移した（択一・並べ替え・パネル 2026-12-29 持ち主） */
             : pcRows ? dsRow('配置', `<button type="button" id="design-grid-config-btn" class="ds-pick"><span id="design-grid-summary">${gridSummary()}</span>${chev}</button>`)
             : `<button type="button" id="design-grid-config-btn" class="ds-wide"><span>${choicesLabel}の配置</span><span id="design-grid-summary">${gridSummary()}</span></button>`;
         // 配置 — 文字の大きさ・揃え・位置（色は「形と色」の「色」の1か所だけ 2027-01-01 持ち主「全部はい」）
@@ -411,7 +411,7 @@ App.Design = {
                 : cellRow(miniSelect('サイズ', 'qTitleFontSize', Q_TITLE_SIZE_OPTS) + miniSelect('左右', 'qTitleAlign', ALIGN_OPTS)),
             choices: () => {
                 const C = window.App.Creator || {};
-                const prefix = (C.currentType || '').startsWith('choice') && !C.oxMode && C.choiceSubtype !== 'multi';
+                const prefix = here.deck || (C.currentType || '').startsWith('choice') && !C.oxMode && C.choiceSubtype !== 'multi';
                 const imgs = window.App.ItemImage && window.App.ItemImage.supports() && shows('cImgMode') ? miniSelect('画像の見せ方', 'cImgMode', [{ v: '', t: '画像と文字' }, { v: 'only', t: '画像だけ' }]) + playerImg() : '';
                 const PRE = [{ v: '', t: 'ABC' }, { v: 'lower', t: 'abc' }, { v: 'number', t: '123' }];
                 if (pcRows) return only('cFontSize', dsRow('大きさ', seg('サイズ', 'cFontSize', SIZE3))) + (isPanel ? '' : only('cAlign', dsRow('揃え', seg('左右', 'cAlign', H_ICONS, 'left'))))
@@ -431,7 +431,7 @@ App.Design = {
             colors: () => {
                 const C = window.App.Creator || {}, B = window.App.FreeBuild, tv = !!design.stage;
                 const g = (t, h) => h.trim() ? `${B.head(t)}${face(`<div class="lk-colors">${h}</div>`)}` : '';
-                const ask = shows('layout');
+                const ask = shows('layout') || here.deck;
                 const rows = (l) => l.map(([t, k]) => colorSwatch(t, k)).join('');
                 return (ask ? g('問題文', rows([['板', 'qBgColor'], ['文字', 'qTextColor'], ['枠', 'qBorderColor']])) : '')
                     + (C.titleEnabled && (C.currentType || '').startsWith('free') ? g('タイトル', rows([['板', 'qTitleBgColor'], ['文字', 'qTitleColor'], ['枠', 'qTitleBorderColor']])) : '')
@@ -589,7 +589,7 @@ App.Design = {
             const QI = window.App.QuestionImage, qb = QI ? (QI.bg || '') : '';
             const qbBtns = QI ? `<button type="button" data-qbg-pick class="ds-qbg-pick${qb ? ' has' : ''}" style="${qb ? `background:center/cover no-repeat url(${qb});` : ''}">${qb ? '' : `${window.App.Icons.svg('image', 14)}<span>画像を選ぶ</span>`}</button>
                             ${qb ? '<button type="button" data-qbg-clear class="ds-qbg-clear" title="削除">×</button>' : ''}` : '';
-            const only1 = !QI ? '' : pcRows ? face(dsRow('この問題だけ', qbBtns)) : `<div class="ds-qbg"><span class="ds-qbg-label">この問題だけの背景</span>${qbBtns}</div>`;
+            const only1 = !QI || here.deck ? '' : pcRows ? face(dsRow('この問題だけ', qbBtns)) : `<div class="ds-qbg"><span class="ds-qbg-label">この問題だけの背景</span>${qbBtns}</div>`;
             // 段の見出し
             const head = FB.head, mine = FB.mineHtml(design);
             const chipBase = 'min-width:0; padding:var(--ds-chip-p, 8px 4px); border-radius:6px; cursor:pointer; text-align:center; box-sizing:border-box;';
@@ -762,7 +762,8 @@ App.Design = {
         ];
         // その場面に中身のない見出しは出さない（タイトル・第○問・結果の「正解発表」— 前は押すと空で、前の中身が残った 2026-12-29）
         //   配置も形も無い形式（盤の一部）は、その見出しごと出さない
-        const tabs = allTabs.filter(t => (!this._tabsMode || t.g === this._tabsMode) && activeBody[t.key] && (!['shape', 'place'].includes(t.key) || activeBody[t.key]().trim()));
+        //   フリー: 置き場所は画面ごとに決め、正解も置いた物がそのまま出る（配置は選択肢の記号だけ）
+        const tabs = allTabs.filter(t => !(here.deck && ['reveal', 'timer'].includes(t.key)) && (!this._tabsMode || t.g === this._tabsMode) && activeBody[t.key] && (!['shape', 'place'].includes(t.key) || activeBody[t.key]().trim()));
         if (!tabs.some(t => t.key === this._activeDesignTab)) this._activeDesignTab = tabs[0].key;
 
         // PC: 開いている見出しが2つ以上ある時、1つで変えた物が、ほかの見出しに古いまま残らないように、ほかも描き直す

@@ -58,7 +58,9 @@ App.MonitorStage = {
     players: function (q, conf, phase) { return this.sample(q, conf, phase).players; },
     // 自動の判定のあと部屋に書く物（早い順・倍率）
     judged: function (q, conf) { const { rows, payout } = this.sample(q, conf); return App.Scenes.st.judged(rows.filter(r => r.win).map(({ p, ms }) => ({ name: p.name, ms })), payout); },
-    sample: function (q, conf = {}, phase = 'judged') { // 'first' … 1人目だけ判定した所（ドボンの1枚目）
+    sample: function (q, conf = {}, phase = 'judged') {
+        conf = App.Deck.confFor(conf, q); // フリーは、解答権と点が画面ごと
+        // 'first' … 1人目だけ判定した所（ドボンの1枚目）
         const num = !!q && q.type === 'numgame', all = !conf.mode || conf.mode === 'normal', dout = !all && App.Scenes.isDout(q);
         const answers = this.answersFor(q, conf), buy = this.betsFor(q);
         const safe = dout ? (q.c || []).map((_, k) => k).filter(k => ![].concat(q.correct).map(Number).includes(k)) : [];

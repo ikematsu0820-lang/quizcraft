@@ -2,6 +2,7 @@
 //   原因: 1行足すたびに、全部の欄の高さ・字の大きさを測り直していた（20マスで数百回）。直し: host_creator.js の layRows で最後に1回だけ
 //   秒数は機械で変わるので、測り直した回数で見る: 行を増やしても回数が増えなければ合格。「新しいセット」の全部の形式 × スマホ・PC
 //   ・見本は scene_real_lib.js の FIX から。行を一番多くした物は BIG（形式を足したら BIG にも — 入れないと落ちる）
+//   フリー（deck）は作りが別（一覧と書く画面が1つ・ルールの欄なし）なので入れない。フリーは deck_edit.js
 const path = require('path'); const fs = require('fs');
 const APP = process.env.APP_URL || 'file://' + path.resolve(__dirname, '../../index.html');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
@@ -28,7 +29,7 @@ const conf = (t) => t === 'num_group' ? { nearPin: true } : /^slide/.test(t) ? {
     const cdp = await ctx.newCDPSession(p); await cdp.send('Performance.enable');
     const m = async () => { const { metrics } = await cdp.send('Performance.getMetrics'); const g = (n) => metrics.find(x => x.name === n).value; return [g('RecalcStyleCount'), g('LayoutCount')]; };
     const count = async (fn, arg) => { const a = await m(); await p.evaluate(fn, arg); const z = await m(); return Math.max(z[0] - a[0], z[1] - a[1]); };
-    const types = await p.evaluate(() => { App.State.currentShowId = 'S'; return [...document.querySelectorAll('#select-type-view .type-select-card:not(.disabled)')].map(e => e.dataset.type); });
+    const types = await p.evaluate(() => { App.State.currentShowId = 'S'; return [...document.querySelectorAll('#select-type-view .type-select-card:not(.disabled):not([data-type="deck"])')].map(e => e.dataset.type); });
     const open = (q, t) => count(([q, c, mob]) => { App.Ui.showView(App.Ui.views.creator); App.Creator.loadSet('K', { title: 'T', config: c, questions: [q] }); if (mob) App.CreatorMobile.showEdit(0); else App.Creator.edit(0); }, [q, conf(t), mob]);
     const judge = (name, small, big) => { if (show) console.log(mob ? 390 : 1280, name, small, big); if (big > small + 15 || small > 60) bad.push(`${mob ? 390 : 1280} ${name}: 測り直し ${small}回 → 行を増やすと ${big}回`); };
     for (const t of types) {

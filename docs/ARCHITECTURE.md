@@ -47,6 +47,9 @@
 | Wiki検索の書き方（一問一答） | `App.WikiSearch` | wiki_search.js・wiki_search.css |
 | 陣取りパネル | `App.Territory` | territory.js |
 | バラエティ枠 | `App.VarietyFrame` | variety_frame.js |
+| 形式「フリー」の描き方（作る画面・一覧の小さい絵・モニター・スマホ。**描く所は `draw` の1か所**） | `App.Deck` | deck.js, deck.css |
+| 形式「フリー」の司会の進行（「次を出す」、画面ごとの答え方と点） | `App.DeckHost` | deck_host.js |
+| 形式「フリー」の作る画面 | `App.DeckEdit`（操作は全部 `done()` を通り、元に戻す・描き直し・下書きをまとめて行う） | deck_edit.js, deck_edit.css |
 | 別のセットからの取り込み | `App.SetMerge` | set_merge.js |
 | 一問一答の問題をパネルのマスへ（項目の行き先の表 `FIELDS` と、空いているマスへの入れ方。取り込み・送る・まとめて送る・貼り付けが同じ物を使う） | `App.QaCells` | qa_cells.js |
 | ルーレットの盤（読み方 `grid`・描き方 `boardHtml`・当たりと倍率。前の盤 `conf.rlText` も）／作る画面 | `App.Roulette` / `App.RouletteEdit` | roulette.js / roulette_edit.js / roulette.css |

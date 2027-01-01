@@ -20,6 +20,7 @@ App.SetMerge = {
     family: function (q) {
         if (!q) return null;
         const t = q.type || '';
+        if (q.dk) return null; // フリーの画面は、置いた物とひと組なので受け渡ししない
         if (t === 'blackjack' || t === 'numgame') return 'numgame';
         if (q.panelStyle === 'board') return 'board';
         if (q.sides) return 'two'; // 流れる2択は、択一とは問題の中身が違う
