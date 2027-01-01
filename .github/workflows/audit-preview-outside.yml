@@ -23,37 +23,8 @@ jobs:
           python3 -m http.server 8765 >/dev/null 2>&1 &
           git fetch -q --depth=1 origin dev; mkdir old; git archive FETCH_HEAD | tar x -C old
           sleep 1
-          SHOT=$PWD/po/shots timeout 500 node dev/tests/preview_outside.js > po/after.txt 2>&1 || echo "EXIT $?" >> po/after.txt
-          APP_URL=http://127.0.0.1:8765/old/index.html timeout 500 node dev/tests/preview_outside.js > po/before.txt 2>&1 || echo "EXIT $?" >> po/before.txt
-          for t in pc_thumb; do timeout 300 node dev/tests/$t.js > po/$t.txt 2>&1 || echo "EXIT $?" >> po/$t.txt; done
+          for k in 1 2; do timeout 400 node dev/tests/swipe_back.js > po/swipe$k.txt 2>&1 || echo "EXIT $?" >> po/swipe$k.txt; done
+          timeout 300 node dev/tests/preview_outside.js > po/after.txt 2>&1 || echo "EXIT $?" >> po/after.txt
           git config user.name audit && git config user.email audit@users.noreply.github.com
           git checkout -q --orphan out && git rm -rq --cached . && git add -f po && git commit -qm "web ${GITHUB_SHA::7}"
           git push -qf origin "HEAD:refs/heads/claude/out-preview-outside"
-  ios:
-    runs-on: macos-26
-    timeout-minutes: 50
-    steps:
-      - uses: actions/checkout@v5
-      - run: brew install xcodegen
-      - run: |
-          set -x; mkdir -p /tmp/iosout
-          git fetch -q --depth=1 origin dev && mkdir before && git archive FETCH_HEAD | tar x -C before
-          python3 dev/ios/page.py; (cd before && python3 ../dev/ios/page.py)
-          python3 dev/ios/server.py . /tmp/iosout/log.txt & sleep 3
-          U=$(python3 - <<'P'
-          import json,subprocess
-          d=json.loads(subprocess.check_output(['xcrun','simctl','list','devices','available','-j']))['devices']
-          c=[(tuple(int(x) for x in k.split('iOS-')[1].split('-')),i['name'],i['udid']) for k,v in d.items() if 'iOS-' in k for i in v if i['name'] in ('iPhone 16','iPhone 17','iPhone 16e','iPhone 15')]
-          c.sort(); b=[x for x in c if x[0]==c[-1][0]]; b.sort(key=lambda x: x[1]!='iPhone 16'); print(b[0][2]); open('/tmp/iosout/device-used.txt','w').write(str(b[0]))
-          P
-          )
-          xcrun simctl boot $U; xcrun simctl bootstatus $U -b | tail -2
-          (cd dev/ios && xcodegen generate)
-          xcodebuild build-for-testing -project dev/ios/Head.xcodeproj -scheme Head -destination "id=$U" -derivedDataPath /tmp/dd 2>&1 | tail -30
-          TEST_RUNNER_OUT=/tmp/iosout xcodebuild test-without-building -project dev/ios/Head.xcodeproj -scheme Head -destination "id=$U" -derivedDataPath /tmp/dd 2>&1 | tail -80 | tee /tmp/iosout/xcode.txt || true
-      - if: always()
-        run: |
-          mkdir -p shout && cp /tmp/iosout/* shout/ || true
-          git config user.name audit && git config user.email audit@users.noreply.github.com
-          git checkout --orphan o && git rm -rq --cached . && git add -f shout && git commit -qm "ios ${GITHUB_SHA::7}"
-          git push -q -f origin "HEAD:refs/heads/claude/out-preview-outside-ios"
