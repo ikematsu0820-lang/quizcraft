@@ -139,7 +139,7 @@ App.Dialog = {
                 <div class="qd-box" role="dialog" aria-modal="true">
                     ${title ? `<p class="qd-title">${esc(title)}</p>` : ''}
                     ${message ? `<div class="qd-msg">${esc(message)}</div>` : ''}
-                    ${input && input.step ? `<div class="qd-step"><button type="button" class="qd-sb" data-d="-1" aria-label="1つ減らす">−</button><input class="qd-input" type="number" inputmode="numeric" value="${esc(input.value ?? '')}"><button type="button" class="qd-sb" data-d="1" aria-label="1つ増やす">＋</button></div>` : input ? `<input class="qd-input" type="${input.type || 'text'}" ${input.type === 'number' ? 'inputmode="decimal"' : ''} placeholder="${esc(input.placeholder || '')}" value="${esc(input.value ?? '')}">` : ''}
+                    ${input && input.step ? `<div class="qd-step"><button type="button" class="qd-sb" data-d="-1" aria-label="1つ減らす">−</button><input class="qd-input" type="number" inputmode="numeric" value="${esc(input.value ?? '')}"><button type="button" class="qd-sb" data-d="1" aria-label="1つ増やす">＋</button></div>` : input ? `<input class="qd-input" type="${input.type || 'text'}" placeholder="${esc(input.placeholder || '')}" value="${esc(input.value ?? '')}">` : ''}
                     <div class="qd-btns${from ? ' qd-stack' : ''}">
                         ${cancelLabel ? `<button type="button" class="qd-btn qd-cancel">${esc(cancelLabel)}</button>` : ''}
                         <button type="button" class="qd-btn qd-ok${danger ? ' qd-danger' : ''}">${esc(okLabel || '閉じる')}</button>

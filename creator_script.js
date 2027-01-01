@@ -75,7 +75,7 @@ App.CreatorScript = {
                     <button type="button" class="cs-qmore" aria-label="問題の画像">${window.App.Icons ? window.App.Icons.svg('image', 20) : ''}</button>
                 </div>
                 <div class="cs-qimg hidden"></div>
-                <!-- 数字予想: 正解が数か日付かを切り替える。数は数字のキーボード＋単位、日付はカレンダー（2026-12-29 持ち主） -->
+                <!-- 数字予想: 正解が数か日付かを切り替える。数は数字の盤（numpad.js）＋単位、日付はカレンダー（2026-12-29 持ち主） -->
                 <div class="cs-nkind hidden"><div class="seg-ctl seg-short" role="radiogroup"><button type="button" role="radio" data-k="num">数字</button><button type="button" role="radio" data-k="date">日付</button></div></div>
                 <div class="cs-aline">
                     <div class="cs-arow">
@@ -614,7 +614,7 @@ App.CreatorScript = {
         el.querySelectorAll('.cs-nkind button').forEach(b => { const on = b.dataset.k === (date ? 'date' : 'num'); b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
         const a = el.querySelector('.cs-a');
         a.classList.toggle('hidden', date);
-        if (near && !date) a.setAttribute('inputmode', 'decimal'); else a.removeAttribute('inputmode');
+        window.App.NumPad.set(a, near && !date ? 'free' : null, () => el.querySelector('.cs-unit').value.trim());
         el.querySelector('.cs-unit').classList.toggle('hidden', !near || date);
         el.querySelector('.cs-date').classList.toggle('hidden', !date);
         const v = el.querySelector('.cs-date-v');
