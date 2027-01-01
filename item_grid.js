@@ -16,7 +16,7 @@ App.ItemGrid = {
         return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     },
     // 今の形式の行と数の決まり（パネル・競馬の頭数・〇✕・ルーレットは別 — null）
-    //   shape … 縦・横も出すか、card … カードの形（縦×横をいつも決めておく）、del … 1行消すボタン（番号の振り直しはその中）、bad … ドボンの印（マスを赤く）
+    //   shape … 縦・横も出すか、card … カードの形（縦×横をいつも決めておく）、del … 1行消すボタン（番号の振り直しはその中）
     spec: function (C) {
         const t = (C && C.currentType) || '', list = document.getElementById(t === 'numgame' ? 'ng-items-list' : 'creator-choices-list');
         if (!list || document.getElementById('pb-list') || document.getElementById('pbq-board')) return null;
@@ -25,7 +25,7 @@ App.ItemGrid = {
         if (/^choice/.test(t)) {
             if (C.oxMode) return null;
             const card = C.choiceSubtype === 'multi', two = C.twoOn(); // 流れる2択の言葉は並べずに1つずつ流す
-            return f({ row: '.choice-row', inp: '.choice-text-input', del: '.btn-remove-choice', add: () => C.addChoiceInput(list), shape: !two, card, bad: card ? window.App.PanelCell.KIND.dobon.bad : null, max: card ? 36 : 20, name: card ? '枚数' : '個数',
+            return f({ row: '.choice-row', inp: '.choice-text-input', del: '.btn-remove-choice', add: () => C.addChoiceInput(list), shape: !two, card, max: card ? 36 : 20, name: card ? '枚数' : '個数',
                 no: (r, k) => (r.querySelector('.choice-label-text')?.textContent || '').trim() || num(r, k) });
         }
         if (t === 'sort') return C.rankPick === 'rl' || C.rankPick === 'bet' ? null : f({ row: '.sort-row', inp: '.row-input', del: '.btn-remove-sort', add: () => C.addSortInput(list, list.querySelectorAll('.sort-row').length) });
@@ -102,7 +102,6 @@ App.ItemGrid = {
         // 行を書いた・足した・消した・選んだ時に盤を描き直す
         const later = () => requestAnimationFrame(() => { if (wrap.isConnected) this.render(C); });
         box.addEventListener('input', later);
-        if (k.bad) box.addEventListener('click', later); // 印は行を押しても付く
         if (box._igMO) box._igMO.disconnect();
         box._igMO = new MutationObserver((m) => { if (m.some(x => [...x.addedNodes, ...x.removedNodes].some(n => n.nodeType === 1 && n.matches && n.matches(k.row)))) later(); });
         box._igMO.observe(box, { childList: true, subtree: true });
@@ -176,7 +175,7 @@ App.ItemGrid = {
             const r = rows[i];
             if (!r) { html += '<div class="pbg-cell pbg-slot ig-empty"></div>'; continue; }
             const txt = ((r.querySelector(k.inp) || {}).value || '').trim();
-            html += `<button type="button" class="pbg-cell${txt ? ' has' : ''}${k.bad && k.bad(r) ? ' cg-bad' : ''}${i === this._sel ? ' on' : ''}" data-i="${i}"><b>${this.esc(k.no(r, i))}</b><span>${this.esc(txt.slice(0, 24))}</span></button>`;
+            html += `<button type="button" class="pbg-cell${txt ? ' has' : ''}${i === this._sel ? ' on' : ''}" data-i="${i}"><b>${this.esc(k.no(r, i))}</b><span>${this.esc(txt.slice(0, 24))}</span></button>`;
         }
         grid.innerHTML = html;
         if (window.App.PanelBoard && window.App.PanelBoard.fitCells) window.App.PanelBoard.fitCells(grid);

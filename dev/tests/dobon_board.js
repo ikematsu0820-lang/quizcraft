@@ -2,7 +2,7 @@
 //   1. 「カード」では押すと書く画面、「ドボン」では押すと印だけ（書く画面は開かない）。切り替えても・枚数が2けたになっても、マスも名前も動かない
 //   2. 最初の画面と書く画面のマスが同じ（番号・字・印・字の場所・色・大きさ）。カード2つと1対1
 //   3. 前に作ったセットのドボンは、開いただけでは変わらず、直して保存しても付けた通り
-//   4. PCは行の右の四角で選び、上の小さな盤も赤くなる
+//   4. PCは今までどおり、行の右の四角で選ぶ
 //   SHOT=フォルダ で写真も撮る
 const path = require('path'); const fs = require('fs');
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
@@ -27,9 +27,8 @@ const tap = async (p, sel, n = 0) => { await p.locator(sel).nth(n).tap(); await 
 const CELL = '#creator-view .pbg-num:not(.ig-grid) .pbg-cell';
 // マス1つ分: 中身と、マスの真ん中から見た字の場所・左上から見た番号の場所・色と字の大きさ
 const look = (p, sel) => p.evaluate((sel) => [...document.querySelectorAll(sel)].map(c => {
-  const R = c.getBoundingClientRect(), s = c.querySelector('span'), i = c.querySelector('i'), n = c.querySelector('b'), B = n.getBoundingClientRect(), rg = document.createRange();
-  const g = s.querySelector('img'); if (g) rg.selectNode(g); else rg.selectNodeContents(s);
-  const T = rg.getBoundingClientRect(), C = (e, ...k) => k.map(x => getComputedStyle(e)[x]).join(' ');
+  const R = c.getBoundingClientRect(), s = c.querySelector('span'), i = c.querySelector('i'), n = c.querySelector('b'), B = n.getBoundingClientRect();
+  const g = s.querySelector('img'), T = (g || s).getBoundingClientRect(), C = (e, ...k) => k.map(x => getComputedStyle(e)[x]).join(' ');
   return { no: n.textContent, text: s.textContent, img: !!g, under: i ? i.textContent : '', bad: c.matches('.bad, .cg-bad'),
     noAt: [B.x - R.x, B.y - R.y].map(Math.round), noLook: C(n, 'fontSize', 'color', 'fontWeight'),
     at: s.textContent || g ? [T.x + T.width / 2 - R.x - R.width / 2, T.y + T.height / 2 - R.y - R.height / 2].map(Math.round) : null,
@@ -47,6 +46,7 @@ const PNG = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w
   // ---------- 1. 最初の画面で選ぶ ----------
   for (const [W, H] of [[390, 844], [375, 667]]) {
     const p = await open(b, W, H, 'card_game'), t = (s) => `${W} ${s}`;
+    await p.evaluate(() => { document.getElementById('question-text').value = 'ドボンを避けて選べ'; document.querySelectorAll('#creator-choices-list .choice-text-input').forEach((x, i) => { x.value = 'いちご りんご みかん ぶどう もも なし かき メロン バナナ レモン すいか びわ 梅 ゆず 栗 キウイ いちじく 杏 ざくろ ライチ'.split(' ')[i]; x.dispatchEvent(new Event('input', { bubbles: true })); }); }); await p.waitForTimeout(400);
     eq(t('最初'), await st(p), { tab: 'カード', n: '0枚', red: [], saved: [], pop: false });
     const p0 = await place(p); await shot(p, `${W}-1-選ぶ前`);
     await tap(p, tabs, 1);
@@ -59,8 +59,9 @@ const PNG = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w
     for (let k = 3; k < 12; k++) await tap(p, CELL, k);
     await tap(p, tabs, 0); await tap(p, CELL, 18); await p.waitForTimeout(400);
     eq(t('「カード」では書く画面'), await p.evaluate(() => [!!document.querySelector('#pc-ov:not(.sh-out)'), document.activeElement.matches('#pc-ov textarea.on'), [...document.querySelectorAll('.pc-faces')].some(e => e.offsetHeight)]), [true, true, false]);
-    await p.keyboard.type('りんご'); await shot(p, `${W}-3-書く画面`);
-    await tap(p, '.pc-cells button', 4); await p.keyboard.type('みかん'); await tap(p, '.pc-done'); await p.waitForTimeout(400);
+    await p.keyboard.type('A'); await shot(p, `${W}-3-書く画面`);
+    await tap(p, '.pc-cells button', 4); await p.keyboard.type('B'); await tap(p, '.pc-done'); await p.waitForTimeout(400);
+    eq(t('書いた字'), await p.evaluate(() => [18, 4].map(k => document.querySelectorAll('#cg-wrap .pbg-cell span')[k].textContent)), ['ざくろA', 'ももB']);
     eq(t('書いても印はそのまま'), await st(p), { tab: 'カード', n: '2枚', red: [2, 18], saved: [2, 18], pop: false });
     await shot(p, `${W}-4-書いた後`);
     // 枚数を減らして印のカードが消えたら、数も減る
@@ -116,11 +117,12 @@ const PNG = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w
 
   // ---------- 4. PC ----------
   { const p = await open(b, 1280, 800, 'card_game'); await shot(p, 'PC-1-選ぶ前');
+    await p.evaluate(() => document.querySelectorAll('#creator-choices-list .choice-text-input').forEach((x, i) => { x.value = '札' + (i + 1); }));
     await p.locator('#creator-choices-list .choice-mark-box').nth(3).click(); await p.locator('#creator-choices-list .choice-mark-box').nth(6).click(); await p.waitForTimeout(300);
-    const r = () => p.evaluate(() => [App.Creator._readFormDataForPreview().correct, [...document.querySelectorAll('#ig-wrap .ig-grid .pbg-cell')].map((x, k) => /^rgba?\(2\d\d, 38, 38/.test(getComputedStyle(x).backgroundColor) ? k : -1).filter(k => k >= 0), !!document.getElementById('cg-wrap')]);
-    eq('PC', await r(), [[3, 6], [3, 6], false]); await shot(p, 'PC-2-選んだ後');
+    const r = () => p.evaluate(() => [App.Creator._readFormDataForPreview().correct, !!document.getElementById('cg-wrap')]);
+    eq('PC', await r(), [[3, 6], false]); await shot(p, 'PC-2-選んだ後');
     await p.locator('#creator-choices-list .choice-mark-box').nth(3).click(); await p.waitForTimeout(300);
-    eq('PC 外す', await r(), [[6], [6], false]);
+    eq('PC 外す', await r(), [[6], false]);
     await p.context().close(); }
   await b.close();
   console.log(bad.length ? `dobon board NG\n${bad.join('\n')}` : 'dobon board ok');

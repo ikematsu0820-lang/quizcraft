@@ -129,7 +129,7 @@ const counts = async (b, w, h) => {
   await form(p, 'card_game');
   if (w < 768) {
     await p.evaluate(() => document.querySelectorAll('#creator-choices-list .choice-correct-chk')[3].click()); await wait(300);
-    eq(n('ドボンのカードは赤'), await p.evaluate(() => { const c = [...document.querySelectorAll('#cg-wrap .pbg-cell')].map(x => getComputedStyle(x).backgroundColor); return [c[3] !== c[4], /^rgba?\(2\d\d, 38, 38/.test(c[3])]; }), [true, true]);
+    eq(n('ドボンのカードは赤'), await p.evaluate(() => { const c = [...document.querySelectorAll('#cg-wrap .pbg-cell')].map(x => getComputedStyle(x).backgroundColor); const m = /rgb\((\d+), (\d+), (\d+)\)/.exec(c[3]) || []; return [c[3] !== c[4], m[1] > 2 * m[2] && m[1] > 2 * m[3]]; }), [true, true]);
   }
   await form(p, 'choice');
   const C = '#creator-choices-list .choice-row';

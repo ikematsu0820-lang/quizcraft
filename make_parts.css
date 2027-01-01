@@ -9,7 +9,7 @@
     --mp-gold: var(--qc-accent); /* PCの中央は --qc-accent が白なので、金はここから */
     --mp-gold-soft: var(--qc-accent-soft);
     --mp-face: #1c1c21;   /* 書く所・押す所の面（1色だけ） */
-    --mp-bad: rgba(220, 38, 38, 0.22); /* ドボンのマス */
+    --mp-bad: #3b1316;    /* ドボンのマス（後ろの色で見え方が変わらないよう、透けない色） */
     --mp-bad-text: #fecaca;
     --mp-label: #c9c9cf;  /* 見出し・欄の名前 */
     --mp-r: 8px;
