@@ -26,12 +26,9 @@ jobs:
           python3 -m http.server 8765 >/dev/null 2>&1 &
           git fetch -q origin dev; git worktree add -q /tmp/old origin/dev
           mkdir -p as/shots
-          node dev/tests/ask_before.js /tmp/old as/shots > as/before.txt 2>&1 || true
-          SHOT=$PWD/as/shots timeout 280 node dev/tests/ask_style.js > as/ask_style.txt 2>&1 || echo "EXIT $?" >> as/ask_style.txt
-          (ONLY=読み上げ timeout 200 node dev/tests/open_keep.js > as/open_keep.txt 2>&1 || echo "EXIT $?" >> as/open_keep.txt) &
-          J=$!
-          timeout 280 node dev/tests/right_panel.js > as/right_panel.txt 2>&1 || echo "EXIT $?" >> as/right_panel.txt
-          wait $J
+          t() { timeout 280 node dev/tests/$1.js > as/$1$2.txt 2>&1 || echo "EXIT $?" >> as/$1$2.txt; }
+          (t ask_style; HALF=0 t rule_fold 0) & (t right_panel) & (t rule_card; ONLY=読み上げ t open_keep) & (t free_build) &
+          wait %2 %3 %4 %5 || true
           git config user.name "ask-style-audit" && git config user.email "ask-style-audit@users.noreply.github.com"
           git checkout -q --orphan out
           git rm -rq --cached . && git add -f as && git commit -qm "ask style audit ${GITHUB_SHA::7}"
