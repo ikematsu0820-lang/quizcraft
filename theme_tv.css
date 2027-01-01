@@ -273,6 +273,9 @@
 :is(.tvk-tate, .tvk-pixel) { --tv-radius2: 0cqh; }
 .tvk-pixel { --px: 0.6cqh; --tv-edge: 0 calc(-1 * var(--px)) 0 var(--tv-rim), 0 var(--px) 0 var(--tv-rim), calc(-1 * var(--px)) 0 0 var(--tv-rim), var(--px) 0 0 var(--tv-rim); }
 .tvk-pixel .qskin-tv.qskin-tv .q-area { --f: 0cqh; box-shadow: var(--tv-edge); }
+/* 〇✕: 書体に✕が無く、〇だけドットになっていた。2つとも同じ12マスの絵で描く（色は字の色のまま） */
+.tv-on.tvk-pixel .ox-mark { --ox: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h6v1h-6zM2 1h8v1h-8zM1 2h3v1h-3zM8 2h3v1h-3zM0 3h3v1h-3zM9 3h3v1h-3zM0 4h2v4h-2zM10 4h2v4h-2zM0 8h3v1h-3zM9 8h3v1h-3zM1 9h3v1h-3zM8 9h3v1h-3zM2 10h8v1h-8zM3 11h6v1h-6z'/%3E%3C/svg%3E"); display: block; width: 0.9em; height: 0.9em; background: currentColor; -webkit-text-fill-color: transparent; -webkit-mask: var(--ox) center / 100% 100% no-repeat; mask: var(--ox) center / 100% 100% no-repeat; overflow: hidden; }
+.tv-on.tvk-pixel .ox-mark.ox-x { --ox: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h2v1h-2zM10 0h2v1h-2zM0 1h3v1h-3zM9 1h3v1h-3zM1 2h3v1h-3zM8 2h3v1h-3zM2 3h3v1h-3zM7 3h3v1h-3zM3 4h6v1h-6zM4 5h4v2h-4zM3 7h6v1h-6zM2 8h3v1h-3zM7 8h3v1h-3zM1 9h3v1h-3zM8 9h3v1h-3zM0 10h3v1h-3zM9 10h3v1h-3zM0 11h2v1h-2zM10 11h2v1h-2z'/%3E%3C/svg%3E"); }
 .tv-on.tvk-pixel .tv-ball .tv-ball-orb { border-radius: 0; }
 #creator-monitor-preview.tvk-tate #creator-monitor-q-area > .qs-num > span { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
 #creator-monitor-preview.tvk-chalk #creator-monitor-q-area { box-shadow: none; }
