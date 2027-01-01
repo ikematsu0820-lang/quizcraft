@@ -244,7 +244,7 @@ App.Design = {
         // PC（右の欄）は、名前を左・操作を右の1行（ルールのタブ・スマホと同じ形。プルダウンは使わない 2026-12-29 持ち主）
         const pcRows = !document.getElementById('creator-view')?.classList.contains('cm-on');
         const Keys = window.App.DesignKeys;
-        const free = window.App.FreeBuild.on(design); // 「自由に作る」の側か
+        const free = window.App.FreeBuild.on(design); // 「形と色」の側か
         let here = Keys.here(design); // 描き直すたびに見直す（renderBody）
         const shows = (key) => Keys.on(key, here); // 動かしても変わらない設定は出さない（design_keys.js）
         const only = (key, html) => shows(key) ? html : '';
@@ -395,7 +395,7 @@ App.Design = {
         const gridBtn = () => document.querySelector('#ig-wrap, #pb-list, #pbq-board') ? '' /* 並べ方（縦×横）は書く画面の問題の下に移した（択一・並べ替え・パネル 2026-12-29 持ち主） */
             : pcRows ? dsRow('配置', `<button type="button" id="design-grid-config-btn" class="ds-pick"><span id="design-grid-summary">${gridSummary()}</span>${chev}</button>`)
             : `<button type="button" id="design-grid-config-btn" class="ds-wide"><span>${choicesLabel}の配置</span><span id="design-grid-summary">${gridSummary()}</span></button>`;
-        // 配置 — 文字の大きさ・揃え・位置（色は「自由に作る」の「色」の1か所だけ 2027-01-01 持ち主「全部はい」）
+        // 配置 — 文字の大きさ・揃え・位置（色は「形と色」の「色」の1か所だけ 2027-01-01 持ち主「全部はい」）
         const placeOf = {
             question: () => {
                 const freeType = ((window.App.Creator && window.App.Creator.currentType) || '').startsWith('free');
@@ -580,7 +580,7 @@ App.Design = {
                     outline:2px solid ${palIdx === i ? '#c9a24a' : 'transparent'}; outline-offset:2px;"><span style="flex:2; background:${p.bg};"></span><span style="flex:1; background:${p.accent};"></span></button>`).join('') : '';
             // 背景の柄（今のテーマの色で見せる）。自分の写真がある間は、写真が選ばれている
             const ground = Themes.groundOf(design), FB = window.App.FreeBuild, lit = design.bgFx === 'studio' && !design.bgImage;
-            //   見本は右下を大きめに見せる（全体を縮めると柄が見えない）。最後の1枚は自分の写真、「自由に作る」ではスタジオ照明も
+            //   見本は右下を大きめに見せる（全体を縮めると柄が見えない）。最後の1枚は自分の写真、「形と色」ではスタジオ照明も
             const tone = (k) => `<span class="lk-tone" style="background:${window.App.ChoiceSkin.esc(k === 'studio' ? window.App.ChoiceSkin.studioBg(design.mainBgColor) : Themes.groundCss(k, design.mainBgColor)) || 'none'};"></span>`;
             const grounds = FB.grid((ground ? Themes.GROUNDS : [['none', '無地']]).map(([k, n]) => FB.tile(!design.bgImage && !lit && (ground || 'none') === k, `data-ground="${k}"`, n, tone(k))).join('')
                 + (free ? FB.tile(lit, 'data-look-studio', 'スタジオ照明', tone('studio')) : '')
@@ -623,7 +623,7 @@ App.Design = {
                 <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(110px, 1fr)); gap:14px 10px;">
                     ${Themes.list.filter(t => !t.group && !t.hidden).map(card).join('')}
                 </div>
-                ${mine ? `${head('自分で作ったデザイン')}<div class="lk-mines">${mine}</div>` : ''}
+                ${mine ? `${head(window.App.MyLooks.OWN)}<div class="lk-mines">${mine}</div>` : ''}
                 ${curT && curT.palettes ? `<div${palettes ? '' : ' style="visibility:hidden;"'}>${head('色の組')}<div class="lk-pals">${palettes || '<i></i>'}</div></div>` : ''}`,
                 dress: `
                 ${head('着せ替え')}
@@ -671,7 +671,7 @@ App.Design = {
                     </div>`}`,
             };
         };
-        // 「テーマ」は選ぶだけ。1つずつ組むのは「自由に作る」（free_build.js。2027-01-01 持ち主「全部はい」）
+        // 「テーマ」は選ぶだけ。1つずつ組むのは「形と色」（free_build.js。2027-01-01 持ち主「全部はい」）
         window.App.MyLooks.load(() => { if (container.isConnected) renderBody(); });
         activeBody.theme = () => { const P = lookParts(); return P ? `${P.cards}<div style="${window.App.FreeBuild.vars(design)}">${P.back}</div>${P.dress}${P.decor}` : ''; };
         Object.assign(activeBody, window.App.FreeBuild.bodies(design, { colorSwatch, shows, face, get here() { return here; }, parts: lookParts, slideColors: () => activeBody.colors() }));

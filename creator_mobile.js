@@ -718,10 +718,10 @@ App.CreatorMobile = {
         if (Number(conf.answerSec) > 0) time += `・答えは${Number(conf.answerSec)}秒以内`;
         rows.push({ key: 'time', label: '時間', value: time });
         // 正解者の発表は正解表示の行（App.Reveal.summaryRows）に入れた（前の「1問ごとの結果」 2026-12-23）
-        // テーマを選んでいない時は、既定の見た目（スタジオ）。自分で作った見た目は、残した名前か「自由に作る」
-        const T = window.App.Themes, theme = T && T.get(d.themeId), L = window.App.MyLooks, mine = T && T.isModified(d) ? L.match(L.list(), d) || { name: '自由に作る' } : null;
+        // テーマを選んでいない時は、既定の見た目（スタジオ）。自分で作った見た目は、残した名前か「自分で作ったデザイン」（テーマの一覧と同じ）。行の名前は、押すと開く側
+        const T = window.App.Themes, theme = T && T.get(d.themeId), L = window.App.MyLooks, mine = T && T.isModified(d) ? L.match(L.list(), d) || { name: L.OWN } : null, FB = window.App.FreeBuild;
         const look = mine ? mine.name : theme ? theme.name : d.themeId ? 'オリジナル' : 'スタジオ（標準）';
-        rows.push({ key: 'design', label: 'テーマ', value: look });
+        rows.push({ key: 'design', label: FB.NAME[FB.on(d) ? 'on' : 'off'], value: look });
         // 判定演出・正解表示（デザイン › 正解表示）
         if (window.App.Reveal) window.App.Reveal.summaryRows(conf).forEach(r => rows.push(r));
         // 音・演出（見た目とは別）— このセットで最初からある音から変えた場面の数（音はセットごと 2026-12-29）
