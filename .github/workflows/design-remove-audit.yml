@@ -28,9 +28,9 @@ jobs:
           sleep 1
           r() { n=$1; shift; (timeout 500 env "$@"; echo "exit $?") > dr/$n.txt 2>&1; }
           r old_decor node dev/tests/old_decor.js
-          r keys ONLY=deck node dev/tests/design_keys.js
-          r live ONLY=deck,card_game,sort node dev/tests/design_live.js
-          r host_pts node dev/tests/host_pts.js
+          r score_view node dev/tests/score_view.js
+          r keys ONLY=choice,deck,card_sum node dev/tests/design_keys.js
+          r free_build node dev/tests/free_build.js
       - if: always()
         run: |
           git config user.name "dr-audit" && git config user.email "dr-audit@users.noreply.github.com"
