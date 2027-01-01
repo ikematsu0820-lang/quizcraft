@@ -124,7 +124,7 @@ for (const f of JS) {
 //   OTHER … 番組の場面・出たままの物・自分の動きが決まっている物（一覧とルールのシート #cm-sheet・浮いた表 #cs-pop・右から入る画面）と、重ねる物ではない画面そのもの（.view-fixed）と、今は使っていない前の画面
 const SHEET = ['qd-ov', 'im-ov', 'design-modal-overlay', 'modal-overlay', 'snd-ov', 'cs-sheet', 'np-ov', 'sm-overlay', 'trial-ov', 'tp-host', 'mans-full', 'pv-ov', 'pc-ov',
     'prog-add-menu-modal', 'prog-set-selector-modal', 'prog-settings-modal', 'container-detail-modal'];
-const OTHER = ['view-fixed', 'cm-sheet', 'cs-pop', 'cs-epage', 'ps-overlay', 'letter-modal-overlay', 'quick-inspector-overlay', 'test-iframe-overlay', 'tp-remote', 'player-ended', 'overlay-ranking', 'overlay-dead', 'mon-pair', 'overlay-result', 'player-rotate-overlay', 'viewer-main-view'];
+const OTHER = ['view-fixed', 'deck-ed', 'cm-sheet', 'cs-pop', 'cs-epage', 'ps-overlay', 'letter-modal-overlay', 'quick-inspector-overlay', 'test-iframe-overlay', 'tp-remote', 'player-ended', 'overlay-ranking', 'overlay-dead', 'mon-pair', 'overlay-result', 'player-rotate-overlay', 'viewer-main-view'];
 const covers = (d) => /position:\s*fixed/.test(d) && !/pointer-events:\s*none/.test(d) && (/inset:\s*0(px)?\s*(;|$|!)/.test(d) || (/(^|[;\s])top:\s*0/.test(d) && /left:\s*0/.test(d) && (/height:\s*100(%|vh|dvh)/.test(d) || /bottom:\s*0/.test(d))));
 for (const f of CSS) {
     const s = strip(read(f)), re = /([^{}]+)\{([^}]*)\}/g; let m;

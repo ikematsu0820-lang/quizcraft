@@ -31,7 +31,7 @@ App.RuleEngine = {
         return ps.length > 0 && ps.every((p, k) => p.label === `${k + 1}位`);
     },
     context: function (conf, questions) {
-        const qs = questions || [];
+        const qs = (window.App.Deck && window.App.Deck.on(conf) ? window.App.Deck.peers(conf, questions) : questions) || [];
         const first = qs[0] || {};
         const firstType = first.type || '';
         const info = (window.App.Config && window.App.Config.deriveTypeInfo) ? window.App.Config.deriveTypeInfo(qs) : {};
@@ -377,6 +377,17 @@ App.RuleEngine = {
         if (conf.turnWrongAction) return conf.turnWrongAction === 'next';
         return !conf.slideshow && String(qType || '').startsWith('assoc');
     },
+    // 誤答後（誤答したら問題をどうするか）の言葉は、全部ここから（2027-01-01 持ち主「問題続行と問題終了にしてほしい」）。
+    //   ルールの選択肢（早押し host_config.js・順番 rule_panel.js）・「？」と待合室（rule_card.js）・スマホの設定の一覧（creator_mobile.js）が同じ物を見る。直に書くと試験 after_wrong で落ちる
+    AFTER_WRONG: { next: '問題続行', end: '問題終了', pass: '次の人へ' },
+    // 今のルールの「誤答後」の言葉。決まりが無い遊び方（一斉・指名・カードなど）は ''
+    afterWrong: function (conf, ctx) {
+        const c = conf || {}, W = this.AFTER_WRONG;
+        if (ctx.mode === 'buzz') return c.buzzWrongAction === 'end' && !ctx.wbContinue ? W.end : W.next;
+        if (ctx.mode !== 'turn') return '';
+        if (this.can('turnWrong', ctx).ok) return this.turnWrongNext(c, ctx.firstType) ? W.pass : W.end;
+        return ctx.isMulti ? W.pass : '';
+    },
     normalize: function (conf, questions) {
         if (!conf) return [];
         let ctx = this.context(conf, questions);
@@ -472,10 +483,10 @@ App.RuleEngine = {
         // 正解した人は抜けて続けるのに、誤答で問題を終えると食い違う — 誤答は「他の人が押せる」に
         if (ctx.wbContinue && conf.buzzWrongAction === 'end') {
             conf.buzzWrongAction = 'next';
-            changed.push('「正解した人は抜けて続ける」なので、誤答しても問題は継続（他の人が解答可）にしました');
+            changed.push('「正解した人は抜けて続ける」なので、誤答後を「' + this.AFTER_WRONG.next + '」にしました');
         }
         if (conf.turnWrongAction && !this.can('turnWrong', ctx).ok) delete conf.turnWrongAction;
-        // 連想の順番は、外したら次の人へ（ヒントが増えた所で次の人が挑む）。初めの値だけ（「終了」を選んだセットはそのまま 2026-12-19 持ち主の通し試し R3）
+        // 連想の順番は、外したら次の人へ（ヒントが増えた所で次の人が挑む）。初めの値だけ（「問題終了」を選んだセットはそのまま 2026-12-19 持ち主の通し試し R3）
         if (ctx.mode === 'turn' && ctx.isAssoc && !conf.turnWrongAction && !conf.slideshow && this.can('turnWrong', ctx).ok) conf.turnWrongAction = 'next';
         if (Number(conf.fastBonus) > 0 && !this.can('fastBonus', ctx, conf).ok) conf.fastBonus = 0;
         if (Number(conf.streakBonus) > 0 && !this.can('streakBonus', ctx).ok) conf.streakBonus = 0;
@@ -514,7 +525,7 @@ App.RuleEngine = {
     // ---------------------------------------------------------
     // 司会者がその場で入れる点（2026-12-28 持ち主「その場で点を与えるを選んでおけば、余計なボタンが出題者画面に出ない」）
     //   点は、遊んでいる時に司会者が数字で打つ（2027-01-01 持ち主「点の札も入力式にするから、ここになくてもいい」）。ルールで決めるのは 出す／なし（conf.hostPts: false）だけ。
-    //   配点「司会が決める」（scoreType 'host'）は、「なし」でも出す。出さない時は null
+    //   配点「司会が決める」（scoreType 'host'）は、「なし」でも出す。サドンデスの間（sudden.js）は点が動かないので出さない。出さない時は null
     //   own  … 前のセットで自分で書いた札の点（conf.hostPts の並び。消さずに、そのままの並びで出す）
     //   base … 打っていない間の [足す点, 引く点]。auto() は今の配点（rule_card.js chipPts が「？」と同じ中身から出す。出せない時は null → 一律の点）
     //   pair … ボタンに出す [足す点, 引く点]。打った数（typed）があれば、その数の ＋と−
@@ -523,7 +534,7 @@ App.RuleEngine = {
     hostNum: function (v) { return Math.min(this.HOST_PT_MAX, Math.abs(Math.round(Number(v) || 0))); },
     hostGive: function (conf, auto, typed) {
         const c = conf || {}, host = c.scoreType === 'host';
-        if (c.gameType === 'timerace' || (c.hostPts === false && !host)) return null;
+        if (c.gameType === 'timerace' || c.sudden || (c.hostPts === false && !host)) return null;
         const u = Math.max(1, Math.abs(parseInt(c.uniformPts)) || 1), n = this.hostNum(typed);
         const base = (!host && auto && auto()) || [u, -u];
         return { own: this.cleanChips(Array.isArray(c.hostPts) ? c.hostPts : []), base, pair: n ? [n, -n] : base };
@@ -573,8 +584,8 @@ App.RuleEngine = {
         const c = conf || {};
         // タイムレースは正解した数を数える — 1問1点（配点・ボーナスは使わない）
         if (c.gameType === 'timerace') return 1;
-        // 司会が決める: 〇は正解数だけ数え、点は入れない（ボーナスも札で）
-        if (c.scoreType === 'host') return 0;
+        // 司会が決める: 〇は正解数だけ数え、点は入れない（ボーナスも札で）。サドンデス（sudden.js）は点を動かさない
+        if (c.scoreType === 'host' || c.sudden) return 0;
         let pts;
         if (c.scoreType === 'pos' && info.pos !== undefined && info.pos !== null) {
             // ランキングの答えの順位ごとの点（表より下の順位・一覧外の正解は表の最後の点）
@@ -716,7 +727,7 @@ App.RuleEngine = {
     // 答え → 番号の並び（データベースは並びを物で返すことがある）
     flowTaken: function (ans) { return (ans === null || ans === undefined || ans === '' ? [] : typeof ans === 'object' ? Object.values(ans) : [ans]).map(Number).filter(n => !isNaN(n)); },
     // 早い者勝ちの誤答1枚で引く点（決めていなければ正解と同じ点）と、取った誤答ぶん全部
-    grabLoss: function (conf) { const v = (conf || {}).flowLoss; return v === undefined || v === null || v === '' ? this.onePt(conf) : Math.max(0, Number(v) || 0); },
+    grabLoss: function (conf) { if ((conf || {}).sudden) return 0; const v = (conf || {}).flowLoss; return v === undefined || v === null || v === '' ? this.onePt(conf) : Math.max(0, Number(v) || 0); },
     // 取ったカードを1枚ずつ [{ i 番号, ok 正解か }]。引く点・だれが取ったか・司会者の「取ったカード」・解答者の結果は、どれもここから（人ごとにまとめると、誤答と正解の両方を取った人の誤答が消えた 2027-01-01 持ち主）
     flowMarks: function (q, ans) { const ok = this.flowCorrects(q); return this.flowTaken(ans).map(i => ({ i, ok: ok.includes(i) })); },
     grabMiss: function (conf, q, ans) { return this.flowMarks(q, ans).filter(x => !x.ok).length * this.grabLoss(conf); },
@@ -741,7 +752,7 @@ App.RuleEngine = {
     onePt: function (conf) { const v = (conf || {}).uniformPts; return v === undefined || v === null || v === '' ? 1 : Number(v) || 0; },
     // 全部は合わなかった人の、合った数だけの点（並べ替え・流れる2択）。無ければ { hits: 0, pts: 0 }
     partialOf: function (conf, qs, q, ans) {
-        if (ans === null || ans === undefined || ans === '') return { hits: 0, pts: 0 };
+        if ((conf || {}).sudden || ans === null || ans === undefined || ans === '') return { hits: 0, pts: 0 };
         if (this.flowKind(conf, q) === 'two') { const hits = this.twoHits(q, ans); return { hits, pts: hits * this.onePt(conf) }; }
         return this.can('sortPartial', this.context(conf, qs)).ok ? this.sortPartial(conf, q, ans) : { hits: 0, pts: 0 };
     },
@@ -988,7 +999,7 @@ App.RuleEngine = {
     //   rank … 解答順（0始まり）。減点を解答順で変える時だけ使う
     wrongLoss: function (conf, q, bet, have, ans, rank) {
         const c = conf || {};
-        if (c.scoreType === 'host') return 0; // 司会が決める: ✕でも点は引かない
+        if (c.scoreType === 'host' || c.sudden) return 0; // 司会が決める・サドンデス: ✕でも点は引かない
         if (this.grabOn(c, q)) return this.grabLoss(c); // 流れる4択の早い者勝ち: 1枚ごと
         // 賭けた点を失う（減点の設定は使わない）
         if (c.scoreType === 'bet' && c.gameType !== 'survival' && c.gameType !== 'timerace') {
@@ -1022,7 +1033,7 @@ App.RuleEngine = {
     comparator: function (conf, field) {
         const f = field || 'periodScore';
         const timeField = f === 'totalScore' ? 'totalCorrectTime' : 'periodCorrectTime';
-        const useTime = (conf && conf.tieBreak) === 'time';
+        const useTime = (conf && conf.tieBreak) === 'time', sudden = (conf && conf.tieBreak) === 'sudden';
         const winThrough = (conf && conf.gameType) === 'winthrough';
         return (a, b) => {
             // 勝ち抜けは、勝ち抜けた人が先（勝ち抜けた順）、その後に得点順
@@ -1035,6 +1046,8 @@ App.RuleEngine = {
             }
             const d = (Number(b[f]) || 0) - (Number(a[f]) || 0);
             if (d !== 0) return d;
+            // 1位同点「サドンデス」で残った人が上（点は動かさない — sudden.js）
+            if (sudden) { const w = (Number(b.sdWin) || 0) - (Number(a.sdWin) || 0); if (w) return w; }
             if (useTime) {
                 const ta = a[timeField] !== undefined && a[timeField] !== null ? Number(a[timeField]) : Infinity;
                 const tb = b[timeField] !== undefined && b[timeField] !== null ? Number(b[timeField]) : Infinity;

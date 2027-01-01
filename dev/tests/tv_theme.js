@@ -86,16 +86,16 @@ const [part, parts] = (process.env.SHARD || '1/1').split('/').map(Number), ONLY 
         n++;
         const look1 = (again) => p.evaluate(async ([theme, scene, again]) => {
           const h = document.getElementById('tvt'), out = []; if (!again) App.MonitorStage.show(h, { ...window.__tv, scene });
-          let D, V; for (let i = 0; i < 100; i++) { await new Promise(r => setTimeout(r, 60)); D = h.querySelector('iframe')?.contentDocument; V = D && D.getElementById('viewer-content'); if (V && V.querySelector('.th-corner') && D.getElementById('viewer-main-text').childElementCount) break; }
+          let D, V; for (let i = 0; i < 100; i++) { await new Promise(r => setTimeout(r, 60)); D = h.querySelector('iframe')?.contentDocument; V = D && D.getElementById('viewer-content'); if (V && V.querySelector('.dk-stage')?.childElementCount) break; if (V && V.querySelector('.th-corner') && D.getElementById('viewer-main-text').childElementCount) break; }
           await new Promise(r => setTimeout(r, 900)); // 出る動きが終わるまで
           D.getAnimations().forEach(a => { try { a.finish(); } catch (e) { /* ずっと続く動き */ } }); // 混んでいてコマが進んでいない時も、終わりの形で見る
-          const W = D.defaultView, M = D.getElementById('viewer-main-text'), cs = (e) => W.getComputedStyle(e), box = V.getBoundingClientRect();
-          if (theme !== 'plain' && cs(V).backgroundImage === 'none') out.push('舞台の柄がない');
+          const W = D.defaultView, deck = V.querySelector('.dk-stage'), /* フリー: 地も板もここに描く。全部自分で置くので、番組名の札は出さない */ M = deck || D.getElementById('viewer-main-text'), cs = (e) => W.getComputedStyle(e), box = V.getBoundingClientRect();
+          if (theme !== 'plain' && (!deck || cs(deck).backgroundImage === 'none') && cs(V).backgroundImage === 'none') out.push('舞台の柄がない');
           const t = D.createElement('i'); V.appendChild(t);
           const col = ['--tv-q', '--tv-q-frame', '--tv-face', '--tv-good', '--tv-base', '--tv-tag'].map(k => { t.style.backgroundColor = ''; t.style.backgroundColor = `var(${k})`; return cs(t).backgroundColor; }); t.remove();
           if (![...M.querySelectorAll('*')].some(e => col.includes(cs(e).backgroundColor))) out.push('板も札もテーマの色でない');
           const c = V.querySelector('.th-corner'), cr = c && c.getBoundingClientRect();
-          if (!c || c.textContent !== '年末クイズ大会') out.push('番組名の札がない');
+          if (!deck && (!c || c.textContent !== '年末クイズ大会')) out.push('番組名の札がない');
           const clear = (v) => v === 'transparent' || /^rgba.*, 0(\.[0-4]\d*)?\)$/.test(v) || / \/ 0(\.[0-4]\d*)?\)$/.test(v);
           // 地に直に書いた字は、ふちどりがある（柄の上では、ふちどりのない字は読めない）
           const bare = (e) => { const own = parseFloat(cs(e).webkitTextStrokeWidth) || 0; if (own > 0) return false; const bar = M.querySelector('.bv-tv-bar'), br = bar && bar.getBoundingClientRect(), er = e.getBoundingClientRect(); if (br && br.height && er.top > br.top && er.bottom < br.bottom + 8) return false; /* 第◯問の横いっぱいの帯の上 */ for (let x = e; x && x !== V; x = x.parentElement) if (!clear(cs(x).backgroundColor) || cs(x).backgroundImage !== 'none' || cs(x, '::before').content !== 'none' && !clear(cs(x, '::before').backgroundColor)) return false; return true; };

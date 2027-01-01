@@ -23,7 +23,7 @@ App.CreatorMobile = {
 
     TYPE_LABELS: {
         free: '一問一答', assoc_group: '連想', choice: '択一', sort: '並べ替え',
-        multi_group: '多答', dobon: 'ドボン', num_group: '数字予想',
+        multi_group: '多答', dobon: 'ドボン', num_group: '数字予想', deck: 'フリー',
     },
 
     // 作っている形式の名前と中身の量（左上・一覧の札）。形式の選び方の札（creator-q-type）だけでは
@@ -302,8 +302,8 @@ App.CreatorMobile = {
         view?.classList.toggle('cm-hq', true);
         view?.classList.toggle('cm-plain', this.plainForm());
         const no = document.getElementById('cm-head-no');
-        const insAt = typeof C.insertAt === 'number' ? C.insertAt : null;
-        if (no) no.textContent = `Q${C.editingIndex !== null ? C.editingIndex + 1 : (insAt !== null ? insAt + 1 : qs.length + 1)}`;
+        const SD = window.App.Sudden;
+        if (no) no.textContent = C.editingIndex !== null ? SD.no(qs, SD.conf(), C.editingIndex) : SD.slotNo(C);
         window.App.FormPick.draw(C); // Q1 の右に今の形の名前（form_pick.js）
         if (board) {
             if (el) el.textContent = 'パネルの盤面';
@@ -313,9 +313,8 @@ App.CreatorMobile = {
         }
         document.querySelector('#cm-edit-head .cm-ins')?.classList.toggle('hidden', !lt || C.editingIndex === null);
         document.querySelectorAll('#cm-edit-head .cm-mv').forEach(b => {
-            const to = C.editingIndex === null ? -1 : C.editingIndex + (+b.dataset.d);
             b.classList.toggle('hidden', !lt || C.editingIndex === null); // 新しい問題には、上へ・下へは無い
-            b.disabled = to < 0 || to >= qs.length;
+            b.disabled = SD.step(C.editingIndex, +b.dataset.d) === null;
         });
         if (lt) {
             // PCと同じ呼び名: 新しい問題は「追加して次へ」（続けて書く）、直す時は「完了」（一覧へ戻る）
@@ -380,7 +379,7 @@ App.CreatorMobile = {
             const before = qs.length;
             C.add();
             if (qs.length === before) return; // 入力不足（アラート済み）
-            savedAt = qs.length - 1; added = true;
+            savedAt = C.lastAddedIndex; added = true;
         } else {
             const i = C.editingIndex;
             C.update();
@@ -404,7 +403,7 @@ App.CreatorMobile = {
         let note = document.getElementById('cm-saved-note');
         if (!note) { note = document.createElement('div'); note.id = 'cm-saved-note'; head.parentNode.insertBefore(note, head.nextSibling); }
         const text = String(q.q || '').replace(/\s+/g, ' ');
-        note.innerHTML = `<span class="cm-sn-mark">✓</span><span class="cm-sn-text"><b>Q${idx + 1}</b>「${this.esc(text.length > 18 ? text.slice(0, 18) + '…' : text)}」を${added ? '追加' : '保存'}しました</span><button type="button" class="cm-sn-fix">直す</button>`;
+        note.innerHTML = `<span class="cm-sn-mark">✓</span><span class="cm-sn-text"><b>${window.App.Sudden.no(qs, window.App.Sudden.conf(), idx)}</b>「${this.esc(text.length > 18 ? text.slice(0, 18) + '…' : text)}」を${added ? '追加' : '保存'}しました</span><button type="button" class="cm-sn-fix">直す</button>`;
         note.classList.remove('cm-sn-in'); void note.offsetWidth; note.classList.add('cm-sn-in');
         note.querySelector('.cm-sn-fix').onclick = () => { note.remove(); this.showEdit(idx); };
         const title = document.getElementById('cm-edit-title');
@@ -584,9 +583,8 @@ App.CreatorMobile = {
     move: function (d) {
         const C = this.C();
         const qs = window.App.Data.createdQuestions || [];
-        const i = C.editingIndex, j = i === null ? -1 : i + d;
-        if (i === null || j < 0 || j >= qs.length) return;
-        [qs[i], qs[j]] = [qs[j], qs[i]];
+        const j = window.App.Sudden.step(C.editingIndex, d, true);
+        if (j === null) return;
         C.editingIndex = j;
         this.renderEditHead();
         if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon();
@@ -631,21 +629,24 @@ App.CreatorMobile = {
 
         if (!qs.length) { box.innerHTML = this.EMPTY; return; }
 
-        box.innerHTML = qs.map((q, i) => {
+        const SD = window.App.Sudden;
+        box.innerHTML = SD.rows(qs.map((q, i) => {
             const missing = check ? check.missing(q) : [];
             const sub = q.rp === 'rl' ? window.App.RankPick.correctText(q) : Array.isArray(q.c) && q.c.length ? q.c.slice(0, 4).join(' / ')
                 : (Array.isArray(q.correct) ? q.correct.join(' / ') : (q.correct || ''));
             return `
                 <div class="cm-qcard${missing.length ? ' cm-bad' : ''}" data-idx="${i}">
-                    <span class="cm-qnum">Q${i + 1}</span>
+                    <span class="cm-qnum">${SD.no(qs, SD.conf(), i, true)}</span>
                     <div class="cm-qbody">
                         <div class="cm-qtext">${this.esc(q.q || '（問題文なし）')}</div>
                         <div class="cm-qsub">${missing.length ? `未完成：${this.esc(missing.join('・'))}` : this.esc(sub)}</div>
                     </div>
-                    <button type="button" class="cm-qdel" data-idx="${i}" aria-label="Q${i + 1}を削除">×</button>
+                    <button type="button" class="cm-qdel" data-idx="${i}" aria-label="${SD.no(qs, SD.conf(), i)}を削除">×</button>
                     <span class="cm-handle" aria-label="ドラッグで並べ替え">⋮⋮</span>
                 </div>`;
-        }).join('');
+        }));
+        const add = box.querySelector('.sd-add');
+        if (add) add.onclick = () => { this.C().insertAt = 'sd'; this.slideTo(null); };
 
         box.querySelectorAll('.cm-qcard').forEach(card => {
             card.onclick = (e) => {
@@ -667,9 +668,7 @@ App.CreatorMobile = {
                 handle: '.cm-handle', animation: 150,
                 onEnd: (evt) => {
                     if (evt.oldIndex === evt.newIndex) return;
-                    const arr = window.App.Data.createdQuestions;
-                    const [moved] = arr.splice(evt.oldIndex, 1);
-                    arr.splice(evt.newIndex, 0, moved);
+                    window.App.Sudden.drop(box);
                     this.renderList();
                     if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon();
                 },
@@ -694,8 +693,7 @@ App.CreatorMobile = {
         rows.push({ key: 'correct', label: '正解時', value: conf.gameType === 'timerace' ? '1問1点（タイムレース）' : (SCORE[conf.scoreType] || SCORE.uniform) });
         const RE = window.App.RuleEngine;
         const loss = RE ? RE.wrongLoss(conf, {}) : 0;
-        let wrong = conf.mode === 'buzz' ? (conf.buzzWrongAction === 'end' ? '終了' : '続行')
-            : conf.mode === 'turn' ? ((RE ? RE.turnWrongNext(conf, ((window.App.Data.createdQuestions || [])[0] || {}).type) : conf.turnWrongAction === 'next') ? '次の人へ' : '終了') : '減点';
+        let wrong = RE.afterWrong(conf, RE.context(conf, window.App.Data.createdQuestions || [])) || (conf.mode === 'turn' ? RE.AFTER_WRONG.end : '減点');
         if (RE && RE.hasRankLoss(conf) && !['survival', 'timerace'].includes(conf.gameType)) wrong += `・1位 −${RE.rankLoss(conf, 0)}点`;
         else if (loss > 0) wrong += `・−${loss}点`;
         rows.push({ key: 'wrong', label: '誤答時', value: wrong });
@@ -1209,8 +1207,24 @@ App.CreatorDraft = {
         } catch (e) { return null; }
     },
 
+    // 入りきらない下書き（写真が多い時）の置き場所 — この端末の中の広い方（IndexedDB）。localStorage には、どのセットの下書きかだけを残す（big）
+    store: function (mode, fn) {
+        return new Promise((ok, ng) => {
+            const o = indexedDB.open('qs_draft', 1);
+            o.onupgradeneeded = () => o.result.createObjectStore('d');
+            o.onerror = () => ng(o.error);
+            o.onsuccess = () => {
+                const db = o.result, t = db.transaction('d', mode), r = fn(t.objectStore('d'));
+                t.oncomplete = () => { db.close(); ok(r.result); };
+                t.onerror = t.onabort = () => { db.close(); ng(t.error); };
+            };
+        });
+    },
+
     clear: function () {
-        try { localStorage.removeItem(this.key()); } catch (e) { /* noop */ }
+        const key = this.key();
+        this._gen = (this._gen || 0) + 1; // 書いている途中の下書きも、無かったことに
+        try { if (localStorage.getItem(key)) { localStorage.removeItem(key); this.store('readwrite', s => s.delete(key)).catch(() => {}); } } catch (e) { /* noop */ }
         this._last = null;
         // 保存したら「保存していない下書きがあります」の札も消す（保存しても残っていた）
         document.getElementById('cm-draft-banner')?.classList.add('hidden');
@@ -1223,14 +1237,17 @@ App.CreatorDraft = {
 
     saveNow: function () {
         if (!this.creatorVisible()) return;
-        const C = window.App.Creator;
+        const C = window.App.Creator, E = window.App.DeckEdit;
+        if (E && E.on && this._rev === E.rev && this._last) return; // フリー: 変わっていなければ、写真を数え直さない
         const qs = window.App.Data.createdQuestions || [];
         if (!qs.length) return;
         let snap;
         try { snap = C.snapshot(); } catch (e) { return; }
         if (snap === this._last) return;
         // 保存した中身のままなら下書きは作らない（保存したあとも下書きが作り直されて、次に開いた時に「保存していない下書き」と出ていた）
-        if (C._savedSnapshot && snap === C._savedSnapshot) { this.clear(); return; }
+        //   前の下書きを勧めている間は、まだ何も書いていないだけなので消さない
+        if (C._savedSnapshot && snap === C._savedSnapshot) { const bar = document.getElementById('cm-draft-banner'); if (!bar || bar.classList.contains('hidden')) this.clear(); return; }
+        const rev = E && E.rev;
         const packed = window.App.SetImages ? window.App.SetImages.pack(qs) : { questions: qs, images: [] };
         const sel = document.getElementById('creator-q-type');
         const draft = {
@@ -1247,16 +1264,31 @@ App.CreatorDraft = {
         };
         try {
             localStorage.setItem(this.key(), JSON.stringify(draft));
+            this._rev = rev;
         } catch (e) {
-            // 容量オーバー（背景画像や音が大きい）— 画像・音を外して文字だけでも残す
-            try {
-                draft.images = [];
-                draft.design = { ...draft.design, bgImage: '' };
-                draft.noMedia = true;
-                localStorage.setItem(this.key(), JSON.stringify(draft));
-            } catch (e2) { return; }
+            // 入りきらない時（画像・音が多い）は、広い方へ丸ごと。入ってから、印を localStorage に書く
+            const key = this.key(), light = { ...draft, big: true, count: packed.questions.length, questions: [], images: [], design: {} };
+            if (this._putting) return; // 書いている途中。終わった後の回で、また書く
+            this._putting = true;
+            const gen = this._gen;
+            this.store('readwrite', s => s.put(JSON.stringify(draft), key)).then(() => {
+                this._putting = false;
+                if (gen !== this._gen) { this.store('readwrite', s => s.delete(key)).catch(() => {}); return; } // その間に保存した・捨てた
+                localStorage.setItem(key, JSON.stringify(light));
+                this._last = snap; this._rev = rev;
+            }).catch(() => { this._putting = false; this.saveLight(draft); this._last = snap; this._rev = rev; });
+            return;
         }
         this._last = snap;
+    },
+    // どちらにも置けない時（プライベートブラウズなど）は、画像・音を外して文字だけでも残す
+    saveLight: function (draft) {
+        try {
+            draft.images = [];
+            draft.design = { ...draft.design, bgImage: '' };
+            draft.noMedia = true;
+            localStorage.setItem(this.key(), JSON.stringify(draft));
+        } catch (e2) { /* 残せない */ }
     },
 
     saveSoon: function () {
@@ -1277,7 +1309,8 @@ App.CreatorDraft = {
         const bar = this.banner();
         if (!bar) return;
         bar.classList.add('hidden');
-        if (!d || !Array.isArray(d.questions) || !d.questions.length) return;
+        const n = d && (d.big ? d.count : Array.isArray(d.questions) ? d.questions.length : 0);
+        if (!n) return;
         if ((d.setId || null) !== (setId || null)) return;
         // 新しく作る時は、同じ形式の下書きだけ勧める（一問一答の下書きが択一を開いた時に出ていた）
         const sel = document.getElementById('creator-q-type');
@@ -1285,8 +1318,9 @@ App.CreatorDraft = {
         const when = new Date(d.savedAt);
         const hhmm = `${when.getMonth() + 1}/${when.getDate()} ${String(when.getHours()).padStart(2, '0')}:${String(when.getMinutes()).padStart(2, '0')}`;
         bar.querySelector('.cm-draft-text').textContent =
-            `保存していない下書きがあります（${d.title ? `「${d.title}」` : ''}${d.questions.length}問・${hhmm}）`;
+            `保存していない下書きがあります（${d.title ? `「${d.title}」` : ''}${n}${d.groupType === 'deck' ? '画面' : '問'}・${hhmm}）`;
         bar.classList.remove('hidden');
+        if (d.big) d.full = this.store('readonly', s => s.get(this.key())).catch(() => null); // 先に読んでおく（書き始めると、新しい下書きで上書きされる）
         bar.querySelector('[data-draft="restore"]').onclick = () => { this.restore(d); bar.classList.add('hidden'); };
         bar.querySelector('[data-draft="discard"]').onclick = async () => {
             if (!(await window.App.Dialog.confirm('下書きを削除しますか？', { ok: '削除する', danger: true }))) return;
@@ -1314,12 +1348,18 @@ App.CreatorDraft = {
         return bar;
     },
 
-    restore: function (d) {
+    restore: async function (d) {
         const C = window.App.Creator;
+        if (d.big) {
+            const full = await d.full;
+            if (!full) { window.App.Ui.showToast('下書きを読み込めませんでした'); return; }
+            d = JSON.parse(full);
+        }
         const qs = window.App.SetImages ? window.App.SetImages.unpack(d.questions || [], d.images || []) : (d.questions || []);
         window.App.Data.createdQuestions = qs.map(q => window.App.PanelBoard.fresh(q));
         window.App.Data.currentDesign = d.design || window.App.Data.currentDesign;
         window.App.Data.currentConfig = (window.App.Config && window.App.Config.upgradeBuzz(d.config)) || window.App.Data.currentConfig;
+        window.App.Data.createdQuestions = window.App.Sudden.open(window.App.Data.createdQuestions, window.App.Data.currentConfig); // 前の下書きの「サドンデス用 ◯問」も印に
         C.editingTitle = d.title || '';
         window.App.State.editingSetId = d.setId || null;
         C.renderSetTitle();

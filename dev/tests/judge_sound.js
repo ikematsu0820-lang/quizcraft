@@ -54,6 +54,7 @@ const SAMPLE = {
   slide_flow: { q: { type: 'choice', q: '問い', c: ['A', 'B', 'C', 'D'], correct: [1], shuffle: false }, conf: { slideshow: true, slideKind: 'pick', flowSec: 1, timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 60 }, ng: 0, ok: 1 },
   slide_two: { q: { type: 'choice', q: '問い', sides: ['左', '右'], c: ['A', 'B', 'C', 'D'], correct: '0110', shuffle: false }, conf: { slideshow: true, slideKind: 'two', flowSec: 1, timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 60 }, ng: '1110', ok: '0110' },
   territory: { q: { type: 'free_oral', q: '問い', correct: ['答え'], tpCell: 0 }, conf: { gameType: 'territory', tpRows: 2, tpCols: 2 }, extra: [1, 2, 3].map(i => ({ type: 'free_oral', q: '問い' + i, correct: ['答え'], tpCell: i })), modes: ['buzz', 'turn', 'nominate'] },
+  deck: { q: { type: 'free_oral', q: '問い', correct: ['答え'], points: 10, dk: { v: 1, items: [{ id: 'a', k: 'text', t: '問い', x: 80, y: 80, w: 1440, h: 200 }] } }, conf: { deck: true }, modes: ['buzz'] }, // フリーは画面ごとに答え方を選ぶ。〇✕は早押しの画面だけ
   solo: { q: { type: 'free_oral', q: '問い', correct: ['答え'] }, conf: { soloLives: 3 }, modes: ['solo'] },
 };
 // 司会者が1人ずつ〇✕を付けない形式（引いた数・予想で決まる）

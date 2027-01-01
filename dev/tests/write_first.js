@@ -5,6 +5,7 @@
 //     ・何も書かずに ‹ → 一覧（0問・セット名・保存）→ ‹ → 形式選び。空の問題は増えず、「保存していない変更」も聞かれない
 //     ・前に別の形式で書きかけた字・開いていた画面が残らない
 //     ・書いて ‹ → 1問だけ入る。前に作ったセットは、0問でも一覧から
+//   フリー（deck）は作りが別（一覧と書く画面が1つ・ルールの欄なし）なので入れない。フリーは deck_edit.js
 const path = require('path'); const fs = require('fs');
 const ROOT = path.resolve(__dirname, '../..');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
@@ -80,7 +81,7 @@ const PAGE = () => {
     }
     await ctx.close();
   };
-  const o0 = await open('形式'); const types = await o0.p.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]:not(.disabled)')].map(c => c.dataset.type)); await o0.ctx.close();
+  const o0 = await open('形式'); const types = await o0.p.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]:not(.disabled):not([data-type="deck"])')].map(c => c.dataset.type)); await o0.ctx.close();
   if (types.length < 16) bad.push(`形式が ${types.length} しか見つからない`);
   const jobs = types.filter(t => !process.env.ONLY || process.env.ONLY.split(',').includes(t)).map((t) => [t, t === 'free' ? 'num_group' : 'free']);
   await Promise.all(Array.from({ length: 3 }, async () => { for (let j; (j = jobs.shift());) { try { await format(...j); } catch (e) { bad.push(`${j[0]}: 止まった ${e.message.split('\n')[0]}`); } } }));

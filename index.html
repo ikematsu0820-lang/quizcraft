@@ -40,23 +40,25 @@
     </script>
     <style>html, body { background: #050505; color: #e5e5e5; }</style>
     <link rel="stylesheet" href="style_common.css?v=155" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_host.css?v=338" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_player.css?v=219" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_viewer.css?v=193" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_host.css?v=339" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_player.css?v=220" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_viewer.css?v=194" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="choice_skin.css?v=11">
     <link rel="stylesheet" href="theme_tv.css?v=8">
-    <link rel="stylesheet" href="free_build.css?v=1">
-    <link rel="stylesheet" href="rule_panel.css?v=28">
+    <link rel="stylesheet" href="free_build.css?v=2">
+    <link rel="stylesheet" href="rule_panel.css?v=29">
     <link rel="stylesheet" href="panel_board.css?v=94">
     <link rel="stylesheet" href="roulette.css?v=4" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="wiki_search.css?v=4">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
     <!-- 作る側・出す側の見た目（いちばん最後に読む） -->
-    <link rel="stylesheet" href="style_app.css?v=147" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="host_shell.css?v=56" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_app.css?v=149" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="host_shell.css?v=58" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="sound_panel.css?v=6">
     <link rel="stylesheet" href="make_parts.css?v=4" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="letter_pick.css?v=3" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="deck.css?v=1" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="deck_edit.css?v=1" onerror="qcCssRetry(this)">
 </head>
 
 <body>
@@ -199,6 +201,12 @@
                     <button class="type-select-card" data-type="slideshow" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="m10.5 7.5 4 2.5-4 2.5Z" class="ts-fill"/><path d="M3 20h18"/><path d="M3 20h9" class="ts-hl"/></svg><span class="ts-txt"><span class="ts-name">一問一答</span></span></button>
                     <button class="type-select-card" data-type="slide_flow" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="11" height="4" rx="1"/><rect x="3" y="10" width="11" height="4" rx="1" class="ts-hl"/><rect x="3" y="16" width="11" height="4" rx="1"/><path d="M19 5v14M16.5 16.5 19 19l2.5-2.5" class="ts-hl"/></svg><span class="ts-txt"><span class="ts-name">流れる4択</span></span></button>
                     <button class="type-select-card" data-type="slide_two" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="4.5" rx="1" class="ts-hl"/><path d="M10 10.5 6 14M14 10.5l4 3.5" class="ts-hl"/><rect x="2.5" y="16.5" width="8" height="4.5" rx="1"/><rect x="13.5" y="16.5" width="8" height="4.5" rx="1"/></svg><span class="ts-txt"><span class="ts-name">流れる2択</span></span></button>
+                </div>
+            </section>
+            <section class="ts-sec">
+                <div class="type-group-head">自由に組む</div>
+                <div class="ts-grid">
+                    <button class="type-select-card" data-type="deck" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="14" rx="1.5"/><path d="M6 8h6M6 11h4"/><circle cx="16" cy="12.5" r="2.5"/><path d="M12 18v3M8 21h8"/></svg><span class="ts-txt"><span class="ts-name">フリー</span></span></button>
                 </div>
             </section>
         </div>
@@ -733,54 +741,58 @@
     <script src="device.js?v=1"></script>
     <script src="icons.js?v=10"></script>
     <script src="qc_sfx.js?v=8"></script>
-    <script src="dialog.js?v=23"></script>
+    <script src="dialog.js?v=24"></script>
     <script src="numpad.js?v=10"></script>
-    <script src="host_core.js?v=405"></script>
+    <script src="host_core.js?v=406"></script>
     <script src="sound_scenes.js?v=9"></script>
     <script src="qc_shell.js?v=9"></script>
-    <script src="rule_engine.js?v=94"></script>
+    <script src="rule_engine.js?v=97"></script>
+    <script>qcHost("sudden.js?v=1")</script>
     <script src="letter_pick.js?v=2"></script>
     <script src="rejoin.js?v=2"></script>
     <script src="wiki_search.js?v=4"></script>
     <script src="search_pad.js?v=1"></script>
-    <script>qcHost("form_pick.js?v=4")</script>
+    <script>qcHost("form_pick.js?v=5")</script>
     <script>qcHost("mode_tabs.js?v=13")</script>
     <script>qcHost("host_sound_library.js?v=21")</script>
-    <script src="theme_presets.js?v=25"></script>
+    <script src="theme_presets.js?v=27"></script>
+    <script src="deck.js?v=1"></script>
     <script src="timer_view.js?v=12"></script>
-    <script src="flow_quiz.js?v=9"></script>
-    <script src="design_keys.js?v=6"></script>
+    <script src="flow_quiz.js?v=10"></script>
+    <script src="design_keys.js?v=7"></script>
     <script src="bridge_view.js?v=2"></script>
     <script src="my_looks.js?v=2"></script>
-    <script src="free_build.js?v=2"></script>
-    <script src="host_design.js?v=356"></script>
+    <script>qcHost("fold.js?v=1")</script>
+    <script src="free_build.js?v=3"></script>
+    <script src="host_design.js?v=358"></script>
     <script>qcHost("set_save_diff.js?v=1")</script>
-    <script>qcHost("host_creator.js?v=457")</script>
-    <script>qcHost("host_config.js?v=297")</script>
+    <script>qcHost("host_creator.js?v=460")</script>
+    <script>qcHost("host_config.js?v=299")</script>
     <script>qcHost("host_prog_config.js?v=244")</script>
-    <script>qcHost("host_studio.js?v=459")</script>
-    <script src="player.js?v=411"></script>
-    <script src="viewer.js?v=418"></script>
+    <script>qcHost("host_studio.js?v=461")</script>
+    <script>qcHost("deck_host.js?v=1")</script>
+    <script src="player.js?v=413"></script>
+    <script src="viewer.js?v=420"></script>
     <script src="monitor_pair.js?v=6"></script>
     <script src="monitor_sound.js?v=2"></script>
-    <script>qcHost("creator_mobile.js?v=177")</script>
-    <script src="variety_frame.js?v=19"></script>
+    <script>qcHost("creator_mobile.js?v=180")</script>
+    <script src="variety_frame.js?v=20"></script>
     <script src="layout_editor.js?v=8"></script>
     <script src="choice_skin.js?v=24"></script>
-    <script>qcHost("rule_panel.js?v=114")</script>
+    <script>qcHost("rule_panel.js?v=117")</script>
     <script>qcHost("play_style.js?v=64")</script>
-    <script>qcHost("creator_script.js?v=95")</script>
+    <script>qcHost("creator_script.js?v=96")</script>
     <script>qcHost("qa_cells.js?v=4")</script>
-    <script>qcHost("set_merge.js?v=29")</script>
-    <script>qcHost("set_send.js?v=11")</script>
+    <script>qcHost("set_merge.js?v=31")</script>
+    <script>qcHost("set_send.js?v=12")</script>
     <script>qcHost("set_pick.js?v=10")</script>
-    <script>qcHost("host_console.js?v=87")</script>
-    <script>qcHost("host_lobby.js?v=34")</script>
-    <script>qcHost("scenes.js?v=8")</script>
-    <script>qcHost("monitor_stage.js?v=18")</script>
-    <script>qcHost("rule_card.js?v=10")</script>
-    <script>qcHost("trial.js?v=41")</script>
-    <script src="reveal.js?v=57"></script>
+    <script>qcHost("host_console.js?v=89")</script>
+    <script>qcHost("host_lobby.js?v=35")</script>
+    <script>qcHost("scenes.js?v=10")</script>
+    <script>qcHost("monitor_stage.js?v=21")</script>
+    <script>qcHost("rule_card.js?v=13")</script>
+    <script>qcHost("trial.js?v=43")</script>
+    <script src="reveal.js?v=58"></script>
     <script src="stage_boxes.js?v=2"></script>
     <script src="territory.js?v=24"></script>
     <script src="item_image.js?v=20"></script>
@@ -790,14 +802,15 @@
     <script>qcHost("make_parts.js?v=1")</script>
     <script>qcHost("panel_cell.js?v=10")</script>
     <script>qcHost("card_rules.js?v=6")</script>
-    <script src="rank_pick.js?v=60"></script>
+    <script src="rank_pick.js?v=61"></script>
     <script src="keiba_board.js?v=8"></script>
     <script src="roulette.js?v=9"></script>
     <script>qcHost("roulette_edit.js?v=3")</script>
-    <script>qcHost("public_sets.js?v=14")</script>
-    <script>qcHost("auto_host.js?v=11")</script>
+    <script>qcHost("public_sets.js?v=15")</script>
+    <script>qcHost("auto_host.js?v=12")</script>
     <script>qcHost("slide_flow.js?v=10")</script>
-    <script>qcHost("creator_desktop.js?v=58")</script>
+    <script>qcHost("creator_desktop.js?v=59")</script>
+    <script>qcHost("deck_edit.js?v=1")</script>
 
 
     <!-- Edit Menu Modal -->

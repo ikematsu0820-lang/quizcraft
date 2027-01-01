@@ -204,7 +204,7 @@
 #cm-sheet-body :is(#creator-inline-rules, #ds-reveal) [id^="creator-rules-sub-"] { scroll-margin-top: 62px; }
 /* スマホのシート: 見出しは指で押せる高さに、字の左はシートの題名とそろえる。開けた中身の下は、次の見出しとの間をあける */
 #cm-sheet-body { --sec-h: 48px; --sec-x: 0px; --sec-fs: var(--fs-md); }
-#cm-sheet-body [id^="creator-rules-sub-"]:not(.rp-shut) { padding-bottom: 16px; }
+#cm-sheet-body [id^="creator-rules-sub-"]:not(.fold-shut) { padding-bottom: 16px; }
 :is(#creator-inline-rules, #ds-reveal) .rp-adv-in { margin-top: 4px; }
 :is(#creator-inline-rules, #ds-reveal) .rp-tiles.rp-seg { flex-wrap: nowrap; gap: 2px; padding: 3px; margin: 0; background: var(--sw-inset); border-radius: 8px; }
 :is(#creator-inline-rules, #ds-reveal) .rp-tiles.rp-seg .rp-tile { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 6px 2px; justify-content: center; background: transparent; border: none; border-radius: 6px; color: var(--sw-sub); }

@@ -130,7 +130,8 @@ App.HostConsole = {
             // 「…」だけに出す物（2026-12-28 持ち主「迷わないボタン」）: メニューに戻る・この端末でモニターを見る（スマホ）・このボードを終える（パネル）
             [['hc-exit', 'メニューに戻る', () => document.getElementById('host-close-studio-btn-simple')?.click()],
              ['hc-mon-here', 'この端末でモニターを見る', () => document.querySelector('#unified-toggle-container [data-role="viewer"]')?.click()],
-             ['hc-pb-end', 'このパネルを終える', () => this.S()?.pbEnd?.()]].forEach(([id, t, fn]) => {
+             ['hc-pb-end', 'このパネルを終える', () => this.S()?.pbEnd?.()],
+             ['hc-sd-end', '同順位で終える', async () => { if (await window.App.Dialog.confirm('同順位で終えますか？', { ok: '終える' })) this.S()?.sdStop?.(); }]].forEach(([id, t, fn]) => {
                 const b = document.createElement('button');
                 b.type = 'button'; b.id = id; b.className = 'hc-back hc-menu-only hidden'; b.textContent = t; b.onclick = fn;
                 row.appendChild(b);
@@ -281,7 +282,7 @@ App.HostConsole = {
         const card = body && body.parentElement;
         const S = this.S();
         if (!card || !S || !S.buzzWaits) return;
-        const wait = stepId === 1 && S.buzzWaits(q) && !/^assoc/.test((q || {}).type || '');
+        const wait = stepId === 1 && S.buzzWaits(q) && !/^assoc/.test((q || {}).type || '') && !(q || {}).oral;
         const key = window.App.State.currentQIndex;
         if (!wait) this._peek = null;
         let btn = card.querySelector('.hc-cover');
@@ -463,7 +464,7 @@ App.HostConsole = {
         this._statusCb = (snap) => { this._status = snap.val(); this.updatePlace && this.updatePlace(); this.syncPts(); };
         window.db.ref(`rooms/${room}/status`).on('value', this._statusCb);
     },
-    STUDIO_KEYS: ['_survivalCounted', '_survivalOutQ', '_clearedCount', 'buzzWinner', 'turnIndex', 'turnAdvancedThisQ', '_qWinners', '_qTries', '_grabTakes', '_wbWinners', 'revealedMultiIndices', '_nominatedId', '_turnTried', '_pclock', '_correctShown', '_answersOpened', '_poolRemaining', 'soloState', '_deskSelected', '_pb', '_hist', '_noteShownQ'],
+    STUDIO_KEYS: ['_sd', '_allCorrectDone', '_survivalCounted', '_survivalOutQ', '_clearedCount', 'buzzWinner', 'turnIndex', 'turnAdvancedThisQ', '_qWinners', '_qTries', '_grabTakes', '_wbWinners', 'revealedMultiIndices', '_nominatedId', '_dkStep', '_dkOver', '_turnTried', '_pclock', '_correctShown', '_answersOpened', '_poolRemaining', 'soloState', '_deskSelected', '_pb', '_hist', '_noteShownQ'],
     snapshot: function (label) {
         const S = this.S();
         if (!S || !this.room()) return;
@@ -519,6 +520,7 @@ App.HostConsole = {
             const sameQ = h.qIndex === window.App.State.currentQIndex, noteWas = S._noteShownQ;
             window.App.State.currentQIndex = h.qIndex;
             this.STUDIO_KEYS.forEach(k => { S[k] = h.studio[k] === undefined ? (k === 'buzzWinner' || k === '_nominatedId' ? null : S[k]) : h.studio[k]; });
+            if (S._sdSync) S._sdSync(); // サドンデスに入る前・次の問題の前に戻る（ルールと見学の人）
             if (!sameQ || h.step !== S.currentStepId) {
                 S.clearAnswerTimer();
                 S.setStep(h.step);
@@ -554,6 +556,8 @@ App.HostConsole = {
                 if (S.syncNote && S._noteShownQ !== noteWas) S.syncNote(); // 解説を出す前へ
                 // パネルの盤も、控えた時点に描き直す（始まる前まで戻したら盤を片づける）
                 if (S._pb && S.pbRefresh) S.pbRefresh(); else if (S.renderPanelConsole) S.renderPanelConsole();
+                S._dkStep = h.studio._dkStep || 0;
+                window.App.DeckHost.restore(S);
                 this._restoring = false;
                 window.App.Ui.showToast(`「${h.label}」を取り消しました`);
             }, 60);
@@ -603,15 +607,16 @@ App.HostConsole = {
         set('hc-exit', phone && !!this.room() && !window.__isTrial && !document.getElementById('test-nav') && !!document.getElementById('host-close-studio-btn-simple'));
         set('hc-mon-here', phone && !!document.querySelector('#unified-toggle-container [data-role="viewer"]'));
         set('hc-pb-end', !!(view && view.classList.contains('pb-play')));
+        set('hc-sd-end', !!(S && S._sd)); // サドンデスを決めずにやめる
     },
     moreItems: function () {
         this.syncMenuOnly();
-        return ['hc-pb-end', 'hc-mon-here', 'hc-mon-open-btn', 'hc-place', 'hc-switch', 'hc-exit', 'hc-test-end'].map(id => document.getElementById(id)).filter(b => b && !b.classList.contains('hidden'));
+        return ['hc-sd-end', 'hc-pb-end', 'hc-mon-here', 'hc-mon-open-btn', 'hc-place', 'hc-switch', 'hc-exit', 'hc-test-end'].map(id => document.getElementById(id)).filter(b => b && !b.classList.contains('hidden'));
     },
     openMore: async function () {
         const items = this.moreItems();
         if (!items.length) return;
-        const v = await window.App.Dialog.choose('', items.map((b, i) => ({ label: b.textContent, value: String(i), kind: /^(hc-test-end|hc-pb-end)$/.test(b.id) ? 'danger' : 'plain' })).concat([{ label: '閉じる', value: null, kind: 'cancel' }]), { title: 'メニュー', list: true });
+        const v = await window.App.Dialog.choose('', items.map((b, i) => ({ label: b.textContent, value: String(i), kind: /^(hc-test-end|hc-pb-end|hc-sd-end)$/.test(b.id) ? 'danger' : 'plain' })).concat([{ label: '閉じる', value: null, kind: 'cancel' }]), { title: 'メニュー', list: true });
         if (v !== null && items[+v]) items[+v].click();
     },
     updateMore: function () {
@@ -675,8 +680,11 @@ App.HostConsole = {
         // 番号はどの形式もモニター・開始ボタンと同じ「第◯問」（host_studio.js qNo の1か所。前はパネルだけ「パネル1／2」で、モニターの「第7問」と違った 2027-01-01 持ち主）
         //   全部の数は2問以上の時だけ（1枚の盤で「第1問／全1問」と出ていた 2026-12-24 確認 40）。最初の番号を前のセットの続きにした時は「第11問／第11〜20問」
         const no = (k) => this.S().qNo(k), first = no(0);
-        const of = qs.length < 2 ? '' : `<span class="hc-of">／${first > 1 ? `第${first}〜${no(qs.length - 1)}問` : `全${qs.length}問`}</span>`;
-        el.innerHTML = `<b>第${no(i - 1)}問</b>${of}<span class="hc-phase">${this.phaseText(stepId)}</span>`;
+        //   数えるのは本編だけ（同点用の問題は入れない）。サドンデスの間は名前だけで、数は出さない（sudden.js）
+        const n = window.App.Sudden.main(qs, window.App.Data.currentConfig), sd = window.App.Sudden.title(qs, window.App.Data.currentConfig, i - 1);
+        const of = n < 2 || sd ? '' : `<span class="hc-of">／${first > 1 ? `第${first}〜${no(n - 1)}問` : `全${n}問`}</span>`;
+        const D = window.App.DeckHost;
+        el.innerHTML = `${D.on() ? D.title(i - 1, qs.length) : `<b>${sd || `第${no(i - 1)}問`}</b>${of}`}<span class="hc-phase">${this.phaseText(stepId)}</span>`;
         this.paintShown(stepId);
     },
     // 問題・正解の見出しに「未公開／公開中」の札 — 番号を表示中なのに、司会者の画面の問題と正解が
@@ -705,6 +713,8 @@ App.HostConsole = {
             head.parentElement.classList.toggle('hc-secret', !on && !r);
             head.parentElement.classList.toggle('hc-read', r);
         });
+        // フリーの「画面だけ」は、答える物も正解も無いので、正解と解答の欄を出さない
+        view.classList.toggle('dk-only', window.App.DeckHost.on() && window.App.Deck.kind(curQ) === 'none');
         this.paintCover(stepId, curQ);
     },
     // 状態の札は、実際の様子に合わせる（正解者がいないのに「正解者を表示中」、数字予想が終わったのに「解答受付中」と出ていた）
@@ -712,6 +722,7 @@ App.HostConsole = {
         const S = this.S();
         const conf = window.App.Data.currentConfig || {};
         const players = Object.values(window.App.Data.players || {});
+        if (window.App.DeckHost.on() && window.App.DeckHost.phase(stepId)) return window.App.DeckHost.phase(stepId);
         if (S && S._ng && S._ng.finished) return '結果';
         if (S && S.noteShowing && S.noteShowing()) return '解説を表示中';
         if (S && S._pb && S._pb.finished) return S._pb.revealAll ? '答え合わせ' : 'パネル終了'; // 前は終えた後も「解答受付中」
@@ -736,7 +747,7 @@ App.HostConsole = {
             if (stepId === 2) return (this._status || {}).step === 'closed' ? '締め切り' : S.buzzWinner ? '解答中' : '早押し受付中';
         }
         if (stepId === 2 && conf.mode === 'normal') {
-            const alive = players.filter(p => p && p.name && p.isAlive !== false);
+            const alive = players.filter(p => p && p.name && p.isAlive !== false && !p.sit);
             if (alive.length && alive.every(p => S._answered(p))) return '全員解答';
         }
         return this.PHASE[stepId] || '';
@@ -862,7 +873,7 @@ App.HostConsole = {
         const RE = window.App.RuleEngine;
         const list = RE.sortPlayers(Object.values(players || {}).filter(p => p && p.name), conf, 'periodScore');
         const S = this.S();
-        if (S && typeof S.currentStepId === 'number') this.updateProgress(S.currentStepId); // 解答・判定が入ったら札も合わせる
+        if (S && typeof S.currentStepId === 'number' && !S._finalOn) this.updateProgress(S.currentStepId); // 解答・判定が入ったら札も合わせる
         const show = list.length > 0 && S && S.currentStepId > 0;
         el.classList.toggle('hidden', !show);
         if (!show) return;
@@ -997,9 +1008,9 @@ App.HostConsole = {
     // 1つ戻る: 進行と判定の前に控える
     H.wrap('setStep', function (step) {
         if (step === 4) return ((window.App.Data.currentConfig || {}).mode === 'normal') ? '解答オープン' : (this._winnersLabel ? this._winnersLabel() : '正解者を表示');
-        return ({ 1: '番号を表示', 2: '問題を表示', 3: '締め切り', 5: '正解を表示' })[step] || '進行';
+        return ({ 1: '番号を表示', 2: window.App.DeckHost.on() ? '画面を表示' : '問題を表示', 3: '締め切り', 5: '正解を表示' })[step] || '進行';
     });
-    H.wrap('goNext', '次の問題へ');
+    H.wrap('goNext', () => (window.App.DeckHost.on() ? '次の画面へ' : '次の問題へ'));
     H.wrap('showNote', '解説を表示');
     H.wrap('judgeBuzz', function (ok) { return ok ? '〇の判定' : '✕の判定'; });
     H.wrap('judgeWrittenQueue', function (_, ok) { return ok ? '〇の判定' : '✕の判定'; });

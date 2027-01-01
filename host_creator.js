@@ -25,8 +25,7 @@ window.App.Creator = {
         this.editSubTab = 'home';
         this.rulesSubTab = 'main';
         // PCの右の欄は、ルールもデザインも見出しをたたんだ所から（2026-12-31 持ち主）
-        if (window.App.RulePanel) window.App.RulePanel._open.clear();
-        if (window.App.Design) window.App.Design._dsCollapsed = true;
+        window.App.Fold.clear();
         this._bulkDraft = {}; // まとめ作成の書きかけ（別のセットへ持ち込まない）
         this._bulkSkip = null;
         const D = window.App.CreatorDesktop;
@@ -135,7 +134,8 @@ window.App.Creator = {
             { v: 'dobon', t: 'ドボン' },
             { v: 'multi_group', t: APP_TEXT.Creator.TypeMulti },
             { v: 'assoc_group', t: APP_TEXT.Creator.TypeAssoc },
-            { v: 'num_group', t: '数字予想' }
+            { v: 'num_group', t: '数字予想' },
+            { v: 'deck', t: 'フリー' }
         ];
 
         const placeholder = document.createElement('option');
@@ -224,10 +224,11 @@ window.App.Creator = {
         if (showIdEl) showIdEl.textContent = window.App.State.currentShowId || '---';
         item.questions = window.App.SetImages.unpack(item.questions || [], item.images).map(q => (window.App.PanelBoard ? window.App.PanelBoard.fresh(q) : q));
         delete item.images;
-        window.App.Data.createdQuestions = item.questions;
         window.App.Data.currentConfig = window.App.Config
             ? { ...JSON.parse(JSON.stringify(window.App.Config.DEFAULT_CONFIG)), ...window.App.Config.upgradeBuzz({ ...(item.config || {}) }) }
             : (item.config || {});
+        item.questions = window.App.Sudden.open(item.questions, window.App.Data.currentConfig); // 前の「サドンデス用 ◯問」は、問題の印に
+        window.App.Data.createdQuestions = item.questions;
 
         // Design is shared across the whole set (Creator.save() copies one
         // design object onto every question that doesn't already have its
@@ -266,7 +267,9 @@ window.App.Creator = {
             const firstQ = window.App.Data.createdQuestions[0];
             const type = firstQ.type;
 
-            if (type.startsWith('choice')) {
+            if (window.App.Deck.on(window.App.Data.currentConfig)) { // 画面ごとに種類が違うので、セットの印で決める
+                sel.value = resolvedType = 'deck';
+            } else if (type.startsWith('choice')) {
                 const isDobonSet = (firstQ.multi || firstQ.mode === 'multi');
                 sel.value = isDobonSet ? 'dobon' : 'choice';
                 resolvedType = isDobonSet ? 'choice_multi' : 'choice_single';
@@ -2659,11 +2662,8 @@ window.App.Creator = {
             // ★ 新規追加時のみデフォルト値を設定
             Object.assign(q, this.NEW_Q);
 
-            // 途中に足す（開いた問題の「＋」）: insertAt の場所に入れ、続けて足す時は次の場所へ。無ければ最後に
-            const list = window.App.Data.createdQuestions;
-            const at = (typeof this.insertAt === 'number' && this.insertAt >= 0 && this.insertAt < list.length) ? this.insertAt : null;
-            if (at === null) { list.push(q); this.insertAt = null; this.lastAddedIndex = list.length - 1; }
-            else { list.splice(at, 0, q); this.insertAt = at + 1; this.lastAddedIndex = at; }
+            // 途中に足す（開いた問題の「＋」）: insertAt の場所に入れ、続けて足す時は次の場所へ。無ければ最後に（サドンデスの問題の前 — sudden.js）
+            this.lastAddedIndex = window.App.Sudden.put(this, q);
             const addMissing = window.App.QuizCheck ? window.App.QuizCheck.missing(q) : [];
             if (addMissing.length) setTimeout(() => window.App.Ui.showToast(`未完成のまま追加しました（${addMissing.join('・')}）`), 50);
             // 次の問題を書けるよう、プレビューは問題の画面に戻す（結果/ブリッジ等の
@@ -2857,16 +2857,16 @@ ${this._bulkMemo(target)}"></textarea>
     //   場所の高さは決めてあり、打っても動かない。続きはその中で送る
     _bulkShow: function (pv, r, target, mine) {
         const S = window.App.CreatorScript, D = window.App.CreatorDesktop, check = window.App.QuizCheck;
-        const from = (window.App.Data.createdQuestions || []).length;
+        const SD = window.App.Sudden, from = SD.main(window.App.Data.createdQuestions, SD.conf()); // 足した問題は本編の最後に入る
         const pc = !!(D && D.isDesktop());
         let bad = 0;
         const rows = r.items.map((it, n) => {
             const x = mine && mine[n];
             const q = x ? this._bulkMerge({ ...x.q }, it, target.specKey) : it;
-            const no = x ? x.i : from + n - (mine ? mine.length : 0);
+            const no = x ? SD.no(SD.qs(), SD.conf(), x.i) : `Q${from + n - (mine ? mine.length : 0) + 1}`;
             const missing = check ? check.missing(q) : [];
             if (missing.length) bad++;
-            return pc ? `<div class="cp-qrow${missing.length ? ' cm-bad' : ''}"><span class="cp-qnum">Q${no + 1}</span><span class="cp-qtext">${D.rowBody(q, missing)}</span></div>`
+            return pc ? `<div class="cp-qrow${missing.length ? ' cm-bad' : ''}"><span class="cp-qnum">${no}</span><span class="cp-qtext">${D.rowBody(q, missing)}</span></div>`
                 : S.cardHtml(q, no, missing, true);
         }).join('');
         const note = [bad ? `未完成 ${bad}問` : '', r.skipped ? `${r.skipped}件は読めません` : ''].filter(Boolean).join('・');
@@ -3107,6 +3107,8 @@ ${this._bulkMemo(target)}"></textarea>
     // Populates the clickable question list in the リスト編集 tab
     // (creator-inline-qlist) — click a row to edit that question.
     renderList: function () {
+        // 足した・消した・戻した後も、サドンデスの問題はいつも後ろに（sudden.js）
+        this.editingIndex = window.App.Sudden.arrange(window.App.Data.createdQuestions, window.App.Data.currentConfig, this.editingIndex);
         const list = document.getElementById('creator-inline-qlist');
         if (!list) return;
         const questions = window.App.Data.createdQuestions;
@@ -3281,6 +3283,8 @@ ${this._bulkMemo(target)}"></textarea>
             q.specialMode = q.specialMode || 'none';
         });
 
+        window.App.Sudden.arrange(window.App.Data.createdQuestions, window.App.Data.currentConfig);
+
         // Re-apply mode restrictions based on the questions just finalized
         // above (e.g. a blackjack question added last should still force
         // turn-only mode even if the rules buttons were touched earlier).
@@ -3327,11 +3331,13 @@ ${this._bulkMemo(target)}"></textarea>
         // 直す時は、保存先の今の中身と比べて変わったところだけ送る（set_save_diff.js）
         //   写真の多いセットでも、文字だけ直した時は写真を送り直さない（前は毎回丸ごと送り、遅い回線では数分かかった）
         const D = window.App.SetSaveDiff;
-        const op = !setId ? ref.set(data)
-            : !D ? ref.update(data)
+        //   画像が多くて1回で送れない時は、画像を先に少しずつ送る（host_core.js SetImages.sendParts）
+        const SI = window.App.SetImages, big = packed.images.reduce((n, v) => n + v.length, 0) > SI.PART;
+        const op = !setId ? (big ? SI.sendParts(ref, data) : ref.set(data))
             : ref.once('value').then(snap => {
                 const cur = snap.val();
-                return ref.update(cur ? D.build(cur, data) : data);
+                if (cur) { const k = SI.keep({ questions: data.questions, images: data.images || [] }, cur.images); data.questions = k.questions; if (data.images) data.images = k.images; }
+                return SI.sendParts(ref, cur ? D.build(cur, data) : data);
             });
 
         return op.then(() => {
@@ -3352,7 +3358,7 @@ ${this._bulkMemo(target)}"></textarea>
             if (setId && window.App.PublicSets) window.App.PublicSets.afterSave(ref.key);
             const savedBad = window.App.QuizCheck ? window.App.QuizCheck.incompleteIn(data.questions).length : 0;
             // 知らせは短く（前は括弧の説明が付いて3行に折れ、見出しにかぶっていた 2026-12-24 確認 30）
-            window.App.Ui.showToast(savedBad && !noQuestions ? `保存しました・未完成${savedBad}問` : '保存しました');
+            window.App.Ui.showToast(savedBad && !noQuestions ? `保存しました・未完成${savedBad}${this.currentType === 'deck' ? '画面' : '問'}` : '保存しました');
             // 保存できたので端末の下書きは不要（creator_mobile.js App.CreatorDraft）
             if (window.App.CreatorDraft) window.App.CreatorDraft.clear();
             // 保存したセットを開いたまま続けられるようにする（続けて書けば、同じセットに上書き保存）

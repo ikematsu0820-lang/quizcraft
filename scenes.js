@@ -59,7 +59,8 @@ App.Scenes = {
 
     // 司会の段の並び（setStep の番号: 0 タイトル／1 第○問／2 出題／4 解答オープン・正解者／5 正解）
     //   bridge … 読込画面で「第○問を出す」を外した時は false
-    order: function (q0, conf, i, qs, bridge) {
+    order: function (q0, conf0, i, qs, bridge) {
+        const conf = App.Deck.confFor(conf0, q0); // フリーは画面ごとに解答権が違う
         const q = this.marked(q0, conf, i), out = [];
         if (!((qs || [])[0] || q).isTitleHidden) out.push(0);
         if (this.isTerritory(conf)) return out.concat(2);
@@ -99,6 +100,8 @@ App.Scenes = {
 
     // ---------- 各段で部屋へ書く中身 ----------
     NOW: { '.sv': 'timestamp' }, // サーバーの時刻（firebase.database.ServerValue.TIMESTAMP と同じ）
+    // 問題の番号の字 — 問題ごとの文言・サドンデスの名前（sudden.js）・「第◯問」
+    qLabel: function (o) { return App.Sudden.title(o.qs, o.conf, o.i) || (o.q && o.q.qNumText) || `第${App.RuleEngine.qNo(o.i, (o.conf || {}).qNumBase)}問`; },
     turnIndex: function (conf, n) { return ['turn', 'solo'].includes((conf || {}).mode) ? (n || 0) : null; },
     st: {
         // 答える順番が決まった時（順番・ソロ）
@@ -119,7 +122,7 @@ App.Scenes = {
             const bet = App.Scenes.betting(o.conf, o.qs);
             return {
                 step: 'reveal_q_num', qIndex: o.i, qNumOf: o.i, // qNumOf … 見出しがどの問題の物か（次の問題で第◯問の画面を飛ばしても、前の番号が残らないように — choice_skin.js labelOf）
-                qNumLabel: (o.q && o.q.qNumText) || `第${App.RuleEngine.qNo(o.i, (o.conf || {}).qNumBase)}問`,
+                qNumLabel: App.Scenes.qLabel(o),
                 bet: bet || null, betTitle: bet ? (o.q.title || null) : null,
                 turnIndex: App.Scenes.turnIndex(o.conf, o.turn),
             };
@@ -127,7 +130,7 @@ App.Scenes = {
         // who … 順番・ソロで今の番の人 { id, name }、nominator … 指名する人 { id, name }
         question: (o) => {
             const S = App.Scenes, c = o.conf || {}, read = S.readAloud(o.q, c);
-            const base = { qIndex: o.i, qText: read ? null : o.q.q };
+            const base = { qIndex: o.i, qText: read ? null : o.q.q, ...(c.sudden ? { qNumLabel: S.qLabel(o), qNumOf: o.i } : {}), ...(App.Deck.is(o.q) ? { dkStep: 0 } : {}) }; // サドンデスは、番号の場面を飛ばす設定でも名前を出す。dkStep … フリーの画面で「次を出す」を押した数
             if (c.mode === 'buzz') {
                 // 問題文の文字送り（H7）— モニターがこの時刻から1文字ずつ出し、押した所で止めて「／」。読み上げ（問題文を画面に出さない）の時は文字送りしない
                 const type = Number(c.typeCps) > 0 && /^free/.test(o.q.type || '') && !read;
@@ -160,7 +163,7 @@ App.Scenes = {
         // 解説の画面。段は正解のまま（解答者の端末は変わらない）、noteQ … 解説を出している問題の番号
         note: (o) => ({ step: 'reveal_correct', noteQ: o.i }),
         // gains … この問題で入った点 [{ k: 参加者, g }]
-        scores: (o) => ({ step: 'intermediate_ranking', rankGains: o.gains && o.gains.length ? o.gains : null, rankLabel: `第${App.RuleEngine.qNo(o.i, (o.conf || {}).qNumBase)}問の結果` }),
+        scores: (o) => ({ step: 'intermediate_ranking', rankGains: o.gains && o.gains.length ? o.gains : null, rankLabel: `${App.Scenes.qLabel({ ...o, q: null })}の結果` }),
     },
 
     // ---------- カウントアップ（numgame）の盤 ----------
@@ -239,6 +242,7 @@ App.Scenes = {
         //   超えさせた人の負け: 負けは超えさせた人だけ。近い人が勝ち: 勝った人のほかは全員負け
         score: function (ng, id, q, conf) {
             const win = (ng.result.winners || []).includes(ng.names[id]);
+            if (conf.sudden) return { win, pts: 0 }; // サドンデスは点を動かさない
             if (win) return { win, pts: conf.uniformPts !== undefined && conf.uniformPts !== '' ? Number(conf.uniformPts) || 0 : (q.points || 1) };
             const lost = ng.rule === 'burst' ? ng.result.loser === ng.names[id] : true;
             return { win, pts: lost ? -Math.max(0, Number(conf.ngLoss) || 0) : 0 };
@@ -285,7 +289,7 @@ App.Scenes = {
     //   返す1行 … { k: 場面の印, t: 名前, ps: 見本の人の段, status: その時に部屋へ書かれている中身 }
     //   印 'question' は、書いている物が映る場面（作る画面の小さなモニターもこれ）。どの形式にも必ず1つある
     list: function (o) {
-        const S = this, conf = o.conf || {}, i = o.i || 0, q = S.marked(o.q, conf, i), out = [];
+        const S = this, conf = App.Deck.confFor(o.conf || {}, o.q), i = o.i || 0, q = S.marked(o.q, conf, i), out = [];
         const all = conf.mode === 'normal', turn = ['turn', 'solo'].includes(conf.mode), dout = S.isDout(q) && !all;
         const ps = o.players('judged'), ids = Object.keys(ps), one = (n) => ({ id: ids[n], name: ps[ids[n]].name }), first = one(0);
         const wins = ids.filter((id, k) => conf.mode === 'solo' ? !k : ps[id].lastResult === 'win').map(id => ({ id, ...ps[id] }));
@@ -310,7 +314,8 @@ App.Scenes = {
                     // 連想: 出した時はヒントが閉じている → 司会者が1つずつ開く（いちばん場所を取る、全部開いた時を見せる）
                     add('start', '問題', 'wait', ask);
                     add('question', 'ヒント', 'wait', { revealedMulti: Object.fromEntries((q.c || []).map((_, k) => [k, true])) });
-                } else add('question', '問題', 'wait', ask);
+                } else add('question', App.Deck.kind(q) === 'none' && App.Deck.is(q) ? '画面' : '問題', 'wait', ask);
+                if (App.Deck.is(q)) for (let n = 1; n <= App.Deck.steps(q); n++) add(`step${n}`, `${n}つ目`, 'wait', { dkStep: n });
                 if (dout) {
                     const trap = new Set([].concat(q.correct).map(Number)), safe = (q.c || []).map((_, k) => k).filter(k => !trap.has(k));
                     const by = (l) => ({ takenChoices: l, takenBy: Object.fromEntries(l.map((k, n) => [k, one(n % ids.length).name])) });

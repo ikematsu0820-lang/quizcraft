@@ -52,7 +52,7 @@ const shown = (p) => p.evaluate(async () => {
   const M = App.CreatorMobile, wait = (n) => new Promise(r => setTimeout(r, n)), out = new Set();
   const body = () => document.querySelector('#cm-sheet-body');
   const grab = () => {
-    const a = (s, f) => body().querySelectorAll('#design-subtab-body ' + s).forEach(e => { const k = f(e); if (k && getComputedStyle(e).visibility !== 'hidden') out.add(k); });
+    const a = (s, f) => body().querySelectorAll('.ds-body ' + s).forEach(e => { const k = f(e); if (k && getComputedStyle(e).visibility !== 'hidden') out.add(k); });
     const ds = (k) => (e) => e.dataset[k];
     a('[data-color-swatch-key]', ds('colorSwatchKey')); a('select[data-key]', ds('key')); a('[data-design-flag]', ds('designFlag')); a('[data-cs-key]', ds('csKey')); a('[data-cs-chk]', ds('csChk')); a('[data-fx-key]', ds('fxKey'));
     a('[data-look-q][aria-pressed="false"]', e => '形q ' + e.dataset.lookQ); a('[data-look-c][aria-pressed="false"]', e => '形c ' + e.dataset.lookC);
@@ -65,7 +65,7 @@ const shown = (p) => p.evaluate(async () => {
     if (mode === 'free') { body().querySelector('[data-free="on"]').click(); await wait(100); }
     for (const t of [...body().querySelectorAll('.design-subtab-btn')].map(x => x.dataset.tab)) {
       body().querySelector(`.design-subtab-btn[data-tab="${t}"]`).click(); await wait(60); grab();
-      for (const o of new Set([...body().querySelectorAll('[data-select-object]')].map(x => x.dataset.selectObject))) { body().querySelector(`[data-select-object="${o}"]`)?.click(); await wait(50); grab(); if (!body().querySelector('#design-subtab-body :is(select, input, button:not([data-select-object]))')) out.add(`空の欄（${t} ${o}）`); }
+      for (const o of new Set([...body().querySelectorAll('[data-select-object]')].map(x => x.dataset.selectObject))) { body().querySelector(`[data-select-object="${o}"]`)?.click(); await wait(50); grab(); if (!body().querySelector('.ds-body :is(select, input, button:not([data-select-object]))')) out.add(`空の欄（${t} ${o}）`); }
     }
     const P = App.CreatorMobile; P.closeSheet(); App.Design._selectedObject = 'question';
   }
@@ -102,7 +102,7 @@ const draw = (p, a) => p.evaluate(async ([q0, conf0, theme, scene, mut, role, sl
   if (main) [...main.classList].filter(x => /^fx-in-/.test(x)).forEach(x => main.classList.remove(x));
   doc.getAnimations().forEach(x => { const t = x.effect && x.effect.getComputedTiming(); try { if (t && t.endTime !== Infinity) x.finish(); else { x.pause(); x.currentTime = 0; } } catch (e) { /* 終わった動き */ } });
   await new Promise(r => requestAnimationFrame(() => r()));
-  const FP = ['visibility', 'opacity', 'color', 'backgroundColor', 'backgroundImage', 'borderTopColor', 'borderTopWidth', 'boxShadow', 'textShadow', 'webkitTextStrokeWidth', 'webkitTextStrokeColor', 'fontFamily', 'fontSize', 'textAlign', 'writingMode', 'transform', 'clipPath', 'filter', 'justifyContent', 'alignItems'].slice(0, hid ? -2 : undefined); // hid … 出していない設定を見る時。揃えの値だけが変わって、位置が同じ物は数えない
+  const FP = ['borderTopLeftRadius', 'visibility', 'opacity', 'color', 'backgroundColor', 'backgroundImage', 'borderTopColor', 'borderTopWidth', 'boxShadow', 'textShadow', 'webkitTextStrokeWidth', 'webkitTextStrokeColor', 'fontFamily', 'fontSize', 'textAlign', 'writingMode', 'transform', 'clipPath', 'filter', 'justifyContent', 'alignItems'].slice(0, hid ? -2 : undefined); // hid … 出していない設定を見る時。揃えの値だけが変わって、位置が同じ物は数えない
   const INK = ['color', 'textShadow', 'webkitTextStrokeWidth', 'webkitTextStrokeColor', 'fontFamily', 'fontSize', 'textAlign'];
   const out = []; const add = (e, ps) => {
     const cs = win().getComputedStyle(e, ps); if (ps && cs.content === 'none') return;

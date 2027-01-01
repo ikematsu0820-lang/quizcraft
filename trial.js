@@ -27,6 +27,7 @@ App.Trial = {
         // 陣取りパネルは盤面ごとで1問 — セットの盤面全体で遊ぶ
         if (window.App.Territory && window.App.Territory.isOn(window.App.Data.currentConfig)) { this.openBoard(); return; }
         this._only = only || null;
+        this._again = null;
         let q = window.App.PanelBoard.asSaved(only || M.previewQuestion()); // パネルは、書いていないマスを出さない本番の盤で
         // パネルの上の欄はタイトル（なくても遊べる）— 空欄なら仮の名前で試す（前は「問題文を入れてから」と出て、どこか分からなかった）
         if (q && (q.panel || q.panelStyle === 'board') && !q.q) q = Object.assign({}, q, { q: 'パネル' });
@@ -39,6 +40,14 @@ App.Trial = {
         q = JSON.parse(JSON.stringify(q)); // undefined を落とす
         const conf = JSON.parse(JSON.stringify(window.App.Data.currentConfig || {}));
         this.begin(conf, [q]);
+    },
+    // フリー: 見ている画面から最後まで（deck_edit.js の「再生」）
+    openDeck: function (from) {
+        if (this.ov || !window.LocalDb) return;
+        const qs = (window.App.Data.createdQuestions || []).slice(from), QC = window.App.QuizCheck, bad = QC.incompleteIn(qs);
+        if (bad.length) { window.App.Dialog.alert(bad.map(x => `画面${x.no + from}: ${x.missing.join('・')}`).join('\n'), { title: '未完成の画面' }); return; }
+        this._again = () => this.openDeck(from);
+        this.begin(JSON.parse(JSON.stringify(window.App.Data.currentConfig)), JSON.parse(JSON.stringify(qs.map(q => window.App.CreatorMobile.dress(q, null)))));
     },
     // 盤面全体（陣取り）— 書いた問題と、書いている途中のマスも入れる
     openBoard: function () {
@@ -59,6 +68,7 @@ App.Trial = {
         this.begin(conf, usable);
     },
     begin: function (conf, questions) {
+        if (conf.tieBreak === 'sudden') conf.tieBreak = 'none'; // 1問だけの再生では、サドンデスに入らない
         this.id = `TEST-T${Math.floor(Math.random() * 9000) + 1000}`;
         this.q = questions[0];
         this.conf = conf;
@@ -161,8 +171,8 @@ App.Trial = {
             mode = 'end';
             hint = '再生の終わり';
             btns = [
-                { t: 'もう一度', cls: 'sub', run: () => { const only = this._only; this.close(); this.open(only); }, k: 'again' },
-                { t: '問題に戻る', cls: 'ok', run: () => this.close(), k: 'back' },
+                { t: 'もう一度', cls: 'sub', run: () => { const only = this._only, again = this._again; this.close(); if (again) again(); else this.open(only); }, k: 'again' },
+                { t: this._again ? '作る画面に戻る' : '問題に戻る', cls: 'ok', run: () => this.close(), k: 'back' },
             ];
         } else if (dlg) {
             mode = 'dlg';

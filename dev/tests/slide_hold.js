@@ -117,8 +117,9 @@ const PAGE = () => {
     const NEW = () => p.evaluate(() => [...document.querySelectorAll('#creator-view .cs-new')].find(b => b.getClientRects().length).click());
     const blur = async () => { await p.evaluate(() => { document.activeElement && document.activeElement.blur(); }); await p.waitForTimeout(150); };
     // 書く画面から始まる（write_first）。一覧をまだ一度も見ていない時のスワイプも
-    if (await must(o, t, '入る', '書く画面')) { await blur(); await watch('開いてすぐスワイプで戻る', () => drag(300)); }
-    if (await must(o, t, '開いてすぐスワイプで戻る', '一覧')) {
+    // フリーは一覧と書く画面が1つ（where は一覧）なので、一覧の分だけ
+    if (t !== 'deck' && await must(o, t, '入る', '書く画面')) { await blur(); await watch('開いてすぐスワイプで戻る', () => drag(300)); }
+    if (t !== 'deck' && await must(o, t, '開いてすぐスワイプで戻る', '一覧')) {
       await watch('書く画面へ', NEW); await must(o, t, '書く画面へ', '書く画面'); await blur();
       await watch('書く画面のスワイプをやめる', () => drag(110)); await must(o, t, '書く画面のスワイプをやめる', '書く画面');
       await watch('書く画面からスワイプで戻る', () => drag(300)); await must(o, t, '書く画面からスワイプで戻る', '一覧');
@@ -128,7 +129,7 @@ const PAGE = () => {
     if (await state(p) === '一覧') {
       await watch('一覧のスワイプをやめる', () => drag(110)); await must(o, t, '一覧のスワイプをやめる', '一覧');
       await watch('一覧からスワイプで戻る', () => drag(300)); await must(o, t, '一覧からスワイプで戻る', 'select-type-view');
-      await card(t); await p.waitForTimeout(600); await p.evaluate(() => [...document.querySelectorAll('.cs-eback, #cm-back-btn')].find(b => b.getClientRects().length).click()); await p.waitForTimeout(600);
+      await card(t); await p.waitForTimeout(600); if (t !== 'deck') await p.evaluate(() => [...document.querySelectorAll('.cs-eback, #cm-back-btn')].find(b => b.getClientRects().length).click()); await p.waitForTimeout(600);
     }
     if (await state(p) === '一覧') { await watch('一覧の ‹', () => back(BACKBTN)); }
     await o.ctx.close();

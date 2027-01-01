@@ -747,6 +747,7 @@ App.Themes = {
     // 背景画像を軽くする — 最大 1920×1080 に縮小して JPEG にする。
     // 元の画像をそのまま data URL で保存すると数MBになり、ルームを開く時に
     // モニター・全端末へ配信されて重くなるため。
+    // 透明な所のある画像（切り抜いた写真・ロゴ）は、透明のまま残す（前は黒く塗っていた 2027-01-02 フリー）
     compressImage: function (file, maxW = 1920, maxH = 1080, quality = 0.82) {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
@@ -764,10 +765,9 @@ App.Themes = {
                     const canvas = document.createElement('canvas');
                     canvas.width = w; canvas.height = h;
                     const ctx = canvas.getContext('2d');
-                    ctx.fillStyle = '#000';
-                    ctx.fillRect(0, 0, w, h);
                     ctx.drawImage(img, 0, 0, w, h);
-                    const out = canvas.toDataURL('image/jpeg', quality);
+                    const clear = !/^data:image\/jpe?g/.test(src) && ctx.getImageData(0, 0, w, h).data.some((v, i) => i % 4 === 3 && v < 250);
+                    const out = clear ? this.clearImage(canvas, quality) : canvas.toDataURL('image/jpeg', quality);
                     // 小さい画像は元の方が軽いこともある
                     resolve(out.length < src.length ? out : src);
                 };
@@ -775,5 +775,17 @@ App.Themes = {
             };
             reader.readAsDataURL(file);
         });
+    },
+    // 透明な画像: 作れる端末は WebP（軽い）、作れない端末（iPhone）は PNG。PNG が重い時は、1.5MBに収まるまで小さく
+    clearImage: function (canvas, quality) {
+        const webp = canvas.toDataURL('image/webp', quality);
+        if (/^data:image\/webp/.test(webp)) return webp;
+        for (let c = canvas, out = c.toDataURL('image/png'); ; out = c.toDataURL('image/png')) {
+            if (out.length < 2000000 || c.width < 400) return out;
+            const s = document.createElement('canvas');
+            s.width = Math.round(c.width * 0.8); s.height = Math.round(c.height * 0.8);
+            s.getContext('2d').drawImage(c, 0, 0, s.width, s.height);
+            c = s;
+        }
     },
 };

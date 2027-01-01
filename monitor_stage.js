@@ -58,7 +58,9 @@ App.MonitorStage = {
     players: function (q, conf, phase) { return this.sample(q, conf, phase).players; },
     // 自動の判定のあと部屋に書く物（早い順・倍率）
     judged: function (q, conf) { const { rows, payout } = this.sample(q, conf); return App.Scenes.st.judged(rows.filter(r => r.win).map(({ p, ms }) => ({ name: p.name, ms })), payout); },
-    sample: function (q, conf = {}, phase = 'judged') { // 'first' … 1人目だけ判定した所（ドボンの1枚目）
+    sample: function (q, conf = {}, phase = 'judged') {
+        conf = App.Deck.confFor(conf, q); // フリーは、解答権と点が画面ごと
+        // 'first' … 1人目だけ判定した所（ドボンの1枚目）
         const num = !!q && q.type === 'numgame', all = !conf.mode || conf.mode === 'normal', dout = !all && App.Scenes.isDout(q);
         const answers = this.answersFor(q, conf), buy = this.betsFor(q);
         const safe = dout ? (q.c || []).map((_, k) => k).filter(k => ![].concat(q.correct).map(Number).includes(k)) : [];
@@ -186,15 +188,19 @@ App.MonitorStage = {
         const list = qs.map(q => M.dress(q, q.themeId));
         const editing = C.editingIndex !== null && C.editingIndex !== undefined;
         const writing = editing || !M.isMobile() || M.screen === 'edit';
-        let at = 0;
+        let at = 0, put = null;
         if (editing) { at = C.editingIndex; list[at] = Object.assign({}, qs[at], this.drawn(plain)); }
-        else if (writing && ((C.hasDraftQ && C.hasDraftQ()) || !qs.length)) { at = qs.length; list.push(this.drawn(plain)); }
-        else if (writing) at = qs.length; // まだ何も書いていない次の問題
+        else if (writing) { // 新しい問題は、入る所に置いて見せる（サドンデスの問題の前 — sudden.js）
+            const s = App.Sudden.slot(C);
+            at = s.at;
+            put = () => list.splice(at, 0, { ...this.drawn(plain), ...(s.sd ? { sd: true } : {}) });
+            if ((C.hasDraftQ && C.hasDraftQ()) || !qs.length) { put(); put = null; } // まだ何も書いていない次の問題は、sourceNow だけが足す
+        }
         // 陣取り: 書いている途中のマスも盤面に
         const T = App.Territory, conf = App.Data.currentConfig || {};
         if (T && T.isOn(conf) && list[at]) { T.assignCells(); const cell = T.editingCell(); if (list[at].tpCell === undefined || list[at].tpCell === null) list[at].tpCell = cell; }
         if (!list.length) list.push(this.drawn(plain));
-        return { questions: list, at, conf, title: (C.editingTitle || '').trim() };
+        return { questions: list, at, conf, put, title: (C.editingTitle || '').trim() };
     },
     // 今書いている問題を、その場面で（右上の小さなモニター・デザインの場面）
     showCurrent: function (host, scene) {
@@ -205,6 +211,7 @@ App.MonitorStage = {
     sourceNow: function (plain) {
         try {
             const src = this.source(plain);
+            if (src.put) src.put();
             if (!src.questions[src.at]) src.questions[src.at] = this.drawn(plain);
             return src;
         } catch (e) { console.warn('monitor stage', e); return null; }
@@ -212,9 +219,9 @@ App.MonitorStage = {
 
     show: function (host, o) {
         if (!host || !window.LocalDb) return;
-        const conf = JSON.parse(JSON.stringify(o.conf || {}));
-        conf.periodTitle = o.title || '';
         const idx = Math.max(0, Math.min(o.idx || 0, o.questions.length - 1));
+        const conf = JSON.parse(JSON.stringify(this.ruleOf(o.questions, o.conf || {}, idx)));
+        conf.periodTitle = o.title || '';
         // 送るのは見る問題だけ（画像の多いセットでも軽く）。番号の位置はそのまま
         const terr = !!(App.Territory && App.Territory.isOn(conf));
         const list = o.questions.map((q, i) => (i === idx || terr ? this.prepare(q, conf) : { type: 'free_oral', q: '' }));
@@ -236,9 +243,11 @@ App.MonitorStage = {
     },
     // 項目に出す場面 [{ k, t }]（src … source() の形）
     scenes: function (src, idx) {
-        const q = src.questions[idx];
-        return this.list(this.prepare(q, src.conf || {}) || {}, src.conf || {}, idx, src.questions, src.title);
+        const q = src.questions[idx], conf = this.ruleOf(src.questions, src.conf || {}, idx);
+        return this.list(this.prepare(q, conf) || {}, conf, idx, src.questions, src.title);
     },
+    // その問題のルール — 同点用の問題は、本番と同じサドンデスのルールで
+    ruleOf: function (qs, conf, idx) { return App.Sudden.is(qs, conf, idx) ? App.Sudden.rule(conf) : conf; },
 
     put: function (s, room) {
         const at = s.db.ref(`rooms/${s.id}`);
@@ -375,10 +384,10 @@ App.Preview = {
             <div class="pv-scenes"></div>
             <div class="pv-qs"></div>
             <div class="pv-check" aria-hidden="true"></div>`;
-        window.App.Sheet.show(ov, () => this.close(), { full: true });
+        window.App.Sheet.show(ov, () => this.close(), { full: true, outside: '.pv-stage, .pv-state, button' }); // 枠の周りを押しても閉じる
         document.body.classList.add('cm-noscroll');
         this.ov = ov;
-        ov.querySelector('.pv-close').onclick = () => this.close();
+        ov.querySelector('.pv-close').onclick = () => ov._shClose(); // 枠の周り・Esc と同じ1つ
         ov.querySelector('.pv-play').onclick = () => { const q = this.shown(App.MonitorStage.source(true))[this.at]; this.close(); // 見本の字は遊ぶ問題に入れない
             App.Trial.open(q); };
         ov.querySelectorAll('[data-lay]').forEach(b => { b.onclick = () => { this.lay = b.dataset.lay; this.draw(); }; });
