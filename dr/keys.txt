@@ -1,0 +1,3 @@
+deck: 設定 36
+design keys ok
+exit 0
