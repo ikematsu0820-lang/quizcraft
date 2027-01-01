@@ -2,43 +2,31 @@ name: Host pts audit
 on:
   push:
     branches: ['claude/audit-host-input']
-permissions:
-  contents: write
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     steps:
       - uses: actions/checkout@v5
-        with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with:
           node-version: 20
       - run: |
           npm install --no-save playwright@1.63.0
           npx playwright install --with-deps chromium
-          sudo apt-get install -y fonts-noto-cjk >/dev/null
       - env:
-          PLAYWRIGHT: ${{ github.workspace }}/node_modules/playwright
-          OUT: ${{ github.workspace }}/hpi
+          PLAYWRIGHT: playwright
+          CI_PART: ${{ matrix.part }}/3
         run: |
-          mkdir -p hpi
-          python3 -m http.server 8765 >/dev/null 2>&1 &
-          git worktree add /tmp/before origin/dev -f >/dev/null
-          (cd /tmp/before && python3 -m http.server 8766 >/dev/null 2>&1 &)
-          sleep 1
-          sed -n '1,/^}$/p' dev/tests/ci.sh >/dev/null
-          grep -E "run (design_keys|design_live|swipe_back|host_pts|rule_card|num_fields|panel_rule_pts|slideshow|hover_guard|panel_open|steady|rule_fold) ?" dev/tests/ci.sh > /tmp/some
           python3 - <<'P'
-          s=open('dev/tests/ci.sh',encoding='utf8').read().split('\n'); keep=set(open('/tmp/some',encoding='utf8').read().split('\n'))
           import re
-          out=[l for l in s if not re.match(r'^(\w+=\S+ )*run \w', l) or l in keep]
-          open('dev/tests/ci.sh','w',encoding='utf8').write('\n'.join(out))
+          s=open('dev/tests/ci.sh',encoding='utf8').read().split('\n')
+          keep=re.compile(r'run (design_keys|design_live|host_pts|rule_card|num_fields|slideshow|panel_rule_pts|list_tools|scene_match)\b')
+          s=[l for l in s if not re.match(r'^(\w+=\S+ )*run \w',l) or keep.search(l)]
+          open('dev/tests/ci.sh','w',encoding='utf8').write('\n'.join(s))
           P
-          timeout 420 bash dev/tests/ci.sh > hpi/some.txt 2>&1 || true
-      - if: always()
-        run: |
-          git config user.name "hpi-audit" && git config user.email "hpi-audit@users.noreply.github.com"
-          git checkout --orphan "hpiout-${GITHUB_SHA::7}"
-          git rm -rq --cached . && git add -f hpi && git commit -qm "host pts audit ${GITHUB_SHA::7}"
-          git push -q origin "HEAD:refs/heads/claude/out-hpi-${GITHUB_SHA::7}"
+          bash dev/tests/ci.sh
