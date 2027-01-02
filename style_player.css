@@ -2391,6 +2391,7 @@ body.pl-mon #player-lobby-msg .pl-lobby-lamp { margin-top: 20px; }
     /* ジャンル名: 6列からは「…」で切らずに折り返す。盤を縦へ動かしても上に残る */
     #player-panelboard .is-board:is(.is-many, .is-half) .pbp-cat { display: grid; place-content: center; padding: 4px 2px; font-size: 11px; font-weight: 500; line-height: 1.25; letter-spacing: 0; white-space: normal; overflow-wrap: anywhere; }
     #player-panelboard .is-board.is-half .pbp-cat { font-size: 13px; }
+    @media (max-height: 700px) { body.pl-mon #player-panelboard .pbp-grid.is-board.is-many { gap: 4px; } body.pl-mon #player-panelboard .is-board.is-many .pbp-cat { padding: 2px; line-height: 1.2; } } /* モニターも出す小さいスマホ: 折り返した分も1画面に */
     #player-panelboard .is-board:is(.is-tall, .is-half) .pbp-cat { position: sticky; top: 0; z-index: 2; background: #37373f; }
 }
 #player-panelboard .pbp-panel.is-open { cursor: pointer; -webkit-tap-highlight-color: transparent; }
