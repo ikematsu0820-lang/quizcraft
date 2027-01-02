@@ -80,7 +80,7 @@ const room = async (b, tag, conf, q, run) => {
   const bet = async (g, i, t) => { for (const s of SEND[t]) { await g.tap(g.P[i], s); await g.wait(80); } await g.tap(g.P[i], 'button', '送信'); await g.wait(500); };
   for (const t of Object.keys(SEND)) add(3, `前のタイムレース_${t}`, { mode: 'normal', gameType: 'timerace', tieBreak: 'time', uniformPts: 1, rpStake: 'fixed', rpReveal: 'all' }, { ...FIX[t], ...(t === 'rank_pick' ? { bets: ['tan'] } : {}) }, async (g) => {
     is(`${t} 部屋は得点制`, await g.db('config').then(c => [c.gameType, c.tieBreak]), ['score', 'none']); is(`${t} 保存した物はそのまま`, await g.p.evaluate(() => App.Data.periodPlaylist[0].config.gameType), 'timerace');
-    await g.to(2); await bet(g, 0, t); await bet(g, 1, t); await g.to(5); await g.wait(1200); await g.p.evaluate(() => App.Studio._revealFinalRanking()); for (let i = 0; i < 5; i++) await g.main(900); await g.shot('re-m', '最終結果');
+    await g.to(2); await bet(g, 0, t); await bet(g, 1, t); await g.to(5); await g.wait(1200); await g.p.evaluate(() => App.Studio._revealFinalRanking()); for (let i = 0; i < 5; i++) await g.main(900); await g.p.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '結果に戻る')?.click()); await g.wait(900); await g.shot('re-m', '最終結果');
     const s = await g.M.evaluate(() => (document.querySelector('.th-rank') || {}).textContent || ''); is(`${t} モニターは点`, [/点/.test(s), /問正解/.test(s)], [true, false]);
     is(`${t} 手元も点`, /問正解/.test(await g.P[0].evaluate(() => document.body.innerText)), false);
   });
