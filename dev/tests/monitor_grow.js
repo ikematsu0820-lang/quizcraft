@@ -30,5 +30,17 @@ const QS = {
     }));
   }
   console.log(out.join(' | '));
+  // 初めて出した時（出てくる動きが付く）と、同じ問題を描き直した時で、字の大きさが同じか（2027-01-02 番組のテーマで、初めての時だけ小さかった）
+  const diff = await m.evaluate(async () => {
+    const V = window.App.Viewer, T = window.App.Themes, bad = [], wait = (ms) => new Promise(r => setTimeout(r, ms));
+    for (const t of T.list.filter(t => t.tv)) {
+      V.config = { mode: 'normal' }; V.questions = [{ type: 'choice', q: '日本で一番高い山は？', c: ['富士山', '北岳', '奥穂高岳', '槍ヶ岳'], correct: 0, design: T.apply({ ...window.App.Design.defaults }, t.id) }];
+      const at = async () => { V.render({ step: 'standby', qIndex: 0 }); V.render({ step: 'question', qIndex: 0 }); await wait(1000); return document.getElementById('viewer-main-text').dataset.grow || '-'; };
+      window.App.ChoiceSkin._inShown = null; const a = await at(), b = await at();
+      if (a !== b) bad.push(`${t.id}: 初めて ${a}倍・描き直し ${b}倍`);
+    }
+    return bad;
+  });
+  if (diff.length) { diff.forEach(x => console.log('✕', x)); process.exit(1); }
   await b.close();
 })();

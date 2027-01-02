@@ -2500,7 +2500,10 @@ window.App.Viewer = {
         const strip = box.querySelector(':scope > .rv-strip:has(.rv-note)');
         if (strip) strip.style.display = 'none';
         box.classList.remove('rv-fit', 'rv-tight');
-        try { this._growToFill(box); } finally { box.classList.remove('kv-measure'); if (strip) strip.style.display = ''; }
+        // 出てくる動きの途中で測ると、まだずれている分まではみ出しに数えて、初めて出した問題だけ字が小さいまま残る。測る間だけ、動き終わった形にする
+        const moving = box.getAnimations ? box.getAnimations({ subtree: true }).filter(a => a.animationName && a.playState === 'running' && a.currentTime !== null && Number.isFinite(a.effect.getComputedTiming().endTime)).map(a => [a, a.currentTime]) : [];
+        moving.forEach(([a]) => { a.currentTime = a.effect.getComputedTiming().endTime; });
+        try { this._growToFill(box); } finally { moving.forEach(([a, t]) => { a.currentTime = t; }); box.classList.remove('kv-measure'); if (strip) strip.style.display = ''; }
         try { this.keepVisible(); } catch (e) { console.warn('keep visible', e); } // 続けて確かめる（別々に動くと、順番しだいで大きさが変わった）
         // 画像があとから届いたら測り直す
         box.querySelectorAll('.q-area img, .c-area img').forEach(im => {
