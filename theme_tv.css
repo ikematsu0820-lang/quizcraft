@@ -230,8 +230,8 @@
 .tvk-tate .bv-tv-plate:not(.is-text) .bv-tv-side { font-size: min(17cqh, calc(110cqh / var(--bv-side))); }
 .tvk-tate .has-sub.bv-tv-plate:not(.is-text) .bv-tv-no { font-size: 28cqh; }
 /* 漢数字: 「第十二問」を1字ずつ縦に */
-.tvk-tate .bv-tv-plate.is-kan:not(.is-text) .bv-tv-no { width: 1em; white-space: normal; word-break: break-all; line-height: 1.04; letter-spacing: 0; text-align: center; font-size: min(34cqh, calc(44cqh / var(--bv-n, 1))); }
-.tvk-tate .has-sub.bv-tv-plate.is-kan:not(.is-text) .bv-tv-no { font-size: min(28cqh, calc(33cqh / var(--bv-n, 1))); }
+.tvk-tate .bv-tv-plate.is-kan:not(.is-text) .bv-tv-no { width: 1em; white-space: normal; word-break: break-all; line-height: 1.04; letter-spacing: 0; text-align: center; font-size: min(34cqh, calc(39cqh / var(--bv-n, 1))); }
+.tvk-tate .has-sub.bv-tv-plate.is-kan:not(.is-text) .bv-tv-no { font-size: min(28cqh, calc(29cqh / var(--bv-n, 1))); }
 /* 夜の街: 暗い板に桃色のふち、数字は札の水色 */
 [data-theme-id="neon"].tv-on .bv-tv-plate { background: var(--tv-q); }
 [data-theme-id="neon"].tv-on .bv-tv-no { color: var(--tv-num); }
@@ -392,7 +392,7 @@
 .tvk-slip .th-rank:not(.th-rank-2col) .th-rank-row.th-rank-row { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: 1cqh; padding: 0 0 1.6cqh; }
 .tvk-slip .th-rank:not(.th-rank-2col) .th-rank-no { justify-self: stretch; min-height: 1.5em; flex-direction: row; gap: 1cqh; border-radius: 0; }
 .tvk-slip .th-rank:not(.th-rank-2col) .th-rank-name { writing-mode: vertical-rl; min-height: 0; max-height: 100%; gap: 1cqh; }
-.tvk-slip .th-rank:not(.th-rank-2col) .th-rank-name .th-rank-nm { white-space: nowrap; font-size: min(1em, calc((var(--w) - var(--g, 0) * 9cqh) / var(--len))); line-height: 1.1; }
+.tvk-slip .th-rank:not(.th-rank-2col) .th-rank-name .th-rank-nm { white-space: nowrap; font-size: min(1em, calc((var(--w) - var(--g, 0) * 9cqh) / var(--len))); line-height: 1.5; overflow: visible; }
 .tvk-slip .th-rank:not(.th-rank-2col) .th-rank-gain { writing-mode: horizontal-tb; font-size: 4cqh; }
 /* 縁日（mato）: 番号は射的の的、ふちは番号と同じ色 */
 .tvr-mato .tv-row.tv-row { padding-left: 2.2cqh; box-shadow: inset 0 0 0 0.75cqh var(--tv-num), 0 0.9cqh 0 var(--tv-depth); }
