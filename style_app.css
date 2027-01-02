@@ -733,6 +733,7 @@ html.qc-anim body { overflow: clip visible !important; }
 
 /* ---------- キーボードが出ている間は、下に固定した帯を隠す（一問一答以外の作成画面） ---------- */
 body.qc-kb:not(.cs-on) .cm-bottom-bar { display: none !important; }
+body.qc-kb textarea { overscroll-behavior: contain; }
 /* 書く画面は、見えている所（キーボードの上まで。qc_shell.js の --kb-top・--kb-h）の大きさになる。見出しは上に残り、欄はその下で動く */
 body.qc-kb:not(.cs-on) #creator-view.view-fixed { --cm-foot: 24px; top: var(--kb-top, 0px); bottom: auto; height: var(--kb-h, 100%); }
 
@@ -881,7 +882,7 @@ html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-mai
     transform: translateX(100%); transition: transform 0.3s cubic-bezier(.2, .8, .2, 1);
 }
 .cs-epage.open { transform: none; }
-body.cs-kb .cs-epage { top: var(--kb-top, 0px); height: var(--kb-h, 100dvh); }
+body.cs-kb .cs-epage { top: var(--kb-top, 0px); height: var(--kb-h, 100dvh); box-shadow: 0 60px var(--cs-bg); } /* 影: キーボードの上の ＾˅✓ の透ける帯に、下の一覧が見えないように */
 @media (prefers-reduced-motion: reduce) { .cs-epage, .cs-epage.open { transition: none; } }
 .cs-ehead {
     flex: none; display: flex; align-items: center; gap: 4px; min-height: 52px; box-sizing: border-box;
@@ -1293,6 +1294,7 @@ body.cs-popping { overflow: hidden; }
 /* スマホ: 見出しは上に残し、中身だけを動かす（箱の作りは style_common.css の .view-col） */
 #sm-overlay:has(> .view-col) { padding: max(16px, env(safe-area-inset-top)) 0 0; overflow: hidden; }
 #sm-overlay > .view-col { max-height: 100%; gap: 0; }
+body.qc-kb #sm-overlay:has(> .view-col) { top: var(--kb-top, 0px); bottom: auto; height: var(--kb-h, 100%); box-sizing: border-box; }
 #sm-overlay > .view-col > .ps-head { flex: none; padding: 0 16px 14px; }
 #sm-overlay > .view-col > .sm-body { padding: 0 16px 24px; }
 #sm-overlay > .view-col > .sm-body > * { flex-shrink: 0; }
