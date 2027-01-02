@@ -2564,9 +2564,10 @@ window.App.Viewer = {
         }
         const lastBottom = () => Math.max(...items.map(e => this.topIn(box, e) + e.offsetHeight));
         const room = box.clientHeight - lastBottom();
-        if (room < box.clientHeight * 0.06) { done(); return; } // ほとんど空いていない時は触らない
+        const cards = area.classList.contains('c-cards'); // カードの札は、いつも下まで広がっている。空きは札の中にあるので、札に収まる一番大きい字に
+        if (!cards && room < box.clientHeight * 0.06) { done(); return; } // ほとんど空いていない時は触らない
         // 1.05〜1.6倍（0.05きざみ）を半分ずつ探す（前は1つずつ試して最大12回測り直していた）
-        const fits = (k) => { set(k); const r = box.clientHeight - lastBottom(); return !over() && r >= box.clientHeight * 0.03; };
+        const fits = (k) => { set(k); const r = box.clientHeight - lastBottom(); return !over() && (cards || r >= box.clientHeight * 0.03); };
         let lo = 0, hi = 12; // lo: 収まる段（0 = 1倍）、hi: まだ試していない上の段
         while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (fits(1 + mid * 0.05)) lo = mid; else hi = mid - 1; }
         const ok = 1 + lo * 0.05;
