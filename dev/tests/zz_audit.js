@@ -94,6 +94,7 @@ const only = (process.env.ONLY || '').split(',').filter(Boolean);
       await host.waitForTimeout(900);
       for (const [w, h] of [[844, 390], [667, 375], [390, 844], [1180, 820]]) {
         await host.evaluate(([w, h]) => { const f = document.getElementById('pp'); f.style.width = w + 'px'; f.style.height = h + 'px'; }, [w, h]); await host.waitForTimeout(400);
+        if (w === 844) { const d = await host.evaluate(() => { const D = document.getElementById('pp').contentDocument; return [...D.querySelectorAll('.pcl-cards .answer-btn')].map(e => { const r = e.getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height); })[0]; }); console.log('札', name, d); }
         await shot(host, `pl-${name}-${w}`, { clip: { x: 0, y: 0, width: w, height: h } });
         console.log(name, w, await host.evaluate(() => { const D = document.getElementById('pp').contentDocument, l = D.querySelector('.player-choice-list'), o = []; for (let e = l && l.firstElementChild; e && e !== D.documentElement; e = e.parentElement) { const s = D.defaultView.getComputedStyle(e), r = e.getBoundingClientRect(); o.push(`${e.id || e.className}[${Math.round(r.top)}+${Math.round(r.height)} ${s.display} fd=${s.flexDirection} f=${s.flex} ai=${s.alignItems} mt=${s.marginTop} h=${s.minHeight}]`); } return D.body.className + ' | ' + o.join(' < '); }));
       }
