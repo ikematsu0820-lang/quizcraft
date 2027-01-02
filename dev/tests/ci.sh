@@ -385,7 +385,7 @@ run free_build "free build ok"
 run old_decor "old decor ok"
 run sheet_edge "sheet edge ok"
 run four_num "four num ok"
-run mon_align "mon align ok"
+for i in 1 2 3; do SHARD=$i/3 run mon_align "mon align ok"; done
 run design_words "design words ok"
 run score_view "score view ok"
 SHARD=1/24 run design_keys "design keys ok"

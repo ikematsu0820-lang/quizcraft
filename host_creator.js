@@ -135,7 +135,7 @@ window.App.Creator = {
             { v: 'multi_group', t: APP_TEXT.Creator.TypeMulti },
             { v: 'assoc_group', t: APP_TEXT.Creator.TypeAssoc },
             { v: 'num_group', t: '数字予想' },
-            { v: 'deck', t: 'フリー' }
+            { v: 'deck', t: 'フリー' } // 前に作ったセットと下書きを開く時だけ（「新しいセット」には並べない）
         ];
 
         const placeholder = document.createElement('option');

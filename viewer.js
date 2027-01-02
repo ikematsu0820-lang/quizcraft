@@ -2397,7 +2397,7 @@ window.App.Viewer = {
                 const fill = App.HasItemImg(q) && !isOx && !isMultiQ; // 画像のある選択肢は、残りの高さいっぱいに
                 const cards = App.isDobonQ(q); // カードのドボンは、番号の下に字の札（style_viewer.css .c-cards）
                 const fitStyle = `${isRow ? 'flex:none; min-height:0;' : photoQ ? 'flex:0 1 auto; min-height:0;' : 'flex:1 1 auto; min-height:0;'}${gridStyle ? (fill || cards || d.stage ? ' grid-auto-rows:minmax(0, 1fr);' : ' grid-auto-rows:minmax(0, max-content);') : ''}`;
-                html += `<div class="c-area${isOx ? ' c-ox' : ''}${isOx || isMultiQ ? '' : ' c-fit'}${fill ? ' c-stretch' : ''}${cards ? ` c-cards${Math.ceil(q.c.length / App.StageCols(q)) > (isRow ? 6 : photoQ ? 2 : 4) ? ' c-low' : ''}` : ''}" style="${isOx ? oxAreaStyle : isMultiQ ? multiAreaStyle : `${cards ? gridStyle.replace(' gap:2vh;', '') : gridStyle} ${cAreaStyle} ${fitStyle}`}">`;
+                html += `<div class="c-area${isOx ? ' c-ox' : ''}${isOx || isMultiQ ? '' : ' c-fit'}${fill ? ' c-stretch' : ''}${cards ? ` c-cards${Math.ceil(q.c.length / App.StageCols(q)) > (isRow ? 6 : photoQ ? 2 : App.StageCols(q) > 5 ? 6 : 4) ? ' c-low' : ''}` : ''}" style="${isOx ? oxAreaStyle : isMultiQ ? multiAreaStyle : `${cards ? gridStyle.replace(' gap:2vh;', '') : gridStyle} ${cAreaStyle} ${fitStyle}`}">`;
                 q.c.forEach((c, i) => {
                     if (isOx) {
                         html += `<div class="choice-item" style="justify-content:center; align-items:center; font-size:${photoQ ? '20cqh' : '30vh'}; font-weight:900; line-height:1; color:${i === 0 ? '#22c55e' : '#ef4444'}; ${d.cBgColor ? `background:${d.cBgColor};` : ''} ${d.cBorderColor ? `border:1px solid ${d.cBorderColor};` : ''} transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
@@ -2564,9 +2564,10 @@ window.App.Viewer = {
         }
         const lastBottom = () => Math.max(...items.map(e => this.topIn(box, e) + e.offsetHeight));
         const room = box.clientHeight - lastBottom();
-        if (room < box.clientHeight * 0.06) { done(); return; } // ほとんど空いていない時は触らない
+        const cards = area.classList.contains('c-cards'); // カードの札は、いつも下まで広がっている。空きは札の中にあるので、札に収まる一番大きい字に
+        if (!cards && room < box.clientHeight * 0.06) { done(); return; } // ほとんど空いていない時は触らない
         // 1.05〜1.6倍（0.05きざみ）を半分ずつ探す（前は1つずつ試して最大12回測り直していた）
-        const fits = (k) => { set(k); const r = box.clientHeight - lastBottom(); return !over() && r >= box.clientHeight * 0.03; };
+        const fits = (k) => { set(k); const r = box.clientHeight - lastBottom(); return !over() && (cards || r >= box.clientHeight * 0.03); };
         let lo = 0, hi = 12; // lo: 収まる段（0 = 1倍）、hi: まだ試していない上の段
         while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (fits(1 + mid * 0.05)) lo = mid; else hi = mid - 1; }
         const ok = 1 + lo * 0.05;

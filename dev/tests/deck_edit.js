@@ -1,6 +1,7 @@
 // フリー（deck_edit.js）の作る画面: 置く・動かす・元に戻す・画像・選択肢・デザイン・保存・開き直し・下書き。SIZE=phone / pc
 //   ほかの形式の作る画面に残らないこと、開いただけでは保存を聞かないことも
 const path = require('path');
+const L = require('./scene_real_lib');
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const mob = process.env.SIZE !== 'pc', bad = [], ok = (t, c, x) => { if (!c) bad.push(`${t}${x === undefined ? '' : ` ${x}`}`); };
@@ -13,7 +14,7 @@ await p.goto(APP); await p.waitForTimeout(900);
 try {
 const Q=()=>p.evaluate(()=>JSON.parse(JSON.stringify(App.Data.createdQuestions)));
 await p.evaluate(()=>{App.State.currentShowId='S';App.Ui.showView(App.Ui.views.selectType)});
-await p.click('.type-select-card[data-type="deck"]');await p.waitForTimeout(700);
+ok('「新しいセット」に並ばない（形式でなく、問題のデザインの話 2027-01-02 持ち主）',!(await p.locator('.type-select-card[data-type="deck"]').count()));await L.start(p,'deck');await p.waitForTimeout(700);
 ok('開いただけでは保存を聞かない',!(await p.evaluate(()=>App.Creator.hasUnsavedWork())));
 const tab=v=>p.click(`#deck-ed [data-a=tab][data-v=${v}]`), act=(a,v)=>p.click(`#deck-ed [data-a=${a}]${v!==undefined?`[data-v="${v}"]`:''}`);
 const add=async k=>{await act('newslide');await p.waitForTimeout(350);await p.click(`.de-kt [data-k="${k}"]`);await p.waitForTimeout(350)};

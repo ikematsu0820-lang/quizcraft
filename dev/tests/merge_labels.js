@@ -53,7 +53,7 @@ const TYPES = {
   {
     const p = await open(false);
     const ng = await p.evaluate((sets) => {
-      const D = App.Dashboard, out = [], head = (s) => s.closest('.ts-sec').querySelector('.type-group-head').textContent.trim(), plain = ['問題の形式', '自由に組む'];
+      const D = App.Dashboard, out = [], head = (s) => s.closest('.ts-sec').querySelector('.type-group-head').textContent.trim(), plain = ['問題の形式'];
       Object.keys(sets).forEach(t => {
         const c = document.querySelector(`#select-type-view .type-select-card[data-type="${t}"]`), want = plain.includes(head(c)) ? c.querySelector('.ts-name').textContent.trim() : head(c);
         const a = D.fmtLabel(sets[t]), b = D.fmtLabel(D.buildSetMeta(sets[t])); if (a !== want || b !== want) out.push(`${t} の札 ${a}・${b} ← ${want}`);
