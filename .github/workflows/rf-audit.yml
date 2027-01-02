@@ -1,0 +1,43 @@
+name: Rule fields audit
+on:
+  push:
+    branches: ['claude/audit-rule-fields']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [mine, dev, probe, tests]
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk >/dev/null
+      - env:
+          PLAYWRIGHT: ${{ github.workspace }}/node_modules/playwright
+          OUT: ${{ github.workspace }}/rf
+          SIDE: ${{ matrix.side }}
+        run: |
+          mkdir -p rf
+          if [ $SIDE = dev ] || [ $SIDE = probe ]; then git worktree add /tmp/w origin/dev -f >/dev/null; cp dev/tests/rule_fields.js dev/tests/rf_probe.js /tmp/w/dev/tests/; cd /tmp/w; fi
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          case $SIDE in
+            mine|dev) SHOT=$OUT/$SIDE timeout 280 node dev/tests/rule_fields.js > $OUT/$SIDE.txt 2>&1 || true ;;
+            probe) timeout 280 node dev/tests/rf_probe.js > $OUT/probe.txt 2>&1 || true ;;
+            tests) P=""; for x in rule_card after_wrong panel_flat multi_keep; do [ -f dev/tests/$x.js ] || continue; (timeout 290 node dev/tests/$x.js > $OUT/$x.txt 2>&1; echo "exit $?" >> $OUT/$x.txt) & P="$P $!"; done; wait $P || true ;;
+          esac
+      - if: always()
+        run: |
+          git config user.name "rf-audit" && git config user.email "rf-audit@users.noreply.github.com"
+          git checkout --orphan "rfout-${GITHUB_SHA::7}-${{ matrix.side }}"
+          git rm -rq --cached . && git add -f rf && git commit -qm "rule fields audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-rf-${GITHUB_SHA::7}-${{ matrix.side }}"

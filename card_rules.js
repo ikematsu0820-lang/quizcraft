@@ -60,8 +60,10 @@ App.CardRules = {
         const sel = (id, fn) => { const el = box.querySelector('#' + id); if (el) el.onchange = () => { fn(el.value); panel.changed(); }; };
         box.querySelectorAll('[data-rp="cdHit"], [data-rp="ngWin"]').forEach(b => {
             b.onclick = () => {
+                if (c[b.dataset.rp] === b.dataset.val) return; // 今の物をもう一度押しても、点は変えない（前に0点で保存したセットも）
                 c[b.dataset.rp] = b.dataset.val;
-                if (b.dataset.rp === 'cdHit' && b.dataset.val !== 'deduct') { c.wrongDeduct = 0; c.buzzDeduct = 0; }
+                // 減点は、選んだ時からセーフと同じ点が入る（前は0点から始まり、選んだだけでは何も引かれなかった 2027-01-02 持ち主「4つともはい」）
+                if (b.dataset.rp === 'cdHit') { c.wrongDeduct = b.dataset.val === 'deduct' ? Math.max(1, RE.onePt(c)) : 0; c.buzzDeduct = c.wrongDeduct; }
                 CR.syncForm();
                 panel.changed();
             };
@@ -72,7 +74,7 @@ App.CardRules = {
         sel('cd-stop', v => { c.ngStop = v === 'off' ? 'off' : 'on'; });
         num('cd-safe', el => { c.scoreType = 'uniform'; c.uniformPts = panel.readNum(el, 1, 0); });
         num('cd-win-pts', el => { c.scoreType = 'uniform'; c.uniformPts = panel.readNum(el, 1, 0); });
-        num('cd-deduct', el => { c.wrongDeduct = panel.readNum(el, 0, 0); c.buzzDeduct = c.wrongDeduct; });
+        num('cd-deduct', el => { const min = el.dataset.zero ? 0 : 1; c.wrongDeduct = panel.readNum(el, min, min); c.buzzDeduct = c.wrongDeduct; });
         num('cd-loss', el => { c.ngLoss = panel.readNum(el, 0, 0); });
     };
 
@@ -119,11 +121,12 @@ App.CardRules = {
         let html;
         if (ctx.isDobon) {
             // 決めていないセットは「0点」（前は減点・なしが標準で、ドボンしても何も起きなかった 2026-12-24 確認 6）
-            if (!c.cdHit) c.cdHit = Number(c.wrongDeduct) > 0 ? 'deduct' : 'zero';
+            c.cdHit = RE.dobonHit(c);
             const hit = c.cdHit === 'out' || c.cdHit === 'zero' ? c.cdHit : 'deduct';
+            const loss = Number(c.wrongDeduct) || 0; // 新しく選んだ減点は1点から。前に0点で保存したセットだけ「なし」のまま出す
             html = `${this.head('ドボンした人')}
                 ${this.tiles('cdHit', [{ value: 'deduct', label: '減点' }, { value: 'zero', label: '持ち点0' }, { value: 'out', label: '脱落' }], hit)}
-                ${hit === 'deduct' ? this.row('減点', this.num('cd-deduct', Number(c.wrongDeduct) || 0, '点', { zero: 'なし' })) : ''}
+                ${hit === 'deduct' ? this.row('減点', this.num('cd-deduct', loss, '点', loss > 0 ? { min: 1 } : { zero: 'なし' })) : ''}
                 ${this.row('終わり方', this.select('cd-end', [{ v: 'dobon', t: 'ドボンが出たら' }, { v: 'all', t: 'セーフが無くなるまで' }], c.cdEnd === 'all' ? 'all' : 'dobon'))}`;
         } else {
             html = this.row('負けた人', this.num('cd-loss', Number(c.ngLoss) || 0, '点減る', { zero: 'なし' }));

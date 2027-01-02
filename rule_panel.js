@@ -1097,7 +1097,7 @@ App.RulePanel = {
 
         // 1人で時間内に何個でも（G17）— 指名の多答。時間は「答える時間」（オンにした時に0なら30秒にする）
         //   1対多のマス目でも使える（2026-12-29 持ち主 — 一覧と1対多をまとめた）
-        if (conf.mode === 'nominate' && ctx.isMulti && (!ctx.isPanel || ctx.panelSay)) {
+        if (RE.can('multiKeep', ctx).ok) {
             basic += this.row('指名した人', this.select('rp-multi-keep', [{ v: 'off', t: '1つで交代' }, { v: 'on', t: '時間内は何個でも' }], conf.multiKeep ? 'on' : 'off'));
         }
 
@@ -1193,7 +1193,7 @@ App.RulePanel = {
         };
         // 次のパネル — 早押し・指名の時だけ（順番などは次に答える人が決まっている）
         // 答えで開くパネルは、パネルを選ばず、開いたら必ず答えが出る — 選べない物は出さない
-        const say = !!ctx.panelSay || !!(PB && PB.active && PB.sayQ && document.getElementById('pb-list'));
+        const say = !!ctx.panelSay || !!(PB && PB.active && PB.formKey() === 'many' && document.getElementById('pb-list'));
         if (!say && (conf.mode === 'buzz' || conf.mode === 'nominate')) {
             add('creator-inline-mode-body', this.head('パネル') + this.row('次のパネル', this.select('rp-pb-pick', [
                 { v: 'answerer', t: '解答者' },

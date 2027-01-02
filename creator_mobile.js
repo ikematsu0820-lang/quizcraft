@@ -703,8 +703,10 @@ App.CreatorMobile = {
         rows.push({ key: 'correct', label: '正解時', value: conf.gameType === 'timerace' ? '1問1点（タイムレース）' : (SCORE[conf.scoreType] || SCORE.uniform) });
         const RE = window.App.RuleEngine;
         const loss = RE ? RE.wrongLoss(conf, {}) : 0;
-        let wrong = RE.afterWrong(conf, RE.context(conf, window.App.Data.createdQuestions || [])) || (conf.mode === 'turn' ? RE.AFTER_WRONG.end : '減点');
-        if (RE && RE.hasRankLoss(conf) && !['survival', 'timerace'].includes(conf.gameType)) wrong += `・1位 −${RE.rankLoss(conf, 0)}点`;
+        const ctx = RE.context(conf, this.C().effectiveQuestionsForRestrictions()); // 問題を足す前も、ルールの欄と同じ形で見る
+        let wrong = RE.afterWrong(conf, ctx) || (conf.mode === 'turn' ? RE.AFTER_WRONG.end : '減点');
+        if (ctx.isDobon) wrong = `ドボン・${RE.dobonHitText(conf)}`;
+        else if (RE && RE.hasRankLoss(conf) && !['survival', 'timerace'].includes(conf.gameType)) wrong += `・1位 −${RE.rankLoss(conf, 0)}点`;
         else if (loss > 0) wrong += `・−${loss}点`;
         rows.push({ key: 'wrong', label: '誤答時', value: wrong });
         const WIN = {
