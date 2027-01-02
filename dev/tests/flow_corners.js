@@ -76,7 +76,12 @@ const [PW, PH] = (process.env.PHONE || '390x844').split('x').map(Number);
       const before = Object.values((await room()).players).map(x => `${x.name}${x.lastAnswer === undefined || x.lastAnswer === null ? '-' : x.lastAnswer}`).sort().join(' ');
       // 正解の画面まで進める
       const steps = [];
-      for (let k = 0; k < 6; k++) { if (((await room()).status || {}).step === 'reveal_correct') break; steps.push(await press()); await sleep(900); }
+      const stepNow = async () => ((await room()).status || {}).step;
+      for (let k = 0; k < 6; k++) { // 押した後は、場面が替わるまで待つ（混んでいる時に、正解が出る前に「次の問題へ」まで押していた）
+        const was = await stepNow(); if (was === 'reveal_correct') break;
+        steps.push(await press()); await sleep(900);
+        for (let w = 0; w < 30 && await stepNow() === was; w++) await sleep(100);
+      }
       await sleep(2200);
       await shot(`q${qi + 1}-answer`);
       const R = await room();
