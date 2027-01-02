@@ -1,0 +1,40 @@
+== near carry_next exit 0 64s
+OK  phone 最初のセットの待合室に、その回だけ変える行
+OK  phone 引き継ぎ: 誤答者は前のセット（答え直しあり）
+OK  phone 引き継ぎ: ほかの人は前のセット（全員押し直し）
+OK  phone 引き継ぎ: 番号は第11問から
+OK  phone 部屋の設定にも
+OK  phone 部屋の status.qNumBase
+OK  phone 待合室の行
+OK  phone 始めるボタン
+OK  phone 保存した後半のルールは書き換えない
+OK  phone 今の値は薄い金の地に金の文字
+OK  phone 誤答者を答え直しなしに
+OK  phone ほかの人を押した順のままに
+OK  phone 配点とルール: 答え直しなし
+OK  phone 配点とルール: 答え直しあり
+OK  phone 番号の札は第11問
+phone 司会の上の帯: 
+OK  phone 答え直しあり: 誤答の後にもう一度解答権
+OK  phone 0点から: 番号は第1問・ルールは保存したもの
+OK  phone 択一へ引き継ぎ: 番号は第6問から・変える行は出ない
+OK  pc 最初のセットの待合室に、その回だけ変える行
+OK  pc 引き継ぎ: 誤答者は前のセット（答え直しあり）
+OK  pc 引き継ぎ: ほかの人は前のセット（全員押し直し）
+OK  pc 引き継ぎ: 番号は第11問から
+OK  pc 部屋の設定にも
+OK  pc 部屋の status.qNumBase
+OK  pc 待合室の行
+OK  pc 始めるボタン
+OK  pc 保存した後半のルールは書き換えない
+OK  pc 今の値は薄い金の地に金の文字
+OK  pc 誤答者を答え直しなしに
+OK  pc ほかの人を押した順のままに
+OK  pc 配点とルール: 答え直しなし
+OK  pc 配点とルール: 答え直しあり
+OK  pc 番号の札は第11問
+pc 司会の上の帯: 
+OK  pc 答え直しあり: 誤答の後にもう一度解答権
+OK  pc 0点から: 番号は第1問・ルールは保存したもの
+OK  pc 択一へ引き継ぎ: 番号は第6問から・変える行は出ない
+carry next all ok

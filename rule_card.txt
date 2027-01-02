@@ -1,0 +1,41 @@
+== near rule_card exit 0 76s
+    roulette: 配点 東西 5点 地方 15点 都道府県 40点 外れ 0点 ルール 解答 一斉 勝利条件 得点制 閉じる
+ok  390 roulette: Esc で閉じる
+ok  375 hayaoshi: 「？」は「…」の左・44px・待合室では出ない
+ok  375 takuitsu: 「？」は「…」の左・44px・待合室では出ない
+ok  375 hayaoshi: 字が切れない・画面に入る
+ok  375 takuitsu: 字が切れない・画面に入る
+ok  375 hayaoshi: Esc で閉じる
+ok  1280 hayaoshi: 「？」は「…」の左・36px・待合室では出ない
+ok  375 takuitsu: Esc で閉じる
+ok  1280 rensou: 「？」は「…」の左・36px・待合室では出ない
+ok  1280 hayaoshi: 字が切れない・画面に入る
+ok  1280 hayaoshi: Esc で閉じる
+ok  1280 rensou: 字が切れない・画面に入る
+ok  1280 rensou: Esc で閉じる
+ok  1280 takuitsu: 「？」は「…」の左・36px・待合室では出ない
+ok  1280 takuitsu: 字が切れない・画面に入る
+ok  1280 panel: 「？」は「…」の左・36px・待合室では出ない
+ok  1280 takuitsu: Esc で閉じる
+ok  1280 dobon: 「？」は「…」の左・36px・待合室では出ない
+ok  1280 panel: 字が切れない・画面に入る
+ok  1280 keiba: 「？」は「…」の左・36px・待合室では出ない
+ok  1280 panel: Esc で閉じる
+ok  1280 dobon: 字が切れない・画面に入る
+ok  1280 keiba: 字が切れない・画面に入る
+ok  1280 keiba: Esc で閉じる
+ok  1280 dobon: Esc で閉じる
+ok  1280 hitblow: 「？」は「…」の左・36px・待合室では出ない
+ok  1280 hitblow: 字が切れない・画面に入る
+ok  1280 roulette: 「？」は「…」の左・36px・待合室では出ない
+ok  1920 hayaoshi: 「？」は「…」の左・36px・待合室では出ない
+ok  1280 hitblow: Esc で閉じる
+ok  1280 roulette: 字が切れない・画面に入る
+ok  1920 hayaoshi: 字が切れない・画面に入る
+ok  1280 roulette: Esc で閉じる
+ok  1920 hayaoshi: Esc で閉じる
+ok  解答者の札
+ok  待合室のボタンと「？」の名前は同じ
+ok  待合室の「配点とルール」と「？」は同じ
+ok  開いたままセットが替わると今のセットの配点
+rule card ok

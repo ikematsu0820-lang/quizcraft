@@ -1,0 +1,41 @@
+== near scene_match exit 124 280s
+choice 得点の画面も | タイトル・第○問・問題・解答・正解・得点
+assoc 順番 | タイトル・第○問・問題・ヒント・正解
+panel 1対1 早押し | タイトル・第○問・パネル・問題・正解・残りの答え
+panel 1対1 済の札 | タイトル・第○問・パネル・問題・正解・残りの答え
+panel 1対1 問題文が表 | タイトル・第○問・パネル・正解・残りの答え
+panel 見出しだけ | タイトル・第○問・パネル・正解・残りの答え
+panel ジャンル 問題文なし | タイトル・第○問・パネル・正解・残りの答え
+panel ジャンル 早押し | タイトル・第○問・パネル・問題・正解・残りの答え
+panel 多答 手書き | タイトル・第○問・パネル・正解・残りの答え
+前の多答の一覧 | タイトル・第○問・パネル・正解・残りの答え
+rank 下から1つずつ | タイトル・第○問・問題・解答・4位以下・3位・2位・1位
+rank 一度に | タイトル・第○問・問題・解答・正解
+rank_rl 賭けない | タイトル・第○問・問題・解答・正解
+rank_rl 前の盤 | タイトル・第○問・問題・解答・正解
+rank_hb 順番 | タイトル・第○問・問題・解答・3位・2位・1位
+slideshow 順番 | タイトル・第○問・問題・正解
+slideshow 正解の発表なし | タイトル・第○問・問題
+slide_flow 正解2枚 | タイトル・第○問・問題・解答・正解
+slide_flow 早い者勝ち | タイトル・第○問・問題・カード・正解
+第○問を出さない | タイトル・問題・正解
+解答を出さない | タイトル・第○問・問題・正解
+正解を出さない | タイトル・第○問・問題・解答
+賭ける | タイトル・第○問・問題・解答・正解
+解説 一斉 | タイトル・第○問・問題・解答・正解・解説
+解説 一緒に | タイトル・第○問・問題・解答・正解
+解説 ルーレット | タイトル・第○問・問題・解答・正解・解説
+解説 多答 | タイトル・第○問・パネル・正解・残りの答え・解説
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+browserContext.close: Protocol error (Target.disposeBrowserContext): Failed to find context with id C7F61ACDA9412A2E1B7FDC9F87FB9CC2
+    at async one (/home/runner/work/quizcraft/quizcraft/dev/tests/scene_match.js:105:5)
+    at async /home/runner/work/quizcraft/quizcraft/dev/tests/scene_match.js:109:69
+    at async /home/runner/work/quizcraft/quizcraft/dev/tests/scene_match.js:109:3 {
+  log: [],
+  name: 'Error'
+}
+
+Node.js v20.20.2

@@ -1,0 +1,5 @@
+== near buzz_wrong_self exit 0 39s
+otetski 並びあり: answerer=たろう | 自分のボタン: (ボタンなし) | 
+otetski 並びなし: answerer=undefined | 自分のボタン: (ボタンなし) | 
+none 並びあり: answerer=たろう | 自分のボタン:  | たろう さんが解答中
+none 並びなし: answerer=undefined | 自分のボタン:  | 出題中

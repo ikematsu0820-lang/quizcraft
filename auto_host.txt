@@ -1,0 +1,12 @@
+== near auto_host exit 0 28s
+lobby: やめる 司会者なし 都道府県クイズ 部屋コード V7BR9G 参加者 1人 はなこ あなたの名前 正解のあと 正解発表 すぐ次へ 参加して始める 1問4秒・進行中は開いたまま
+clicked D札幌 1 true
+rec: [["はなこ",null,null,null],["たろう",3,null,null]]
+clicked D札幌 1 true
+rec: [["はなこ",null,null,null],["たろう",null,null,null]]
+clicked A那覇 1 true
+rec: [["はなこ",null,null,null],["たろう",null,null,null]]
+clicked A那覇 1 true
+flow: 0:0:standby > 0:1:reveal_q_num > 0:2:reveal_q > 0:2:closed > 0:4:reveal_player > 0:5:reveal_correct > 1:1:reveal_q_num > 1:2:reveal_q > 1:2:closed > 1:4:reveal_player > 1:5:reveal_correct > 1:5:final_ranking
+finished: true | player view: true | bar: おしまい メニューに戻る
+scores: ["はなこ=0","たろう=1"]

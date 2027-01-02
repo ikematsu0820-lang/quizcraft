@@ -1,0 +1,194 @@
+== near after_wrong exit 0 39s
+ok  375 司会 turn next 折れ・切れなし
+ok  1280 司会 buzz next 待合室
+ok  1280 司会 buzz end 待合室
+ok  1280 司会 buzz next 「？」
+ok  1280 司会 buzz next 折れ・切れなし
+ok  1280 buzz ルール「問題続行」
+ok  1280 buzz 保存する値は next
+ok  1280 buzz ルールで折れ・切れなし
+ok  1280 司会 buzz end 「？」
+ok  1280 司会 buzz end 折れ・切れなし
+ok  1280 buzz（仮の言葉） ルール「仮の続き」
+ok  1280 buzz（仮の言葉） 保存する値は next
+ok  1280 buzz（仮の言葉） ルールで折れ・切れなし
+ok  1280 buzz 押して出る一覧
+ok  1280 buzz（仮の言葉） 押して出る一覧
+ok  1280 buzz ルール「問題終了」
+ok  1280 buzz 保存する値は end
+ok  1280 buzz ルールで折れ・切れなし
+ok  1280 buzz（仮の言葉） ルール「仮の終り」
+ok  1280 buzz（仮の言葉） 保存する値は end
+ok  1280 buzz（仮の言葉） ルールで折れ・切れなし
+ok  1280 turn ルール「問題終了」
+ok  1280 turn 保存する値は end
+ok  1280 turn ルールで折れ・切れなし
+ok  1280 turn（仮の言葉） ルール「仮の終り」
+ok  1280 turn（仮の言葉） 保存する値は end
+ok  1280 turn（仮の言葉） ルールで折れ・切れなし
+ok  1280 司会 turn end 待合室
+ok  1280 司会 turn next 待合室
+ok  1280 turn（仮の言葉） ルール「仮の交代」
+ok  1280 turn ルール「次の人へ」
+ok  1280 turn 保存する値は next
+ok  1280 turn（仮の言葉） 保存する値は next
+ok  1280 turn ルールで折れ・切れなし
+ok  1280 turn（仮の言葉） ルールで折れ・切れなし
+ok  1280 司会 turn end 「？」
+ok  1280 司会 turn end 折れ・切れなし
+ok  1280 司会 turn next 「？」
+ok  1280 司会 turn next 折れ・切れなし
+after wrong ok
+== near auto_host exit 0 28s
+lobby: やめる 司会者なし 都道府県クイズ 部屋コード V7BR9G 参加者 1人 はなこ あなたの名前 正解のあと 正解発表 すぐ次へ 参加して始める 1問4秒・進行中は開いたまま
+clicked D札幌 1 true
+rec: [["はなこ",null,null,null],["たろう",3,null,null]]
+clicked D札幌 1 true
+rec: [["はなこ",null,null,null],["たろう",null,null,null]]
+clicked A那覇 1 true
+rec: [["はなこ",null,null,null],["たろう",null,null,null]]
+clicked A那覇 1 true
+flow: 0:0:standby > 0:1:reveal_q_num > 0:2:reveal_q > 0:2:closed > 0:4:reveal_player > 0:5:reveal_correct > 1:1:reveal_q_num > 1:2:reveal_q > 1:2:closed > 1:4:reveal_player > 1:5:reveal_correct > 1:5:final_ranking
+finished: true | player view: true | bar: おしまい メニューに戻る
+scores: ["はなこ=0","たろう=1"]
+== near buzz_wrong_self exit 0 39s
+otetski 並びあり: answerer=たろう | 自分のボタン: (ボタンなし) | 
+otetski 並びなし: answerer=undefined | 自分のボタン: (ボタンなし) | 
+none 並びあり: answerer=たろう | 自分のボタン:  | たろう さんが解答中
+none 並びなし: answerer=undefined | 自分のボタン:  | 出題中
+== near carry_next exit 0 64s
+OK  phone 最初のセットの待合室に、その回だけ変える行
+OK  phone 引き継ぎ: 誤答者は前のセット（答え直しあり）
+OK  phone 引き継ぎ: ほかの人は前のセット（全員押し直し）
+OK  phone 引き継ぎ: 番号は第11問から
+OK  phone 部屋の設定にも
+OK  phone 部屋の status.qNumBase
+OK  phone 待合室の行
+OK  phone 始めるボタン
+OK  phone 保存した後半のルールは書き換えない
+OK  phone 今の値は薄い金の地に金の文字
+OK  phone 誤答者を答え直しなしに
+OK  phone ほかの人を押した順のままに
+OK  phone 配点とルール: 答え直しなし
+OK  phone 配点とルール: 答え直しあり
+OK  phone 番号の札は第11問
+phone 司会の上の帯: 
+OK  phone 答え直しあり: 誤答の後にもう一度解答権
+OK  phone 0点から: 番号は第1問・ルールは保存したもの
+OK  phone 択一へ引き継ぎ: 番号は第6問から・変える行は出ない
+OK  pc 最初のセットの待合室に、その回だけ変える行
+OK  pc 引き継ぎ: 誤答者は前のセット（答え直しあり）
+OK  pc 引き継ぎ: ほかの人は前のセット（全員押し直し）
+OK  pc 引き継ぎ: 番号は第11問から
+OK  pc 部屋の設定にも
+OK  pc 部屋の status.qNumBase
+OK  pc 待合室の行
+OK  pc 始めるボタン
+OK  pc 保存した後半のルールは書き換えない
+OK  pc 今の値は薄い金の地に金の文字
+OK  pc 誤答者を答え直しなしに
+OK  pc ほかの人を押した順のままに
+OK  pc 配点とルール: 答え直しなし
+OK  pc 配点とルール: 答え直しあり
+OK  pc 番号の札は第11問
+pc 司会の上の帯: 
+OK  pc 答え直しあり: 誤答の後にもう一度解答権
+OK  pc 0点から: 番号は第1問・ルールは保存したもの
+OK  pc 択一へ引き継ぎ: 番号は第6問から・変える行は出ない
+carry next all ok
+== near hb_turn exit 0 25s
+始め:A（仮） さんの番／司会:A（仮） さんの番・0行 | 押せる:false | A送った:A（仮） さんの予想・発表待ち／司会:A（仮） さんの予想・1行・結果を出す | 待っても:A（仮） さんの予想・発表待ち | 出す:結果を出す | 出した後:B（仮） さんの番 | 自分の番:あなたの番・上位3位を順にタップ | 送る:true | 送った後:発表待ち・A B C・発表待ち | 結果:A（仮） さんの番・1ヒット 2ブロー | 飛ばした後:あなたの番・上位3位を順にタップ | 記録:A／B／あなた1ヒット 2ブロー／Aパス／B | 送る:true | 当てる前:発表待ち | 当てた:当たり／司会:当たり あなた・6行・解答オープン | モニター:当たり あなた・6行・B A C
+== near lobby_fit exit 0 51s
+lobby fit ok
+== near multi_keep exit 0 10s
+2個開けた後: {"name":"たろう","periodScore":2,"isAlive":true,"totalScore":2,"multiHits":2,"lastGain":1,"periodCorrect":1} nominated p0
+時間後: ,
+== near note_next exit 0 40s
+note next all ok
+== near rank_order exit 0 35s
+倍率 決めた 単勝3 ワイド4 馬連6 馬単10 3連複15 3連単40 | 最初 単勝7.2 ワイド9.3 馬連27.9 馬単54 3連複63 3連単100 枠連22.4 | 前の問題 単勝7.2 ワイド9.3 馬連10 馬単10 3連複10 3連単10 || 作る 倍率の行 単勝7.2 馬単54 3連単100 → 保存 {"odds":{"tan":7.2,"umatan":54,"tri":50}} || 発表 解答オープン→reveal_player:0/0 / 4位以下を発表→reveal_correct:1/4r[発表中] / 3位を発表→reveal_correct:2/4r[ハズレ確定] / 2位を発表→reveal_correct:3/4r[ハズレ確定] / 1位を発表→reveal_correct:4/4r[ハズレ確定] / 最終結果へ || 判定 x:lose/3 y:win/23 あなた:lose/0 || ハズレ確定 1:tanB,wideIB 2:tanB,tanI,umarenIA,wideIB,triDIA 3:tanB,tanI,umatanAD,um
+== near rule_card exit 0 76s
+    roulette: 配点 東西 5点 地方 15点 都道府県 40点 外れ 0点 ルール 解答 一斉 勝利条件 得点制 閉じる
+ok  390 roulette: Esc で閉じる
+ok  375 hayaoshi: 「？」は「…」の左・44px・待合室では出ない
+ok  375 takuitsu: 「？」は「…」の左・44px・待合室では出ない
+ok  375 hayaoshi: 字が切れない・画面に入る
+ok  375 takuitsu: 字が切れない・画面に入る
+ok  375 hayaoshi: Esc で閉じる
+ok  1280 hayaoshi: 「？」は「…」の左・36px・待合室では出ない
+ok  375 takuitsu: Esc で閉じる
+ok  1280 rensou: 「？」は「…」の左・36px・待合室では出ない
+ok  1280 hayaoshi: 字が切れない・画面に入る
+ok  1280 hayaoshi: Esc で閉じる
+ok  1280 rensou: 字が切れない・画面に入る
+ok  1280 rensou: Esc で閉じる
+ok  1280 takuitsu: 「？」は「…」の左・36px・待合室では出ない
+ok  1280 takuitsu: 字が切れない・画面に入る
+ok  1280 panel: 「？」は「…」の左・36px・待合室では出ない
+ok  1280 takuitsu: Esc で閉じる
+ok  1280 dobon: 「？」は「…」の左・36px・待合室では出ない
+ok  1280 panel: 字が切れない・画面に入る
+ok  1280 keiba: 「？」は「…」の左・36px・待合室では出ない
+ok  1280 panel: Esc で閉じる
+ok  1280 dobon: 字が切れない・画面に入る
+ok  1280 keiba: 字が切れない・画面に入る
+ok  1280 keiba: Esc で閉じる
+ok  1280 dobon: Esc で閉じる
+ok  1280 hitblow: 「？」は「…」の左・36px・待合室では出ない
+ok  1280 hitblow: 字が切れない・画面に入る
+ok  1280 roulette: 「？」は「…」の左・36px・待合室では出ない
+ok  1920 hayaoshi: 「？」は「…」の左・36px・待合室では出ない
+ok  1280 hitblow: Esc で閉じる
+ok  1280 roulette: 字が切れない・画面に入る
+ok  1920 hayaoshi: 字が切れない・画面に入る
+ok  1280 roulette: Esc で閉じる
+ok  1920 hayaoshi: Esc で閉じる
+ok  解答者の札
+ok  待合室のボタンと「？」の名前は同じ
+ok  待合室の「配点とルール」と「？」は同じ
+ok  開いたままセットが替わると今のセットの配点
+rule card ok
+== near scene_match exit 124 280s
+choice 得点の画面も | タイトル・第○問・問題・解答・正解・得点
+assoc 順番 | タイトル・第○問・問題・ヒント・正解
+panel 1対1 早押し | タイトル・第○問・パネル・問題・正解・残りの答え
+panel 1対1 済の札 | タイトル・第○問・パネル・問題・正解・残りの答え
+panel 1対1 問題文が表 | タイトル・第○問・パネル・正解・残りの答え
+panel 見出しだけ | タイトル・第○問・パネル・正解・残りの答え
+panel ジャンル 問題文なし | タイトル・第○問・パネル・正解・残りの答え
+panel ジャンル 早押し | タイトル・第○問・パネル・問題・正解・残りの答え
+panel 多答 手書き | タイトル・第○問・パネル・正解・残りの答え
+前の多答の一覧 | タイトル・第○問・パネル・正解・残りの答え
+rank 下から1つずつ | タイトル・第○問・問題・解答・4位以下・3位・2位・1位
+rank 一度に | タイトル・第○問・問題・解答・正解
+rank_rl 賭けない | タイトル・第○問・問題・解答・正解
+rank_rl 前の盤 | タイトル・第○問・問題・解答・正解
+rank_hb 順番 | タイトル・第○問・問題・解答・3位・2位・1位
+slideshow 順番 | タイトル・第○問・問題・正解
+slideshow 正解の発表なし | タイトル・第○問・問題
+slide_flow 正解2枚 | タイトル・第○問・問題・解答・正解
+slide_flow 早い者勝ち | タイトル・第○問・問題・カード・正解
+第○問を出さない | タイトル・問題・正解
+解答を出さない | タイトル・第○問・問題・正解
+正解を出さない | タイトル・第○問・問題・解答
+賭ける | タイトル・第○問・問題・解答・正解
+解説 一斉 | タイトル・第○問・問題・解答・正解・解説
+解説 一緒に | タイトル・第○問・問題・解答・正解
+解説 ルーレット | タイトル・第○問・問題・解答・正解・解説
+解説 多答 | タイトル・第○問・パネル・正解・残りの答え・解説
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+browserContext.close: Protocol error (Target.disposeBrowserContext): Failed to find context with id C7F61ACDA9412A2E1B7FDC9F87FB9CC2
+    at async one (/home/runner/work/quizcraft/quizcraft/dev/tests/scene_match.js:105:5)
+    at async /home/runner/work/quizcraft/quizcraft/dev/tests/scene_match.js:109:69
+    at async /home/runner/work/quizcraft/quizcraft/dev/tests/scene_match.js:109:3 {
+  log: [],
+  name: 'Error'
+}
+
+Node.js v20.20.2
+== near slideshow exit 0 17s
+タブ: 一問一答 | nonstop順番 free_oral/turn/on/0/-/ノンストップ・順番・1問10秒/end: ゲームスタイル,答える人,正解の発表,1問,正解,その場の点 | relay free_oral/turn/off/10/pass/リレー・1人10秒: ゲームスタイル,答える時間,正解,その場の点 | pick choice_single/normal/on/0/-/流れる4択・3秒ごと: 答え方,残り枚数,読む時間,流れる間隔,正解,その場の点 | 画像だけ free_written/空/画像/
+作る: スライドショー/normal/score/per_q/10/free_written | ルール: ゲームスタイル / 答える人 / 正解の発表 / 1問 / 正解 / その場の点 | 出題: ちがう

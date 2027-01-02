@@ -1,0 +1,2 @@
+== near note_next exit 0 40s
+note next all ok

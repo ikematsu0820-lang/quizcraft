@@ -1,0 +1,2 @@
+== near rank_order exit 0 35s
+倍率 決めた 単勝3 ワイド4 馬連6 馬単10 3連複15 3連単40 | 最初 単勝7.2 ワイド9.3 馬連27.9 馬単54 3連複63 3連単100 枠連22.4 | 前の問題 単勝7.2 ワイド9.3 馬連10 馬単10 3連複10 3連単10 || 作る 倍率の行 単勝7.2 馬単54 3連単100 → 保存 {"odds":{"tan":7.2,"umatan":54,"tri":50}} || 発表 解答オープン→reveal_player:0/0 / 4位以下を発表→reveal_correct:1/4r[発表中] / 3位を発表→reveal_correct:2/4r[ハズレ確定] / 2位を発表→reveal_correct:3/4r[ハズレ確定] / 1位を発表→reveal_correct:4/4r[ハズレ確定] / 最終結果へ || 判定 x:lose/3 y:win/23 あなた:lose/0 || ハズレ確定 1:tanB,wideIB 2:tanB,tanI,umarenIA,wideIB,triDIA 3:tanB,tanI,umatanAD,um
