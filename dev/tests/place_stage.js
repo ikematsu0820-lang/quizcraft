@@ -3,11 +3,12 @@
 //   2 使えるのは決めた6つの形式だけ。デザインの欄（design_keys.js）とモニターで答えが食い違わない
 //   3 初めの形: 問題文・選択肢・写真が全部出て、重ならず、字が切れない。正解の画面で物の場所が動かない（並べ替えだけは、置いた場所の中で入れ替わる）
 //   4 組んだ後に選択肢が増えた問題・写真のある問題でも、足りない分が空いた所に出る
-//   SHOTS=dir … 写真を残す（手元用）
+//   PART=look（1・2と、正解を置いた時・4・早押し）／start（3）／theme（どのテーマでも字が切れない）。無ければ全部。SHOTS=dir … 写真を残す（手元用）
 const { launch, open } = require('./open_lib.js'), L = require('./scene_real_lib.js');
 const fs = require('fs'), SHOTS = process.env.SHOTS || '';
 const ART = process.env.ART && fs.existsSync(process.env.ART) ? require(process.env.ART) : {}, PIC = ART.LAKE || L.IMG, PIC2 = ART.FUJI || L.IMG;
 const CAN = { free: 'free', assoc_group: 'assoc', choice: 'choice', sort: 'sort', num_group: 'free', slideshow: 'free' }; // 2027-01-02 持ち主「4つともはい」
+const part = (n) => !process.env.PART || process.env.PART === n;
 const bad = [], ok = (t, c, x) => { if (!c) bad.push(`${t}${x === undefined ? '' : `: ${typeof x === 'string' ? x : JSON.stringify(x)}`}`); };
 (async () => {
   const b = await launch(), p = await open(b, 1280, 720, { desktop: true }), base = {}, log = []; p.on('console', m => { if (/error|warn/.test(m.type())) log.push(m.text().slice(0, 300)); }); p.on('pageerror', e => bad.push(`エラー ${e.stack.slice(0, 400)}`));
@@ -47,7 +48,7 @@ const bad = [], ok = (t, c, x) => { if (!c) bad.push(`${t}${x === undefined ? ''
   for (const [k, conf, qf] of [['free', { readAloud: true }, {}], ['free', { gameType: 'territory' }, {}], ['choice', { slideshow: 5 }, {}], ['choice', {}, { mode: 'dobon' }]]) ok(`${k} ${JSON.stringify(conf)} ${JSON.stringify(qf)} は使えない`, !(await p.evaluate(([q, c]) => App.Place.fits(q, c), [{ ...base[k].q, ...qf }, { ...base[k].conf, ...conf }])));
 
   // 1 自動は今までのまま
-  for (const k of Object.keys(CAN)) for (const scene of ['question', 'answer']) {
+  if (part('look')) for (const k of Object.keys(CAN)) for (const scene of ['question', 'answer']) {
     const { q, conf } = base[k], a = await draw(q, conf, scene), c = await draw(q, conf, scene, { put: { on: false, items: [{ id: 'q', k: 'q', x: 0, y: 0, w: 900, h: 300, look: 'plate' }] } });
     ok(`${k} ${scene} 自動に組んだ形が混ざる`, !a.put && !c.put); const at = [...a.html].findIndex((ch, i) => ch !== c.html[i]); ok(`${k} ${scene} 自動の絵が変わる`, a.html === c.html, [a.html.slice(at - 60, at + 120), c.html.slice(at - 60, at + 120)]);
   }
@@ -59,7 +60,7 @@ const bad = [], ok = (t, c, x) => { if (!c) bad.push(`${t}${x === undefined ? ''
     ['free', {}, {}], ['free 写真', { image: PIC2, q: 'この山の名前は？' }, {}], ['free 一斉', { type: 'free_written' }, { mode: 'normal' }], ['free タイトル', { title: '地理' }, {}],
     ['assoc_group', {}, {}], ['assoc_group 6つ', { c: ['黄色い', '細長い', '猿が好き', '皮をむく', '南の国', '朝に食べる'] }, {}], ['assoc_group 写真', { image: PIC }, {}], ['sort', {}, {}], ['sort 写真', { image: PIC }, {}], ['num_group', {}, {}], ['slideshow', {}, {}], ['slideshow 写真', { image: PIC }, {}],
   ];
-  for (const [name, qf, cf] of CASE) {
+  for (const [name, qf, cf] of part('start') ? CASE : []) {
     const k = name.split(' ')[0], q = { ...base[k].q, ...qf }, conf = { ...base[k].conf, ...cf }, n = (q.c || []).length, key = name.replace(/ /g, '-');
     const a = await draw(q, conf, 'question', { put: 'start' }); await shot(`q-${key}`);
     const kinds = a.items.map(i => i.k), cho = a.items.filter(i => i.k === 'choice');
@@ -83,6 +84,7 @@ const bad = [], ok = (t, c, x) => { if (!c) bad.push(`${t}${x === undefined ? ''
     if (z.put && z.band) { const over = z.items.filter(i => hit(i.b, z.band) > i.b[2] * i.b[3] * .04); ok(`${name} 正解の帯が置いた物に重なる`, !over.length, [z.band, over.map(i => [i.id, i.b])]); }
   }
 
+  if (part('look')) {
   // 正解を置いた時・正解で出る物を足した時
   const ans = { id: 'ans', k: 'ans', x: 400, y: 680, w: 800, h: 150, look: 'row' }, late = { id: 'x1', k: 'text', t: '標高3776m', look: 'tag', x: 560, y: 690, w: 480, h: 90, on: 'ans' };
   for (const [n, cf, qf] of [['早押し', {}, {}], ['一斉', { mode: 'normal' }, { type: 'free_written' }], ['全画面の正解', { revealStyle: 'full' }, {}]]) {
@@ -106,8 +108,9 @@ const bad = [], ok = (t, c, x) => { if (!c) bad.push(`${t}${x === undefined ? ''
     const r = await p.evaluate(() => { const d = document.getElementById('plh')._ms.frame.contentDocument, c = d.getElementById('viewer-answerer-chip'), q = d.querySelector('#viewer-put [data-k="q"]').getBoundingClientRect(), r = c && c.getBoundingClientRect(); return { big: c && c.classList.contains('vw-chip-big'), over: r ? Math.max(0, Math.min(r.right, q.right) - Math.max(r.left, q.left)) * Math.max(0, Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top)) : -1 }; });
     ok('押した人の札', r.big === false && r.over === 0, r);
     const t = await draw(base.free.q, conf, 'question', { put: 'start', st: { step: 'answering', typeAt: Date.now() - 300, typeCps: 5 }, slow: 200 }); ok('文字送り', await p.evaluate(() => { const r = document.getElementById('plh')._ms.frame.contentDocument.querySelector('#viewer-put .tw-rest'); return !!r && r.textContent.length > 1; }), t.text); }
+  }
   // どのテーマでも、初めの形の字が切れない
-  for (const th of await p.evaluate(() => App.Themes.list.filter(t => !t.hidden).map(t => t.id))) for (const k of ['choice', 'assoc_group']) {
+  if (part('theme')) for (const th of await p.evaluate(() => App.Themes.list.filter(t => !t.hidden).map(t => t.id))) for (const k of ['choice', 'assoc_group']) {
     const r = await draw(base[k].q, base[k].conf, 'answer', { put: 'start', theme: th }); if (k === 'choice') await shot(`th-${th}`); ok(`${th} ${k}`, r.put && !r.items.some(i => i.over) && !r.cut.length, [r.cut, r.items.filter(i => i.over).map(i => i.t)]);
   }
   await b.close();
