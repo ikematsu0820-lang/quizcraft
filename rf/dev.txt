@@ -1,0 +1,16 @@
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: TypeError: Cannot read properties of undefined (reading '1')
+    at eval (eval at evaluate (:311:30), <anonymous>:3:137)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at loss (/tmp/w/dev/tests/rule_fields.js:20:27)
+    at old (/tmp/w/dev/tests/rule_fields.js:88:37)
+    at async /tmp/w/dev/tests/rule_fields.js:102:5
+    at async /tmp/w/dev/tests/rule_fields.js:26:3 {
+  log: []
+}
+
+Node.js v20.20.2
