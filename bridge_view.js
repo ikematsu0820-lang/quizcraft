@@ -46,13 +46,14 @@ App.BridgeView = {
         if (style === 'tv') {
             // 番組の板: 問題の左に付く番号の札を、そのまま大きく（形と色はテーマの部品 theme_tv.css）。「第12問　賭け」の後ろは下の段に
             const [post, ...sub] = String(p.post || '').split('　');
-            const main = p.num ? `<span class="bv-tv-side">${e(p.pre)}</span><b class="bv-tv-no">${e(p.num)}</b><span class="bv-tv-side">${e(post)}</span>` : `<span class="bv-tv-label">${e(label)}</span>`;
+            const T = window.App.Themes, kan = T && p.num && T.isKan(d) ? T.kanji(p.num) : '', no = kan || p.num;
+            const main = p.num ? `<span class="bv-tv-side">${e(p.pre)}</span><b class="bv-tv-no">${e(no)}</b><span class="bv-tv-side">${e(post)}</span>` : `<span class="bv-tv-label">${e(label)}</span>`;
             // 自分で選んだ文字の色・サイズは、この板でも効く（テーマのままの色は、部品の色を使う）。番組のテーマでない時は、選んだ背景と文字の色で描く
-            const T = window.App.Themes, th = T && d.stage && T.get(d.stage), tv = th && th.tv, own = d.bridgeTextColor && !(tv && T.same(d.bridgeTextColor, T.plainOf(th.id, d.paletteIdx).bridgeTextColor));
+            const th = T && d.stage && T.get(d.stage), tv = th && th.tv, own = d.bridgeTextColor && !(tv && T.same(d.bridgeTextColor, T.plainOf(th.id, d.paletteIdx).bridgeTextColor));
             // 長い言葉（「スペシャルステージ第100問」など）は、板に収まるまで縮める
-            const k = { '7vw': 0.8, '14vw': 1.2 }[d.bridgeFontSize] || 1, sub1 = sub.join('　'), side = this.wide(p.pre + post, 2), all = side * 17 + String(p.num || '').length * 26 + 6, fit = Math.min(1, 118 / k / all).toFixed(3);
-            const vars = `--bv-k:${k}; --bv-len:${this.wide(label, 4)}; --bv-side:${side}; --bv-fit:${fit}; --bv-sub:${this.wide(sub1, 1)};${own || !tv ? ` --bv-own:${text};` : ''}${tv ? '' : ` --tv-tag:${d.bridgeBgColor || '#0a0a0a'}; --tv-q-frame:${accent}; --tv-q-rim:transparent; --tv-depth:transparent;`}`;
-            inner = `<div class="bv-tv${own || !tv ? ' is-own' : ''}" style="${vars}"><div class="bv-tv-bar"></div><div class="bv-tv-plate${p.num ? '' : ' is-text'}${sub1 ? ' has-sub' : ''}"><div class="bv-tv-main">${main}</div>${sub1 ? `<div class="bv-tv-sub">${e(sub1)}</div>` : ''}</div></div>`;
+            const k = { '7vw': 0.8, '14vw': 1.2 }[d.bridgeFontSize] || 1, sub1 = sub.join('　'), side = this.wide(p.pre + post, 2), all = side * 17 + String(no || '').length * (kan ? 42 : 26) + 6, fit = Math.min(1, 118 / k / all).toFixed(3);
+            const vars = `--bv-k:${k}; --bv-len:${this.wide(label, 4)}; --bv-side:${side}; --bv-fit:${fit}; --bv-sub:${this.wide(sub1, 1)};${kan ? ` --bv-n:${kan.length};` : ''}${own || !tv ? ` --bv-own:${text};` : ''}${tv ? '' : ` --tv-tag:${d.bridgeBgColor || '#0a0a0a'}; --tv-q-frame:${accent}; --tv-q-rim:transparent; --tv-depth:transparent;`}`;
+            inner = `<div class="bv-tv${own || !tv ? ' is-own' : ''}" style="${vars}"><div class="bv-tv-bar"></div><div class="bv-tv-plate${p.num ? '' : ' is-text'}${kan && !/^\d/.test(kan) ? ' is-kan' : ''}${sub1 ? ' has-sub' : ''}"><div class="bv-tv-main">${main}</div>${sub1 ? `<div class="bv-tv-sub">${e(sub1)}</div>` : ''}</div></div>`;
         } else if (style === 'band') {
             inner = `<div class="bv-band" style="--bv-accent:${accent};"><div class="bv-band-strip"></div><div class="bv-text" style="color:${text}; font-size:${size};">${e(label)}</div></div>`;
         } else if (style === 'count' && p.num) {

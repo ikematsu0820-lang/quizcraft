@@ -19,7 +19,7 @@ App.ChoiceSkin = {
     FOUR: ['#e53935', '#1e63d6', '#14a04a', '#f2a900', '#8e24aa', '#00897b'],
     CLASSES: ['cskin', 'cskin-panel', 'cskin-button', 'cskin-capsule', 'cskin-card', 'cpal-four',
         'qskin-telop', 'qskin-board', 'qskin-caption', 'cs-framed', 'cs-answer', 'cs-narrow',
-        'cskin-tv', 'qskin-tv', 'fx-in-rise', 'fx-in-line', 'fx-in-sweep', 'fx-in-cut', 'fx-rv-glow', 'fx-rv-fill', 'fx-rv-tame', 'fx-rv-fade'],
+        'cskin-tv', 'qskin-tv', 'tv-mekuri', 'fx-in-rise', 'fx-in-line', 'fx-in-sweep', 'fx-in-cut', 'fx-rv-glow', 'fx-rv-fill', 'fx-rv-tame', 'fx-rv-fade'],
     // 演出の場面ごとの動き（デザインの「演出」）。値は design.fxIn / fxReveal / fxWrong
     FX: {
         fxIn: [{ v: 'rise', t: '下から' }, { v: 'line', t: '1つずつ' }, { v: 'sweep', t: '光が走る' }, { v: 'cut', t: 'パッと' }],
@@ -73,7 +73,8 @@ App.ChoiceSkin = {
     },
 
     // 第◯問の札 — 1字ずつ（数字はまとめて）入れる。縦に積む札で、どの書体でも同じ並びになる（writing-mode は書体によって字がずれた）
-    numTag: function (tag, text) {
+    numTag: function (tag, text, d) {
+        if (d && window.App.Themes.isKan(d)) text = [...String(text).replace(/\d+/, n => window.App.Themes.kanji(n))].join('');
         const box = document.createElement('span');
         (String(text).match(/\d+|\D/g) || []).forEach(s => { const b = document.createElement('b'); b.textContent = s; box.append(b); });
         box.style.setProperty('--n', Math.max(3, box.childElementCount));
@@ -175,8 +176,12 @@ App.ChoiceSkin = {
     // 番組のセットのテーマ: 行（択一・並べ替え・連想・カード・競馬）はどの形式も同じ部品 — 番号の札と板（theme_tv.css .tv-row）
     tvRows: function (box, q, d) {
         if (!d.stage || q.ox || (q.type === 'choice' && d.cSkin !== 'tv')) return; // 選択肢の形を自分で選んだセットは、その形のまま
+        const T = window.App.Themes, tv = T.tvOf(d) || {}, own = ['cBgColor', 'cTextColor'].some(k => d[k] && !T.same(d[k], T.plainOf(d.stage, d.paletteIdx)[k]));
+        box.querySelectorAll('.c-area').forEach(a => a.classList.toggle('tv-hang', a.style.gridTemplateColumns.startsWith('repeat(4, minmax') && T.hangs(d, q)));
         box.querySelectorAll('.c-area > .choice-item').forEach((el, i) => {
             el.classList.add('tv-row');
+            // 座布団: 1枚ずつ色を替える（選択肢の色を自分で選んだセットは、その色）
+            if (tv.paint && tv.row.zabu && !own) { const c = tv.paint[i % tv.paint.length]; [['--tv-face', c], ['--tv-face-text', '#ffffff'], ...(d.numColor ? [] : [['--tv-num', '#fffbee'], ['--tv-num-text', c]])].forEach(([k, v]) => el.style.setProperty(k, v)); }
             if (/^assoc/.test(q.type || '')) el.classList.toggle('tv-shut', !!el.querySelector(':scope > span:last-child[style*="hidden"]'));
             ['background', 'backgroundColor', 'border', 'borderColor', 'color', 'transform', 'boxShadow'].forEach(k => { el.style[k] = ''; });
             if (!d.cAlign && /grid/.test(el.parentElement.style.display) && el.lastElementChild) el.lastElementChild.style.textAlign = 'center';
@@ -218,10 +223,15 @@ App.ChoiceSkin = {
             if (this.numOn(d, q.type, (window.App.Viewer || {}).config) && !qa.querySelector('.qs-num')) {
                 const tag = document.createElement('span');
                 tag.className = 'qs-num';
-                this.numTag(tag, (d.qSkin === 'board' || d.qSkin === 'tv') ? this.boardLabel(st) : this.qNumLabel(st));
+                this.numTag(tag, (d.qSkin === 'board' || d.qSkin === 'tv') ? this.boardLabel(st) : this.qNumLabel(st), d);
                 qa.insertBefore(tag, qa.firstChild);
             }
             if (d.stage) this.keyWords(qa);
+            // 筆の字のテーマ（tv.read）は、長い問題文だけ読みやすい書体に。自分で書体を選んだ時はその書体のまま
+            const T = window.App.Themes, th = T.get(d.stage);
+            qa.classList.toggle('qs-read', !!(th && th.tv && th.tv.read) && d.fontFamily === th.font && [...qa.textContent].length > 30);
+            // 番号を問題の板の外の、縦長のめくりにする（tv.zabu）。板の横に選択肢を置く配置では、板の中の札のまま
+            contentBox.classList.toggle('tv-mekuri', contentBox.id === 'viewer-main-text' && !!(T.tvOf(d) || {}).zabu && !!qa.querySelector(':scope > .qs-num') && !/row/.test(contentBox.style.flexDirection) && !contentBox.classList.contains('q-side'));
             // 枠の色などを直接書いている所はテロップ・ボードの見た目に任せる
             ['borderColor', 'backgroundColor', 'boxShadow'].forEach(k => { qa.style[k] = ''; });
             if (d.qTextColor !== 'transparent') qa.style.color = d.qSkin === 'tv' ? 'var(--tv-q-text)' : 'var(--qs-text)';
@@ -334,7 +344,7 @@ App.ChoiceSkin = {
                     if (!tag) { tag = document.createElement('span'); tag.className = 'qs-num'; qa.insertBefore(tag, qa.firstChild); }
                     const idx = (C && C.editingIndex !== null && C.editingIndex !== undefined && C.editingIndex >= 0)
                         ? C.editingIndex : ((window.App.Data.createdQuestions || []).length);
-                    this.numTag(tag, (d.qSkin === 'board' || d.qSkin === 'tv') ? `第${idx + 1}問` : `Q${idx + 1}`);
+                    this.numTag(tag, (d.qSkin === 'board' || d.qSkin === 'tv') ? `第${idx + 1}問` : `Q${idx + 1}`, d);
                 }
             }
         } else {
@@ -431,18 +441,20 @@ App.ChoiceSkin = {
         T.setTvVars(box, { ...now, stage: t.id });
         const vars = this.esc(box.getAttribute('style'));
         const one = (i) => {
-            const num = v.four ? this.FOUR[i] : 'var(--tv-num)', good = i === 1;
-            return `<div style="height:${v.cols === 2 ? 25 : 12}cqh; min-width:0; display:flex; align-items:center; box-sizing:border-box; overflow:hidden; border-radius:${v.radius}; background:${good ? 'var(--tv-good)' : 'var(--tv-face)'}; box-shadow:${v.pixel ? '0 0 0 1cqh var(--tv-rim)' : '0 1.2cqh 0 var(--tv-depth)'};">
-                <span style="${v.ball ? 'width:10cqh; height:10cqh; margin-left:1.4cqh; border-radius:50%;' : 'width:15cqh; height:100%;'} flex:none; display:flex; align-items:center; justify-content:center; background:${num}; color:var(--tv-num-text); font-size:8cqh; font-weight:bold;">${'ABCD'[i]}</span>
-                <span style="flex:1; margin:0 5cqh; height:3.4cqh; border-radius:1cqh; background:${good ? 'var(--tv-good-text)' : 'var(--tv-face-text)'}; opacity:0.8;"></span></div>`;
+            const num = v.four ? this.FOUR[i] : 'var(--tv-num)', good = i === 1, face = v.paint ? v.paint[i] : 'var(--tv-face)';
+            if (v.hang) return `<div style="height:46cqh; display:flex; flex-direction:column; align-items:center; gap:4cqh; padding-top:3cqh; box-sizing:border-box; background:${good ? 'var(--tv-good)' : face}; box-shadow:inset 0 0 0 0.8cqh var(--tv-rim), 0 1.2cqh 0 var(--tv-depth);">
+                <span style="width:10cqh; height:10cqh; border-radius:50%; display:flex; align-items:center; justify-content:center; background:${num}; color:var(--tv-num-text); font-size:8cqh; font-weight:bold;">${'ABCD'[i]}</span><span style="width:4cqh; height:22cqh; border-radius:1cqh; background:var(--tv-face-text); opacity:0.8;"></span></div>`;
+            return `<div style="height:${v.cols === 2 ? 25 : 12}cqh; min-width:0; display:flex; align-items:center; box-sizing:border-box; overflow:hidden; border-radius:${v.radius}; background:${good ? 'var(--tv-good)' : face}; box-shadow:${v.pixel ? '0 0 0 1cqh var(--tv-rim)' : '0 1.2cqh 0 var(--tv-depth)'};">
+                <span style="${v.ball || v.rball ? 'width:10cqh; height:10cqh; margin-left:1.4cqh; border-radius:50%;' : 'width:15cqh; height:100%;'} flex:none; display:flex; align-items:center; justify-content:center; background:${num}; color:var(--tv-num-text); font-size:8cqh; font-weight:bold;">${'ABCD'[i]}</span>
+                <span style="flex:1; margin:0 5cqh; height:3.4cqh; border-radius:1cqh; background:${good ? 'var(--tv-good-text)' : v.paint ? '#ffffff' : 'var(--tv-face-text)'}; opacity:0.8;"></span></div>`;
         };
         const tag = `<span style="${v.sticker ? 'position:absolute; left:2cqh; top:-5cqh; height:10cqh; padding:0 3cqh; transform:rotate(-4deg);' : 'height:100%; padding:0 4cqh; flex:none;'} ${v.tate ? 'flex-direction:column; justify-content:center; padding:0 1.8cqh; font-size:6cqh; line-height:1.05;' : ''} ${v.slant ? 'clip-path:polygon(0 0, 100% 0, 86% 100%, 0 100%); padding-right:7cqh;' : ''}
-            display:flex; align-items:center; background:var(--tv-tag); color:var(--tv-tag-text); ${v.tate ? '' : 'font-size:8cqh;'} font-weight:bold;">${v.tate ? '<b>第</b><b>1</b><b>問</b>' : '第1問'}</span>`;
+            display:flex; align-items:center; background:var(--tv-tag-pat, none), var(--tv-tag); border-radius:var(--tv-tag-r, 0); color:var(--tv-tag-text); ${v.tate ? '' : 'font-size:8cqh;'} font-weight:bold;">${v.tate ? `<b>第</b><b>${v.kan ? '一' : 1}</b><b>問</b>` : '第1問'}</span>`;
         return `<div style="${vars} container-type:size; position:absolute; inset:0; background:${this.esc(T.stageBg({ stage: t.id })) || 'none'}; background-color:var(--th-bg);">
             <div style="height:100cqh; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; gap:5cqh; padding:0 4cqw;">
                 <div style="position:relative; height:24cqh; box-sizing:border-box; display:flex; align-items:center; background:var(--tv-q); border:${v.chalk || v.pixel ? 1 : 2}cqh solid var(--tv-q-frame); border-radius:${v.radius}; box-shadow:0 0 0 0.6cqh var(--tv-q-rim), 0 1.6cqh 0 var(--tv-depth);">
                     ${tag}<span style="flex:1; margin:0 5cqw; height:4.4cqh; border-radius:1cqh; background:var(--tv-q-text); opacity:0.85;"></span></div>
-                <div style="display:grid; grid-template-columns:repeat(${v.cols || 1}, minmax(0, 1fr)); gap:${v.cols === 2 ? '4cqh 2cqw' : '3cqh'};">${[0, 1, 2, 3].map(one).join('')}</div>
+                <div style="display:grid; grid-template-columns:repeat(${v.hang || v.cols || 1}, minmax(0, 1fr)); gap:${v.cols === 2 ? '4cqh 2cqw' : '3cqh'};">${[0, 1, 2, 3].map(one).join('')}</div>
             </div></div>`;
     },
 };

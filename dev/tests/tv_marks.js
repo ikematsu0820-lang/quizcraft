@@ -102,6 +102,7 @@ const S = {
         const n = Object.keys(players).length, R = r.rows, half = Math.ceil(n / 2);
         if (R.length !== n) bad.push(`${t} ${k}: 行が ${R.length}（${n}人）`);
         else if (new Set(R.map(x => x[2] + 'x' + x[3])).size > 1 && Math.max(...R.map(x => x[3])) - Math.min(...R.map(x => x[3])) > 1) bad.push(`${t} ${k}: 行の大きさがそろっていない`);
+        else if (t === 'izakaya' && n <= 5) { if (!R.every((x, i) => x[1] === R[0][1] && (!i || x[0] > R[i - 1][0]))) bad.push(`${t} ${k}: 短冊が左から順に横1列でない`); } // 居酒屋の5人までは、縦書きの短冊
         else if (!R.every((x, i) => { const c = n > 5 && i >= half ? 1 : 0, y = n > 5 ? i % half : i; return x[0] === R[c * half][0] && Math.abs(x[1] - R[y][1]) <= 1 && (!y || x[1] > R[i - 1][1]); })) bad.push(`${t} ${k}: 並びが「左を上から下へ、次に右」でない`);
         if (r.names) bad.push(`${t} ${k}: 「優勝」が出ている`);
       }

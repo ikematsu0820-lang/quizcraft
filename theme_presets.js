@@ -29,6 +29,9 @@ App.Themes = {
         'brush':   { name: '筆文字',           css: "'Yuji Boku', 'Shippori Mincho', serif", google: 'Yuji+Boku' },
         'deco':    { name: '飾り文字',         css: "'Rampart One', 'Dela Gothic One', sans-serif", google: 'Rampart+One' },
         'mincho':  { name: '特番明朝',         css: "'Shippori Mincho', 'Hiragino Mincho ProN', serif", google: 'Shippori+Mincho:wght@700;800' },
+        'yose':    { name: '太筆',             css: "'Potta One', 'Dela Gothic One', sans-serif", google: 'Potta+One' },
+        // 筆文字の「1」は7に、「？」は2に見えるので、数字と「？」だけ手書きの字にする（digits。ensureFont が混ぜる）
+        'menu':    { name: 'お品書き',         css: "'Menu Digits', 'Yuji Boku', 'Shippori Mincho', serif", google: 'Yuji+Boku', digits: 'Yusei+Magic' },
         'pixel':   { name: 'ドット',           css: "'DotGothic16', monospace", google: 'DotGothic16' },
     },
 
@@ -91,7 +94,7 @@ App.Themes = {
     // 一覧の順番がそのまま選択画面の並び。
     // 番組のセット（tv）: 舞台・部品・色の組・動きの4枚で描く（theme_tv.css）。字には影も光も付けない。
     //   id は前のテーマを引き継ぐ（前に作ったセットは fresh が読み替える）
-    // 着せ替え（group: 'dress'）: 新聞・学校・レトロ。描き方は番組のセットと同じ（tv）
+    // 着せ替え（group: 'dress'）: 新聞・学校・レトロ・捜査ボード・駅・居酒屋・縁日・寄席・映画館。描き方は番組のセットと同じ（tv）
     list: [
         {
             id: 'golden', name: '夜の特番', desc: '青いガラスと金の札',
@@ -259,6 +262,120 @@ App.Themes = {
             },
         },
         {
+            // 捜査ボード — コルク板に画びょうで留めた紙。番号は証拠の札、正解は赤いペンで囲む
+            id: 'case', group: 'dress', name: '捜査ボード', desc: 'コルク板の紙と証拠の札',
+            fx: 'none', font: 'gothic', accent: '#ffd400', timer: 'ball', bridge: { style: 'tv', bg: '#b98549', text: '#151515' },
+            tv: {
+                ground: 'cork', memo: '1', cols: 2, qPat: 'pins', tagPat: 'hazard', facePat: 'pin',
+                q: '#fbf8ee', qText: '#151515', qFrame: '#e4dcc4', qRim: 'transparent', key: '#d3141f', tag: '#ffd400', tagText: '#151515',
+                face: '#fffdf6', faceText: '#1a1a1a', rim: '#e4dcc4', depth: 'rgba(0, 0, 0, 0.38)', radius: '0.3cqh', num: '#ffd400', numText: '#151515',
+                base: '#6b4a28', ink: '#ffffff', out: '#3a2410', hot: '#d3141f', good: '#ffe45c', goodText: '#1a1a1a', strip: '#151515',
+            },
+            palettes: [{ name: 'コルク', bg: '#b98549', accent: '#ffd400' }, { name: '紺', bg: '#3f5b86', accent: '#ffd400' }, { name: '深緑', bg: '#4a7a5c', accent: '#ffd400' }, { name: '灰', bg: '#8b9099', accent: '#ffd400' }],
+            colors: {
+                mainBgColor: '#b98549',
+                qTextColor: '#151515', qBgColor: '#fbf8ee', qBorderColor: '#e4dcc4',
+                cTextColor: '#1a1a1a', cBgColor: '#fffdf6', cBorderColor: '#e4dcc4',
+                revealTextColor: '#1a1a1a', revealBorderColor: '#ffe45c', revealBgColor: '#ffe45c',
+                pbBg: '#fffdf6', pbText: '#1a1a1a', pbBorder: '#e4dcc4', pbOk: '#ffe45c', pbOkText: '#1a1a1a', pbDone: '#8d93a0', pbDoneText: '#e9ebf0', pbGloss: 'none',
+            },
+        },
+        {
+            // 駅の電光掲示板 — ホームにつるした黒い板に、光る点の字。選択肢は「A番線」
+            id: 'station', group: 'dress', name: '駅の電光掲示板', desc: '黒い板に光る点の字',
+            fx: 'none', font: 'gothic', accent: '#0b8f4d', timer: 'clock', bridge: { style: 'tv', bg: '#c9d3d8', text: '#ffffff' },
+            tv: {
+                ground: 'platform', led: '1', four: true,
+                q: '#0c0d0c', qText: '#ffc23a', qFrame: '#59666d', qRim: '#3c464c', key: '#62ff70', tag: 'var(--th-accent)', tagText: '#ffffff',
+                face: '#0c0d0c', faceText: '#ffc23a', rim: '#59666d', depth: 'rgba(0, 0, 0, 0.35)', radius: '0.3cqh', num: 'var(--th-accent)', numText: '#ffffff',
+                base: '#3c464c', ink: '#ffffff', out: '#2b363b', hot: '#ff7a5c', good: '#ffc23a', goodText: '#111111', strip: '#0c0d0c',
+            },
+            palettes: [{ name: '緑の線', bg: '#c9d3d8', accent: '#0b8f4d' }, { name: '青の線', bg: '#c9d3d8', accent: '#1b62d6' }, { name: '赤の線', bg: '#c9d3d8', accent: '#cf2a20' }, { name: '紫の線', bg: '#c9d3d8', accent: '#7a3fb0' }],
+            colors: {
+                mainBgColor: '#c9d3d8',
+                qTextColor: '#ffc23a', qBgColor: '#0c0d0c', qBorderColor: '#59666d',
+                cTextColor: '#ffc23a', cBgColor: '#0c0d0c', cBorderColor: '#59666d',
+                revealTextColor: '#111111', revealBorderColor: '#ffc23a', revealBgColor: '#ffc23a',
+                pbBg: '#0c0d0c', pbText: '#ffc23a', pbBorder: '#59666d', pbOk: '#ffc23a', pbOkText: '#111111', pbDone: '#8d93a0', pbDoneText: '#e9ebf0', pbGloss: 'none',
+            },
+        },
+        {
+            // 居酒屋のお品書き — 板の壁に短冊。短い問題の4択は縦書きで1枚ずつ、長い時は横向きの札
+            id: 'izakaya', group: 'dress', name: '居酒屋のお品書き', desc: '板の壁と縦書きの短冊',
+            fx: 'none', font: 'menu', accent: '#ffb84a', timer: 'ball', bridge: { style: 'tv', bg: '#6d4426', text: '#ffffff' },
+            tv: {
+                ground: 'menuwall', slip: '1', tate: '1', rball: '1', kan: '1', hang: 4, cols: 2, qPat: 'wood', tagPat: 'lantern', tagR: '42% / 16%', facePat: 'hole', read: "'Shippori Mincho', 'Hiragino Mincho ProN', serif", readFont: 'mincho',
+                q: '#e2b777', qText: '#22140a', qFrame: '#8d5c2a', qRim: '#c99a5f', key: '#a8121a', tag: '#cf2018', tagText: '#ffffff',
+                face: '#fbf3dc', faceText: '#22140a', rim: '#c3161c', depth: 'rgba(0, 0, 0, 0.4)', radius: '0.2cqh', num: '#c3161c', numText: '#ffffff',
+                base: '#3c2413', ink: '#ffffff', out: '#2c190c', hot: '#c3161c', good: '#ffd23c', goodText: '#22140a', strip: '#3c2413',
+            },
+            palettes: [{ name: '木', bg: '#6d4426', accent: '#ffb84a' }, { name: '黒い木', bg: '#40302a', accent: '#ffb84a' }, { name: '赤い木', bg: '#7a2f22', accent: '#ffb84a' }, { name: '青い壁', bg: '#2f4a5c', accent: '#ffb84a' }],
+            colors: {
+                mainBgColor: '#6d4426',
+                qTextColor: '#22140a', qBgColor: '#e2b777', qBorderColor: '#8d5c2a',
+                cTextColor: '#22140a', cBgColor: '#fbf3dc', cBorderColor: '#c3161c',
+                revealTextColor: '#22140a', revealBorderColor: '#ffd23c', revealBgColor: '#ffd23c',
+                pbBg: '#fbf3dc', pbText: '#22140a', pbBorder: '#c3161c', pbOk: '#ffd23c', pbOkText: '#22140a', pbDone: '#8d93a0', pbDoneText: '#e9ebf0', pbGloss: 'none',
+            },
+        },
+        {
+            // 縁日 — 花火の夜空に紅白の幕と提灯。番号は射的の的、正解の的は当たりの印
+            id: 'festival', group: 'dress', name: '縁日', desc: '花火の夜空と射的の的',
+            fx: 'none', font: 'pop', accent: '#ffce1f', timer: 'ball', bridge: { style: 'tv', bg: '#1a1f5e', text: '#ffffff' },
+            tv: {
+                ground: 'matsuri', mato: '1', rball: '1', four: true, cols: 2, tagPat: 'lantern', tagR: '30% / 42%', name: '#16122e', nameText: '#ffd428',
+                q: '#fffaf0', qText: '#2a1206', qFrame: '#e02420', qRim: '#ffce1f', key: '#d81a1a', tag: '#e8322a', tagText: '#ffffff',
+                face: '#fffaf0', faceText: '#2a1206', rim: '#ffce1f', depth: 'rgba(0, 0, 0, 0.45)', radius: '2.2cqh', num: '#e02420', numText: '#ffffff',
+                base: '#3a2b7a', ink: '#ffffff', out: '#0d1038', hot: '#d81a1a', good: '#ffd428', goodText: '#2a1206', strip: '#1a1030',
+            },
+            palettes: [{ name: '紺の夜', bg: '#1a1f5e', accent: '#ffce1f' }, { name: '紫の夜', bg: '#4a1f7a', accent: '#ffce1f' }, { name: '深緑の夜', bg: '#0f4a46', accent: '#ffce1f' }, { name: '夕焼け', bg: '#a8401f', accent: '#ffce1f' }],
+            colors: {
+                mainBgColor: '#1a1f5e',
+                qTextColor: '#2a1206', qBgColor: '#fffaf0', qBorderColor: '#e02420',
+                cTextColor: '#2a1206', cBgColor: '#fffaf0', cBorderColor: '#ffce1f',
+                revealTextColor: '#2a1206', revealBorderColor: '#ffd428', revealBgColor: '#ffd428',
+                pbBg: '#fffaf0', pbText: '#2a1206', pbBorder: '#ffce1f', pbOk: '#ffd428', pbOkText: '#2a1206', pbDone: '#8d93a0', pbDoneText: '#e9ebf0', pbGloss: 'none',
+            },
+        },
+        {
+            // 寄席 — 金びょうぶの前。番号は縦書きのめくり、選択肢は座布団（paint の色を1枚ずつ）
+            id: 'yose', group: 'dress', name: '寄席', desc: '金びょうぶとめくりと座布団',
+            fx: 'none', font: 'yose', accent: '#c3161c', timer: 'ball', bridge: { style: 'tv', bg: '#d9a830', text: '#141008' },
+            tv: {
+                ground: 'byobu', zabu: '1', tate: '1', rball: '1', kan: '1', cols: 2, tagPat: 'mekuri', facePat: 'tuft', paint: ['#6a2f8f', '#0f7a4d', '#b8431a', '#1f4fa3', '#7d5f10', '#a3245c'], read: "'M PLUS 1p', 'Hiragino Kaku Gothic ProN', sans-serif", readFont: 'gothic',
+                q: '#fffbee', qText: '#141008', qFrame: '#141008', qRim: 'transparent', key: '#c3161c', tag: '#fffbee', tagText: '#141008', name: '#7a1420', nameText: '#ffe9b0',
+                face: '#fffbee', faceText: '#141008', rim: '#141008', depth: 'rgba(0, 0, 0, 0.4)', radius: '0.4cqh', num: '#b8141f', numText: '#ffffff',
+                base: '#3c1c0a', ink: '#ffffff', out: '#3a2206', hot: '#c3161c', good: '#ffd43a', goodText: '#231400', strip: '#3c1c0a',
+            },
+            palettes: [{ name: '金', bg: '#d9a830', accent: '#c3161c' }, { name: '銀', bg: '#aab2bd', accent: '#c3161c' }, { name: '萌黄', bg: '#8fa84e', accent: '#c3161c' }, { name: '藤', bg: '#9a86bf', accent: '#c3161c' }],
+            colors: {
+                mainBgColor: '#d9a830',
+                qTextColor: '#141008', qBgColor: '#fffbee', qBorderColor: '#141008',
+                cTextColor: '#141008', cBgColor: '#fffbee', cBorderColor: '#141008',
+                revealTextColor: '#231400', revealBorderColor: '#ffd43a', revealBgColor: '#ffd43a',
+                pbBg: '#fffbee', pbText: '#141008', pbBorder: '#141008', pbOk: '#ffd43a', pbOkText: '#231400', pbDone: '#8d93a0', pbDoneText: '#e9ebf0', pbGloss: 'none',
+            },
+        },
+        {
+            // 映画館 — 幕と客席。番号はフィルムの数え札、選択肢は半券のついたチケット、正解者はエンドロールの帯
+            id: 'cinema', group: 'dress', name: '映画館', desc: '赤い幕とチケット',
+            fx: 'none', font: 'mincho', accent: '#ffd23c', timer: 'ball', bridge: { style: 'tv', bg: '#a3141f', text: '#101010' },
+            tv: {
+                ground: 'curtain', ticket: '1', four: true, cols: 2, tagPat: 'film',
+                q: '#f7f4ea', qText: '#101010', qFrame: '#0a0808', qRim: 'rgba(255, 255, 255, 0.28)', key: '#b3121c', tag: '#f3e7c4', tagText: '#101010', name: '#d8a82a',
+                face: '#f6ead0', faceText: '#1a120a', rim: '#b08a3a', depth: 'rgba(0, 0, 0, 0.5)', radius: '0.8cqh', num: '#b3121c', numText: '#ffffff',
+                base: '#0b0b0b', ink: '#ffffff', out: '#1a0507', hot: '#b3121c', good: '#ffd23c', goodText: '#1a120a', strip: '#050203',
+            },
+            palettes: [{ name: '赤い幕', bg: '#a3141f', accent: '#ffd23c' }, { name: '紺の幕', bg: '#1f4392', accent: '#ffd23c' }, { name: '緑の幕', bg: '#0f6b4a', accent: '#ffd23c' }, { name: '紫の幕', bg: '#5f2d8f', accent: '#ffd23c' }],
+            colors: {
+                mainBgColor: '#a3141f',
+                qTextColor: '#101010', qBgColor: '#f7f4ea', qBorderColor: '#0a0808',
+                cTextColor: '#1a120a', cBgColor: '#f6ead0', cBorderColor: '#b08a3a',
+                revealTextColor: '#1a120a', revealBorderColor: '#ffd23c', revealBgColor: '#ffd23c',
+                pbBg: '#f6ead0', pbText: '#1a120a', pbBorder: '#b08a3a', pbOk: '#ffd23c', pbOkText: '#1a120a', pbDone: '#8d93a0', pbDoneText: '#e9ebf0', pbGloss: 'none',
+            },
+        },
+        {
             // おもちゃ箱 — 空色の地に、赤い箱の縁・4色のボタン・まるもじ＋ブロックのような立体文字
             id: 'toybox', hidden: true, name: 'おもちゃ箱', desc: '空色×原色のにぎやかな箱',
             fx: 'solid', fxOver: { tfx_shadowColor: '#1e3a8a' }, font: 'rounded', accent: '#ef4444', timer: 'number', frame: '#ef4444',
@@ -289,7 +406,7 @@ App.Themes = {
     // 前に保存したセットを今の番組のテーマに読み替える（2027-01-01 持ち主「全部はい」）— 前のテーマのままの値は今の値に、自分で変えた値はそのまま。
     //   画面へ渡す所（forQuestion）と作る画面に入る所（host_creator.js loadSet）で通す。1度読み替えたら design.look が LOOK になる
     LOOK: '3',
-    LOOK2_BRIDGE: { golden: 'band', classic: 'count', pop: 'count', clean: 'spotlight', neon: 'shutter', plain: 'plain', newspaper: 'typewriter', school: 'typewriter', retro: 'typewriter' }, // look '2' の間の「第◯問」の動き。このままのセットは番組の板（tv）に、自分で選び直した動きはそのまま
+    LOOK2_BRIDGE: { golden: 'band', classic: 'count', pop: 'count', clean: 'spotlight', neon: 'shutter', plain: 'plain', newspaper: 'typewriter', school: 'typewriter', retro: 'typewriter', case: 'typewriter', station: 'typewriter', izakaya: 'typewriter', festival: 'typewriter', yose: 'typewriter', cinema: 'typewriter' }, // look '2' の間の「第◯問」の動き。このままのセットは番組の板（tv）に、自分で選び直した動きはそのまま
     OLD_KEYS: ['mainBgColor','qTextColor','qBgColor','qBorderColor','cTextColor','cBgColor','cBorderColor','revealTextColor','revealBorderColor','revealBgColor','pbBg','pbText','pbBorder','pbOk','pbOkText','pbDone','pbDoneText'],
     OLD_PAL: { golden: [0, 0, 2, 3], neon: [0, 2, 1, 3] }, // 前の色の組 → 今の色の組（書いていないテーマは同じ番号）
     // テーマごとに [12/22より前, 12/22〜12/31]。1つは [色（OLD_KEYS の順）, 書体|飾り|主の色|タイマー|第◯問の動き・地・字, 形, 色の組, ほか]
@@ -420,12 +537,13 @@ App.Themes = {
         const t = this.get(d.stage);
         return t && t.tv ? this.groundCss(this.groundOf(d), d.mainBgColor || t.colors.mainBgColor) : '';
     },
-    // 柄の線は白。白い地の上では見えないので、黒に替える（ドットの雲だけは白のまま）
+    // 柄の線は白。白い地の上では見えないので、黒に替える（雲・紙・幕など、白い物を描いている柄はそのまま）
+    AS_IS: ['dots', 'cork', 'platform', 'menuwall', 'matsuri', 'byobu', 'curtain'],
     groundCss: function (k, bg) {
         const m = String(bg || '').match(/^#([0-9a-f]{6})$/i), n = m ? parseInt(m[1], 16) : 0;
         const light = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255 > 0.85;
         const css = this.GROUND[k] || '';
-        return light && k !== 'dots' ? css.replace(/%23fff(?![0-9a-f])/gi, '%23000') : css;
+        return light && !this.AS_IS.includes(k) ? css.replace(/%23fff(?![0-9a-f])/gi, '%23000') : css;
     },
     // 題名・第◯問・結果の画面へ渡す、地の柄の値（渡し忘れると、その画面だけテーマの柄に戻る）
     groundPick: function (d) { return { stage: d && d.stage, ground: d && d.ground }; },
@@ -436,7 +554,7 @@ App.Themes = {
         return (d.ground === 'none' || this.GROUND[d.ground]) ? d.ground : (t.tv.ground || 'none');
     },
     // 選べる柄（名前は読み上げ用。並びがそのまま設定画面の並び）
-    GROUNDS: [['glass', 'ガラス'], ['rays', '光の筋'], ['stars', '星柄'], ['grid', '斜めの線'], ['lights', '街の灯り'], ['paper', '紙面'], ['board', '黒板'], ['dots', 'ドットの景色'], ['none', '無地']],
+    GROUNDS: [['glass', 'ガラス'], ['rays', '光の筋'], ['stars', '星柄'], ['grid', '斜めの線'], ['lights', '街の灯り'], ['paper', '紙面'], ['board', '黒板'], ['dots', 'ドットの景色'], ['cork', 'コルク板'], ['platform', '駅のホーム'], ['menuwall', '板の壁とのれん'], ['matsuri', '花火と屋台'], ['byobu', '金びょうぶ'], ['curtain', '幕と客席'], ['none', '無地']],
     // テーマの柄と同じ物を選んだ時は、値を残さない（テーマの柄を変えたら一緒に変わる）
     setGround: function (d, k) {
         const t = d && this.get(d.stage);
@@ -504,16 +622,103 @@ App.Themes = {
                 for (let y = 0; y < 2; y++) for (let x = -6 * y; x < 160; x += 12) b += r(x, 81 + y * 5, 11, 4, '#fff', .32) + r(x, 81 + y * 5, 11, 1, '#fff', .3);
                 return `${svg(160, 90, `<g shape-rendering='crispEdges'>${b}</g>`)} 0 0 / 100% 100%, linear-gradient(var(--th-bg), var(--th-bg))`;
             })(),
+            // コルク板: 粒・地図と写真のはし・赤い糸
+            cork: (() => {
+                let b = '', n = 7; const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647, num = (v) => Math.round(v * 10) / 10;
+                let dark = '', pale = ''; for (let i = 0; i < 420; i++) { const d = `M${num(rnd() * 1600)} ${num(rnd() * 900)}l${num(rnd() * 16 - 8)} ${num(rnd() * 10 - 5)}`; if (i % 3) dark += d; else pale += d; }
+                b += `<g fill='none' stroke-linecap='round'><path d='${dark}' stroke='#000' stroke-width='9' opacity='.16'/><path d='${pale}' stroke='#fff' stroke-width='8' opacity='.2'/></g>`;
+                const map = `<g><path d='M0 0H420V300H0Z' fill='#e9e2c8'/><path d='M0 260Q120 200 200 250T420 240V300H0Z' fill='#a9c6d0'/><path d='M0 90L150 60 260 130 420 80M60 0L110 150 90 300M260 130L300 300M150 60L190 0M0 220L420 190' fill='none' stroke='#b9a878' stroke-width='9'/></g>`;
+                const photo = (x, y, r, man) => `<g transform='translate(${x} ${y}) rotate(${r})'><path d='M4 9H158V190H4Z' opacity='.35'/><path d='M0 0H154V181H0Z' fill='#f4f1e8'/><path d='M11 11H143V143H11Z' fill='#5d646b'/><g fill='#23272b'>${man ? "<path d='M27 143Q30 100 77 100T127 143Z'/><circle cx='77' cy='68' r='25'/><path d='M36 54H118L104 47 98 23H56L50 47Z'/>" : "<path d='M11 143V96H30V54H64V82H84V40H124V90H143V143Z'/>"}</g></g>`;
+                b += `<g transform='translate(-70 640) rotate(-8)'>${map}</g><g transform='translate(1290 -60) rotate(9)'>${map}</g>` + photo(2, 262, -7, 1) + photo(1462, 420, 8, 0) + photo(1180, 792, -5, 1) + photo(420, 812, 6, 0);
+                b += `<g transform='translate(640 800) rotate(-6)'><path d='M0 0H150V150H0Z' fill='#ffe25a'/><path d='M20 40H120M20 70H130M20 100H90' stroke='#8a7a20' stroke-width='6'/></g>`;
+                const str = 'M80 266L800 250 1545 436 1262 804 500 830 80 266M800 250L716 808', pin = (x, y) => `<circle cx='${x + 4}' cy='${y + 7}' r='13' opacity='.35'/><circle cx='${x}' cy='${y}' r='13' fill='#d9202a'/><circle cx='${x - 4}' cy='${y - 4}' r='4' fill='#fff' opacity='.75'/>`;
+                b += `<g fill='none' stroke-width='6'><path d='${str}' transform='translate(3 8)' stroke='#000' opacity='.25'/><path d='${str}' stroke='#cf1a25'/></g>` + pin(80, 266) + pin(1545, 436) + pin(1262, 804) + pin(500, 830) + pin(716, 808);
+                return `${svg(1600, 900, b)} 0 0 / 100% 100%, linear-gradient(var(--th-bg), var(--th-bg))`;
+            })(),
+            // 駅のホーム: 天井の梁・タイルの壁・路線の色の帯・点字ブロック
+            platform: (() => {
+                const r = (x, y, w, h, c, o) => `<path d='M${x} ${y}h${w}v${h}h-${w}Z' fill='${c}'${o ? ` opacity='${o}'` : ''}/>`;
+                let b = '', t = '';
+                for (let j = 0; j < 6; j++) for (let i = -1; i < 16; i++) t += `M${i * 100 + (j % 2) * 50} ${170 + j * 78}h97v75h-97Z`;
+                b += `<path d='${t}' fill='#fff' opacity='.5'/>` + r(0, 0, 1600, 118, '#55636b');
+                for (let x = 60; x < 1600; x += 246) b += r(x, 0, 34, 118, '#424f56');
+                b += r(0, 106, 1600, 14, '#39444a') + r(0, 764, 1600, 136, '#8b979d') + r(0, 764, 1600, 8, '#6d797f') + r(0, 790, 1600, 84, '#ffcf1f');
+                let dots = '', gap = ''; for (let i = 0; i < 1600; i += 84) { gap += `M${i} 790v84`; for (let a = 0; a < 4; a++) for (let c = 0; c < 4; c++) dots += `M${i + 13 + a * 20} ${802 + c * 20}h.1`; }
+                b += `<path d='${gap}' stroke='#d9a900' stroke-width='3'/><path d='${dots}' stroke='#e5b100' stroke-width='12' stroke-linecap='round'/>` + r(0, 882, 1600, 18, '#2b3236');
+                return `${svg(1600, 900, b)} 0 0 / 100% 100%, linear-gradient(transparent 70.5%, var(--th-accent) 70.5% 75%, transparent 75% 76%, var(--th-accent) 76% 77.2%, transparent 77.2%), linear-gradient(var(--th-bg), var(--th-bg))`;
+            })(),
+            // 板の壁とのれん、下のカウンター
+            menuwall: (() => {
+                let b = '', grain = '', n = 11; const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647, num = (v) => Math.round(v);
+                for (let i = 0; i < 9; i++) { b += `<path d='M${i * 180} 0h180v900h-180Z' fill='${i % 2 ? '#000' : '#fff'}' opacity='.07'/><path d='M${i * 180} 0v900' stroke='#000' stroke-width='7' opacity='.5'/>`; for (let k = 0; k < 7; k++) { const x = i * 180 + 16 + rnd() * 150, y = rnd() * 300; grain += `M${num(x)} ${num(y)}q${num(rnd() * 20 - 10)} ${num(150 + rnd() * 120)} ${num(rnd() * 14 - 7)} ${num(300 + rnd() * 320)}`; } }
+                b += `<path d='${grain}' fill='none' stroke='#000' stroke-width='5' stroke-linecap='round' opacity='.17'/>`;
+                for (let i = 0; i < 8; i++) b += `<path d='M${i * 200 + 3} 0h194v${i % 2 ? 58 : 62}q-97 12 -194 ${i % 2 ? 4 : -4}Z' fill='#1d3566'/><circle cx='${i * 200 + 100}' cy='31' r='17' fill='none' stroke='#fff' stroke-width='5'/><circle cx='${i * 200 + 100}' cy='31' r='6' fill='#fff'/>`;
+                b += `<path d='M0 0H1600V8H0Z' fill='#d9b27a'/><path d='M0 852H1600V900H0Z' fill='#c99a5f'/><path d='M0 852H1600V858H0Z' fill='#e6bf87'/><path d='M0 858H1600V862H0Z' fill='#8d6233'/><path d='M40 880q300 -8 620 0t560 2 340 -4M200 892q400 6 760 -2' fill='none' stroke='#8d6233' stroke-width='4' opacity='.6'/>`;
+                return `${svg(1600, 900, b)} 0 0 / 100% 100%, linear-gradient(var(--th-bg), var(--th-bg))`;
+            })(),
+            // 花火の夜空・紅白の幕と提灯・屋台
+            matsuri: (() => {
+                let b = '', n = 5; const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647, num = (v) => Math.round(v);
+                let s1 = ''; for (let i = 0; i < 60; i++) s1 += `M${num(rnd() * 1600)} ${num(70 + rnd() * 690)}h.1`;
+                b += `<path d='M0 0H1600V330H0Z' opacity='.2'/><path d='${s1}' stroke='#fff' stroke-width='5' stroke-linecap='round' opacity='.55'/>`;
+                const fire = (x, y, r, c, m) => { let d = '', p = ''; for (let i = 0; i < m; i++) { const a = 6.283 * i / m, C = Math.cos(a), S = Math.sin(a); [[.28, .62], [.72, .92]].forEach(([u, v]) => { d += `M${num(x + r * u * C)} ${num(y + r * u * S)}L${num(x + r * v * C)} ${num(y + r * v * S)}`; }); p += `M${num(x + r * Math.cos(a + .17))} ${num(y + r * Math.sin(a + .17))}h.1`; } return `<g stroke-linecap='round'><path d='${d}' stroke='${c}' stroke-width='6'/><path d='${p}' stroke='#fff' stroke-width='9'/></g>`; };
+                b += fire(70, 330, 150, '#ff8ac2', 18) + fire(1540, 520, 170, '#7be0ff', 18) + fire(800, 300, 210, '#ffd428', 22) + fire(1180, 690, 120, '#9dff8a', 18) + fire(360, 760, 130, '#ffb04a', 18);
+                [-60, 215, 490, 765, 1040, 1315].forEach((x, j) => {
+                    const c = ['#e02420', '#1b62d6', '#0f9a4a'][j % 3];
+                    b += `<path d='M${x + 18} 838h214v62h-214Z' fill='#ffc874'/><path d='M${x + 14} 800h9v100h-9ZM${x + 227} 800h9v100h-9Z' fill='#3a2412'/><path d='M${x + 18} 876h214v24h-214Z' fill='#6b4220'/>`;
+                    for (let k = 0; k < 8; k++) b += `<path d='M${x + k * 31.25} 808L${x + 14 + k * 27.8} 778h27.8L${x + (k + 1) * 31.25} 808v24q-15.6 16 -31.25 0Z' fill='${k % 2 ? '#fff8ec' : c}'/>`;
+                });
+                for (let i = 0; i < 20; i++) b += `<path d='M${i * 80} 0h80v49q-40 26 -80 0Z' fill='${i % 2 ? '#fff8ec' : '#e02420'}'/>`;
+                b += `<path d='M0 0H1600V10H0Z' fill='#8a5a22'/>`;
+                for (let i = 0; i < 12; i++) { const x = 60 + i * 134, c = i % 2 ? '#ff4a36' : '#ffcf3a'; b += `<path d='M${x - 14} 54h28v9h-28ZM${x - 14} 121h28v9h-28Z' fill='#16121e'/><ellipse cx='${x}' cy='92' rx='27' ry='31' fill='${c}'/><path d='M${x - 25} 80q25 6 50 0M${x - 27} 92q27 6 54 0M${x - 25} 104q25 6 50 0' fill='none' stroke='#000' stroke-width='2' opacity='.3'/>`; }
+                return `${svg(1600, 900, b)} 0 0 / 100% 100%, linear-gradient(var(--th-bg), var(--th-bg))`;
+            })(),
+            // 金びょうぶと雲、下は緋もうせんと板の間
+            byobu: (() => {
+                let b = '', lite = '', deep = '';
+                for (let i = 0; i < 8; i++) for (let a = 0; a < 4; a++) for (let c = 0; c < 15; c++) { const d = `M${i * 200 + a * 50 + 1} ${c * 50 + 1}h48v48h-48Z`; if ((a * 3 + c * 5 + i) % 7 < 2) lite += d; else deep += d; }
+                b += `<path d='${lite}' fill='#fff' opacity='.2'/><path d='${deep}' opacity='.05'/>`;
+                for (let i = 0; i < 8; i++) b += `<path d='M${i * 200} 0h100v740h-100Z' opacity='.05'/><path d='M${i * 200} 0v740' stroke='#000' stroke-width='8' opacity='.22'/>`;
+                [[60, 120, 1], [1480, 330, 1.2], [300, 660, 1], [1180, 60, .9], [820, 420, 1.1]].forEach(([x, y, k]) => { b += `<path transform='translate(${x} ${y}) scale(${k})' d='M-170 20Q-170-14-120-14-110-56-50-46-10-86 50-52 110-62 116-16 170-14 170 20Z' fill='#fff' opacity='.34'/>`; });
+                b += `<path d='M0 0H1600V12H0ZM0 724H1600V744H0Z' fill='#1c120c'/><path d='M0 744H1600V840H0Z' fill='#b8141f'/><path d='M0 744H1600V754H0Z' fill='#e2444a'/><path d='M0 838H1600V900H0Z' fill='#5a2c12'/><path d='M0 838H1600V845H0Z' fill='#a5672e'/><path d='M60 866q400 -8 760 0t700 2M0 886q500 6 980 -2t620 2' fill='none' stroke='#2c1206' stroke-width='5' opacity='.6'/>`;
+                return `${svg(1600, 900, b)} 0 0 / 100% 100%, linear-gradient(var(--th-bg), var(--th-bg))`;
+            })(),
+            // 映画館の幕と、暗い客席
+            curtain: (() => {
+                let side = '', b = '';
+                for (let i = 0; i < 5; i++) { const x = i * 40, L = i ? `${x - 4} 900Q${x - 6 - (i - 1) * 3} 450` : '0 900Q0 450'; if (i % 2) side += `<path d='M${x} 0h40Q${x + 34 - i * 3} 450 ${x + 36} 900L${L} ${x} 0Z' fill='#fff' opacity='.13'/>`; side += `<path d='M${x + 25} 0h9Q${x + 28 - i * 3} 450 ${x + 31} 900h-9Q${x + 20 - i * 3} 450 ${x + 25} 0Z' opacity='.42'/>`; }
+                b += `<path d='M200 0H1400Q1385 450 1404 900H196Q215 450 200 0Z' fill='#0e0506' opacity='.93'/><path d='M560 0H1040L1560 900H40Z' fill='#fff' opacity='.05'/><path d='M690 0H910L1260 900H340Z' fill='#fff' opacity='.05'/>${side}<g transform='translate(1600 0) scale(-1 1)'>${side}</g>`;
+                for (let i = 0; i < 10; i++) b += `<path d='M${i * 160} 0h160v34q-80 58 -160 0Z' fill='#7a0c16'/>${i % 2 ? '' : `<path d='M${i * 160} 0h160v34q-80 58 -160 0Z' fill='#fff' opacity='.12'/>`}<path d='M${i * 160} 34q80 58 160 0' fill='none' stroke='#e0b038' stroke-width='8'/>`;
+                [[822, 112, -10, '#3d0d13'], [866, 128, -64, '#5a121a']].forEach(([y, w, o, c]) => { for (let x = o; x < 1600; x += w) b += `<path d='M${x + 6} 900V${y + 26}q0-26 24-26H${x + w - 30}q24 0 24 26V900Z' fill='${c}'/><path d='M${x + 18} 900V${y + 32}q0-20 18-20H${x + w - 36}q18 0 18 20V900Z' opacity='.2'/>`; });
+                return `${svg(1600, 900, b)} 0 0 / 100% 100%, linear-gradient(var(--th-bg), var(--th-bg))`;
+            })(),
         };
     })(),
-    // 板の柄（tv.qPat）— 問題の板の面に重ねる。上下の罫線（板が低い時は字に重なるので消える）
-    Q_PAT: {
-        rules: ['top', 'bottom'].map(v => `linear-gradient(#141414, #141414) center ${v} 1cqh / calc(100% - 2cqh) clamp(0px, calc(100% - 8cqh), 0.3cqh) no-repeat`).join(', '),
-    },
-    TV_VARS: [['q', '--tv-q'], ['qText', '--tv-q-text'], ['qFrame', '--tv-q-frame'], ['qRim', '--tv-q-rim'], ['key', '--tv-key'], ['tag', '--tv-tag'], ['tagText', '--tv-tag-text'], ['name', '--tv-name'],
+    // 部品の面に重ねる柄 — 問題の板（tv.qPat）・第◯問の札（tv.tagPat）・選択肢の行（tv.facePat）。色は下の面のまま、絵だけを置く
+    PAT: (() => {
+        const svg = (w, h, body, stretch) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'${stretch ? " preserveAspectRatio='none'" : ''}>${body}</svg>`)}")`;
+        const pin = svg(60, 60, "<path d='M34 44l10 12' stroke='#000' stroke-width='5' opacity='.3' stroke-linecap='round'/><circle cx='30' cy='30' r='20' fill='#d9202a'/><circle cx='30' cy='30' r='20' fill='none' stroke='#8c0f17' stroke-width='4'/><circle cx='23' cy='22' r='6' fill='#fff' opacity='.8'/>");
+        const hazard = svg(80, 40, "<path d='M0 0h80v40h-80z' fill='#151515'/><path d='M0 40L40 0h20L20 40ZM-40 40L0 0h-20ZM60 40L100 0h-20L40 40Z' fill='#ffd400'/>");
+        const hole = svg(40, 60, "<path d='M0 0h40v60h-40z' fill='#0c0c0c'/><rect x='10' y='16' width='20' height='28' rx='4' fill='#f7f2e2'/>");
+        return {
+            // 上下の罫線（板が低い時は字に重なるので消える）
+            rules: ['top', 'bottom'].map(v => `linear-gradient(#141414, #141414) center ${v} 1cqh / calc(100% - 2cqh) clamp(0px, calc(100% - 8cqh), 0.3cqh) no-repeat`).join(', '),
+            wood: svg(1600, 300, `<g fill='none' stroke='#7a4a1c' stroke-linecap='round' opacity='.3'>${[[18, 5], [46, 3], [71, 7], [104, 3], [131, 5], [168, 3], [196, 7], [229, 4], [262, 5], [286, 3]].map(([y, w], i) => `<path d='M${(i * 211) % 300 - 80} ${y}Q${300 + i * 40} ${y - 9 + i % 3 * 7} ${700 + i * 30} ${y + 3}T${1500 + (i % 4) * 60} ${y - 2}' stroke-width='${w}'/>`).join('')}</g>`, 1) + ' center / 100% 100%',
+            pins: `${pin} 1.2cqh 0.7cqh / 3cqh 3cqh no-repeat, ${pin} calc(100% - 1.2cqh) 0.7cqh / 3cqh 3cqh no-repeat`,
+            pin: `${pin} calc(100% - 0.8cqh) 0.6cqh / 2.6cqh 2.6cqh no-repeat`,
+            hazard: `${hazard} 0 0 / auto 11% repeat-x, ${hazard} 0 100% / auto 11% repeat-x`,
+            film: `${hole} 0 50% / 13% auto repeat-y, ${hole} 100% 50% / 13% auto repeat-y`,
+            lantern: svg(200, 200, "<path d='M0 0h200v17h-200zM0 183h200v17h-200z' fill='#16100c'/><g fill='none' stroke='#000' stroke-width='3' opacity='.2'><path d='M0 46q100 12 200 0M0 73q100 9 200 0M0 100h200M0 127q100 -9 200 0M0 154q100 -12 200 0'/></g>", 1) + ' center / 100% 100%',
+            mekuri: svg(100, 400, "<path d='M0 0h100v16h-100z' fill='#141008'/><path d='M5 24h90v371h-90z' fill='none' stroke='#141008' stroke-width='2.5' opacity='.5'/>", 1) + ' center / 100% 100%',
+            hole: svg(40, 40, "<circle cx='20' cy='20' r='9' fill='#6d4426'/><path d='M20 20V0' stroke='#8d6233' stroke-width='5'/>") + ' calc(100% - 0.6cqh) 0 / 2.6cqh 2.6cqh no-repeat',
+            tuft: [['0.9cqh 0.9cqh', 0], ['calc(100% - 0.9cqh) 0.9cqh', 90], ['calc(100% - 0.9cqh) calc(100% - 0.9cqh)', 180], ['0.9cqh calc(100% - 0.9cqh)', 270]].map(([at, r]) => `${svg(40, 40, `<path transform='rotate(${r} 20 20)' d='M4 4L34 12M4 4L26 26M4 4L12 34' stroke='#fff' stroke-width='5' stroke-linecap='round' opacity='.75'/>`)} ${at} / 2.2cqh 2.2cqh no-repeat`).join(', '),
+        };
+    })(),
+    TV_VARS: [['q', '--tv-q'], ['qText', '--tv-q-text'], ['qFrame', '--tv-q-frame'], ['qRim', '--tv-q-rim'], ['key', '--tv-key'], ['tag', '--tv-tag'], ['tagText', '--tv-tag-text'], ['name', '--tv-name'], ['nameText', '--tv-name-text'], ['read', '--tv-read'], ['tagR', '--tv-tag-r'],
         ['face', '--tv-face'], ['faceText', '--tv-face-text'], ['rim', '--tv-rim'], ['depth', '--tv-depth'], ['radius', '--tv-radius'], ['num', '--tv-num'], ['numText', '--tv-num-text'],
         ['base', '--tv-base'], ['ink', '--tv-ink'], ['out', '--tv-out'], ['hot', '--tv-hot'], ['good', '--tv-good'], ['goodText', '--tv-good-text'], ['strip', '--tv-strip']],
-    TV_FLAGS: [['ball', 'tvk-ball'], ['sticker', 'tvk-sticker'], ['slant', 'tvk-slant'], ['tate', 'tvk-tate'], ['pixel', 'tvk-pixel'], ['chalk', 'tvk-chalk']],
+    TV_FLAGS: [['ball', 'tvk-ball'], ['sticker', 'tvk-sticker'], ['slant', 'tvk-slant'], ['tate', 'tvk-tate'], ['pixel', 'tvk-pixel'], ['chalk', 'tvk-chalk'],
+        ['memo', 'tvk-memo'], ['led', 'tvk-led'], ['slip', 'tvk-slip'], ['mato', 'tvk-mato'], ['zabu', 'tvk-zabu'], ['ticket', 'tvk-ticket']],
     // 自分で変えた色は、テーマの部品の色より先に使う（テーマのままの色の時は、部品の色を使う）
     OWN_VARS: [['qBgColor', '--tv-q'], ['qTextColor', '--tv-q-text'], ['qBorderColor', '--tv-q-frame'], ['cBgColor', '--tv-face'], ['cTextColor', '--tv-face-text'], ['cBorderColor', '--tv-rim'],
         ['revealBgColor', '--tv-good'], ['revealTextColor', '--tv-good-text'], ['pbBg', '--tv-pb'], ['pbText', '--tv-pb-text'], ['pbOk', '--tv-pb-ok'], ['pbOkText', '--tv-pb-ok-text']],
@@ -572,7 +777,18 @@ App.Themes = {
         return { q: has(['tate', 'chalk', 'pixel', 'slant', 'sticker']) || (v.ball || r >= 1.5 ? 'round' : 'square'), c: has(['pixel', 'slant']) || (v.ball ? 'round' : r >= 1.5 ? 'soft' : 'square') };
     },
     // 4択を2×2に並べるテーマか（決めていない時の並び。host_core.js StageCols）
-    cols: function (d) { const t = d && this.get(d.stage); return (t && t.tv && t.tv.cols) || 0; },
+    //   hang … 縦書きの短冊を横1列に並べるテーマ。問題も選択肢も短い4択だけ（長い時は cols の並び）
+    cols: function (d, q) {
+        const t = d && this.get(d.stage);
+        return q && this.hangs(d, q) ? t.tv.hang : (t && t.tv && t.tv.cols) || 0;
+    },
+    hangs: function (d, q) {
+        const v = (this.get(d && d.stage) || {}).tv || {}, plain = (x) => String(x || '').replace(/<[^>]*>/g, '');
+        return !!v.hang && q.type === 'choice' && !q.image && !d.ownC && [...plain(q.q)].length <= 24 && q.c.length === v.hang && q.c.every(c => [...plain(c)].length <= 7 && !/[ -~]/.test(plain(c))) && !window.App.HasItemImg(q);
+    },
+    // 漢数字（縦書きの「第十二問」）。100からは数字のまま
+    kanji: function (n) { const K = '〇一二三四五六七八九', v = parseInt(n); return v > 0 && v < 100 ? (v > 9 ? (v > 19 ? K[v / 10 | 0] : '') + '十' : '') + (v % 10 ? K[v % 10] : '') : String(n); },
+    isKan: function (d) { return !!((this.get(d && d.stage) || {}).tv || {}).kan; },
     // このデザインの番組の部品の値（テーマの値に、自分で選んだ形・記号と札の色を重ねる）。row … 選択肢の行の形
     tvOf: function (d) {
         const t = d && d.stage && this.get(d.stage), tv = t && t.tv;
@@ -581,10 +797,11 @@ App.Themes = {
         if (q) {
             this.TV_FLAGS.forEach(([k]) => { out[k] = q[k]; });
             out.qRadius = q.r;
+            out.tagPat = out.tagR = undefined;
             if (q.solid && tv.tag === 'transparent') { out.tag = out.name = 'var(--th-accent)'; out.tagText = this.textOn(d.accentColor || t.accent); }
         }
         if (c) { out.row = c; out.radius = c.r; }
-        if (d.tagColor) { out.tag = out.name = d.tagColor; out.tagText = this.textOn(d.tagColor); }
+        if (d.tagColor) { out.tag = out.name = d.tagColor; out.tagText = this.textOn(d.tagColor); out.nameText = undefined; }
         if (d.numColor) { out.num = d.numColor; out.numText = this.textOn(d.numColor); }
         return out;
     },
@@ -592,8 +809,7 @@ App.Themes = {
         const t = d && d.stage && this.get(d.stage);
         const tv = this.tvOf(d);
         this.TV_VARS.forEach(([k, v]) => { if (tv && tv[k] !== undefined) el.style.setProperty(v, tv[k]); else el.style.removeProperty(v); });
-        const pat = tv && this.Q_PAT[tv.qPat];
-        if (pat) el.style.setProperty('--tv-q-pat', pat); else el.style.removeProperty('--tv-q-pat');
+        [['--tv-q-pat', tv && tv.qPat], ['--tv-tag-pat', tv && tv.tagPat], ['--tv-face-pat', tv && tv.row.facePat]].forEach(([v, k]) => { if (this.PAT[k]) el.style.setProperty(v, this.PAT[k]); else el.style.removeProperty(v); });
         const own = tv && this.plainOf(t.id, d.paletteIdx);
         this.OWN_VARS.forEach(([k, v]) => {
             if (own && d[k] && !this.same(d[k], own[k])) el.style.setProperty(v, d[k]);
@@ -603,7 +819,8 @@ App.Themes = {
         if (tv) [['--th-card', 'face'], ['--th-card-text', 'face-text'], ['--th-card-line', 'rim'], ['--th-good', 'good'], ['--th-good-text', 'good-text']].forEach(([k, v]) => el.style.setProperty(k, `var(--tv-${v})`));
         el.classList.toggle('tv-on', !!tv);
         this.TV_FLAGS.forEach(([k, c]) => el.classList.toggle(c, !!(tv && tv[k])));
-        ['slant', 'ball', 'pixel'].forEach(k => el.classList.toggle('tvr-' + k, !!(tv && tv.row[k])));
+        ['slant', 'pixel', 'memo', 'led', 'slip', 'mato', 'zabu', 'ticket'].forEach(k => el.classList.toggle('tvr-' + k, !!(tv && tv.row[k])));
+        el.classList.toggle('tvr-ball', !!(tv && (tv.row.ball || tv.row.rball))); // rball … 番号だけ丸い（「第◯問」の帯は付けない）
         if (tv) el.style.setProperty('--tvq-radius', tv.qRadius); else el.style.removeProperty('--tvq-radius');
         // 演出の強さ（控えめ・標準・派手）— 動きの長さと光の量にかける
         const k = { soft: '0.6', big: '1.5' }[d && d.fxLevel] || '1';
@@ -633,6 +850,9 @@ App.Themes = {
         link.rel = 'stylesheet';
         link.href = `https://fonts.googleapis.com/css2?family=${f.google}&display=swap`;
         document.head.appendChild(link);
+        // 数字と「？」だけ別の書体（字の範囲を決めた書体を、並びの先頭に置く）
+        if (f.digits && window.FontFace) fetch(`https://fonts.googleapis.com/css2?family=${f.digits}&text=${encodeURIComponent('0123456789?？')}`)
+            .then(r => r.text()).then(t => { const u = t.match(/url\(([^)]+)\)/); return u && new FontFace('Menu Digits', `url(${u[1]})`, { unicodeRange: 'U+30-39, U+3F, U+FF1F' }).load().then(x => document.fonts.add(x)); }).catch(() => { /* 届かない時は、筆文字の数字のまま */ });
     },
 
     // モニター／プレビュー／解答端末の画面にフォントとアクセント色を反映する。
@@ -643,6 +863,8 @@ App.Themes = {
         if (!el) return;
         const d = design || {};
         this.ensureFont(d.fontFamily);
+        const readFont = ((this.get(d.stage) || {}).tv || {}).readFont;
+        if (readFont) this.ensureFont(readFont); // 長い問題文の書体
         // 画面内には部品ごとに font-family を直書きしている所が多いので、
         // 変数 + クラスで中身ごとまとめて差し替える（style_common.css .theme-font）
         const css = this.fontCss(d.fontFamily);
