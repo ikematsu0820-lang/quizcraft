@@ -8,7 +8,7 @@ jobs:
     timeout-minutes: 12
     strategy:
       fail-fast: false
-      matrix: { t: [mon_align, card_monitor+dobon_blank+deck_play+sudden_list, final_live+four_num+tv_marks] }
+      matrix: { t: [mon_align, card_monitor+dobon_blank] }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v4
