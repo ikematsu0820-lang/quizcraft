@@ -50,10 +50,18 @@ const fit = (it, font) => {
         box.className = 'dk-fit'; box.setAttribute('aria-hidden', 'true');
         document.body.append(box);
     }
-    const w = Math.max(20, it.w - pad[0] * 2 - (it.look === 'choice' ? numW(it) : 0)), h = Math.max(14, it.h - pad[1] * 2);
-    box.style.width = w / 2 + 'px'; box.style.fontFamily = font; box.textContent = t || 'あ';
-    let a = 8, b = Math.min(h / 1.15, 400);
-    for (let i = 0; i < 11; i++) { const m = (a + b) / 2; box.style.fontSize = m / 2 + 'px'; if (box.scrollHeight <= h / 2 + 1 && box.scrollWidth <= w / 2 + 1) a = m; else b = m; }
+    const w = Math.max(20, it.w - pad[0] * 2 - (it.look === 'choice' ? numW(it) : 0)), h = Math.max(14, it.h - pad[1] * 2), ph = it.look !== 'choice';
+    box.style.width = w / 2 + 'px'; box.style.fontFamily = font; box.classList.toggle('ph', ph);
+    if (ph) App.Phrase.put(box, t || 'あ'); else box.textContent = t || 'あ';
+    const most = (wrap) => {
+        let a = 8, b = Math.min(h / 1.15, 400);
+        box.style.overflowWrap = wrap;
+        for (let i = 0; i < 11; i++) { const m = (a + b) / 2; box.style.fontSize = m / 2 + 'px'; if (box.scrollHeight <= h / 2 + 1 && box.scrollWidth <= w / 2 + 1) a = m; else b = m; }
+        return a;
+    };
+    // 言葉の途中で折らずに入る大きさ。とても長い言葉で字が半分より小さくなる時だけ、途中で折る
+    let a = most('anywhere');
+    if (ph) { const whole = most('normal'); if (whole >= a * 0.5) a = whole; }
     a *= .97; // 画面の大きさが違っても、折り返しが変わらないだけの余りを残す
     if (cache.size > 900) cache = new Map();
     cache.set(key, a);
@@ -62,7 +70,8 @@ const fit = (it, font) => {
 const fontOf = (it, d) => App.Themes.fontCss(it.font || d.fontFamily) || App.Themes.fontCss('gothic');
 const txt = (it, d) => {
     const font = fontOf(it, d), max = fit(it, font), s = it.fs ? Math.min(it.fs, max) : max;
-    return `<span class="dk-tx" style="font-size:${u(s)};--theme-font:${font.replace(/"/g, "'")}">${esc(it.t)}</span>`;
+    const ph = it.look !== 'choice';
+    return `<span class="dk-tx${ph ? ' ph' : ''}" style="font-size:${u(s)};--theme-font:${font.replace(/"/g, "'")}">${ph ? App.Phrase.html(it.t) : esc(it.t)}</span>`;
 };
 
 const Deck = App.Deck = {
@@ -98,6 +107,19 @@ const Deck = App.Deck = {
         const l = this.items(q).filter(i => i && i.k === 'text' && !i.on && String(i.t || '').trim());
         const t = l.find(i => i.look === 'plate') || l.sort((a, b) => b.w * b.h - a.w * a.h)[0];
         return t ? String(t.t).replace(/\s+/g, ' ').trim() : '';
+    },
+    // 正解の字（司会者・解答者・モニターで同じ）。フリーの早押しで「正解」の欄が空なら、画面に置いた「正解で出る」文字を使う
+    //   （前は画面に「東京」と出るのに、司会者は「---」、解答者は空の札だった 2027-01-02 持ち主「なおして」）。セットの中身は書き換えず、出す時にここで決める
+    //   「正解で出る」文字がいくつもある時は、正解の色の板 → 一番大きい物
+    onScreen: function (q) {
+        if (!this.is(q) || this.kind(q) !== 'buzz') return '';
+        const l = this.items(q).filter(i => i && i.k === 'text' && i.on === 'ans' && String(i.t || '').trim()), good = l.filter(i => i.bg === 'good');
+        const t = (good.length ? good : l).sort((a, b) => b.w * b.h - a.w * a.h)[0];
+        return t ? String(t.t).replace(/\s+/g, ' ').trim() : '';
+    },
+    answer: function (q) {
+        const t = Array.isArray(q.correct) ? q.correct.join(' / ') : q.correct;
+        return this.is(q) && !String(t ?? '').trim() ? this.onScreen(q) : t;
     },
     missing: function (q) {
         if (this.kind(q) !== 'choice') return [];

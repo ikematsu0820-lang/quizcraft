@@ -14,7 +14,7 @@
 window.App = window.App || {};
 
 App.VarietyFrame = {
-    BUTTON_COLORS: ['#d62828', '#1e40c8', '#14935a', '#d99a00', '#8e2bd1', '#0e8f9a'],
+    get BUTTON_COLORS() { return window.App.ChoiceSkin.FOUR; },
 
     esc: function (v) {
         return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

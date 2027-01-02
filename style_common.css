@@ -3,6 +3,9 @@
  * =======================================================*/
 
 :root {
+    /* 選択肢の色（A・B・C・D・E・F）。モニター・解答者・作る画面のどこも、ここだけを見る（番号で使う。見張りは dev/tests/choice_colors.js） */
+    --ch-0: #2f6fed; --ch-1: #e5384f; --ch-2: #14a36b; --ch-3: #e09a12; --ch-4: #7c3aed; --ch-5: #0d9488;
+
     /* --- Palette: Unified Premium Dark Theme --- */
     --bg-main: #050505;
     --bg-glass: rgba(30, 30, 30, 0.6);
@@ -1369,3 +1372,6 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 /* 残り時間の段階とタイムアップ（timer_view.js — H6） */
 .tv-root.tv-half-pulse { animation: tvHalfPulse 0.7s ease-out 1; }
 @keyframes tvHalfPulse { 0% { filter: brightness(1); } 35% { filter: brightness(1.8) drop-shadow(0 0 1.5cqh #ff9f0a); } 100% { filter: brightness(1); } }
+
+/* 言葉の途中で折らない（host_core.js App.Phrase）。1つの言葉が枠より長い時だけ、途中で折る */
+.ph { word-break: keep-all; overflow-wrap: anywhere; }

@@ -95,7 +95,7 @@ App.Scenes = {
             if (Array.isArray(q.correct)) return no(q.correct.map(idx => q.c[idx]));
             if (typeof q.correct === 'string') return no((q.rp && R ? q.correct.slice(0, R.revealLen(q, conf)) : q.correct).split('').map(ch => q.c[ch.charCodeAt(0) - 65]));
         }
-        return Array.isArray(q.correct) ? q.correct.join(' / ') : q.correct;
+        return App.Deck.answer(q);
     },
 
     // ---------- 各段で部屋へ書く中身 ----------

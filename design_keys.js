@@ -47,12 +47,12 @@ App.DesignKeys = {
             qImgLayout: (c) => c.photo && askText(c),
             playerImages: (c) => c.photo || c.itemImg,
             // 選択肢
-            cFontSize: items, cPrefixType: items,
+            cFontSize: items, cPrefixType: (c) => items(c) && !(c.pick && c.conf.slideshow), // 流れる問題は記号を見せない（host_core.js NoChoiceTag）
             cAlign: (c) => items(c) && !c.allItemImg, // 画像の下の字は、いつも真ん中
             cPrefixColor: (c) => items(c) && !c.d.stage,
-            numColor: (c) => items(c) && !c.board && !!c.d.stage && !App.DesignKeys.four(c.pick, c.d), // 記号の札の色
+            numColor: (c) => items(c) && !c.board && !!c.d.stage && !App.DesignKeys.four(c.pick, c.d, c.conf), // 記号の札の色
             tagColor: (c) => !!c.d.stage, // 「第1問」と番組名の札
-            cSkin: (c) => c.pick || c.card, cPalette: (c) => c.pick || (c.card && c.few), arrange: (c) => c.pick,
+            cSkin: (c) => c.pick || c.card, cPalette: (c) => (c.pick && App.DesignKeys.paints(c.d, c.conf)) || (c.card && c.few), arrange: (c) => c.pick,
             cImgMode: (c) => c.itemImg,
             tfxC: (c) => c.kind !== 'text' && !c.sum && !c.two && !c.rl,
             pbBorder: (c) => !c.tv, pbText: (c) => c.labels,
@@ -81,10 +81,12 @@ App.DesignKeys = {
     DECK: ['qSkin', 'cSkin', 'cPalette', 'numColor', 'tagColor', 'cPrefixType'], // フリー（deck.js）が使う物
 
     // 4色の択一: 記号は決まった4色なので、「記号の色」は欄に出さず、描く時も使わない（最終結果の順位の番号は、テーマの色）。欄（KEYS.numColor）も描く側（worn）もここを見る
-    four: (pick, d) => !!pick && d.cPalette === 'four',
+    four: function (pick, d, conf) { return !!pick && d.cPalette === 'four' && this.paints(d, conf); },
+    // 選択肢の4色が画面に出るか — 流れる問題は記号を見せないので、色の付いたボタンの形にした時だけ（前は欄だけが出ていて、動かしても変わらなかった 2027-01-02）
+    paints: (d, conf) => !(conf && conf.slideshow) || !!(d.cSkin && d.cSkin !== 'tv'),
     // モニターに着せるデザイン。1色の時に選んだ色は消さずに残るので、ここで外す（1色に戻すと、また効く 2027-01-02 持ち主）。qs … セットの問題
-    worn: function (d, qs) {
-        if (!d || !d.numColor || !this.four((qs || []).some(q => q && q.type === 'choice' && !q.ox && !q.sides && !q.dk && !App.isDobonQ(q)), d)) return d;
+    worn: function (d, qs, conf) {
+        if (!d || !d.numColor || !this.four((qs || []).some(q => q && q.type === 'choice' && !q.ox && !q.sides && !q.dk && !App.isDobonQ(q)), d, conf)) return d;
         return { ...App.Themes.fresh(d), numColor: '' };
     },
 

@@ -1356,12 +1356,12 @@ body.qc-kb #sm-overlay:has(> .view-col) { top: var(--kb-top, 0px); bottom: auto;
 .two-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .two-name { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding: 0 12px 0 14px; }
 .two-name i { flex: none; width: 14px; height: 14px; border-radius: 4px; }
-.two-name.fl-blue i { background: #2f6fed; }
-.two-name.fl-red i { background: #e5384f; }
+.two-name.fl-blue i { background: var(--ch-0); }
+.two-name.fl-red i { background: var(--ch-1); }
 #creator-view .two-pick { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; width: 44%; max-width: 240px; margin-left: 8px; border-radius: 8px; background: var(--qc-bg, #0d0d10); }
 #creator-view .two-pick button { min-width: 0; min-height: 34px; margin: 0; padding: 0 6px; overflow: hidden; border: 0; border-radius: 8px; background: transparent; color: var(--qc-sub, #8b8b95); font-size: var(--fs-sm); font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
-#creator-view .two-pick .fl-blue.on { background: #2f6fed; color: #fff; }
-#creator-view .two-pick .fl-red.on { background: #e5384f; color: #fff; }
+#creator-view .two-pick .fl-blue.on { background: var(--ch-0); color: #fff; }
+#creator-view .two-pick .fl-red.on { background: var(--ch-1); color: #fff; }
 #creator-view.cm-on .two-pick button { min-height: 40px; }
 /* みんなのセットの検索: 光らせず、消す印は灰色（ブラウザの青い × を使わない） */
 #public-sets-view .pub-search:focus { box-shadow: none; }
