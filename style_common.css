@@ -111,12 +111,14 @@ body {
     }
 }
 
-/* 一覧の5つの画面（メニュー・新しいセット・保存したセット・みんなのセット・サウンド編集）: 見出しは画面の上に固定し、下の中身（.view-body）だけを動かす
+/* 一覧の5つの画面（メニュー・新しいセット・保存したセット・みんなのセット・サウンド編集）と、スマホの作る画面（全部の形式の問題一覧・書く画面）: 見出しは画面の上に固定し、下の中身（.view-body）だけを動かす
  *   （2026-12-31 持ち主の録画「どうして上側がかくかくしないの？」→「5つの画面を直して」）
  *   - 画面そのものは見えている所にぴったり張り、ページは動かさない。前は position: sticky で、上の余白の15pxだけ見出しも動いてから止まった
  *   - 中身が収まる時は動かない。前は使っていない下の帯のための余白（110px）が付いていて、収まるのに35px動いた
  *   - 端のはね返りは中身だけに出る（見出しは動かない。2026-12-23 持ち主）
- *   作る画面・司会者の画面・解答者の画面は前のまま。見張りは dev/tests/fixed_heading.js */
+ *   - 画面の中にもう1枚、同じ作りの箱を重ねる時は .view-col（スマホの問題一覧 #cs-screen と、その上に右から入る書く画面 .cs-epage）。動く所はどれも下の1か所
+ *   - 動く所を探す・場所を読む・動かすのは host_core.js の App.Ui.bodyOf・scrollOf・scrollTo（window では動かない）
+ *   PCの作る画面・司会者の画面・解答者の画面は前のまま。見張りは dev/tests/fixed_heading.js と fixed_heading_create.js */
 .view.view-fixed {
     --view-pad: calc(max(var(--qc-gutter), (100% - var(--qc-col)) / 2) + 1px); /* 広い画面では1列の幅。左右の余白で真ん中へ寄せ、スクロールの帯は画面の端に */
     --view-d: flex; /* 離れる時の動き（style_app.css .qc-leave）の間も同じ並び */
@@ -128,12 +130,13 @@ body {
     content: ''; position: absolute; top: 0; bottom: 0; left: calc(var(--view-pad) - var(--qc-gutter) - 1px); right: calc(var(--view-pad) - var(--qc-gutter) - 1px);
     border-left: var(--border-glass); border-right: var(--border-glass); pointer-events: none;
 }
+.view-col { flex: 1 1 auto; min-height: 0; flex-direction: column; }
 .view-fixed > .view-header { flex: none; -webkit-tap-highlight-color: transparent; }
-.view-fixed > .view-body {
+:is(.view-fixed, .view-col) > .view-body {
     flex: 1 1 auto; min-height: 0; width: auto; max-width: none; margin: 0;
-    padding: 16px var(--view-pad) max(20px, env(safe-area-inset-bottom, 0px));
     overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; outline: none;
 }
+.view-fixed > .view-body { padding: 16px var(--view-pad) max(20px, env(safe-area-inset-bottom, 0px)); }
 /* マウスのある画面: スクロールの帯（10px）の場所をいつも空け、その分だけ右の余白を減らす（見出しと右の端がずれない・長さで横に動かない） */
 @media (hover: hover) and (pointer: fine) {
     .view-fixed > .view-body { scrollbar-gutter: stable; padding-right: calc(var(--view-pad) - 10px); }

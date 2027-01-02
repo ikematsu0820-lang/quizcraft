@@ -144,14 +144,15 @@ const PAGE = () => {
     const N = (f) => Array.from({ length: 30 }, (_, i) => f(i));
     for (const [n, qs] of [['一問一答30問', N(i => ({ type: 'free_oral', q: `問題${i + 1}`, correct: ['答え'] }))], ['択一30問', N(i => ({ type: 'choice_single', q: `問題${i + 1}`, c: ['あ', 'い'], correct: [0] }))]]) {
       await long(qs, { mode: 'normal' }); await p.waitForTimeout(700);
-      const y = await p.evaluate(() => { window.scrollTo(0, 600); return window.scrollY; }); if (y < 500) bad.push(`${n}: 動かせない（${y}）`);
+      const Y = () => p.evaluate(() => App.Ui.scrollOf(document.getElementById('creator-view')));
+      await p.evaluate(() => App.Ui.scrollTo(document.getElementById('creator-view'), 600)); const y = await Y(); if (y < 500) bad.push(`${n}: 動かせない（${y}）`);
       await p.waitForTimeout(100);
       await watch(`${n} 途中からスワイプをやめる`, () => drag(110));
-      const y2 = await p.evaluate(() => window.scrollY); if (y2 !== y) bad.push(`${n}: スワイプをやめたら一覧の場所が ${y} → ${y2}`);
+      const y2 = await Y(); if (y2 !== y) bad.push(`${n}: スワイプをやめたら一覧の場所が ${y} → ${y2}`);
       await watch(`${n} 途中から書く画面へ`, () => p.evaluate(() => [...document.querySelectorAll('#cs-screen .cs-new')].find(b => b.getClientRects().length).click()));
       await p.evaluate(() => document.activeElement && document.activeElement.blur()); await p.waitForTimeout(150);
       await watch(`${n} 書く画面からスワイプで戻る`, () => drag(300));
-      const y3 = await p.evaluate(() => window.scrollY); if (Math.abs(y3 - y) > 1) bad.push(`${n}: 書く画面から戻ったら一覧の場所が ${y} → ${y3}`);
+      const y3 = await Y(); if (Math.abs(y3 - y) > 1) bad.push(`${n}: 書く画面から戻ったら一覧の場所が ${y} → ${y3}`);
       await watch(`${n} 途中から ‹`, () => back('#cs-screen .cs-back')); await must(o, 'ほか', `${n} ‹`, 'saved-items-view');
     }
     const go = (id) => () => p.evaluate((id) => App.Ui.showView(id), id);
