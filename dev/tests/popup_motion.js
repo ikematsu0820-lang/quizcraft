@@ -257,7 +257,7 @@ const groups = {
       await run(p, 'grid', '選択肢の配置（行数・列数）', DM('design-grid-modal'), () => { window.App.Design._openGridModal(window.App.Data.currentDesign || {}, () => {}); }, { cancel: click('#grid-modal-cancel'), out: 'out', esc: 'esc' }, { force: () => document.getElementById('design-grid-modal')?.remove() });
       await run(p, 'color', '色を選ぶ小窓', { box: '#design-color-popover' }, () => { const a = [...document.querySelectorAll('button')].find(x => x.offsetParent) ; window.App.Design._openColorPickerModal(window.App.Data.currentDesign || {}, 'mainBgColor', '背景', a, () => {}); }, { out: 'out', esc: 'esc' }, { force: () => document.getElementById('design-color-popover')?.remove() });
       if (mob) {
-        await run(p, 'ed-fab', '右下の丸いボタン（書く画面）', { box: '#ed-fab .cs-fab' }, click('#ed-fab .cs-dialbtn'), { again: click('#ed-fab .cs-dialbtn') }, { force: () => document.getElementById('ed-fab').classList.remove('cs-dial-on') });
+        await run(p, 'ed-fab', '下の帯の「…」（書く画面）', { box: '#cm-edit-bar .ed-more .cs-fab' }, click('#cm-edit-bar .ed-dialbtn'), { again: click('#cm-edit-bar .ed-dialbtn') }, { force: () => document.querySelector('#cm-edit-bar .ed-more').classList.remove('cs-dial-on') });
       }
       await p.context().close(); p = await page(w, h); await go(p, 'assoc_group');
       if (mob) await run(p, 'pop-assoc', '浮いた表（連想・選択肢）', { box: '#cs-pop .csp-card', bg: '#cs-pop' }, () => { window.App.CreatorScript.popEdit({ kind: 'hint', k: 0 }); }, { x: click('#cs-pop .csp-done'), out: 'out', esc: 'esc' }, { force: () => document.querySelector('#cs-pop')?._close() });

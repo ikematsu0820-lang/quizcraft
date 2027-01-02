@@ -416,11 +416,30 @@ window.App.Ui = {
     },
     // 下に出すお知らせ（スマホの作る画面）は、下に留めた帯と「…」のすぐ上に。帯の高さは形式と画面で違う（1段・2段、帯なし）ので、決めた数でなく今の場所を測る
     //   （前は下から96px と決めていて、「問題作成」「保存」に重なった 2027-01-01 持ち主）。試験 toast_seat
-    TOAST_FEET: '.cs-newbar, .cm-bottom-bar, .cs-ebar, .cs-dialbtn, .cs-undo',
-    seatToast: function (container) {
+    //   下に留める部品を足したら、ここに足す（お知らせと「元に戻す」の帯が、両方ともよける）
+    TOAST_FEET: '.cs-newbar, .cm-bottom-bar, .cs-ebar, .cs-dialbtn, .cs-undo, #sv-bar, #host-control-view .studio-bottom-bar',
+    // 今の画面の下に留めた物の高さ（無ければ 0）
+    footHeight: function () {
         const tops = [...document.querySelectorAll(this.TOAST_FEET)].filter(e => !e.closest('.cs-ghost-list, .qc-peek')).map(e => e.getBoundingClientRect())
             .filter(r => r.width && r.height && r.bottom > window.innerHeight / 2 && r.top < window.innerHeight).map(r => r.top);
-        container.style.setProperty('--toast-foot', tops.length ? `${Math.round(window.innerHeight - Math.min(...tops) + 2)}px` : 'env(safe-area-inset-bottom, 0px)');
+        return tops.length ? Math.round(window.innerHeight - Math.min(...tops)) : 0;
+    },
+    seatToast: function (container) {
+        const h = this.footHeight();
+        container.style.setProperty('--toast-foot', h ? `${h + 2}px` : 'env(safe-area-inset-bottom, 0px)');
+    },
+    // 何秒か出たままの帯（セットを消した後の「元に戻す」）— 出ている間に画面が替わっても、いつも今の画面の下の帯の12px上（2027-01-02 持ち主「ほかも全部はい」。
+    //   前は画面ごとに高さを決めた数で書いていて、問題の一覧に移ると下のボタンに重なった）。出ている間だけ測り、隠れたら止まる。試験 undo_seat
+    followFoot: function (bar) {
+        cancelAnimationFrame(bar._seat);
+        let was = -1;
+        const seat = () => {
+            if (!bar.isConnected || bar.classList.contains('hidden')) return;
+            const h = this.footHeight();
+            if (h !== was) { was = h; bar.style.setProperty('--undo-foot', h ? `${h}px` : 'env(safe-area-inset-bottom, 0px)'); }
+            bar._seat = requestAnimationFrame(seat);
+        };
+        seat();
     }
 };
 
@@ -2269,6 +2288,7 @@ window.App.Dashboard = {
         }
         bar.querySelector('span').textContent = text;
         window.App.Sheet.bar(bar, true);
+        window.App.Ui.followFoot(bar);
         document.getElementById('saved-items-view').classList.add('sv-tail'); // 帯の分の余白。帯が消えても、開き直すまで残す（一番下で消した時に、行が下へずれない）
         clearTimeout(this._svUndoT);
         this._svUndoT = setTimeout(() => window.App.Sheet.bar(bar, false), 6000);

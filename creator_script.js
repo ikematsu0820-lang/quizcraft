@@ -169,6 +169,7 @@ App.CreatorScript = {
         $('.cs-ebody').appendChild($('.cs-composer')); // 書く欄は、右から入る画面の中だけに置く
         // 「次へ」「完了」は画面の下に（親指が届く所。キーボードが出ている時はその真上）。保存は一覧の下の「保存」だけ
         $('.cs-ebar').appendChild($('.cs-next'));
+        window.App.edMore($('.cs-ebar')); // ルール・デザインの「…」は黄色いボタンの右横
         // 上へ・下へ: 押しても入力欄からフォーカスを外さない（キーボードを閉じない）
         el.querySelectorAll('.cs-mv').forEach(b => {
             b.addEventListener('mousedown', (e) => e.preventDefault());
@@ -1405,25 +1406,22 @@ App.CreatorScript = {
 
 // 形式選び・メニューの「保存したセット」は index.html に直接書いている（読み込み後に書き換えない）
 
-// 問題を書く画面（一問一答・ほかの形式）の右下の丸いボタン: ルールとデザインを開く（一覧の丸いボタンと同じ形。プレビューは上の右にある）
-//   書いている途中（キーボードが出ている間）は隠す
+// 問題を書く画面の「…」（ルールとデザイン。プレビューは上の右）— 下の帯の中、黄色いボタンの右横（2027-01-02 持ち主「ほかも全部はい」）
+//   前は帯の上に丸く浮いていて、下まで続く形式で中身に重なった（ドボンの「カードをシャッフル」のスイッチ）。帯の中なら、どの形式でも中身に重ならない
+//   一問一答の帯（.cs-ebar）とほかの形式の帯（#cm-edit-bar）に、この1つの作りを入れる。キーボードが出ている間も場所は変えない
 (function () {
-    const hook = () => {
-        const view = document.getElementById('creator-view');
-        if (!view || document.getElementById('ed-fab')) return;
-        const I = (n) => window.App.Icons.svg(n);
+    const I = (n) => window.App.Icons.svg(n);
+    const put = (bar) => {
         const el = document.createElement('div');
-        el.id = 'ed-fab';
-        el.innerHTML = `<div class="cs-fabs">
-                <div class="cs-dial">
-                    <button type="button" class="cs-fab" data-ed-sheet="design"><span>デザイン</span><i>${I('palette')}</i></button>
-                    <button type="button" class="cs-fab" data-ed-sheet="rules"><span>ルール</span><i>${I('sliders')}</i></button>
-                </div>
-                <button type="button" class="cs-dialbtn" aria-label="ルール・デザイン" aria-expanded="false"><b class="cs-dial-o">${I('dots')}</b><b class="cs-dial-x">${I('wrong')}</b></button>
-            </div>`;
-        document.body.appendChild(el); // #creator-view の中は一問一答の時にまとめて隠れるので、body の直下に
-        const btn = el.querySelector('.cs-dialbtn');
-        const dial = (on) => { el.classList.toggle('cs-dial-on', on); btn.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+        el.className = 'ed-more';
+        el.innerHTML = `<div class="cs-dial" inert>
+                <button type="button" class="cs-fab" data-ed-sheet="design"><span>デザイン</span><i>${I('palette')}</i></button>
+                <button type="button" class="cs-fab" data-ed-sheet="rules"><span>ルール</span><i>${I('sliders')}</i></button>
+            </div>
+            <button type="button" class="ed-dialbtn" aria-label="ルール・デザイン" aria-expanded="false"><b class="cs-dial-o">${I('dots')}</b><b class="cs-dial-x">${I('wrong')}</b></button>`;
+        bar.appendChild(el);
+        const btn = el.querySelector('.ed-dialbtn');
+        const dial = (on) => { el.classList.toggle('cs-dial-on', on); el.querySelector('.cs-dial').inert = !on; btn.setAttribute('aria-expanded', on ? 'true' : 'false'); };
         btn.onclick = (e) => { e.stopPropagation(); dial(!el.classList.contains('cs-dial-on')); };
         el.addEventListener('click', (e) => { if (el.classList.contains('cs-dial-on') && !e.target.closest('.cs-dial')) dial(false); });
         el.querySelectorAll('[data-ed-sheet]').forEach(b => {
@@ -1433,19 +1431,8 @@ App.CreatorScript = {
                 window.App.CreatorMobile.openSheet(b.dataset.edSheet);
             };
         });
-        // キーボードが出ている間は隠す（欄に重ならないように）。
-        //   欄にカーソルがあるだけでは隠さない（開いた時に問題文の欄へ自動で入るが、iPhone ではキーボードが出ないことがある）
-        const typing = () => {
-            const a = document.activeElement;
-            const inField = !!(a && a.matches && a.matches('#creator-view input:not([type=checkbox]):not([type=radio]):not([type=range]), #creator-view textarea, #creator-view [contenteditable="true"]'));
-            const kbShown = window.visualViewport ? window.App.Ui.kbOpen() : true;
-            document.body.classList.toggle('ed-typing', inField && kbShown);
-        };
-        document.addEventListener('focusin', () => setTimeout(typing, 0));
-        document.addEventListener('focusout', () => setTimeout(typing, 0));
-        if (window.visualViewport) window.visualViewport.addEventListener('resize', typing);
     };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
+    window.App.edMore = put;
 })();
 
 // デザインのシート: 左右にスワイプで横のタブへ（左へ払うと右のタブ、右へ払うと左のタブ。端では止まる）

@@ -856,3 +856,15 @@
 .rc-rules dt { flex: 0 0 auto; color: var(--qc-sub); }
 .rc-rules dd { margin: 0; min-width: 0; text-align: right; color: var(--qc-text); }
 #host-final-board .hf-sd { margin-left: 8px; color: var(--qc-sub); font-size: var(--fs-xs); font-weight: 400; }
+
+/* 大きい盤のスマホ（縦向き）: 半分ずつめくる（panel_board.css の .is-half）。全体のマス目は「1つ戻る」の段の右 */
+@media (max-width: 767px) and (orientation: portrait) {
+    #host-control-view .pbc-grid.is-half { --pb-g: 4px; }
+    #host-control-view .pbc-grid.is-half.is-tight { --pb-g: 3px; } /* 上の .is-tight のすき間と同じ（違うと、2ページ目が少しずれる） */
+    #host-control-view .pbc-grid.is-half .pbc-tile .pbc-ans { font-size: var(--fs-sm); }
+    #host-control-view .hc-row > .pb-map { --map-h: 46px; width: calc(var(--cols) * 12px); margin: 0 6px 0 auto; gap: 1px; }
+    #host-control-view .hc-row:has(> .pb-map) { overflow: visible; }
+    #host-control-view .hc-row:has(> .pb-map) :is(.hc-early, .hc-mid):not(.hidden) { margin-left: 0; }
+    /* ジャンル名: 6列からは「…」で切らずに折り返す */
+    #host-control-view .pbc-grid.is-dense .pbc-cat { display: grid; place-content: center; font-size: 11px; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
+}

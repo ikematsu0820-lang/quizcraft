@@ -75,8 +75,8 @@ const PAGE = () => {
     [['上へ送る', up], ['見出しを引く', onHead], ['下へ送る', down]].forEach(([n, fr]) => { if (span(fr, 'h') > 0.5) say(`${n}と見出しが ${span(fr, 'h')}px 動く`); if (span(fr, 'win') > 0) say(`${n}とページが ${span(fr, 'win')}px 動く`); });
     if (span(up, 'c') < 100) say(`中身が動かない（${span(up, 'c')}px）`);
     const pg = await p.evaluate(() => window.__page()); if (pg.over > 0) say(`ページが画面より ${pg.over}px 長い`);
-    // 一番下まで。足した物が下の帯の上に出きる
-    const end = await p.evaluate(async () => { const q = window.__parts(); for (let e = q.box; e; e = e.parentElement) e.scrollTop = 99999; await new Promise(r => setTimeout(r, 80)); return [window.__look(), q.bar.getBoundingClientRect().top]; });
+    // 一番下まで。足した物が下の帯の上に出きる（混んでいる台では、前に指で送った勢いがまだ残っているので、止まるまで待つ）
+    const end = await p.evaluate(async () => { const q = window.__parts(); const low = async () => { for (let e = q.box; e; e = e.parentElement) e.scrollTop = 99999; await new Promise(r => setTimeout(r, 80)); return window.__look().c; }; for (let i = 0, c; i < 20 && c !== (c = await low()); i++); return [window.__look(), q.bar.getBoundingClientRect().top]; });
     if (end[0].c > end[1] + 0.5) say(`一番下の物が下の帯に ${(end[0].c - end[1]).toFixed(0)}px 隠れる`);
     if (Math.abs(end[0].h - m0.h) > 0.5) say(`一番下で見出しが ${m0.h} → ${end[0].h}`);
     // 見出し（ボタンでない所）を押すと一番上へ
