@@ -34,7 +34,8 @@ const uniq = (l) => l.filter((x, i) => x !== l[i - 1]);
   };
   { const p = await page();
     const cards = await p.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card')].map(x => x.dataset.type));
-    const none = cards.filter(t => !L.FIX[t]);
+    const none = cards.filter(t => !L.FIX[t]), lost = Object.keys(L.FIX).filter(t => cards.includes(t) === L.OLD.includes(t));
+    if (lost.length) bad.push(`「新しいセット」に並ぶ物と見本が合わない: ${lost.join('・')}`);
     if (none.length) bad.push(`見本が無い形式: ${none.join('・')}（scene_real_lib.js の FIX に足す）`);
     console.log('形式', cards.length);
     await p.context().close(); }
