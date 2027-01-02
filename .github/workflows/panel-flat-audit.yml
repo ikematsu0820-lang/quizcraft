@@ -26,7 +26,8 @@ jobs:
           (cd /tmp/before && python3 -m http.server 8766 >/dev/null 2>&1 &)
           sleep 1
           r() { n=$1; shift; (timeout 280 env "$@"; echo "exit $?") > pf/$n.txt 2>&1; }
-          for k in 1 2 3; do r fc_after$k node dev/tests/flow_corners.js; r fc_before$k APP_URL=http://127.0.0.1:8766/index.html node dev/tests/flow_corners.js; done
+          r flat SHOT=pf/after node dev/tests/panel_flat.js
+          r fixed node dev/tests/fixed_heading_create.js
       - if: always()
         run: |
           git config user.name "pf-audit" && git config user.email "pf-audit@users.noreply.github.com"
