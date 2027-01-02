@@ -51,9 +51,9 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
       await p.click('#pv-ov .pv-play'); await p.waitForTimeout(2500);
       const go = () => p.evaluate(() => document.querySelectorAll('#trial-ov .tr-b')[0]?.click());
       let real = [];
-      for (let k = 0; k < 4 && real.length < 3; k++) { await go(); await p.waitForTimeout(2500); real = await geo('#trial-ov .tr-mon iframe', k ? 3 : 0); }
+      const tr = []; for (let k = 0; k < 4 && real.length < 3; k++) { await go(); await p.waitForTimeout(2500); real = await geo('#trial-ov .tr-mon iframe', k ? 3 : 0); tr.push(real.length + ':' + await p.evaluate(() => { const f = document.querySelector('#trial-ov .tr-mon iframe'); return (f.contentDocument.getElementById('viewer-main-text') || {}).className + '/' + App.Studio.currentStepId + '/' + App.State.currentQIndex; })); }
       const far = a.length === real.length && a.length ? Math.max(...a.flatMap((r, j) => r.map((v, k) => Math.abs(v - real[j][k])))) : 999;
-      same.push(far <= 0.5 ? '同じ' : `違う(${far.toFixed(1)})`);
+      if (far > 0.5) console.log('NOTE', W, i, a.length, JSON.stringify(tr)); same.push(far <= 0.5 ? '同じ' : `違う(${far.toFixed(1)})`);
       await p.evaluate(() => document.querySelector('#trial-ov .tr-close').click()); await p.waitForTimeout(300);
     }
     await p.evaluate(() => window.App.CreatorMobile.openPreview());
