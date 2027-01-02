@@ -171,7 +171,7 @@ App.Config = {
 
     // Per-mode settings fields (same content the old bottom-sheet showed),
     // now rendered inline under the mode radio list.
-    _modeDetailFieldsHtml: function (mode, conf, qType, isDobon) {
+    _modeDetailFieldsHtml: function (mode, conf, qType, isDobon, ctx) {
         const col = (inner, caption) => `
             <div style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px;">
                 ${inner}
@@ -183,10 +183,12 @@ App.Config = {
             // 解答回数 — ほかのルールの札と同じ形（選んでいる方が金。前は選んでいない方が白く見えた）
             const RP = window.App.RulePanel;
             const tile = (v, t, on) => `<button type="button" class="rp-tile ans-attempt-btn ${on ? 'on active' : ''}" data-val="${v}"><span class="rp-tile-label">${t}</span></button>`;
-            const adv = (RP ? RP.head('解答回数') : '<div class="rp-head">解答回数</div>')
+            // どちらも、効く形式の時だけ出す（rule_engine.js FEATURES）
+            const RE = window.App.RuleEngine, on = (k) => RE.can(k, ctx || this._ruleContext(conf), conf).ok;
+            const adv = !on('answerAttempts') ? '' : (RP ? RP.head('解答回数') : '<div class="rp-head">解答回数</div>')
                 + `<div class="rp-tiles" data-n="2">${tile('single', '1回', single)}${tile('multiple', '複数回', !single)}</div>`;
             const oneTap = conf.oneTapSubmit !== false;
-            const advTap = `
+            const advTap = !on('oneTap') ? '' : `
                 <label class="cfg-tap">
                     <input type="checkbox" id="config-one-tap" ${oneTap ? 'checked' : ''} style="width:auto; height:auto; min-height:0; margin:0;">タップで確定
                 </label>`;

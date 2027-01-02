@@ -700,7 +700,7 @@ App.RulePanel = {
         // 解答権ごとの詳細（全員：解答回数・1タップ確定／順番：回し方）
         const detail = box.querySelector('#rp-mode-detail');
         if (conf.mode === 'normal' || (conf.mode === 'turn' && ctx.isDobon)) {
-            detail.innerHTML = this.Cfg()._modeDetailFieldsHtml(conf.mode, conf, ctx.qType, ctx.isDobon).replace(/<p class="rule-basic-note">[^<]*<\/p>/, '');
+            detail.innerHTML = this.Cfg()._modeDetailFieldsHtml(conf.mode, conf, ctx.qType, ctx.isDobon, ctx).replace(/<p class="rule-basic-note">[^<]*<\/p>/, '');
             this.Cfg()._wireModeDetailFields(detail, conf.mode, conf, () => this.changed());
         }
 
@@ -1069,7 +1069,7 @@ App.RulePanel = {
         if (!box) return;
         const conf = this._conf, RE = this.RE(), ctx = this.ctx();
         let basic = '';
-        if (conf.mode === 'buzz') {
+        if (RE.can('buzzWrong', ctx).ok) {
             // 早押し — 問題の扱いと、誤答した人の解答権（詳細）
             basic = this.Cfg()._modeDetailFieldsHtml('buzz', conf, ctx.qType, ctx.isDobon);
             // 誤答◯回で相手に点（「答え直しなし」「休み」は1回で押せなくなるので、入れるか入れないかだけ）

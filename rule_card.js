@@ -16,9 +16,9 @@ App.RuleCard = {
     // 点の並び・ルールの行 — { gain: [[名前, 値, 今か]], other: [[名前, 値]], rules: [[名前, 値]] }
     //   live … { hint 開いたヒントの数, sel 選んだパネルの番号, level ソロ挑戦の上がった段 }
     build: function (conf, questions, q, live) {
-        const c = conf || {}, qs = questions || [], at = live || {};
+        const RE = window.App.RuleEngine, qs = questions || [], at = live || {}, c = RE.live(conf || {}, qs.length ? qs : [q].filter(Boolean)); // 前のセットに残った効かない値は出さない
         q = q || qs[0] || {};
-        const RE = window.App.RuleEngine, ctx = RE.context(c, qs);
+        const ctx = RE.context(c, qs);
         const pt = (n) => `${n}点`, up = (n) => `+${n}点`, down = (n) => (Number(n) > 0 ? `−${n}点` : '0点');
         const pts = (info, x) => RE.correctPoints(c, x || q, Object.assign({ rank: 1 }, info)); // 一番乗りは別に出すので、2番目の人の点
         const gain = [], other = [], more = [];
@@ -206,14 +206,14 @@ App.RuleCard = {
         add('解答', [who, how].filter(Boolean).join('・'));
         if (mode === 'turn' && c.turnFirst === 'low') add('最初の人', '点の低い人から');
         if (mode === 'nominate' && !k.isPanel && c.nominateBy === 'winner') add('指名する人', '前の正解者');
-        if (mode === 'normal' && c.answerAttempts === 'multiple' && ctx.answerBy === 'written') add('解答回数', '複数回');
+        if (c.answerAttempts === 'multiple') add('解答回数', '複数回');
         if (ctx.writtenBuzz) add('順序', c.wbTiming === 'push_first' ? '押す→書く' : '書く→押す');
         if (RE.rankByAnswer(c)) add('順位', '解答順');
 
         if (k.isDobon) add('終わり方', c.cdEnd === 'all' ? 'セーフが無くなるまで' : 'ドボンが出たら');
         else if (k.isCount) {
             if (c.ngWin !== 'burst') { add('超えたら', c.ngBust === 'reset' ? '0に戻る' : 'アウト'); add('ストップ', c.ngStop === 'off' ? 'できない' : 'できる'); }
-        } else if (mode === 'buzz') {
+        } else if (mode === 'buzz' && RE.can('buzzWrong', ctx).ok) {
             const end = c.buzzWrongAction === 'end' && !ctx.wbContinue;
             add(RE.AFTER_WRONG_NAME, RE.afterWrong(c, ctx));
             const pen = c.buzzPenalty === 'reset_all' ? 'none' : (c.buzzPenalty || 'otetski');

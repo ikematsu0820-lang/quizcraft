@@ -421,7 +421,7 @@ function resultHiddenUntilReveal(st) {
 //   下から1つずつ: 全部開くまで。一度に: モニターの正解の動きが終わるまで（2026-12-29 持ち主 — 前は「一度に」だと手元が先に出た）
 let _rpHold = { qi: null, until: 0 };
 function rpRevealWait(st, q) {
-    if (!st || st.step !== 'reveal_correct' || !q || q.type !== 'sort' || !q.rp || q.rp === 'hb' || q.rp === 'rl') return false;
+    if (!st || st.step !== 'reveal_correct' || !q || q.type !== 'sort' || !q.rp || q.rp === 'rl' || (q.rp === 'hb' && !st.rpLen)) return false; // ヒット＆ブローも、1つずつ開けている間は手元に出さない
     if (st.rpLen) {
         if (Number(st.rpShown || 0) < st.rpLen) return true;
         // 競馬はモニターが1位を少し間をおいてめくるので、その分だけ手元も待つ（keiba_board.js — 2026-12-29 持ち主「1位の前に少し間」）
@@ -1713,7 +1713,8 @@ function updateUI() {
     // 手書きの送信ボタン: 送信済みなら出さない（答えを変更する時だけ戻す）
     const writtenSubmitBtn = document.getElementById('written-submit-btn');
     if (writtenSubmitBtn) {
-        if (isReanswering) writtenSubmitBtn.classList.remove('hidden');
+        // 一斉で✕のあと答え直せる時も、答えが空に戻ったら出す（前は隠れたままで、答え直しを送れなかった 2027-01-02）
+        if (isReanswering || (roomConfig.mode === 'normal' && (p.lastAnswer === null || p.lastAnswer === undefined || p.lastAnswer === ''))) writtenSubmitBtn.classList.remove('hidden');
         else if (p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '') writtenSubmitBtn.classList.add('hidden');
     }
 
@@ -2602,9 +2603,10 @@ function showFinalResult(roomId, myId, st) {
     });
 }
 
+let _choicePaint = null; // 「送信」で送る択一の、今選んである物の描き直し（renderPlayerQuestion が入れる）
 function lockChoices(selectedIndex) {
     const footer = document.getElementById('choice-submit-footer');
-    if (footer) footer.remove();
+    if (footer) footer.style.display = 'none';
     const btns = document.querySelectorAll('.answer-btn');
     btns.forEach(btn => {
         btn.disabled = true;
@@ -2626,6 +2628,7 @@ function unlockChoices() {
         btn.disabled = false;
         btn.classList.remove('btn-selected', 'btn-dimmed');
     });
+    if (_choicePaint) _choicePaint(); // 「送信」で送る択一は、選んである物の印を付け直す
 }
 
 // 最終結果を1人ずつ開く時の音 — 開く前はドラムロール、1位でファンファーレ（モニターと同じ）
@@ -2715,6 +2718,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
     // Clean up fixed submit footer from previous question
     const existingFooter = document.getElementById('choice-submit-footer');
     if (existingFooter) existingFooter.remove();
+    _choicePaint = null;
 
     const changeArea = document.getElementById('change-btn-area');
     if (changeArea) changeArea.innerHTML = '';
@@ -2777,9 +2781,8 @@ function renderPlayerQuestion(q, roomId, playerId) {
         const btns = [];
         // 1つ選ぶ択一は、タップした瞬間に確定（「決定」を押す手間をなくす）。
         // ルール「答え方」の詳細設定でオフにすると、従来どおり「決定」を押す。
-        const attemptsSingle = roomConfig.mode !== 'normal' || (roomConfig.answerAttempts || 'single') === 'single';
         // ダウトも1回タップで決定（2026-12-19 持ち主: 確定のしかたを択一とそろえる。前は同じ所を2回タップ）
-        const oneTap = isDobonMode || (!isMulti && attemptsSingle && roomConfig.oneTapSubmit !== false);
+        const oneTap = isDobonMode || window.App.RuleEngine.tapSends(roomConfig, q);
 
         // Retrieve taken choices for Dobon/Turn
         const takenChoices = (localStatus && localStatus.takenChoices) ? localStatus.takenChoices : [];
@@ -2805,8 +2808,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
         submitBtn.onclick = () => {
             if (selected.size === 0) return;
             const ansArray = Array.from(selected).sort((a, b) => a - b);
-            const f = document.getElementById('choice-submit-footer');
-            if (f) f.remove();
+            submitFooter.style.display = 'none'; // 消さずに隠す — 「変更」を押すと、出す・隠すを updateUI が決める（前は消していて、送り直せなかった 2027-01-02）
             if (isMulti) submitAnswer(roomId, playerId, ansArray);
             else submitAnswer(roomId, playerId, ansArray[0]);
         };
@@ -2825,6 +2827,11 @@ function renderPlayerQuestion(q, roomId, playerId) {
             submitBtn.disabled = !hasSelection;
             submitBtn.style.opacity = hasSelection ? '1' : '0.38';
             submitBtn.style.cursor = hasSelection ? 'pointer' : 'not-allowed';
+        };
+
+        if (!oneTap && !twoTap) _choicePaint = () => {
+            if (selected.size) btns.forEach(b => { const on = selected.has(Number(b.dataset.ans)); b.classList.toggle('btn-selected', on); b.style.opacity = on || isMulti ? '1' : '0.45'; b.style.filter = on || isMulti ? '' : 'brightness(0.65)'; });
+            refreshSubmit();
         };
 
         // Scrollable choice list — bottom padding so last item clears the fixed footer

@@ -1134,6 +1134,7 @@ App.Studio = {
             App.Data.currentConfig.qNumBase = Number(carryNext.qNumBase) || 0;
             if (carryNext.buzz && App.Data.currentConfig.mode === 'buzz') Object.assign(App.Data.currentConfig, carryNext.buzz);
         }
+        App.Data.currentConfig = App.RuleEngine.live(App.Data.currentConfig, App.Data.studioQuestions); // 効かない値は部屋に持ち込まない
         App.State.currentQIndex = 0;
         // 解答者の待合室に出すルールの札（rule_card.js）
         App.RuleCard.stamp(App.Data.currentConfig, App.Data.studioQuestions);
@@ -2308,6 +2309,7 @@ App.Studio = {
         App.Data.studioQuestions = App.SetImages.unpack(qs, media.images).map(q => (q && /^assoc/.test(q.type || '')) ? { ...q, q: App.assocQ(q) } : (App.PanelBoard ? App.PanelBoard.asGrid(q, child.config || {}) : q)); // 連想の問題文をそろえる・一覧の多答はマス目で（2026-12-29）
         App.Data.currentConfig = this.applyForcedMode(App.Config.upgradeBuzz(child.config || { mode: 'normal' }));
         App.Data.currentConfig.periodTitle = child.title || "Untitled";
+        App.Data.currentConfig = App.RuleEngine.live(App.Data.currentConfig, App.Data.studioQuestions);
         App.State.currentQIndex = 0;
         // 解答者の待合室に出すルールの札（rule_card.js）
         App.RuleCard.stamp(App.Data.currentConfig, App.Data.studioQuestions);
@@ -5507,8 +5509,6 @@ App.Studio = {
         if (!q) return;
 
         const config = App.Data.currentConfig || {};
-        const isNormalFreeWritten = (config.mode === 'normal' && q.type === 'free_written');
-        const answerAttempts = config.answerAttempts || 'single';
         // 1人が正解して問題が終わる形（順番・指名で答えが1つ）は、正解したら時計を止める（前は動き続けた）
         //   正解の発表なしのスライドショーは、問題の時計は止めない（時間どおりに次の問題へ）
         if (isCorrect && ['turn', 'nominate'].includes(config.mode) && !/^(multi|ranking|assoc)/.test(q.type || '') && !(q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi' || q.multi))) {
@@ -5550,7 +5550,7 @@ App.Studio = {
                 // 連続正解・正解数は結果を出す時（flushPendingResults）に反映
                 if (!quiet) App.Ui.showToast(`${p.name}：${isCorrect ? '〇' : '✖'}（正解表示時に反映）`);
 
-            } else if (isNormalFreeWritten && answerAttempts === 'multiple') {
+            } else if (window.App.RuleEngine.retryOn(config, q)) {
                 // ★ Multiple attempts mode: apply immediately
                 snap.ref.update({
                     periodScore: (p.periodScore || 0) + pts,
@@ -5562,11 +5562,11 @@ App.Studio = {
 
                 // If wrong, reset after a short delay so player can try again
                 if (!isCorrect) {
-                    setTimeout(() => {
-                        snap.ref.update({
-                            lastAnswer: null,
-                            lastResult: null
-                        });
+                    //   その間に〇に付け直した・締め切った・正解を出した時は、消さない（前は2秒後に必ず消え、〇や発表の結果まで無くなった）
+                    const qi = App.State.currentQIndex;
+                    setTimeout(async () => {
+                        const now = (await snap.ref.once('value')).val(), st = (await window.db.ref(`rooms/${roomId}/status`).once('value')).val() || {};
+                        if (now && now.lastResult === 'lose' && App.State.currentQIndex === qi && ['question', 'answering', 'reveal_q'].includes(st.step)) snap.ref.update({ lastAnswer: null, lastResult: null });
                     }, 2000);
                 }
 

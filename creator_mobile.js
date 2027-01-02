@@ -692,7 +692,7 @@ App.CreatorMobile = {
     // （スマホではタブの奥にあると見つけにくいので、入口を一覧に並べる）
     // ---------------------------------------------------------
     settingsRows: function () {
-        const conf = window.App.Data.currentConfig || {};
+        const conf = window.App.RuleEngine.live(window.App.Data.currentConfig || {}, this.C().effectiveQuestionsForRestrictions()); // 効かない値は出さない
         const d = window.App.Data.currentDesign || {};
         // ルール画面（rule_engine.js WHO）と同じ呼び名
         const MODE = { normal: '一斉', buzz: '早押し', nominate: '指名', turn: '順番' };

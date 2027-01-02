@@ -68,6 +68,8 @@ App.RuleEngine = {
             gameType: (conf && conf.gameType) || 'score',
             firstType, qType, isDobon, isBlackjack, isOral, isMulti, isAssoc, autoJudge, answerBy, isPanel, panelSay, panelBoard, panelWrite,
             isPlainChoice: firstType === 'choice' && !isDobon,
+            // 1つだけ選ぶ択一の問題があるか（まだ問題が無い間もある扱い）— 「タップで確定」
+            onePick: firstType === 'choice' && !isDobon && !isPanel && (!qs.length || qs.some(q => this.onePick(q))),
             // セットのどこかにランキングがあるか（開いている問題で配点の選び方が変わらないように 2026-12-24 確認 19）
             anyRanking: qs.some(q => this.isRanking(q)),
             // 1人ずつ答える（早押し・順番・指名）
@@ -284,7 +286,7 @@ App.RuleEngine = {
         },
         // 勝利条件：同点のときは解答時間の合計で決める
         tieBreakTime: {
-            ok: (ctx) => ctx.mode === 'normal' && ctx.autoJudge,
+            ok: (ctx) => ctx.mode === 'normal' && ctx.autoJudge && !ctx.isRankPick, // 予想（競馬・ルーレット・ヒット＆ブロー）は解答時間を足していない
             why: '「同点は解答時間で決める」は、全員が同時に答える択一・並べ替え・文字パネルで使えます',
         },
         // 勝利条件「最後まで残った人」：正解者のうち遅い人も脱落
@@ -292,14 +294,19 @@ App.RuleEngine = {
             ok: (ctx) => ctx.mode === 'normal' && ctx.autoJudge,
             why: '「遅い人も脱落」は、全員が同時に答える択一・並べ替え・文字パネルで使えます',
         },
-        // 解答回数（1回のみ／複数解答可）— 全員同時の時だけ意味がある
+        // 解答回数（1回／複数回）— 一斉に書いて答える形だけ。択一・並べ替えは正解を出した時に判定するので、途中で✕が付かず答え直せない（2027-01-02 持ち主「全部はい」）
         answerAttempts: {
-            ok: (ctx) => ctx.mode === 'normal',
+            ok: (ctx, conf) => ctx.mode === 'normal' && ctx.answerBy === 'written' && !ctx.nearPin && !(conf || {}).slideshow,
             why: '',
         },
-        // 誤答時処理 — 早押しの時だけ
+        // タップで確定 — 一斉の択一で、1つだけ選ぶ問題がある時だけ（ほかはいつも「送信」）
+        oneTap: {
+            ok: (ctx, conf) => ctx.mode === 'normal' && ctx.onePick && !(conf || {}).slideshow,
+            why: '',
+        },
+        // 誤答後・誤答者・ほかの人 — 早押しの時だけ。パネルは誤答のたびに全員が押し直し（panel_board.js pbNextAnswerer）なので選ばない
         buzzWrong: {
-            ok: (ctx) => ctx.mode === 'buzz',
+            ok: (ctx) => ctx.mode === 'buzz' && !ctx.isPanel,
             why: '早押し（早く押した人から解答）の時に設定できます',
         },
         // 順番：誤答したら次の人へ回す（多答・ダウトは形式の決まりで回る）
@@ -339,7 +346,7 @@ App.RuleEngine = {
         },
         // 勝ち方：タイムレース（正解数→解答時間の合計）— 解答時間が測れる時だけ
         timeRace: {
-            ok: (ctx) => ctx.mode === 'normal' && ctx.autoJudge,
+            ok: (ctx) => ctx.mode === 'normal' && ctx.autoJudge && !ctx.isRankPick, // 予想は当て方で点が決まり、正解数と速さでは競わない
             why: '「タイムレース」は、全員が同時にボタンで答える形式（択一・並べ替え・文字パネル）で使えます',
         },
         // 勝ち方：サバイバル（ミスで脱落）— 順位予想は外れの罰が無い（当たった分だけ点）ので出さない
@@ -376,6 +383,29 @@ App.RuleEngine = {
         return { ok: !!f.ok(ctx, conf || {}), why: f.why || '' };
     },
 
+    // 遊ぶ時・「？」が見る設定 — ルールに欄が出ない（効かない）値を外した写し。保存したセットは書き換えない（2027-01-02 持ち主「全部はい」）
+    //   前に作ったセットに残った タイムレース・合計時間・複数回・タップで確定・誤答後／誤答者／ほかの人 は、ここで外れる。
+    //   部屋の設定はここを通してから書くので、司会者・モニター・解答者・「？」は同じ決まりで動く（host_studio.js の2か所・rule_card.js build・creator_mobile.js settingsRows）
+    //   効く形式を決めるのは FEATURES だけ。設定を足して形式で出し分けたら、ここにも足す（試験 rule_fields）
+    BUZZ_KEYS: ['buzzWrongAction', 'buzzPenalty', 'buzzPenaltyTime', 'buzzRestCount', 'buzzRequeue', 'assocRetry'],
+    live: function (conf, questions) {
+        const c = Object.assign({}, conf), no = (k) => !this.can(k, ctx, c).ok;
+        if (window.App.Deck && window.App.Deck.on(c)) return c; // フリーの解答権は画面ごと
+        const ctx = this.context(c, questions);
+        if (c.gameType === 'timerace' && no('timeRace')) c.gameType = 'score';
+        if (c.tieBreak === 'time' && no('tieBreakTime')) c.tieBreak = 'none';
+        if (c.answerAttempts === 'multiple' && no('answerAttempts')) c.answerAttempts = 'single';
+        if (c.oneTapSubmit === false && no('oneTap')) delete c.oneTapSubmit;
+        if (ctx.mode === 'buzz' && no('buzzWrong')) this.BUZZ_KEYS.forEach(k => { delete c[k]; });
+        return c;
+    },
+    // 1つだけ選ぶ択一の問題か（カードのドボン・正解が2つ以上の物は違う）
+    onePick: function (q) { return !!q && q.type === 'choice' && !q.multiCorrect && !['dobon', 'multi'].includes(q.mode) && !q.multi; },
+    // その問題を、押した瞬間に送るか（解答者の画面）。遊ぶ時の設定（live）を渡す
+    tapSends: function (conf, q) { return this.onePick(q) && (conf || {}).oneTapSubmit !== false; },
+    // 一斉で、✕が付いたら答え直せる問題か（司会者の判定と解答者の画面が同じ物を見る）
+    retryOn: function (conf, q) { return !!q && (conf || {}).answerAttempts === 'multiple' && this.can('answerAttempts', this.context(conf, [q]), conf).ok; },
+
     // その問題で「時間内は何個でも」が効くか（本番。前に値だけ残ったジャンル×点・パネル埋めでは効かない）
     keepOn: function (conf, q) { return !!(conf && conf.multiKeep && q) && this.can('multiKeep', this.context(conf, [q])).ok; },
     // ドボンした人がどうなるか（deduct 減点／zero 持ち点0／out 脱落）。決めていないセットは、減点が入っていれば減点、無ければ持ち点0（2026-12-24 確認 6）
@@ -399,7 +429,7 @@ App.RuleEngine = {
     // 今のルールの「誤答後」の言葉。決まりが無い遊び方（一斉・指名・カードなど）は ''
     afterWrong: function (conf, ctx) {
         const c = conf || {}, W = this.AFTER_WRONG;
-        if (ctx.mode === 'buzz') return c.buzzWrongAction === 'end' && !ctx.wbContinue ? W.end : W.next;
+        if (ctx.mode === 'buzz') return !this.can('buzzWrong', ctx).ok ? '' : c.buzzWrongAction === 'end' && !ctx.wbContinue ? W.end : W.next;
         if (ctx.mode !== 'turn') return '';
         if (this.can('turnWrong', ctx).ok) return this.turnWrongNext(c, ctx.firstType) ? W.pass : W.end;
         return ctx.isMulti ? W.pass : '';
@@ -471,7 +501,7 @@ App.RuleEngine = {
         if (conf.gameType === 'timerace') {
             if (!this.can('timeRace', ctx).ok) {
                 conf.gameType = 'score';
-                changed.push('勝敗「タイムレース」→「得点制」（今の解答権に合わない）');
+                changed.push('勝敗「タイムレース」→「得点制」');
             } else {
                 // 正解数で競い、同じなら速い人が上 — 配点は1問1点に固定
                 conf.scoreType = 'uniform';
@@ -508,7 +538,7 @@ App.RuleEngine = {
         if (Number(conf.streakBonus) > 0 && !this.can('streakBonus', ctx).ok) conf.streakBonus = 0;
         if (conf.tieBreak === 'time' && !this.can('tieBreakTime', ctx).ok) {
             conf.tieBreak = 'none';
-            changed.push('今の解答権に合わない「同点は解答時間で決める」をオフにしました');
+            changed.push('1位同点「合計時間」→「同順位」');
         }
         return changed;
     },

@@ -42,10 +42,10 @@ App.Scenes = {
         if (!q || (conf || {}).mode === 'normal' || q.isAnsHidden || this.isDout(q) || this.isPanel(q) || this.isWb(q, conf)) return false;
         return ['text', 'choice', 'sort'].includes(App.Reveal ? App.Reveal.kindOf(q.type) : '');
     },
-    // 競馬の「下から1つずつ」— 押すたびに開く名前（4位以下 → 3位 → 2位 → 1位）。1つずつでなければ null
+    // 競馬・ヒット＆ブローの「下の順位から1つずつ」— 押すたびに開く名前（4位以下 → 3位 → 2位 → 1位）。1つずつでなければ null（ルーレットは順位が無い）
     rankSteps: function (q, conf) {
         const R = App.RankPick;
-        if (!R || !q || !q.rp || q.rp === 'hb' || (conf || {}).rpReveal !== 'one') return null;
+        if (!R || !q || !q.rp || q.rp === 'rl' || (conf || {}).rpReveal !== 'one') return null;
         const n = R.revealLen(q, conf), rest = R.restOrder(q, conf).length;
         const l = Array.from({ length: n }, (_, k) => `${n - k}位`);
         if (rest) l.unshift(`${n + 1}位以下`);

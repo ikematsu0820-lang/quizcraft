@@ -1044,7 +1044,7 @@
     }
     /* 画面下に固定の「決定」ボタンが出ている間は、その分だけ解答欄の
        下をあけて最後の選択肢が隠れないようにする */
-    body:has(#choice-submit-footer) #player-game-view #player-input-container {
+    body:has(#choice-submit-footer:not([style*="display: none"])) #player-game-view #player-input-container {
         padding-bottom: 72px;
     }
     /* 問題が変わるたびの拡大アニメーションで枠の大きさが揺れないように */

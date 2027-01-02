@@ -3,6 +3,8 @@
 //   2. パネルの3つの形: 「次のパネル」「誤答のパネル」「指名した人」が、本番で効く形と解答権の時だけ出る（「？」も同じ）
 //   3. ドボンの「減点」: 選んだ時からセーフと同じ点（最低1点）が入り、ルールの欄・「？」・スマホの設定の一覧・本番で引かれる点が同じ
 //   4. 前のセット: 0点の「減点」・決めていないドボンは、開いて同じ物を押しても変わらない
+//   5. 全部の形式×解答権: 解答回数・タップで確定・誤答後／誤答者／ほかの人・合計時間・タイムレースは、効く形だけに欄が出て（WANT）、
+//      欄の無い形に値が残っていても「？」にも部屋の設定（rule_engine.js live）にも出ない（2027-01-02 持ち主「全部はい」。本当に効くかは rule_effect.js）
 //   SHOT=フォルダ で写真（LOOK=1 なら写真だけ）
 const fs = require('fs'), { launch, open, host, goStep } = require('./open_lib.js');
 const SHOT = process.env.SHOT || '', bad = [], is = (t, got, want) => { const g = JSON.stringify(got), w = JSON.stringify(want); if (g !== w) bad.push(`${t}: ${g}（決まりは ${w}）`); };
@@ -98,8 +100,33 @@ const loss = (p, sp) => p.evaluate((sp) => {
       is(`${W} 本番で引かれる点`, await p.evaluate((id) => window.__fakeDb._get(`rooms/${App.State.currentRoomId}/players/${id}`).periodScore, who), -1);
       await p.context().close();
     };
+    // ---- 5 ----
+    const WANT = (t, m) => ({ 解答回数: m === 'normal' && ['free', 'assoc_group'].includes(t), タップで確定: m === 'normal' && t === 'choice', 誤答後: m === 'buzz' && ['free', 'assoc_group'].includes(t), 合計時間: m === 'normal' && ['choice', 'sort'].includes(t), タイムレース: m === 'normal' && ['choice', 'sort'].includes(t) });
+    const effect = async (part) => {
+      const p = await open(b, w, h), types = (await p.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]')].map(x => x.dataset.type))).filter((_, i) => i % 2 === part);
+      for (const t of types) {
+        await start(p, t); await rules(p, sp);
+        const modes = await p.evaluate(() => [...new Set([...document.querySelectorAll('#creator-inline-rules [data-rp="mode"]')].map(x => x.dataset.val))]);
+        for (const m of modes.length ? modes : ['']) {
+          if (m) { await p.evaluate((m) => document.querySelector(`#creator-inline-rules [data-rp="mode"][data-val="${m}"]`).click(), m); await p.waitForTimeout(350); }
+          const r = await p.evaluate(() => {
+            const root = document.getElementById('creator-inline-rules'), on = (s) => [...root.querySelectorAll(s)].some(e => !e.closest('.hidden')), c = App.Data.currentConfig, RE = App.RuleEngine, q = App.Creator._readFormDataForPreview();
+            const buzz = ['#config-buzz-wrong-action', '#config-buzz-penalty', '#config-buzz-requeue'].map(on), stale = { ...c, answerAttempts: 'multiple', oneTapSubmit: false, buzzWrongAction: 'end', buzzPenalty: 'rest', buzzRequeue: 'reset', buzzV: 2, tieBreak: 'time' };
+            const row = [...root.querySelectorAll('.rp-row')].find(x => x.querySelector('#rp-tie')), live = RE.live(stale, [q]), race = RE.live({ ...stale, gameType: 'timerace' }, [q]), card = App.RuleCard.build(stale, [q], q).rules, has = (n, v) => card.some(x => x[0] === n && (!v || x[1] === v));
+            return { mode: c.mode, slide: !!c.slideshow, 欄: { 解答回数: on('.ans-attempt-btn'), タップで確定: on('#config-one-tap'), 誤答後: buzz.every(Boolean) || (buzz.some(Boolean) ? '一部だけ' : false), 合計時間: !!row && [...row.querySelectorAll('option')].some(o => o.value === 'time'), タイムレース: on('[data-rp="gameType"][data-val="timerace"]') },
+              部屋: { 解答回数: live.answerAttempts === 'multiple', タップで確定: live.oneTapSubmit === false, 誤答後: live.buzzPenalty === 'rest' && live.buzzWrongAction === 'end' && live.buzzRequeue === 'reset', 合計時間: live.tieBreak === 'time', タイムレース: race.gameType === 'timerace' },
+              札: { 解答回数: has('解答回数', '複数回'), 誤答後: has('誤答後', '問題終了') && has('誤答者'), 合計時間: has('1位同点', '合計時間') } };
+          });
+          const want = WANT(t, r.mode), pick = (o, l) => Object.fromEntries(l.map(k => [k, o[k]])), n = `${W} ${t} ${r.mode}`, all = Object.keys(want).filter(k => !(r.slide && /時間|レース/.test(k))); // スライドショーは得点制だけ（勝敗の欄が無い）
+          is(`${n} 欄`, r.欄, want); is(`${n} 部屋の設定`, pick(r.部屋, all), pick(want, all));
+          is(`${n} 「？」`, pick(r.札, ['解答回数', '合計時間'].filter(k => all.includes(k))), pick(want, ['解答回数', '合計時間'].filter(k => all.includes(k)))); if (r.mode === 'buzz') is(`${n} 「？」の誤答後`, r.札.誤答後, want.誤答後);
+        }
+        await close(p, sp);
+      }
+      await p.context().close();
+    };
     if (look) { await Promise.all([panel(), dobon()]); return; }
-    await Promise.all([forms, panel, dobon, old, play].map((f) => f().catch((e) => bad.push(`${W} ${f.name} 止まった: ${e.message.slice(0, 200)}`)))); // 1つ止まっても、ほかは最後まで見る
+    await Promise.all([forms, panel, dobon, old, play, () => effect(0), () => effect(1)].map((f) => f().catch((e) => bad.push(`${W} ${f.name} 止まった: ${e.message.slice(0, 200)}`)))); // 1つ止まっても、ほかは最後まで見る
   }));
   await b.close();
   bad.forEach(x => console.log('ERR ' + x));
