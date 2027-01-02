@@ -79,6 +79,9 @@ const [PW, PH] = (process.env.PHONE || '390x844').split('x').map(Number);
       const stepNow = async () => ((await room()).status || {}).step;
       for (let k = 0; k < 6; k++) { // 押した後は、場面が替わるまで待つ（混んでいる時に、正解が出る前に「次の問題へ」まで押していた）
         const was = await stepNow(); if (was === 'reveal_correct') break;
+        // もう「次の問題へ」になっている時は押さずに、記録が追いつくのを待つ（混むと、ボタンの言葉の方が先に替わる）
+        const label = await F('host').evaluate(() => (document.getElementById('console-btn-phase-main') || {}).textContent || '');
+        if (/^\s*(次の問題へ|最終結果へ)/.test(label)) { await sleep(900); continue; }
         steps.push(await press()); await sleep(900);
         for (let w = 0; w < 30 && await stepNow() === was; w++) await sleep(100);
       }
@@ -121,10 +124,11 @@ const [PW, PH] = (process.env.PHONE || '390x844').split('x').map(Number);
     await ctx.close();
   };
 
+  // 1枚の秒は、混んでいる台でも3組ぶん押し終わる長さにする（1.5秒だと、試験が押しそびれて落ちた）
   const base = { mode: 'normal', slideshow: true, scoreType: 'uniform', timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 10 };
   const T = '湖か国か', all = { 琵琶湖: '湖', カナダ: '国', サロマ湖: '湖', 中国: '国', 霞ヶ浦: '湖' };
   await Promise.all([
-    play('4択', { ...base, slideKind: 'pick', flowSec: 1.5, flowLead: 2, uniformPts: 10 }, [
+    play('4択', { ...base, slideKind: 'pick', flowSec: 2.5, flowLead: 3, uniformPts: 10 }, [
       { type: 'choice', q: '世界でいちばん面積の大きい国は？', c: ['カナダ', '中国', 'アメリカ', 'ロシア'], correct: [3], correctIndex: 3, shuffle: false },
       { type: 'choice', q: '日本でいちばん面積の大きい湖は？', c: ['霞ヶ浦', '琵琶湖', 'サロマ湖', '猪苗代湖'], correct: [1], correctIndex: 1, shuffle: false },
     ], [
@@ -133,7 +137,7 @@ const [PW, PH] = (process.env.PHONE || '390x844').split('x').map(Number);
       // 赤: 1つスルーして2つ目で決める、青: 1つだけスルーして、あとは押さない、緑: スルーした物はもう選べない
       [{ 霞ヶ浦: 'スルー', 琵琶湖: 'これ' }, { 霞ヶ浦: 'スルー' }, { 琵琶湖: ['スルー', 'これ'] }],
     ]),
-    play('2択', { ...base, slideKind: 'two', flowSec: 1.5, flowLead: 2, uniformPts: 5, flowAllBonus: 25 }, [
+    play('2択', { ...base, slideKind: 'two', flowSec: 2.5, flowLead: 3, uniformPts: 5, flowAllBonus: 25 }, [
       [T, '湖／国', ...Object.entries(all).map(([w, g]) => `${w}：${g}`)].join('\n'),
     ], [
       // 赤: 全部合う、青: 1つ変えて合い・1つ間違い、緑: 2つ押さない
