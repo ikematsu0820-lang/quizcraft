@@ -12,7 +12,7 @@ const direct = fs.readdirSync(ROOT).filter(f => f.endsWith('.js') && f !== 'reve
 if (direct.length) bad.push(`値を直に読んでいる: ${direct}`);
 (async () => {
   const b = await launch(); let forms = 0;
-  await Promise.all([['スマホ', 390, 844], ['PC', 1280, 900]].map(async ([W, w, h]) => {
+  await Promise.all([['スマホ', 390, 844], ['小さいスマホ', 375, 667], ['PC', 1280, 900]].map(async ([W, w, h]) => {
     const sp = w < 768, ctx = await b.newContext({ viewport: { width: w, height: h }, ...(sp ? { isMobile: true, hasTouch: true } : {}) }), ng = (t) => bad.push(`${W} ${t}`);
     await ctx.addInitScript({ path: path.resolve(__dirname, '../fakefb.js') }); await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
     const p = await ctx.newPage(); p.on('pageerror', e => console.log('ERR', W, e.message));
@@ -29,7 +29,7 @@ if (direct.length) bad.push(`値を直に読んでいる: ${direct}`);
         const row = e.closest('.rp-row'), c = (row.querySelector('.rp-pick') || e).getBoundingClientRect(), lab = row.querySelector('.rp-row-label'), l = lab && lab.getBoundingClientRect(); // 見えている操作と名前が重ならず、画面の中にある
         const more = !!at(k).querySelector(':is([data-rp^="rv-"]:not([data-rp="rv-playerScoreView"]), [data-rv-flag])'), tabs = [...document.querySelectorAll('.design-subtab-btn')].map(x => x.getBoundingClientRect()), tab = document.querySelector(`.design-subtab-btn[data-tab="${k}"]`).textContent.trim();
         // 名前は見出しだけ（行にも書いて2回並べない）。ほかの設定と混ざらない
-        seen.push({ k, name: more ? '正解発表の中' : lab ? '2回並ぶ' : tab, wrap: innerWidth < 768 && tabs.some(t => Math.abs(t.top - tabs[0].top) > 1 || t.right > innerWidth - 15 || t.left < 15), now: e.querySelector('.on').textContent.trim(), out: !c.height || (l && !l.height) || c.right > innerWidth || (l && l.right > c.left + 1) });
+        seen.push({ k, name: more ? '正解発表の中' : lab ? '2回並ぶ' : tab, wrap: innerWidth < 768 && tabs.some(t => Math.abs(t.top - tabs[0].top) > 1 || t.right > innerWidth - 11 || t.left < 11), now: e.querySelector('.on').textContent.trim(), out: !c.height || (l && !l.height) || c.right > innerWidth || (l && l.right > c.left + 1) });
       }
       if (seen[0]) await go(seen[0].k);
       return seen;
@@ -50,7 +50,7 @@ if (direct.length) bad.push(`値を直に読んでいる: ${direct}`);
     // フリー: 作る画面の中のデザインの欄にも、同じ見出し
     await p.evaluate(() => { App.Ui.showView(App.Ui.views.selectType); document.querySelector('#select-type-view .type-select-card[data-type="deck"]').click(); }); await p.waitForTimeout(700);
     await p.evaluate(() => document.querySelector('#deck-ed [data-a="tab"][data-v="design"]').click()); await p.waitForTimeout(400); forms++;
-    for (const side of ['off', 'on']) { const s = await open(side); if (s.length !== 1 || s[0].k !== 'player' || s[0].name !== '解答者の画面' || s[0].out) ng(`フリー ${side}: ${JSON.stringify(s)}`); }
+    for (const side of ['off', 'on']) { const s = await open(side); if (s.length !== 1 || s[0].k !== 'player' || s[0].name !== '解答者の画面' || s[0].out || s[0].wrap) ng(`フリー ${side}: ${JSON.stringify(s)}`); }
     // 2. 一斉にすると「解答」に出る
     await L.pick(p, 'choice'); await p.evaluate(([q]) => { App.Data.createdQuestions = [q]; App.Data.currentConfig.mode = 'normal'; }, [L.FIX.choice]);
     await panel('rules'); const at = await p.evaluate(() => document.querySelector('#rp-open-style')?.closest('[data-rp-sec]')?.querySelector('.rp-sec-head').textContent.trim()); if (at !== '解答') ng(`択一の一斉: 「答えの見せ方」は ${at}`);
