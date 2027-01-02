@@ -14,7 +14,7 @@ const { launch, open } = require('./open_lib.js'); const L = require('./scene_re
       V.questions = [{ ...q, design: {} }]; V.config = { mode: 'normal', ...(k === 'deck' ? { deck: true } : {}), ...(flow ? { slideshow: true, slideKind: flow, flowSec: 3 } : {}) };
       const timer = flow ? { timer: { totalMs: 12000, remainMs: 7500, running: false, flow: { kind: flow, n: q.c.length, ms: 3000 } } } : {};
       for (const st of [{ step: 'standby' }, { step: 'reveal_q_num' }, { step: 'reveal_q', ...timer }, { step: 'reveal_player', displayMode: 'flip' }, { step: 'reveal_correct', correct: 'あ' }, { step: 'intermediate_ranking' }, { step: 'final_ranking', finalFrom: 1 }]) {
-        const one = async (pre) => { V._st = null; V._wallRevealed = null; App.Reveal._shown = null; box.innerHTML = ''; K.forEach((x, i) => { box.style[x] = pre ? pre[i] : ''; }); V.render({ qIndex: 0, ...st }); await wait(60); const e = [...box.children].find(x => x.offsetHeight), R = e && e.getBoundingClientRect(); return JSON.stringify([K.map(x => box.style[x]), R ? [Math.round(R.left / 4), Math.round(R.top / 4)] : null]); };
+        const one = async (pre) => { V._st = null; V._wallRevealed = null; App.Reveal._shown = null; box.innerHTML = ''; K.forEach((x, i) => { box.style[x] = pre ? pre[i] : ''; }); V.render({ qIndex: 0, ...st }); await wait(260); const e = [...box.children].find(x => x.offsetHeight), R = e && e.getBoundingClientRect(); return JSON.stringify([K.map(x => box.style[x]), R ? [Math.round(R.left / 4), Math.round(R.top / 4)] : null]); };
         const a = await one(null), z = await one(['row-reverse', 'flex-end', 'flex-start']);
         if (a !== z) out.push(`${k} ${st.step}: ${a} → ${z}`);
       }

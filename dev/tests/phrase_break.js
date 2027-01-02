@@ -13,7 +13,7 @@ const LINE = `window.__line = (root, words) => { const it = document.createTreeW
         V.questions = [{ type: 'sort', rp: 'bet', bets: ['tan', 'tri'], q: 'どれが勝つ？', c: ['いちご', 'りんご', 'みかん', 'ぶどう', 'もも', 'メロン', 'すいか', 'なし'], correct: 'DABCEFGH', odds: { tan: 6.4, tri: 100 }, design: {} }];
         window.__fakeDb.ref('rooms/R/players').set(Object.fromEntries(Array.from({ length: n }, (_, i) => ['s' + i, { name: 'テスト' + (i + 1), isAlive: true, periodScore: 0, lastAnswer: i % 2 ? 'DAE' : 'D', rpBet: i % 2 ? 'tri' : 'tan', bet: 3, rpStake: 3 }])));
         V.render({ step: 'reveal_player', qIndex: 0, displayMode: 'flip' }); await new Promise(r => setTimeout(r, 2600));
-        return Object.values(V._answerWallBacks).map((e, i) => window.__line(e._textEl, i % 2 ? ['3連単', '×100', '3点', 'ぶどう', 'いちご', 'もも'] : ['単勝', '×6.4', '3点', 'ぶどう'])).flat();
+        return Object.values(V._answerWallBacks).map((e, i) => window.__line(e._textEl, i % 2 ? ['3連単 ×100 3点', 'ぶどう', 'いちご', 'もも'] : ['単勝 ×6.4 3点', 'ぶどう'])).flat();
       }, n);
       if (r.length) bad.push(`競馬 ${n}人: ${r}`);
       if (n === 3) await p.screenshot({ path: `${OUT}/phrase-wall.png` });
