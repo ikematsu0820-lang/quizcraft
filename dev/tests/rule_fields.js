@@ -19,7 +19,7 @@ const hit = (p, v) => p.evaluate((v) => document.querySelector(`[data-rp="cdHit"
 // ドボンした人の点が出る所全部
 const loss = (p, sp) => p.evaluate((sp) => {
   const c = App.Data.currentConfig, e = document.getElementById('cd-deduct'), d = App.RuleCard.build(c, App.Creator.effectiveQuestionsForRestrictions());
-  return { hit: c.cdHit, pts: c.wrongDeduct ?? null, field: e ? e.value || e.placeholder : '', card: d.gain.find(x => x[0] === 'ドボンした人')[1], list: sp ? App.CreatorMobile.settingsRows().find(r => r.key === 'wrong').value : '' };
+  return { hit: c.cdHit, pts: c.wrongDeduct ?? null, field: e ? e.value || e.placeholder : '', card: d.gain.find(x => x[0] === 'ドボンした人')[1], list: sp ? App.CreatorMobile.settingsRows().flatMap(g => g.rows).find(r => r.key === 'wrong').value : '' };
 }, sp);
 (async () => {
   const b = await launch(), look = !!process.env.LOOK;

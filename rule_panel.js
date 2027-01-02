@@ -31,7 +31,7 @@ App.RulePanel = {
         if (items.length === 1) return `<p class="rp-fixed"><b>${items[0].label}</b></p>`;
         return `<div class="rp-tiles" data-n="${items.length}">${items.map(it => `
             <button type="button" class="rp-tile ${current === it.value ? 'on' : ''}" data-rp="${name}" data-val="${it.value}" ${it.disabled ? 'disabled' : ''} title="${it.disabled ? (it.why || '') : ''}">
-                <span class="rp-tile-label">${it.label}</span>
+                <span class="rp-tile-label ph">${window.App.Phrase.html(it.label)}</span>
                 ${it.sub ? `<span class="rp-tile-sub">${it.sub}</span>` : ''}
             </button>`).join('')}</div>`;
     },
@@ -379,8 +379,8 @@ App.RulePanel = {
             b.type = 'button';
             b.className = 'rp-tile' + (o.value === sel.value ? ' on' : '');
             const l = document.createElement('span');
-            l.className = 'rp-tile-label';
-            l.textContent = o.text.trim();
+            l.className = 'rp-tile-label ph';
+            window.App.Phrase.put(l, o.text.trim());
             b.appendChild(l);
             b.onclick = () => {
                 if (sel.value === o.value) return;

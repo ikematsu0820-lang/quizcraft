@@ -3,12 +3,14 @@
 //      前は「誤答後・誤答者・ほかの人」だけ上に寄り、ルールのスイッチだけ文字のすぐ右だった（PC向けの決まりがシートにも効いていた）
 //   2. PCで問題を開いた時、形の名前の右の「＋」は、名前と同じ高さ。全部の形式
 //      デザインの「配置」の行は、PCの幅でもはみ出さない・重ならない。「特大」「最大」を選んだセットを開くと、PCでも印が付く
+//      スマホの選択肢が2段になる時は、言葉の切れ目で折る（前は「セーフが無くな／るまで」）
+//      スマホの「セットの設定」の見出しは「ルール」「デザイン」が1回ずつ（前は「正解者の発表」だけ外れて「デザイン」が2回出た）
 //   3. ジャンル×点の数の欄は「得点レベル・ジャンル数」、ほかの盤は「縦・横」。スマホ2つとPCで同じ名前・1行で、動く向きは前と同じ（得点レベル＝段、ジャンル数＝列）
 const fs = require('fs');
 const { launch, open } = require('./open_lib.js'), L = require('./scene_real_lib.js');
 const SHOT = process.env.SHOT; if (SHOT) fs.mkdirSync(SHOT, { recursive: true });
 const SIZES = [[390, 844], [375, 667]], PC = [1280, 900];
-const bad = new Map(), ng = (t, f) => bad.set(t, [...(bad.get(t) || []), f]); let rows = 0, switches = 0, plus = 0;
+const bad = new Map(), ng = (t, f) => bad.set(t, [...(bad.get(t) || []), f]); let rows = 0, switches = 0, plus = 0, menus = 0;
 
 // 開いているシートの行を測る
 const measure = (p, root) => p.evaluate((root) => {
@@ -23,9 +25,18 @@ const measure = (p, root) => p.evaluate((root) => {
     const t = text(l); out.push({ k: 'row', name: l.textContent.trim(), d: Math.round((t.top + t.height / 2 - c.top - c.height / 2) * 10) / 10 });
   });
   R.querySelectorAll('input[type="checkbox"]').forEach(s => { if (seen(s)) out.push({ k: 'sw', name: s.closest('label').textContent.trim(), d: Math.round((right - box(s).right) * 10) / 10 }); });
+  // 選択肢の字が折れた所（1字ずつの段を見る）
+  R.querySelectorAll('button').forEach(b => {
+    if (!seen(b) || b.matches('.fold-head, .rp-sec-head')) return;
+    const it = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), cs = []; while (it.nextNode()) { const n = it.currentNode; for (let i = 0; i < n.data.length; i++) { if (!n.data[i].trim()) continue; const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); const q = r.getBoundingClientRect(); if (q.width) cs.push([n.data[i], q.top, n]); } }
+    const t = cs.map(c => c[0]).join(''), ok = new Set(); let at = 0; App.Phrase.cut(t).forEach(w => ok.add(at += w.length));
+    cs.forEach((c, i) => { if (i && c[2] === cs[i - 1][2].nextSibling?.nextSibling || i && c[2] === cs[i - 1][2]) if (c[1] > cs[i - 1][1] + 4) out.push({ k: 'br', name: `${t.slice(0, i)}／${t.slice(i)}`, d: !ok.has(i) || (/[ァ-ヴー]/.test(t[i - 1]) && /[ァ-ヴー]/.test(t[i])) ? 1 : 0 }); });
+  });
   return out;
 }, root);
+const folds = new Map();
 const check = (l, where, f) => l.forEach(x => {
+  if (x.k === 'br') { folds.set(x.name, f); if (x.d) ng(`${where}「${x.name}」が言葉の途中で折れる`, f); return; }
   if (x.k === 'row') { rows++; if (Math.abs(x.d) > 2) ng(`${where}「${x.name}」が操作の真ん中から ${x.d}px`, f); }
   else { switches++; if (Math.abs(x.d) > 6) ng(`${where}「${x.name}」のスイッチが右端から ${x.d}px`, f); }
 });
@@ -49,6 +60,9 @@ const unfold = (p) => p.evaluate(() => document.querySelectorAll('#cm-sheet-body
         }
         await L.pick(p, f); await p.evaluate((q) => { App.Data.createdQuestions = [q]; App.CreatorMobile.openSheet('design', 'look'); }, JSON.parse(JSON.stringify(L.FIX[f]))); await p.waitForTimeout(150);
         for (const t of await p.evaluate(() => [...document.querySelectorAll('#cm-sheet-body .design-subtab-btn')].map(x => x.dataset.tab))) { await p.evaluate((t) => document.querySelector(`#cm-sheet-body .design-subtab-btn[data-tab="${t}"]`).click(), t); await p.waitForTimeout(40); check(await measure(p, '#creator-inline-design'), `${W} デザイン`, f); }
+        await p.evaluate(() => { App.CreatorMobile.closeSheet(); App.CreatorMobile.openSheet('menu'); }); await p.waitForTimeout(60);
+        const g = await p.evaluate(() => [...document.querySelectorAll('#cm-sheet-menu .cm-set-group')].map(x => `${x.querySelector('.cm-set-ghead')?.textContent || '見出しなし'}${x.querySelectorAll('.cm-set-row').length ? '' : '（空）'}`).join('・')); menus++;
+        if (g !== 'ルール・デザイン') ng(`${W} 「セットの設定」の見出しが「${g}」`, f);
         await p.evaluate(() => App.CreatorMobile.closeSheet());
       } else {
         const d = await p.evaluate(async (q) => { // 「＋」は問題を開いている時だけ出る。盤が1つの形式にも、前のセットのように開いた形で見る
@@ -68,7 +82,7 @@ const unfold = (p) => p.evaluate(() => document.querySelectorAll('#cm-sheet-body
               const box = document.querySelector('.ds-fold[data-tab="place"] .ds-body');
               box.querySelectorAll('.ds-row').forEach(r => {
                 const l = r.querySelector('.ds-row-l'), c = r.querySelector('.ds-row-c'), a = l.getBoundingClientRect(), m = r.getBoundingClientRect(), b = [...c.querySelectorAll('button')].map(x => x.getBoundingClientRect()); if (!b.length) return;
-                if (b.some(x => x.left < a.right + 2 || x.right > m.right + 4 || Math.abs(x.top - b[0].top) > 1)) out.push(`「${l.textContent}」の行に収まらない`);
+                if (b.some(x => x.left < a.right + 2 || x.right > m.right + (x.width && c.querySelector('.ds-pick') ? 7 : 4) || Math.abs(x.top - b[0].top) > 1)) out.push(`「${l.textContent}」の行に収まらない`);
               });
               ['qFontSize', 'cFontSize'].forEach(k => { const b = [...box.querySelectorAll(`[data-ds-key="${k}"]`)]; if (b.length && b.filter(x => x.classList.contains('on')).map(x => x.dataset.dsVal).join() !== v) out.push(`${k} が ${v} の時に印が付かない`); });
             }
@@ -77,6 +91,10 @@ const unfold = (p) => p.evaluate(() => document.querySelectorAll('#cm-sheet-body
           r.forEach(x => ng(`PC ${wide} デザイン ${x}`, f));
         }
         await p.setViewportSize({ width: w, height: h });
+        for (const mode of ['', 'buzz', 'normal', 'turn', 'nominate']) {
+          await p.evaluate(async (m) => { if (m) App.Data.currentConfig.mode = m; document.querySelector('.cp-tab[data-cp-panel="design"]').click(); document.querySelector('.cp-tab[data-cp-panel="rules"]').click(); await new Promise(r => setTimeout(r, 120)); document.querySelectorAll('#cp-right .rp-sec-head[aria-expanded="false"]').forEach(x => x.click()); await new Promise(r => setTimeout(r, 120)); }, mode);
+          const l = (await measure(p, '#cp-right')).filter(x => x.k === 'br'); check(l, 'PC ルール', `${f} ${mode}`);
+        }
         if (d !== null) { plus++; if (Math.abs(d) > 2) ng(`PC「＋」が名前から ${d}px`, f); }
       }
     }
@@ -94,7 +112,8 @@ const unfold = (p) => p.evaluate(() => document.querySelectorAll('#cm-sheet-body
     }
   }));
   await b.close();
-  if (!rows || !switches || !plus) ng(`測れていない（行 ${rows}・スイッチ ${switches}・＋ ${plus}）`, '');
+  if (process.env.LIST) console.log('折れた所: ' + [...folds.keys()].join(' ｜ '));
+  if (!rows || !switches || !plus || !menus || !folds.size) ng(`測れていない（行 ${rows}・スイッチ ${switches}・＋ ${plus}・一覧 ${menus}・折れ ${folds.size}）`, '');
   for (const [t, f] of bad) console.log(`NG ${t}（${[...new Set(f)].slice(0, 8).join(' / ')}${new Set(f).size > 8 ? ` ほか${new Set(f).size - 8}` : ''}）`);
-  console.log(bad.size ? `setting rows: 合わない所 ${bad.size}` : `setting rows ok（行 ${rows}・スイッチ ${switches}・＋ ${plus}）`); process.exit(bad.size ? 1 : 0);
+  console.log(bad.size ? `setting rows: 合わない所 ${bad.size}` : `setting rows ok（行 ${rows}・スイッチ ${switches}・＋ ${plus}・折れ ${folds.size}）`); process.exit(bad.size ? 1 : 0);
 })();

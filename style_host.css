@@ -4945,7 +4945,7 @@ details.rule-adv[open] > summary { border-bottom: 1px solid #2a2a30; }
 /* プルダウンから作った切り替え（スマホ） */
 select.seg-src { display: none !important; }
 .seg-ctl.seg-from-select { display: flex; flex-wrap: wrap; width: 100%; box-sizing: border-box; }
-.seg-ctl.seg-from-select button { min-height: 40px; white-space: normal !important; line-height: 1.25; padding: 6px 8px !important; font-size: 0.85rem !important; }
+.seg-ctl.seg-from-select button { min-height: 40px; white-space: normal !important; text-wrap: balance; line-height: 1.25; padding: 6px 8px !important; font-size: 0.85rem !important; }
 /* 短い言葉の切り替えは折り返さない（足りなければ行ごと折り返す） */
 .seg-ctl.seg-short button { flex: 1 0 auto; white-space: nowrap !important; }
 /* 見た目のパネル（スマホ）: 小さなプルダウンを切り替えにしたものは1行ずつ（名前を左） */

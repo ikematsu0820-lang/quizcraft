@@ -691,6 +691,8 @@ App.CreatorMobile = {
     // セットの設定の要約 — 今の設定を1行ずつ出し、タップでその設定を開く
     // （スマホではタブの奥にあると見つけにくいので、入口を一覧に並べる）
     // ---------------------------------------------------------
+    //   返すのは、まとまりごとの行（見出しと中身）。行はここでどちらかのまとまりに足すので、まとまりの無い行は作れない
+    //   （前は行の名前とまとまりの表が別で、後から足した「正解者の発表」が表に無く、見出し「デザイン」が2回出ていた 2027-01-02）
     settingsRows: function () {
         const conf = window.App.Data.currentConfig || {};
         const d = window.App.Data.currentDesign || {};
@@ -732,31 +734,24 @@ App.CreatorMobile = {
         // テーマを選んでいない時は、既定の見た目（スタジオ）。自分で作った見た目は、残した名前か「自分で作ったデザイン」（テーマの一覧と同じ）。行の名前は、押すと開く側
         const T = window.App.Themes, theme = T && T.get(d.themeId), L = window.App.MyLooks, mine = T && T.isModified(d) ? L.match(L.list(), d) || { name: L.OWN } : null, FB = window.App.FreeBuild;
         const look = mine ? mine.name : theme ? theme.name : d.themeId ? 'オリジナル' : 'スタジオ（標準）';
-        rows.push({ key: 'design', label: FB.NAME[FB.on(d) ? 'on' : 'off'], value: look });
+        const show = [];
+        show.push({ key: 'design', label: FB.NAME[FB.on(d) ? 'on' : 'off'], value: look });
         // 判定演出・正解表示（デザイン › 正解表示）
-        if (window.App.Reveal) window.App.Reveal.summaryRows(conf).forEach(r => rows.push(r));
+        if (window.App.Reveal) show.push(...window.App.Reveal.summaryRows(conf));
         // 音・演出（見た目とは別）— このセットで最初からある音から変えた場面の数（音はセットごと 2026-12-29）
         const sounds = window.App.Sound ? window.App.Sound.changedCount(d) : 0;
-        rows.push({ key: 'fx', label: '音・演出', value: sounds ? `変えた所 ${sounds}` : '最初からある音' });
-        return rows;
+        show.push({ key: 'fx', label: '音・演出', value: sounds ? `変えた所 ${sounds}` : '最初からある音' });
+        return [{ key: 'rule', head: 'ルール', rows }, { key: 'show', head: 'デザイン', rows: show }];
     },
 
     renderSettingsSummary: function (box) {
         if (!box) return;
-        // まとまりごとに区切る: 遊び方とルール ／ 正解の発表 ／ モニターの見た目 ／ 問題
-        const GROUP = { format: 'rule', correct: 'rule', wrong: 'rule', win: 'rule', time: 'rule', result: 'rule', design: 'show', judge: 'show', reveal: 'show', fx: 'show' };
-        const HEAD = { rule: 'ルール', show: 'デザイン' };
-        let last = null, html = '';
-        this.settingsRows().forEach(r => {
-            const g = GROUP[r.key] || 'other';
-            if (g !== last) { if (last) html += '</div>'; html += `<div class="cm-set-group" data-g="${g}">${HEAD[g] ? `<div class="cm-set-ghead">${HEAD[g]}</div>` : ''}`; last = g; }
-            html += `
+        // まとまりごとに区切る（ルール ／ デザイン）
+        box.innerHTML = this.settingsRows().map(g => `<div class="cm-set-group" data-g="${g.key}"><div class="cm-set-ghead">${g.head}</div>${g.rows.map(r => `
             <button type="button" class="cm-set-row" data-set-key="${r.key}">
                 <span class="cm-set-label">${r.label}</span>
                 <span class="cm-set-value">${this.esc(r.value)}</span>
-            </button>`;
-        });
-        box.innerHTML = html + (last ? '</div>' : '');
+            </button>`).join('')}</div>`).join('');
         box.querySelectorAll('.cm-set-row').forEach(b => {
             b.onclick = () => {
                 const k = b.dataset.setKey;
@@ -1153,7 +1148,8 @@ App.CreatorInput = {
                 seg.className = 'seg-ctl seg-from-select' + (short ? ' seg-short' : '');
                 seg.dataset.key = key;
                 seg.setAttribute('role', 'radiogroup');
-                seg.innerHTML = opts.map(o => `<button type="button" role="radio" data-v="${o.value.replace(/"/g, '&quot;')}">${o.text.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</button>`).join('');
+                // 長い言葉は、言葉の切れ目で折る（「セーフが無くな／るまで」と折れていた 2027-01-02 持ち主「はい」）
+                seg.innerHTML = opts.map(o => `<button type="button" role="radio" class="ph" data-v="${o.value.replace(/"/g, '&quot;')}">${window.App.Phrase.html(o.text)}</button>`).join('');
                 sel.after(seg);
                 sel.classList.add('seg-src');
             }
