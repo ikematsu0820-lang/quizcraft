@@ -61,7 +61,7 @@ await none(); await act('addkeep', 'ans'); ok('正解を置く', (await D()).put
 // この問題だけ
 ok('3問目は選択肢が6つ', (await act('goq', '1'), await act('goq', '2'), await wait(200), await p.evaluate(() => document.querySelectorAll('#deck-ed .de-st [data-k="choice"]').length)) === 6); await shot('7-q3'); ok('見ただけでは変わらない', (await D()).put.items.filter(i => i.k === 'choice').length === 4);
 await act('scope', 'one'); d = await D(); ok('この問題だけ', d.qs[2] && d.qs[2].items.filter(i => i.k === 'choice').length === 6 && !d.qs[1], d.qs.map(x => x && x.items.length));
-const q3 = it(d.qs[2].items, 'q'); await drag(mid(q3), [q3.x + q3.w / 2, q3.y + q3.h / 2 + 300]); let e = await D(); ok('この問題だけが動く', it(e.qs[2].items, 'q').y > q3.y + 100 && it(e.put.items, 'q').y === it(d.put.items, 'q').y, [it(e.qs[2].items, 'q'), it(e.put.items, 'q')]);
+const q3 = it(d.qs[2].items, 'q'); await drag([q3.x + 120, q3.y + q3.h / 2], [q3.x + 120, q3.y + q3.h / 2 - 200]); let e = await D(); ok('この問題だけが動く', it(e.qs[2].items, 'q').y < q3.y - 100 && it(e.put.items, 'q').y === it(d.put.items, 'q').y, [it(e.qs[2].items, 'q'), it(e.put.items, 'q')]);
 await act('scope', 'all'); ok('全部の問題に戻す', !(await D()).qs[2]); await act('undo'); ok('戻したのも元に戻せる', !!(await D()).qs[2]);
 await act('goq', '1'); await act('goq', '0');
 if (!mob) { await act('scope', 'one'); ok('書いている途中の問題だけ', !!(await D()).own); await act('scope', 'all'); ok('書いている途中の問題を戻す', !(await D()).own); }

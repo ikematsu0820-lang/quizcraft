@@ -91,9 +91,9 @@ const Place = App.Place = {
     whole: function (items, q, kind, no) {
         const n = kind === 'free' ? 0 : arr(q.c).length, out = items.filter(i => i.k !== 'choice' || i.i < n), has = (k) => out.some(i => i.k === k);
         const box = out.filter(i => i.k === 'choice'), miss = Array.from({ length: n }, (_, i) => i).filter(i => !box.some(x => x.i === i));
-        const put = (list, size, o, min) => { // list … 足す物、size … 1つの大きさ。全部が入る、一番大きい大きさで。min … これより小さくなるなら置かない（false）
+        const put = (list, size, o, min, under) => { // list … 足す物、size … 1つの大きさ。全部が入る、一番大きい大きさで。min … これより小さくなるなら置かない（false）。under … 今ある選択肢の下だけ
             for (const f of [1, .85, .7, .55, .42, .32].filter(f => !min || f >= min)) {
-                const w = Math.round(size[0] * f), h = Math.round(size[1] * f), at = this.room(out, w, h, list.length, !!q.image);
+                const w = Math.round(size[0] * f), h = Math.round(size[1] * f), at = this.room(out, w, h, list.length, !!q.image, under);
                 if (at.length === list.length || f === .32) { list.forEach((x, i) => { const [ax, ay] = at[i] || [Math.round((W - w) / 2), H - h - 20]; out.push({ ...x, x: ax, y: ay, w, h, ...o }); }); return true; }
             }
             return false;
@@ -114,16 +114,16 @@ const Place = App.Place = {
         };
         if (!has('q')) put([{ id: 'q', k: 'q', look: 'plate' }], [1200, 180]);
         if (q.title && !has('title')) put([{ id: 'title', k: 'title', look: 'band' }], [800, 80]);
-        if (miss.length) { const one = box[box.length - 1], a = [miss.map(i => ({ id: 'c' + i, k: 'choice', i })), one ? [one.w, one.h] : [740, 130], one && one.look ? { look: one.look } : {}]; if (!put(...a, .85) && !again(miss)) put(...a); }
+        if (miss.length) { const one = box[box.length - 1], a = [miss.map(i => ({ id: 'c' + i, k: 'choice', i })), one ? [one.w, one.h] : [740, 130], one && one.look ? { look: one.look } : {}]; if (!put(...a, .85, box.length) && !again(miss)) put(...a); }
         if (q.image && !has('photo') && !(no || []).includes('photo')) { const a = [[{ id: 'photo', k: 'photo', fit: 'contain' }], [640, 400], {}]; if (!put(...a, .55) && !again([], true)) put(...a); }
         return out;
     },
     // w×h が n 個入る空き（上から、左から）。pic … 写真のある問題か（無ければ、写真の場所も空き）
-    room: function (items, w, h, n, pic) {
+    room: function (items, w, h, n, pic, under) {
         const o = items.filter(i => !wide(i) && !(i.k === 'img' || i.k === 'shape' || (i.k === 'photo' && !pic))).map(i => [i.x, i.y, i.w, i.h]), out = [];
         const xs = [...new Set([...items.filter(i => i.k === 'choice').map(i => i.x), 32, 80, Math.round((W - w) / 2), W - 32 - w, W - 80 - w])].filter(x => x >= 0 && x + w <= W).sort((a, b) => a - b);
         const low = Math.max(0, ...items.filter(i => i.k === 'choice').map(i => i.y + i.h)), ys = Array.from({ length: Math.max(0, Math.ceil((H - 40 - h) / 10) + 1) }, (_, i) => 24 + i * 10).filter(y => y + h <= H - 16); // 今ある選択肢の下から先に探す
-        for (const y of [...ys.filter(y => y >= low), ...ys.filter(y => y < low)]) for (const x of xs) {
+        for (const y of [...ys.filter(y => y >= low), ...(under ? [] : ys.filter(y => y < low))]) for (const x of xs) {
             if (out.length < n && ![...o, ...out.map(([a, b]) => [a, b, w, h])].some(([a, b, c, e]) => x < a + c + 14 && a < x + w + 14 && y < b + e + 10 && b < y + h + 10)) out.push([x, y]);
         }
         return out;

@@ -407,7 +407,7 @@ const takeImg = async (f) => {
     const im = new Image(); im.src = src; await im.decode().catch(() => {});
     onImg(src, (im.naturalWidth || 16) / (im.naturalHeight || 9));
 };
-const add = (it) => { const q = slide(), n = q.dk.items.filter(i => Math.abs(i.x - it.x) < 9 && Math.abs(i.y - it.y) < 9).length; it.x += n * 40; it.y += n * 40; q.dk.items.push(it); sel = it.id; if (it.k === 'text') tabMem().text = 'text'; done(null, { all: true }); };
+const add = (it) => { const q = slide(), at = pl && it.k !== 'num' && Place.room(q.dk.items, it.w, it.h, 1, true)[0]; if (at) [it.x, it.y] = at; /* 問題文に重ならない空きがあれば、そこへ */ const n = q.dk.items.filter(i => Math.abs(i.x - it.x) < 9 && Math.abs(i.y - it.y) < 9).length; it.x += n * 40; it.y += n * 40; q.dk.items.push(it); sel = it.id; if (it.k === 'text') tabMem().text = 'text'; done(null, { all: true }); };
 const newImg = (src, r) => { const h = Math.min(560, 1100 / r), w = Math.round(h * r); add(I((W - w) / 2, (H - h) / 2, w, h, { src })); };
 const giveImg = (src) => set({ src });
 
