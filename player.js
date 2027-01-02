@@ -1753,7 +1753,7 @@ function renderStateBanner(st, p) {
     let kind = '', title = '', sub = '';
     // サドンデス: 同点の人だけが答える — ほかの人（sit）には、だれの勝負かを出す
     if (open && p.sit && st.sd) {
-        kind = 'other'; title = 'サドンデス'; sub = (st.sd.names || []).join('・');
+        kind = 'other'; title = window.App.RuleEngine.SUDDEN; sub = (st.sd.names || []).join('・');
     } else if (open && p.isAlive !== false && !p.cleared) {
         // カードのドボン: 引いて大丈夫だった時は「セーフ」、当たりを引いた時は「ドボン」（2026-12-21 持ち主: 3画面ともセーフ／ドボンにそろえる）
         const isDobQ = !!(q && (q.mode === 'dobon' || q.mode === 'multi' || mode === 'dobon'));

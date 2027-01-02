@@ -1,6 +1,7 @@
 // モニターの字と札の並びがそろっているか — 全部の番組のテーマと、テーマなしで（2027-01-02 持ち主「ほかも全部はい」）
 //   サドンデス … 名前の横に付くので、点の右端はどの順位も同じ
 //   カードのドボン … 解答者の画面と同じ4列。番号はどの札も同じ形・同じ大きさで、字は番号の下。引いた後も番号と字は動かず、札の印が重ならない
+//     横に持った解答者 … 20枚でも3段に収めて、指で押せる高さにする。全部が1画面に入り、字が切れない
 //   番号の札 … どのテーマの、どの配色でも、札の色と字の色が近すぎない
 //   フリー … 選択肢の字は、どれも同じ大きさ（まだ出ていない選択肢も数える）。大きさを自分で決めた選択肢だけは、その大きさ
 //   短冊の正解 … 選んだ人の名前が、答えの字に触れない
@@ -99,7 +100,30 @@ const { launch, open } = require('./open_lib.js');
     }, [themes, rest]);
     bad.push(...r.out); n += r.n; await p.context().close();
   };
-  const k = 4; await Promise.all(Array.from({ length: k }, (_, i) => work(ids.filter((_, j) => j % k === i), i === 0)));
+  // ---- 横に持った解答者: 本物の部屋で ----
+  const phone = async () => {
+    const p = await open(b, 1280, 900), W = ['長野', '群馬', '千葉', '岐阜', '山梨', '滋賀', '奈良', '栃木', '埼玉', '神奈川', '鹿児島', '北海道', '和歌山', '東京', '大阪', '京都', '福島', '広島', '徳島', '福岡'];
+    for (const [name, c, min] of [['20枚・番号だけ', W.map((_, i) => (i === 1 ? 'りんご' : '')), 60], ['20枚・全部字', W, 60], ['8枚・長い字', ['レオナルド・ダ・ヴィンチ', 'ゴッホ', 'ピカソ', 'クロード・モネ', '葛飾北斎', '東洲斎写楽', 'ムンク', 'フェルメール'], 100], ['36枚', Array(36).fill(''), 24]]) {
+      await p.evaluate((q) => { window.open = () => null; App.State.currentShowId = 'S'; document.getElementById('pp')?.remove(); App.Studio.quickStart({ title: 'T', config: { mode: 'turn', cdEnd: 'dobon' }, questions: [q] }); }, { type: 'choice', mode: 'dobon', multi: true, q: 'ドボンを避けて選べ', c, correct: [2], shuffle: false });
+      await p.waitForTimeout(1200);
+      await p.evaluate(() => { const f = document.createElement('iframe'); f.id = 'pp'; f.style.cssText = 'position:fixed;left:0;top:0;width:844px;height:390px;border:0;z-index:2147483647'; f.src = `${location.pathname}?room=${App.State.currentRoomId}&autoName=${encodeURIComponent('さくら')}`; document.body.append(f); });
+      for (let i = 0; i < 40 && !(await p.evaluate(() => Object.keys(window.__fakeDb._get(`rooms/${App.State.currentRoomId}/players`) || {}).length)); i++) await p.waitForTimeout(150);
+      await p.waitForTimeout(500);
+      for (let i = 0; i < 8 && !(await p.evaluate(() => !!document.getElementById('pp').contentDocument.querySelector('.pcl-cards .answer-btn'))); i++) { await p.evaluate(() => { const o = [...document.querySelectorAll('#turn-order-setup button')].find(x => x.textContent.includes('順番を確定')); if (o) o.click(); document.getElementById('console-btn-phase-main').click(); }); await p.waitForTimeout(700); }
+      for (const [w, h] of [[844, 390], [667, 375]]) {
+        n++; const r = await p.evaluate(async ([w, h]) => {
+          const f = document.getElementById('pp'); f.style.width = w + 'px'; f.style.height = h + 'px'; await new Promise(r => setTimeout(r, 300));
+          const B = [...f.contentDocument.querySelectorAll('.pcl-cards .answer-btn')].map(e => [e, e.getBoundingClientRect()]);
+          const out = (e, r) => [...e.children].some(c => { const k = c.getBoundingClientRect(); return k.width && (c.scrollWidth > c.clientWidth + 1 || c.scrollHeight > c.clientHeight + 3 || k.top < r.top - 1 || k.bottom > r.bottom + 1 || k.left < r.left - 1 || k.right > r.right + 1); });
+          return { n: B.length, h: Math.round(Math.min(...B.map(x => x[1].height))), out: B.filter(([e, r]) => r.bottom > h || r.right > w || out(e, r)).map(x => x[0].textContent.trim()) };
+        }, [w, h]);
+        if (r.n !== c.length) bad.push(`解答者 ${w} ${name}: 札が ${r.n}枚`); else if (r.h < min) bad.push(`解答者 ${w} ${name}: 札の高さ ${r.h}px（${min}px は欲しい）`);
+        if (r.out.length) bad.push(`解答者 ${w} ${name}: 切れる・はみ出す（${r.out.slice(0, 3).join('／')}）`);
+      }
+    }
+    await p.context().close();
+  };
+  const k = 4; await Promise.all([phone(), ...Array.from({ length: k }, (_, i) => work(ids.filter((_, j) => j % k === i), i === 0))]);
   await b.close();
   bad.slice(0, 60).forEach(x => console.log('NG ' + x)); console.log(bad.length ? `mon align: 合わない所 ${bad.length}` : `mon align ok（${n}通り）`); process.exit(bad.length ? 1 : 0);
 })();

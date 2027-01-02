@@ -11,7 +11,7 @@
 window.App = window.App || {};
 
 App.Sudden = {
-    NAME: 'サドンデス',
+    NAME: window.App.RuleEngine.SUDDEN,
     on: function (conf) { const c = conf || {}; return c.tieBreak === 'sudden' && (c.gameType || 'score') === 'score'; },
 
     // ---------- どれが同点用か ----------
