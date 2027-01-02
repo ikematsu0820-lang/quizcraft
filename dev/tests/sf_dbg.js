@@ -113,7 +113,7 @@ const draw = (p, a) => p.evaluate(async ([q0, conf0, theme, scene, mut, role, sl
   };
   for (const e of doc.querySelectorAll(role ? 'body *' : 'body, #viewer-container, #viewer-container *, #viewer-content, #viewer-content *')) { if (/^(SCRIPT|STYLE)$/.test(e.tagName) || !e.getClientRects().length) continue; add(e); add(e, '::before'); add(e, '::after'); }
   let n = 5381; for (const c of moves + out.join('\n')) n = (n * 33 ^ c.charCodeAt(0)) >>> 0;
-  return { f: n, ks: App.MonitorStage.scenes(src, 0).map(x => x.k).join() };
+  return { l: out, f: n, ks: App.MonitorStage.scenes(src, 0).map(x => x.k).join() };
 }, a);
 
 (async () => {
@@ -145,7 +145,7 @@ const draw = (p, a) => p.evaluate(async ([q0, conf0, theme, scene, mut, role, sl
       let was = null; for (let i = 0; i < 6; i++) { if (scene !== 'question') await draw(p, [q, rule, theme, 'question', mut, role]); const r = await draw(p, [q, rule, theme, scene, mut, role, 1, motion, hid]); if (was === r.f) break; was = r.f; }
       return { f: was, s: (await shot(role)).toString('base64') };
     };
-    const ks0 = (await draw(p, [q, rule, theme, 'question', {}])).ks, ks = ks0.split(',');
+    console.log('KEYS', keys.join());const ks0 = (await draw(p, [q, rule, theme, 'question', {}])).ks, ks = ks0.split(',');
     for (const k of process.env.OFF ? [] : keys.filter(k => V[k])) {
       const motion = /^fx/.test(k), pre = PRE[k] || {}; let hit = false;
       for (const mut of V[k].map(v => ({ [k]: v }))) if (!hit && (await draw(p, [q, rule, theme, 'question', mut])).ks !== ks0) hit = true; // 場面が増える・減る（得点の画面・解説の画面）
@@ -164,7 +164,7 @@ const draw = (p, a) => p.evaluate(async ([q0, conf0, theme, scene, mut, role, sl
             if (sc !== 'question') await draw(p, [q, rule, theme, 'question', mut, role]);
             if ((await draw(p, [q, rule, theme, sc, mut, role, 1, motion])).f === base.f) continue;
           }
-          hit = true; if (/cPre|cPal/.test(k)) { console.log('HIT', k, v, sc, role); await p.screenshot({ path: `${process.env.OUT}/dk-${k}-${v}-${sc}.png` }); } if (!role) seen[k] = sc; break;
+          hit = true; if (!role) seen[k] = sc; break;
         }
       }
       if (!hit && !(TIGHT[name] || []).includes(k)) dead.push(k);
@@ -180,9 +180,11 @@ const draw = (p, a) => p.evaluate(async ([q0, conf0, theme, scene, mut, role, sl
     };
     for (const [sc, role] of ks.filter(x => ['title', 'question', 'answer', 'note'].includes(x)).map(x => [x, ''])) {
       const rest = off.filter(k => !/^fx/.test(k) && !lost.some(x => x.startsWith(k + '（'))), all = (l) => Object.fromEntries(l.map(k => [k, V[k][0]]));
+      const dump = async (k) => { const g = async (mut) => { if (sc !== 'question') await draw(p, [q, rule, theme, 'question', mut, role, 0, false, true]); return (await draw(p, [q, rule, theme, sc, mut, role, 1, false, true])).l; }; const a = await g({}), c = await g(all([k])); console.log('DUMP', sc, k, a.length, c.length); let n = 0; for (let i = 0; i < Math.max(a.length, c.length) && n < 4; i++) if (a[i] !== c[i]) { n++; console.log('  -', i, a[i], '\n  +', c[i]); } };
+      if (sc === ks.find(x => ['title', 'question', 'answer', 'note'].includes(x))) for (const s2 of ['x']) 0; for (const k of ['cPalette', 'cPrefixType']) if (rest.includes(k)) await dump(k);
       const hunt = async (l) => { // まとめて変えて、絵が変わった時だけ半分ずつに分けて探す
         if (!l.length || !await differ(sc, all(l), role)) return;
-        if (l.length === 1) { lost.push(`${l[0]}（${role}${sc}）`); return; }
+        console.log('DIFF', sc, l.join()); if (l.length === 1) { lost.push(`${l[0]}（${role}${sc}）`); return; }
         const h = l.length >> 1; await hunt(l.slice(0, h)); await hunt(l.slice(h));
       };
       await hunt(rest);
