@@ -1,0 +1,3 @@
+slide_flow: 設定 67
+design keys ok
+== keys2 exit 0 175s
