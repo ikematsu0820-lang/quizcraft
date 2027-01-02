@@ -1,0 +1,3 @@
+q.bgImage rv-judgeCue rv-winnerShow rv-playerScoreView rv-revealStyle rv-revealPause rvCount rv-rvNote rv-rvNoteSize qNumBadge stageFrame mainBgColor accentColor tagColor qBgColor qTextColor qBorderColor revealBgColor revealTextColor wrongColor tfx_fill cBgColor cTextColor cBorderColor numColor rvDist cPalette rv-revealSort pbBg pbText pbOk pbOkText pbDone timerWarnSec
+design words ok（309）
+exit 0

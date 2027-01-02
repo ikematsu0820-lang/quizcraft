@@ -1,0 +1,7 @@
+choice: 出していない設定 12
+slide_flow: 出していない設定 13
+slide_two: 出していない設定 27
+択一 早押し: 出していない設定 11
+card_game: 出していない設定 12
+design live ok
+exit 0

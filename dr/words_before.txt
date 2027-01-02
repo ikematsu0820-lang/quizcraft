@@ -1,0 +1,4 @@
+q.bgImage rv-judgeCue rv-winnerShow rv-playerScoreView rv-revealStyle rv-revealPause rvCount rv-rvNote rv-rvNoteSize qNumBadge stageFrame mainBgColor accentColor tagColor qBgColor qTextColor qBorderColor revealBgColor revealTextColor wrongColor tfx_fill cBgColor cTextColor cBorderColor numColor rvDist cPalette rv-revealSort pbBg pbText pbOk pbOkText pbDone timerWarnSec
+NG q.bgImage: スマホ「この問題だけの背景」 PC「この問題だけ」（free assoc_group choice sort panel_quiz panel_genre panel_many card_game card_sum rank_pick rank_rl rank_hb num_group slideshow slide_flow slide_two）
+design words: ちがう名前 1
+exit 1

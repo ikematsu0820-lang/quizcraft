@@ -1,0 +1,12 @@
+choice: 出していない設定 12 | 変わる numColor
+   m|final_ranking|DIV#.th-rank-no|1|rgb(255, 255, 255)|rgb(0, 255, 0)|none|rgb(255, 255, 255)|0px|none|53.28px|"
+   m|final_ranking|DIV#.th-rank-no|2|rgb(255, 255, 255)|rgb(0, 255, 0)|none|rgb(255, 255, 255)|0px|none|53.28px|"
+   m|final_ranking|DIV#.th-rank-no|3|rgb(255, 255, 255)|rgb(0, 255, 0)|none|rgb(255, 255, 255)|0px|none|53.28px|"
+   m|final_ranking|DIV#.th-rank-no|4|rgb(255, 255, 255)|rgb(0, 255, 0)|none|rgb(255, 255, 255)|0px|none|53.28px|"
+択一 早押し: 出していない設定 11 | 変わる numColor
+   m|final_ranking|DIV#.th-rank-no|1|rgb(255, 255, 255)|rgb(0, 255, 0)|none|rgb(255, 255, 255)|0px|none|53.28px|"
+   m|final_ranking|DIV#.th-rank-no|2|rgb(255, 255, 255)|rgb(0, 255, 0)|none|rgb(255, 255, 255)|0px|none|53.28px|"
+   m|final_ranking|DIV#.th-rank-no|4|rgb(255, 255, 255)|rgb(0, 255, 0)|none|rgb(255, 255, 255)|0px|none|53.28px|"
+   m|final_ranking|DIV#.th-rank-no|1|rgb(255, 255, 255)|rgb(255, 184, 0)|none|rgb(255, 255, 255)|0px|none|53.28px
+design live NG
+exit 1
