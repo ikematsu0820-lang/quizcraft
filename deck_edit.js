@@ -539,7 +539,7 @@ const E = App.DeckEdit = {
         const writing = App.CreatorMobile.writing();
         pl = { qs: was.questions, conf: was.conf, draft: writing ? was.at : -1, add: writing && (C.editingIndex === null || C.editingIndex === undefined), then, decor: App.Viewer.decorAll(Deck.look(d), was.title) };
         bind(was.at);
-        root.classList.add('pl'); document.body.classList.add('pl-on');
+        root.classList.add('pl'); root.setAttribute('data-noswipe', ''); document.body.classList.add('pl-on'); // 横に払っても、下の一覧は動かさない（qc_shell.js）
         cur = 0; sel = null; past = []; next = []; lastKey = null; now = snap();
         Deck.fonts(pl.s); App.Themes.ensureFont(d.fontFamily);
         App.Sheet.show(root, () => { if (typing(document.activeElement)) document.activeElement.blur(); else if (sel) pick(null); else this.leave(); }, { full: true });
@@ -558,7 +558,7 @@ const E = App.DeckEdit = {
     leave: function () {
         if (!pl) return;
         const then = pl.then; pl = null; sel = null;
-        document.body.classList.remove('pl-on');
+        document.body.classList.remove('pl-on'); root.removeAttribute('data-noswipe');
         App.Sheet.hide(root, { keep: true });
         setTimeout(() => { if (!pl) root.classList.remove('pl', 'sh-full', 'sh-rise'); }, 300); // しまう動きの間は、今の形のまま
         st.replaceChildren(); st._dk = null;

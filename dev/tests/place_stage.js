@@ -31,7 +31,7 @@ const bad = [], ok = (t, c, x) => { if (!c) bad.push(`${t}${x === undefined ? ''
     const main = doc.getElementById('viewer-main-text'), put = doc.getElementById('viewer-put'), R = doc.getElementById('viewer-content').getBoundingClientRect();
     const box = (e) => { const r = e.getBoundingClientRect(); return [r.left - R.left, r.top - R.top, r.width, r.height].map(v => Math.round(v * 1600 / R.width)); };
     const band = doc.querySelector('#viewer-main-text > :is(.rv-band, .rv-strip)');
-    return { put: !!put, html: main.innerHTML + main.className, items: put ? [...put.querySelectorAll('.dk-it')].map(e => ({ id: e.dataset.id, k: e.dataset.k, b: box(e), t: (e.querySelector('.dk-tx') || {}).textContent || '', lab: (e.querySelector('.dk-choice > b') || {}).textContent || '',
+    return { put: !!put, html: main.innerHTML + main.className.replace(/fx-in-\S+ ?/g, ''), items: put ? [...put.querySelectorAll('.dk-it')].map(e => ({ id: e.dataset.id, k: e.dataset.k, b: box(e), t: (e.querySelector('.dk-tx') || {}).textContent || '', lab: (e.querySelector('.dk-choice > b') || {}).textContent || '',
       on: !!e.querySelector('.on'), dim: !!e.querySelector('.dim'), over: [...e.querySelectorAll('.dk-tx')].some(x => { const bd = x.parentElement; return x.scrollWidth > bd.clientWidth + 2 || x.offsetHeight > bd.clientHeight + 2; }) })) : [],
       cut: App.MonitorStage.scan(h), band: band && box(band), wall: !!doc.querySelector('.th-wall'), full: !!doc.querySelector('.rv-full'), text: main.textContent.replace(/\s+/g, ''), name: (doc.querySelector('.th-corner') || {}).textContent || '', note: !!doc.querySelector('.rv-note'), scenes: App.MonitorStage.scenes({ questions: [q], conf, title: '' }, 0).map(x => x.k) };
   }, [q, conf, scene, o]);

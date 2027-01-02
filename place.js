@@ -140,7 +140,7 @@ const Place = App.Place = {
         if (it.k === 'q') return text(q.q, '問題文', 'plate');
         if (it.k === 'title') return q.title ? text(q.title, 'タイトル', 'band') : null;
         if (it.k === 'num') return text(o.num || '第1問', '', 'tag');
-        if (it.k === 'ans') return { ...text(App.Scenes.answerText(q, o.conf || {}), '正解', 'row'), on: 'ans', bg: it.bg || 'good' };
+        if (it.k === 'ans') return { ...text(o.correct !== undefined ? o.correct : App.Scenes.answerText(q, o.conf || {}), '正解', 'row'), on: 'ans', bg: it.bg || 'good' };
         if (it.k === 'photo') return { ...it, k: 'img', b: 'photo', src: q.image || '' };
         return it.k === 'choice' ? this.choice(it, q, o) : it;
     },
@@ -182,7 +182,7 @@ const Place = App.Place = {
         if (fresh) { el = document.createElement('div'); el.id = 'viewer-put'; el._q = st.qIndex; box.replaceChildren(el); } else [...box.children].forEach(e => { if (e !== el) e.remove(); });
         const s = this.slide(q, p.kind, p.items);
         if (fresh) Deck.fonts(s);
-        const o = { design: d, decor: [], conf, rev: rev || {}, num: App.ChoiceSkin.boardLabel(st), gap: R.sortDelay(q, conf), name: st.currentAnswerer ? st.currentAnswererName : '', first, ...this.people(V, q, st) };
+        const o = { design: d, decor: [], conf, correct: ans ? String(st.correct ?? '') : '', /* 正解の字は部屋から届く物（scenes.js はモニターでは読み込まない） */ rev: rev || {}, num: App.ChoiceSkin.boardLabel(st), gap: R.sortDelay(q, conf), name: st.currentAnswerer ? st.currentAnswererName : '', first, ...this.people(V, q, st) };
         // 解答の一覧から戻った時は、並べ替える前の場所から動かす
         if (fresh && ans && V._putSeen) { Deck.draw(el, s, { ...o, ans: false }); void el.offsetWidth; }
         Deck.draw(el, s, { ...o, ans, play: !!V._putSeen });
