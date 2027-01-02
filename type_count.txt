@@ -1,0 +1,21 @@
+== dev type_count (1)
+NG choice #ig-rows: 6 と打つと、打っている間 4・打った後 4
+NG sort #ig-rows: 6 と打つと、打っている間 4・打った後 4
+NG card_game #ig-rows: 6 と打つと、打っている間 4・打った後 4
+NG assoc_group #ig-n: 12 と打つと、打っている間 4・打った後 4
+NG choice #ig-cols: 6 と打つと、打っている間 1・打った後 1
+NG sort #ig-cols: 6 と打つと、打っている間 1・打った後 1
+NG card_game #ig-cols: 6 と打つと、打っている間 5・打った後 5
+NG choice #ig-n: 12 と打つと、打っている間 4・打った後 4
+NG sort #ig-n: 12 と打つと、打っている間 4・打った後 4
+NG card_game #ig-n: 12 と打つと、打っている間 20・打った後 20
+NG card_sum #ig-rows: 6 と打つと、打っている間 4・打った後 4
+NG card_sum #ig-cols: 6 と打つと、打っている間 5・打った後 5
+NG card_sum #ig-n: 12 と打つと、打っている間 20・打った後 20
+NG rank_hb #ig-rows: 6 と打つと、打っている間 4・打った後 4
+NG rank_hb #ig-cols: 6 と打つと、打っている間 1・打った後 1
+NG rank_hb #ig-n: 12 と打つと、打っている間 4・打った後 4
+NG slide_flow #ig-rows: 6 と打つと、打っている間 4・打った後 4
+NG slide_flow #ig-cols: 6 と打つと、打っている間 1・打った後 1
+NG slide_flow #ig-n: 12 と打つと、打っている間 4・打った後 4
+NG slide_two #ig-n: 12 と打つと、打っている間 5・打った後 5
