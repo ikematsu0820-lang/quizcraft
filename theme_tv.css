@@ -410,9 +410,9 @@
 .tvk-slip .c-area.tv-hang > .tv-row > .tv-name.tv-name { writing-mode: vertical-rl; text-orientation: upright; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 0; white-space: nowrap; line-height: 1.1; letter-spacing: 0.06em; }
 /* 選んだ人の名前は、短冊の右のふちに、縦書きの札で重ねる（字は真ん中なので触れない。横書きだと「けんいちろう」が切れた。6文字の名前が1列に3人、8人でも3列で画面に入る） */
 .tvk-slip .c-area.c-fit.tv-hang > .tv-row.tv-row:has(> .rv-dist:not(.rv-empty)) { position: relative; z-index: 11; overflow: visible; }
-.tvk-slip .c-area.tv-hang > .tv-row > .rv-dist { right: auto; left: calc(100% - 4.4cqh); flex-flow: column wrap; justify-content: center; align-content: flex-start; align-items: flex-start; gap: 0.5cqh; max-height: 54cqh; }
-.tvk-slip .c-area.tv-hang .rv-stamp { --lean: 0.25; writing-mode: vertical-rl; text-orientation: upright; max-width: none; max-height: 34cqh; padding: 0.8cqh 0.3cqh; font-size: 3.2cqh; }
-.tvk-slip .c-area.tv-hang .rv-dist:has(> :nth-child(4)) > .rv-stamp { max-height: 17.6cqh; font-size: 2.6cqh; }
+.tvk-slip .c-area.tv-hang > .tv-row > .rv-dist { right: auto; left: calc(100% - 4.4cqh); flex-flow: column wrap; justify-content: center; align-content: flex-start; align-items: flex-start; gap: 0.5cqh; max-height: 55.6cqh; }
+.tvk-slip .c-area.tv-hang .rv-stamp { --lean: 0.25; writing-mode: vertical-rl; text-orientation: upright; max-width: none; max-height: 34cqh; padding: 0.7cqh 0.3cqh; font-size: 3.2cqh; letter-spacing: 0; }
+.tvk-slip .c-area.tv-hang .rv-dist:has(> :nth-child(4)) > .rv-stamp { max-height: 18.2cqh; font-size: 2.6cqh; }
 .tvk-slip .th-rank:not(.th-rank-2col) .th-rank-list { grid-auto-flow: column; grid-auto-columns: minmax(0, 30cqh); grid-template-rows: minmax(0, 68cqh); justify-content: center; --w: 38cqh; }
 .tvk-slip .th-rank:not(.th-rank-2col) .th-rank-row.th-rank-row { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: 1cqh; padding: 0 0 1.6cqh; }
 .tvk-slip .th-rank:not(.th-rank-2col) .th-rank-no { justify-self: stretch; min-height: 1.5em; flex-direction: row; gap: 1cqh; border-radius: 0; }
