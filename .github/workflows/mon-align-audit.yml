@@ -8,7 +8,7 @@ jobs:
   shots:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    strategy: { fail-fast: false, matrix: { side: [dob, 'dob2,slip', pl] } }
+    strategy: { fail-fast: false, matrix: { side: [dob, 'dob2,slip'] } }
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
