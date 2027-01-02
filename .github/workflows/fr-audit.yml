@@ -1,0 +1,48 @@
+name: Final rank audit
+on:
+  push:
+    branches: ['claude/audit-final-rank']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [mine, dev, tests1, tests2]
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk >/dev/null
+      - env:
+          PLAYWRIGHT: ${{ github.workspace }}/node_modules/playwright
+          OUT: ${{ github.workspace }}/fr
+          SIDE: ${{ matrix.side }}
+        run: |
+          mkdir -p fr
+          if [ $SIDE = dev ]; then git worktree add /tmp/w origin/dev -f >/dev/null; cp dev/tests/final_live.js dev/tests/closed_words.js dev/tests/fr_shots.js /tmp/w/dev/tests/; cd /tmp/w; fi
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          t() { ("${@:2}" timeout 280 node dev/tests/$1.js; echo "exit $?") > $OUT/$SIDE-$1$3.txt 2>&1; }
+          case $SIDE in
+            mine|dev) node dev/tests/fr_shots.js > $OUT/$SIDE-shots.txt 2>&1 & A=$!
+              SHOT=1 timeout 280 node dev/tests/final_live.js > $OUT/$SIDE-final_live.txt 2>&1 & B=$!; wait $A $B || true
+              timeout 280 node dev/tests/closed_words.js > $OUT/$SIDE-closed_words.txt 2>&1 || true
+              cp dev/tests/out/fl-*.png dev/tests/out/closed-words-5.png $OUT/ 2>/dev/null || true
+              cd $OUT; for f in *.png; do mv "$f" "$SIDE-$f"; done ;;
+            tests1) P=""; for x in final_live final_ties final_player_ties final_reveal host_people; do (timeout 280 node dev/tests/$x.js > $OUT/$x.txt 2>&1; echo "exit $?" >> $OUT/$x.txt) & P="$P $!"; done; wait $P || true ;;
+            tests2) P=""; for x in host_pts merge_labels saved_kinds sound_gate; do (timeout 280 node dev/tests/$x.js > $OUT/$x.txt 2>&1; echo "exit $?" >> $OUT/$x.txt) & P="$P $!"; done; (SHARD=1/3 timeout 280 node dev/tests/tv_marks.js > $OUT/tv_marks.txt 2>&1) & P="$P $!"; wait $P || true ;;
+          esac
+      - if: always()
+        run: |
+          git config user.name "fr-audit" && git config user.email "fr-audit@users.noreply.github.com"
+          git checkout --orphan "frout-${GITHUB_SHA::7}-${{ matrix.side }}"
+          git rm -rq --cached . && git add -f fr && git commit -qm "final rank audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-fr-${GITHUB_SHA::7}-${{ matrix.side }}"

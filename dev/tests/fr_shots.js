@@ -1,0 +1,13 @@
+// 作業用: 同じ札・答える順番・一覧の札
+const { launch, host, open, goStep } = require(process.cwd() + '/dev/tests/open_lib.js'); const OUT = process.env.OUT;
+(async () => {
+  const b = await launch();
+  await Promise.all([
+    (async () => { for (const [w, h, t] of [[390, 844, 'スマホ'], [1280, 800, 'PC']]) { const p = await host(b, w, h, { mode: 'buzz', buzzV: 2, scoreType: 'uniform', uniformPts: 1, hostPts: [1, -1] }, [{ type: 'free_oral', q: '日本で一番高い山は？', correct: ['富士山'] }]); await goStep(p, 2); await p.evaluate(() => { const t = Date.now(); window.__fakeDb.ref(`rooms/${App.State.currentRoomId}/players/p0`).update({ buzzTime: t, buzzPressAt: t }); }); await p.waitForTimeout(1500); await p.screenshot({ path: `${OUT}/札_${t}.png` }); if (w < 400) { await p.evaluate(() => App.HostConsole.typePts(15)); await p.waitForTimeout(300); await p.screenshot({ path: `${OUT}/札_15と打つ_${t}.png` }); } await p.context().close(); } })(),
+    (async () => { const p = await host(b, 1280, 860, { mode: 'turn' }, [{ type: 'choice', mode: 'dobon', multi: true, q: 'ドボンは？', c: ['a', 'b', 'c', 'd'], correct: [1] }]);
+      await p.evaluate(() => { const f = document.createElement('iframe'); f.id = 'pp'; f.style.cssText = 'position:fixed;left:0;top:0;width:390px;height:844px;border:0;z-index:2147483647'; f.src = `${location.pathname}?room=${App.State.currentRoomId}&autoName=${encodeURIComponent('さくら')}`; document.body.appendChild(f); }); await p.waitForTimeout(2500);
+      await goStep(p, 1); await p.waitForTimeout(1800); await p.screenshot({ path: `${OUT}/答える順番.png`, clip: { x: 0, y: 0, width: 390, height: 844 } }); await p.context().close(); })(),
+    (async () => { const p = await open(b, 390, 844); await p.evaluate(() => { App.State.currentShowId = 'S'; const now = Date.now(), c = ['A', 'B', 'C'];
+      window.__fakeDb.ref('saved_sets/S').set({ a: { title: '富士山の高さは？', createdAt: now, config: { nearPin: true }, questions: [{ type: 'free_written', q: 'Q', correct: ['3776m'] }] }, b: { title: '有馬記念', createdAt: now - 1, questions: [{ type: 'sort', rp: 'bet', q: 'Q', c }] }, c: { title: '県のルーレット', createdAt: now - 2, questions: [{ type: 'sort', rp: 'rl', q: 'Q', c }] }, d: { title: '東北の県をすべて', createdAt: now - 3, questions: [{ type: 'multi_oral', q: 'Q', c }] }, e: { title: 'ことわざパネル', createdAt: now - 4, questions: [{ type: 'multi_oral', panel: true, q: 'Q', c, correct: c, panels: c.map(x => ({ label: x, answer: x, pts: 10 })) }] }, f: { title: 'ドボン', createdAt: now - 5, questions: [{ type: 'choice', mode: 'dobon', q: 'Q', c, correct: [0] }] } }); App.Dashboard.openSavedItems(); }); await p.waitForTimeout(1600); await p.screenshot({ path: `${OUT}/一覧の札.png` }); await p.context().close(); })(),
+  ]); await b.close(); console.log('shots done');
+})();
