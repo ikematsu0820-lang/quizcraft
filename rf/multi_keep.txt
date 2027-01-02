@@ -1,0 +1,3 @@
+2個開けた後: {"name":"たろう","periodScore":2,"isAlive":true,"totalScore":2,"multiHits":2,"lastGain":1,"periodCorrect":1} nominated p0
+時間後: ,
+exit 0
