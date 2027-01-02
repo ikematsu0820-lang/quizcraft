@@ -16,10 +16,11 @@ final class T: XCTestCase {
     if fast { pt(w, y0).press(forDuration: 0.01, thenDragTo: pt(w, y1), withVelocity: 2500, thenHoldForDuration: 0) }
     else { pt(w, y0).press(forDuration: 0.03, thenDragTo: pt(w, y1), withVelocity: 700, thenHoldForDuration: 0.1) }
   }
+  func tap(_ x: CGFloat, _ y: CGFloat) { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y)).tap() }
   func rec(_ t: String, _ head: String, _ body: String, _ act: () -> Void) {
-    js("window.__L=()=>{const q=s=>[...document.querySelectorAll(s)].find(e=>e.getClientRects().length), h=q('\(head)'), b=q('\(body)'); return {h:h?h.getBoundingClientRect().top-visualViewport.offsetTop:-999,c:b?b.getBoundingClientRect().top:-999,w:scrollY}}; window.__fr=[]; window.__on=true; const f=()=>{ if(!window.__on) return; window.__fr.push(__L()); requestAnimationFrame(f); }; requestAnimationFrame(f); return 1")
+    js("window.__L=()=>{const q=s=>[...document.querySelectorAll(s)].find(e=>e.getClientRects().length), h=q('\(head)'), b=q('\(body)'); return {h:h?h.getBoundingClientRect().top:-999,v:visualViewport.offsetTop,c:b?b.getBoundingClientRect().top:-999,w:scrollY}}; window.__fr=[]; window.__on=true; const f=()=>{ if(!window.__on) return; window.__fr.push(__L()); requestAnimationFrame(f); }; requestAnimationFrame(f); return 1")
     act(); usleep(900_000)
-    let r = js("window.__on=false; const s=k=>{const v=window.__fr.map(f=>f[k]); return Math.round(Math.min(...v)*10)/10+'〜'+Math.round(Math.max(...v)*10)/10}; return 'コマ'+window.__fr.length+' 見出し '+s('h')+' 中身 '+s('c')+' ページ '+s('w')")
+    let r = js("window.__on=false; const s=k=>{const v=window.__fr.map(f=>f[k]); return Math.round(Math.min(...v)*10)/10+'〜'+Math.round(Math.max(...v)*10)/10}; return 'コマ'+window.__fr.length+' 見出し '+s('h')+' 中身 '+s('c')+' ページ '+s('w')+' ずれ '+s('v')")
     lines.append("\(ch) \(t): \(r)")
   }
   let SEED = """
@@ -28,47 +29,35 @@ final class T: XCTestCase {
   const mk=i=>({type:'assoc_oral',q:'漢字から推測される単語は？',c:H,correct:['酷暑日'],commentary:'2007年に「猛暑日」が制定される以前までは最高気温35℃以上と同義で用いられていたが、のちに廃語となっていた。しかし近年、各地で記録的な高温が相次ぎ、「猛暑日」だけでは暑さの危険性を十分に伝えきれない状況となったため、2026年4月17日、気象庁がホームページでのアンケートや有識者の意見を踏まえ、最高気温40℃以上の日の正式な名称として「酷暑日」に決定した。'});
   App._creatorFrom='saved-items-view';
   """
-  func run(_ c: String, full: Bool) {
+  func run(_ c: String, full: Bool, safari: Bool = false) {
     ch = c; app = XCUIApplication(bundleIdentifier: "qc.head.HeadHost"); app.launchEnvironment["PAGE"] = c == "b" ? "http://127.0.0.1:8765/before/ios.html" : "http://127.0.0.1:8765/ios.html"; app.launchEnvironment["FULL"] = full ? "1" : "0"
-    app.launch(); js("return 1"); let H = UIScreen.main.bounds.height, k = full ? "full-\(c)" : c
+    if safari { app = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari"); app.launch(); sleep(3); XCUIDevice.shared.system.open(URL(string: "http://127.0.0.1:8765/ios.html")!); sleep(6); shot("safari-0") } else { app.launch() }
+    js("return 1"); let H = UIScreen.main.bounds.height, k = safari ? "safari" : full ? "full-\(c)" : c
     let ih = js("await new Promise(r=>setTimeout(r,900)); const e=document.createElement('div'); e.style.cssText='position:fixed;inset:0;visibility:hidden'; document.body.append(e); const h=e.getBoundingClientRect().height; e.remove(); return JSON.stringify([h,innerHeight,visualViewport.height,screen.height])"); lines.append("\(k) 大きさ \(ih)")
-    if let n = Double(ih.dropFirst().split(separator: ",").first ?? "") { top = H - CGFloat(n) }
+    if let n = Double(ih.dropFirst().split(separator: ",").first ?? "") { top = safari ? 62 : H - CGFloat(n) }
+    js("window.__ck=[]; addEventListener('click',e=>__ck.push(e.target.id||e.target.className||e.target.tagName),true); return 1")
     js(SEED + "App.Creator.loadSet('L',{title:'漢字連想',createdAt:1,config:{mode:'normal'},questions:Array.from({length:8},(_,i)=>mk(i))}); await new Promise(r=>setTimeout(r,1200)); return 1")
     let L = (".cs-head", ".cs-cards"), E = ("#cm-edit-head", "#creator-editor-wrap")
     shot("\(k)-list-1")
     rec("\(k) 一覧 上へ", L.0, L.1) { drag(H*0.6, H*0.5) }; shot("\(k)-list-2")
-    rec("\(k) 一覧 はじく", L.0, L.1) { drag(H*0.75, H*0.3, fast: true) }
     rec("\(k) 一覧 見出しを引く", L.0, L.1) { drag(top + 28, H*0.5) }
     js("const b=document.querySelector('#cs-screen .cs-body'); if(b) b.scrollTop=0; scrollTo(0,0); return 1")
     rec("\(k) 一覧 一番上で下へ", L.0, L.1) { drag(H*0.35, H*0.7) }
     js("document.querySelector('#cs-screen .cs-card .cs-card-in').click(); await new Promise(r=>setTimeout(r,900)); return 1"); shot("\(k)-edit-1")
     rec("\(k) 書く画面 上へ", E.0, E.1) { drag(H*0.7, H*0.55) }; shot("\(k)-edit-2")
-    rec("\(k) 書く画面 はじく", E.0, E.1) { drag(H*0.75, H*0.3, fast: true) }; shot("\(k)-edit-3")
-    rec("\(k) 書く画面 一番下で上へ", E.0, E.1) { drag(H*0.7, H*0.35) }
-    rec("\(k) 書く画面 下へ", E.0, E.1) { drag(H*0.3, H*0.75) }
     rec("\(k) 書く画面 一番上で下へ", E.0, E.1) { drag(H*0.3, H*0.75) }
     rec("\(k) 書く画面 見出しを引く", E.0, E.1) { drag(top + 36, H*0.5) }
     js("const b=document.getElementById('cm-edit-body'); if(b) b.scrollTop=99999; return 1")
-    rec("\(k) 書く画面 見出しを押す", E.0, E.1) { pt(125, top + 36).press(forDuration: 0.06); usleep(800_000) }
+    rec("\(k) 書く画面 見出しを押す", E.0, E.1) { tap(125, top + 36); usleep(900_000) }; lines.append("\(k) 押した物 " + js("return JSON.stringify(__ck.splice(0).slice(-3))")); shot("\(k)-head-tap")
     if full { rec("\(k) 書く画面 見出しを上へ引く", E.0, E.1) { drag(top + 36, 5) }; shot("\(k)-head-up") }
-    if !full {
-    // シート
-    for s in ["rules", "design"] {
-      js("App.CreatorMobile.openSheet('\(s)'); await new Promise(r=>setTimeout(r,700)); document.querySelectorAll('#cm-sheet .fold-h, #cm-sheet [aria-expanded=false]').forEach(e=>e.click()); await new Promise(r=>setTimeout(r,500)); return 1")
-      rec("\(k) シート\(s) 上へ", ".cm-sheet-head", "#cm-sheet-body > *") { drag(H*0.8, H*0.55) }
-      js("[...document.querySelectorAll('#cm-sheet, #cm-sheet *')].forEach(e=>{ if(/auto|scroll/.test(getComputedStyle(e).overflowY)) e.scrollTop=99999; }); return 1")
-      rec("\(k) シート\(s) 一番下で上へ", ".cm-sheet-head", "#cm-sheet-body > *") { drag(H*0.85, H*0.5) }; shot("\(k)-sheet-\(s)")
-      js("App.CreatorMobile.closeSheet(); return 1")
-    }
-    }
     // キーボード
     js("document.querySelector('#cm-back-btn').click(); await new Promise(r=>setTimeout(r,900)); return 1")
-    let info = "const a=document.activeElement,r=a.getBoundingClientRect(),v=visualViewport; return JSON.stringify({act:a.id||a.className,field:[Math.round(r.top-v.offsetTop),Math.round(r.bottom-v.offsetTop)],vv:[Math.round(v.height),Math.round(v.offsetTop)],ih:innerHeight,y:scrollY,cls:document.body.className})"
+    let info = "const a=document.activeElement,r=a.getBoundingClientRect(),v=visualViewport; return JSON.stringify({act:a.id||a.className,field:[Math.round(r.top),Math.round(r.bottom)],vv:[Math.round(v.height),Math.round(v.offsetTop)],ih:innerHeight,y:scrollY,cls:document.body.className})"
     for (i, t, q, h) in [(1, "card_sum", "#question-text", "#cm-edit-head"), (2, "free", "#cs-screen .cs-a", ".cs-ehead"), (3, "assoc_group", "#cs-pop textarea", ".csp-head")] {
       js("App.Creator.hasUnsavedWork=()=>false; App.Ui.showView('select-type-view'); await new Promise(r=>setTimeout(r,600)); document.querySelector('.type-select-card[data-type=\(t)]').click(); await new Promise(r=>setTimeout(r,1000)); return 1")
       if i == 3 { js("document.querySelector('#question-text').click(); await new Promise(r=>setTimeout(r,500)); if(!document.querySelector('#cs-pop')) App.CreatorScript.popEdit({kind:'hint',k:0}); await new Promise(r=>setTimeout(r,500)); return 1") }
       let y = js("const r=document.querySelector('\(q)').getBoundingClientRect(); return String(r.top+r.height/2)")
-      rec("\(k) \(t) キーボードを出す", h, q) { pt(120, top + CGFloat(Double(y) ?? 100)).press(forDuration: 0.06); sleep(3)
+      rec("\(k) \(t) キーボードを出す", h, q) { tap(120, top + CGFloat(Double(y) ?? 100)); sleep(3)
         if app.keyboards.count == 0, app.webViews.textViews.count > 0 { app.webViews.textViews.element(boundBy: i == 2 ? 1 : 0).tap(); sleep(3) }
         let c = app.buttons["Continue"]; if c.exists { c.tap(); sleep(1) } }
       lines.append("\(k) \(t) 出した後: " + js(info) + " キーボード \(app.keyboards.count)"); shot("\(k)-kb-\(i)")
@@ -84,7 +73,7 @@ final class T: XCTestCase {
   }
   func testAll() {
     continueAfterFailure = true
-    run("a", full: false); run("a", full: true)
+    run("a", full: false); run("a", full: true, safari: true); run("a", full: true)
     lines.append("終わり")
   }
 }
