@@ -972,7 +972,7 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 .c-cards .c-card-t { min-width: 0; max-width: 100%; font-size: 0.9em; line-height: 1.15; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
 .c-cards .c-card-t.is-short { white-space: nowrap; }
 .c-area.c-fit.c-cards > .choice-item.dt-taken { overflow: visible; z-index: 2; }
-.c-cards > .choice-item > .dt-tag, .c-cards .dt-side { position: absolute; display: flex; align-items: center; gap: 0.5em; z-index: 3; left: 50%; bottom: 0; transform: translate(-50%, 55%); margin: 0; padding: 0.15em 0.7em; box-sizing: border-box; max-width: 100%; border-radius: 99cqh; background: #14141c; color: #fff; font-size: 2.7cqh; line-height: 1.2; font-weight: 700; white-space: nowrap; }
+.c-cards > .choice-item > .dt-tag, .c-cards .dt-side { position: absolute; display: flex; align-items: center; gap: 0.5em; z-index: 3; left: 50%; bottom: 0; transform: translate(-50%, 68%); margin: 0; padding: 0.15em 0.7em; box-sizing: border-box; max-width: 100%; border-radius: 99cqh; background: #14141c; color: #fff; font-size: 2.7cqh; line-height: 1.2; font-weight: 700; white-space: nowrap; }
 .c-cards .dt-side > .dt-who { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 #viewer-main-text.kv-measure .c-cards :is(.dt-tag, .dt-side) { display: none; }
 .choice-item.dt-new { animation: dtFlip 0.6s cubic-bezier(0.3, 0.7, 0.4, 1) both; }

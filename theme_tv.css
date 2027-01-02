@@ -119,6 +119,7 @@
 .tv-on .c-area.c-cards:not(.c-img-wide) > .tv-row.tv-row.has-c-img > .tv-no.tv-no.tv-no { position: absolute; top: 0.9cqh; left: 0.9cqh; z-index: 2; font-size: 0.85em; }
 .tv-on .c-area.c-cards > .tv-row.tv-row.has-c-img { padding: 1cqh 1cqh 1.9cqh; }
 .tv-on .c-cards > .tv-row > .tv-name.tv-name { padding: 0; }
+.tv-on .c-cards > .tv-row > .tv-name.is-short { text-wrap: nowrap; }
 /* ドボン: 開いた札は番号も札の色に */
 .tv-on .tv-row.tv-row:is(.dt-taken, .dt-rest) > .tv-no.tv-no { background: rgba(0, 0, 0, 0.75); color: #ffffff; }
 .tv-on .tv-row.tv-row.dt-rest { opacity: 1; filter: brightness(0.62) saturate(0.7); }
