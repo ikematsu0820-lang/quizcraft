@@ -376,16 +376,16 @@
 .qs-read > .qs-text { --theme-font: var(--tv-read); line-height: 1.42; }
 /* 捜査ボード（memo）: 紙を少し傾けて留める。番号は証拠の札、正解は赤いペンで囲む */
 .tvk-memo .qskin-tv.qskin-tv .q-area { --f: 0.9cqh; rotate: -0.3deg; }
-.tvr-memo .tv-row.tv-row { rotate: 0.35deg; }
-.tvr-memo .tv-row.tv-row:nth-child(3n + 2) { rotate: -0.4deg; }
-.tvr-memo .kv-measure .tv-row.tv-row.tv-row { rotate: none; } /* 傾けた角を「はみ出し」と数えると、字が大きくならない */
+.tvr-memo [style*="grid"] > .tv-row.tv-row { rotate: 0.35deg; }
+.tvr-memo [style*="grid"] > .tv-row.tv-row:nth-child(3n + 2) { rotate: -0.4deg; }
+.tvr-memo .kv-measure [style*="grid"] > .tv-row.tv-row.tv-row { rotate: none; } /* 傾けた角を「はみ出し」と数えると、字が大きくならない */
 .tvr-memo .tv-row.tv-row > .tv-no.tv-no:not(.tv-hint) { align-self: center; margin-left: 1.4cqh; padding: 0.14em 0.42em 0.26em; border-radius: 0; box-shadow: inset 0 -0.14em 0 #151515; clip-path: polygon(13% 0, 87% 0, 100% 100%, 0 100%); }
 .tvr-memo .tv-row.tv-row:has(> .tv-no:not(.tv-hint)) { gap: 1.2cqh; }
 .tvr-memo .tv-row > .tv-name { padding-inline: 2.6cqh; }
 .tvr-memo .cs-item.cs-correct > .tv-name { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cpath d='M60 12C160 1 330 2 384 32 414 60 330 94 190 96 70 97 4 78 8 48 12 20 120 5 250 8' fill='none' stroke='%23d3141f' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 96% no-repeat; }
 /* 駅（led）: 字を光る点で見せる。選択肢は番線 */
-.tvk-led .qskin-tv.qskin-tv:not(.fx-in-sweep) .q-area::after, .tvr-led .tv-row:not(.cs-correct) > .tv-name::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M0 0h10v10H0zM5 .5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 1 0 0-9z' fill-rule='evenodd' opacity='.42'/%3E%3C/svg%3E") 0 0 / 0.56cqh 0.56cqh; }
-.tvk-led .qskin-tv.qskin-tv:not(.fx-in-sweep) .q-area::after { inset: var(--f) var(--f) var(--f) calc(var(--tag) + var(--f)); }
+.tvk-led .qskin-tv.qskin-tv:not(.fx-in-sweep) .q-area::after, .tvr-led .tv-row:not(.cs-correct) > .tv-name::after { content: ''; position: absolute; inset: var(--dots, 0); pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M0 0h10v10H0zM5 .5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 1 0 0-9z' fill-rule='evenodd' opacity='.42'/%3E%3C/svg%3E") 0 0 / 0.56cqh 0.56cqh; }
+.tvk-led .qskin-tv .q-area { --dots: var(--f) var(--f) var(--f) calc(var(--tag) + var(--f)); }
 .tvk-led .qskin-tv .q-area > .qimg-slot { position: relative; z-index: 1; }
 .tvr-led .tv-row > .tv-name { position: relative; }
 .tvr-led .c-area:not([style*="grid"]) { gap: 0.9cqh; }
@@ -415,3 +415,4 @@
 .tvr-ticket .tv-row.tv-row { border-radius: 1.5cqh; corner-shape: scoop; }
 .tvr-ticket .tv-row.tv-row > .tv-no.tv-no { min-width: 1.8em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='20'%3E%3Ccircle cx='10' cy='10' r='6' fill='%23f6ead0'/%3E%3C/svg%3E") 100% 50% / 0.9cqh 1.8cqh repeat-y, var(--tv-num); border-radius: 1.5cqh 0 0 1.5cqh; corner-shape: scoop; }
 .tvr-ticket .cs-item.cs-correct > .tv-no.tv-no { translate: -1.2cqh 0; }
+.tvk-ticket .qskin-tv.qskin-tv .qs-num { font-size: 4.3cqh; }

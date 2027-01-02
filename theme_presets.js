@@ -707,7 +707,7 @@ App.Themes = {
             pins: `${pin} 1.2cqh 0.7cqh / 3cqh 3cqh no-repeat, ${pin} calc(100% - 1.2cqh) 0.7cqh / 3cqh 3cqh no-repeat`,
             pin: `${pin} calc(100% - 0.8cqh) 0.6cqh / 2.6cqh 2.6cqh no-repeat`,
             hazard: `${hazard} 0 0 / auto 11% repeat-x, ${hazard} 0 100% / auto 11% repeat-x`,
-            film: `${hole} 0 50% / 13% auto repeat-y, ${hole} 100% 50% / 13% auto repeat-y`,
+            film: `${hole} 0 50% / 10% auto repeat-y, ${hole} 100% 50% / 10% auto repeat-y`,
             lantern: svg(200, 200, "<path d='M0 0h200v12h-200zM0 188h200v12h-200z' fill='#16100c'/><g fill='none' stroke='#000' stroke-width='3' opacity='.2'><path d='M0 46q100 12 200 0M0 73q100 9 200 0M0 100h200M0 127q100 -9 200 0M0 154q100 -12 200 0'/></g>", 1) + ' center / 100% 100%',
             mekuri: svg(40, 20, "<path d='M0 0h40v20h-40z' fill='#141008'/>", 1) + ' 0 0 / 100% 2cqh no-repeat',
             hole: svg(40, 40, "<circle cx='20' cy='20' r='9' fill='#6d4426'/><path d='M20 20V0' stroke='#8d6233' stroke-width='5'/>") + ' calc(100% - 0.6cqh) 0 / 2.6cqh 2.6cqh no-repeat',
