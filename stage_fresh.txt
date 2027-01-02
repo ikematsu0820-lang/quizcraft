@@ -1,0 +1,2 @@
+== mine stage_fresh (0)
+stage fresh ok

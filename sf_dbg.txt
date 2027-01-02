@@ -1,0 +1,22 @@
+== mine sf_dbg (0)
+reveal_q 60 146 432 q-area 64.8px 1 <div class="q-area" style="color: rgb(255, 255, 255); border-color: var(--color-primary); text-align: center; font-size: 9vh; width: 96%; min-height: 60vh; disp
+reveal_q 200 133 432 q-area 64.8px 1 <div class="q-area" style="color: rgb(255, 255, 255); border-color: var(--color-primary); text-align: center; font-size: 9vh; width: 96%; min-height: 60vh; disp
+reveal_q 700 126 432 q-area 64.8px 1 <div class="q-area" style="color: rgb(255, 255, 255); border-color: var(--color-primary); text-align: center; font-size: 9vh; width: 96%; min-height: 60vh; disp
+reveal_q 60 126 432 q-area 64.8px 1 <div class="q-area" style="color: rgb(255, 255, 255); border-color: var(--color-primary); text-align: center; font-size: 9vh; width: 96%; min-height: 60vh; disp
+reveal_q 200 126 432 q-area 64.8px 1 <div class="q-area" style="color: rgb(255, 255, 255); border-color: var(--color-primary); text-align: center; font-size: 9vh; width: 96%; min-height: 60vh; disp
+reveal_q 700 126 432 q-area 64.8px 1 <div class="q-area" style="color: rgb(255, 255, 255); border-color: var(--color-primary); text-align: center; font-size: 9vh; width: 96%; min-height: 60vh; disp
+reveal_q_num 60 0 720  16px 1 <div id="viewer-bridge-box" style="width:100%; height:100%;"><div class="bv-root bv-plain-root"><div class="bv-plain bv-text" style="color:#ffffff; font-size:12
+reveal_q_num 200 0 720  16px 1 <div id="viewer-bridge-box" style="width:100%; height:100%;"><div class="bv-root bv-plain-root"><div class="bv-plain bv-text" style="color:#ffffff; font-size:12
+reveal_q_num 700 0 720  16px 1 <div id="viewer-bridge-box" style="width:100%; height:100%;"><div class="bv-root bv-plain-root"><div class="bv-plain bv-text" style="color:#ffffff; font-size:12
+reveal_q 60 126 432 q-area 64.8px 1 <div class="q-area" style="color: rgb(255, 255, 255); border-color: var(--color-primary); text-align: center; font-size: 9vh; width: 96%; min-height: 60vh; disp
+reveal_q 200 126 432 q-area 64.8px 1 <div class="q-area" style="color: rgb(255, 255, 255); border-color: var(--color-primary); text-align: center; font-size: 9vh; width: 96%; min-height: 60vh; disp
+reveal_q 700 126 432 q-area 64.8px 1 <div class="q-area" style="color: rgb(255, 255, 255); border-color: var(--color-primary); text-align: center; font-size: 9vh; width: 96%; min-height: 60vh; disp
+reveal_q 60 126 432 q-area 64.8px 1 <div class="q-area" style="color: rgb(255, 255, 255); border-color: var(--color-primary); text-align: center; font-size: 9vh; width: 96%; min-height: 60vh; disp
+reveal_q 200 126 432 q-area 64.8px 1 <div class="q-area" style="color: rgb(255, 255, 255); border-color: var(--color-primary); text-align: center; font-size: 9vh; width: 96%; min-height: 60vh; disp
+reveal_q 700 126 432 q-area 64.8px 1 <div class="q-area" style="color: rgb(255, 255, 255); border-color: var(--color-primary); text-align: center; font-size: 9vh; width: 96%; min-height: 60vh; disp
+reveal_correct 60 36 432 q-area 64.8px 2 <div class="q-area" style="color: rgb(255, 255, 255); border-color: var(--color-primary); text-align: center; font-size: 9vh; width: 96%; min-height: 60vh; disp
+reveal_correct 200 36 432 q-area 64.8px 2 <div class="q-area" style="color: rgb(255, 255, 255); border-color: var(--color-primary); text-align: center; font-size: 9vh; width: 96%; min-height: 60vh; disp
+reveal_correct 700 36 432 q-area 64.8px 2 <div class="q-area" style="color: rgb(255, 255, 255); border-color: var(--color-primary); text-align: center; font-size: 9vh; width: 96%; min-height: 60vh; disp
+reveal_q 60 126 432 q-area 64.8px 1 <div class="q-area" style="color: rgb(255, 255, 255); border-color: var(--color-primary); text-align: center; font-size: 9vh; width: 96%; min-height: 60vh; disp
+reveal_q 200 126 432 q-area 64.8px 1 <div class="q-area" style="color: rgb(255, 255, 255); border-color: var(--color-primary); text-align: center; font-size: 9vh; width: 96%; min-height: 60vh; disp
+reveal_q 700 126 432 q-area 64.8px 1 <div class="q-area" style="color: rgb(255, 255, 255); border-color: var(--color-primary); text-align: center; font-size: 9vh; width: 96%; min-height: 60vh; disp
