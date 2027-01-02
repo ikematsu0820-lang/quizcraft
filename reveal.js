@@ -262,7 +262,7 @@ App.Reveal = {
         const ans = one ? plain(st.correct || (V && V.getAnswerString(q))) : '';
         const head = ans || plain(q.q);
         mainText.innerHTML = '';
-        if (window.App.ChoiceSkin) window.App.ChoiceSkin.frame(document.getElementById('viewer-content'), mainText, board ? { ...d, stageFrame: null } : d, st); // 盤の画面には外枠がないので、解説の画面でも出さない
+        if (window.App.ChoiceSkin) window.App.ChoiceSkin.frame(document.getElementById('viewer-content'), mainText, board || window.App.Place.on(q, V && V.config) ? { ...d, stageFrame: null } : d, st); // 盤・自由に置いた画面には外枠がないので、解説の画面でも出さない
         const box = document.createElement('div');
         box.className = 'rv-next' + (still ? ' rv-still' : '');
         this.setVars(box, this.colors(d));
