@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        side: [mine]
+        side: [mine, dev]
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
@@ -28,7 +28,7 @@ jobs:
           SHA: ${{ github.sha }}
         run: |
           set +e; mkdir -p fr; T="choice_colors deck_answer stage_fresh type_count phrase_break set_date phase_words"
-          if [ $SIDE = dev ]; then git worktree add /tmp/w origin/dev -f >/dev/null; for t in $T sf_shots sf_dbg; do cp dev/tests/$t.js /tmp/w/dev/tests/; done; cd /tmp/w; fi
+          if [ $SIDE = dev ]; then git worktree add /tmp/w 050743f7 -f >/dev/null; for t in flow_corners; do cp dev/tests/$t.js /tmp/w/dev/tests/; done; cd /tmp/w; fi
           python3 -m http.server 8765 >/dev/null 2>&1 &
           sleep 1
           one() { timeout 240 node dev/tests/$1.js > /tmp/$1.txt 2>&1; c=$?; { echo "== $SIDE $1 ($c)"; cat /tmp/$1.txt; } > $OUT/$1.txt; }; export -f one

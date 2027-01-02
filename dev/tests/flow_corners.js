@@ -79,7 +79,7 @@ const [PW, PH] = (process.env.PHONE || '390x844').split('x').map(Number);
       const stepNow = async () => ((await room()).status || {}).step;
       for (let k = 0; k < 6; k++) { // 押した後は、場面が替わるまで待つ（混んでいる時に、正解が出る前に「次の問題へ」まで押していた）
         const was = await stepNow(); if (was === 'reveal_correct') break;
-        steps.push(await press()); await sleep(900);
+        const t1 = Date.now(); steps.push(`[${was}]` + await press()); const tr = []; while (Date.now() - t1 < 900) { const x = await stepNow(); if (tr[tr.length - 1] !== x) tr.push(x + '@' + (Date.now() - t1)), tr.push(x); await sleep(30); } steps.push(`<${tr.filter(x => /@/.test(x)).join(' ')}>`);
         for (let w = 0; w < 30 && await stepNow() === was; w++) await sleep(100);
       }
       await sleep(2200);
