@@ -334,8 +334,10 @@
             const a = document.activeElement, v = visibleView(), b = v && U.bodyOf(v);
             if (b && a !== b && b.contains(a)) a.scrollIntoView({ block: 'nearest' });
         };
+        // キーボードが出ているか。iPhone の innerHeight は、出ている間に引くと縮んで当てにならないので、ページの高さとも比べる
+        const open = U.kbOpen = () => Math.max(window.innerHeight, document.documentElement.clientHeight) - vv.height > 120; // creator_script.js も使う
         const upd = () => {
-            const kb = typing() && (window.innerHeight - vv.height) > 120;
+            const kb = typing() && open();
             fit();
             document.body.classList.toggle('qc-kb', kb);
             if (kb) seen();

@@ -220,7 +220,7 @@ App.CreatorScript = {
         const vv = window.visualViewport;
         if (vv) {
             const place = () => {
-                const kb = (window.innerHeight - vv.height) > 120 && el.contains(document.activeElement);
+                const kb = window.App.Ui.kbOpen() && el.contains(document.activeElement);
                 document.body.classList.toggle('cs-kb', kb);
                 window.App.Ui.fitKb();
                 $('.cs-composer').style.bottom = '';
@@ -1438,8 +1438,7 @@ App.CreatorScript = {
         const typing = () => {
             const a = document.activeElement;
             const inField = !!(a && a.matches && a.matches('#creator-view input:not([type=checkbox]):not([type=radio]):not([type=range]), #creator-view textarea, #creator-view [contenteditable="true"]'));
-            const vv = window.visualViewport;
-            const kbShown = vv ? (window.innerHeight - vv.height) > 120 : true;
+            const kbShown = window.visualViewport ? window.App.Ui.kbOpen() : true;
             document.body.classList.toggle('ed-typing', inField && kbShown);
         };
         document.addEventListener('focusin', () => setTimeout(typing, 0));
