@@ -1,8 +1,8 @@
 // デザインの設定の名前は、スマホとPCで同じ（2027-01-02 持ち主「テーマは3つともはい」の3つ目）
 //   前は、問題ごとの背景がスマホだけ「この問題だけの背景」だった。全部の形式で、両方に出る設定の名前を1つずつ比べる。
-//   KNOWN … 前からちがう名前。まだ持ち主に聞いていないので、そのままにしてある。ここに足して通さない（減らす方向にだけ変える）
+//   前からちがっていた「サイズ／大きさ」「左右／揃え」「問題文の位置／位置」も「大きさ・揃え・位置」にそろえた（同じ日「ほかも全部はい」）。例外は無い
+//   名前の元は host_design.js の N。「すぐ上の見出しと同じ言葉で始まる名前」も落とす（「問題文」の下の「問題文の位置」）
 const { launch, open } = require('./open_lib.js'), L = require('./scene_real_lib.js');
-const KNOWN = { qFontSize: 'サイズ|大きさ', cFontSize: 'サイズ|大きさ', align: '左右|揃え', cAlign: '左右|揃え', layout: '問題文の位置|位置' };
 const names = (p) => p.evaluate(async () => {
   const wait = (n) => new Promise(r => setTimeout(r, n)), sp = App.Device.isPhone(), out = {}, root = () => document.querySelector(sp ? '#cm-sheet-body' : '#cp-right');
   const SEL = '[data-color-swatch-key], select[data-key], [data-ds-key], [data-ds-pick], [data-design-flag], [data-cs-key], [data-cs-chk], [data-fx-key], .rp-tile[data-rp], [data-rv-flag], [data-qbg-pick]';
@@ -29,16 +29,17 @@ const names = (p) => p.evaluate(async () => {
   return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, [...v].sort()]));
 });
 (async () => {
-  const b = await launch(), bad = new Map(); let n = 0; const one = [], known = new Set(), both = new Set();
+  const b = await launch(), bad = new Map(); let n = 0; const one = [], both = new Set();
   const [a, c] = await Promise.all([open(b, 390, 844), open(b, 1280, 900)]);
   for (const f of await a.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]')].map(x => x.dataset.type)).then(l => l.filter(x => x !== 'deck'))) { // フリーのPCは、自分の画面の中にデザインの欄を置く（deck_edit.js が見る）
     const [x, y] = await Promise.all([a, c].map(async p => { await L.pick(p, f); await p.evaluate((q) => { App.Data.createdQuestions = [q]; }, JSON.parse(JSON.stringify(L.FIX[f]))); return names(p); }));
+    for (const [W, l] of [['スマホ', x], ['PC', y]]) for (const k of ['qFontSize', 'cFontSize', 'align', 'cAlign', 'layout']) for (const t of l[k] || []) if (/^(問題文|選択肢|タイトル)/.test(t)) bad.set(`${W} ${k}: 見出しと重なる「${t}」`, [...(bad.get(`${W} ${k}: 見出しと重なる「${t}」`) || []), f]);
     if (process.env.LIST && f === 'choice') for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) if (!x[k] || !y[k]) one.push(`\n片方だけ ${k}: ${x[k] || '—'} / ${y[k] || '—'}`);
-    for (const k of Object.keys(x)) { if (!y[k]) continue; n++; both.add(k); const A = x[k].join('・'), B = y[k].join('・'); if (KNOWN[k] === `${A}|${B}`) known.add(k); else if (A !== B) { const t = `${k}: スマホ「${A}」 PC「${B}」`; bad.set(t, [...(bad.get(t) || []), f]); } }
+    for (const k of Object.keys(x)) { if (!y[k]) continue; n++; both.add(k); const A = x[k].join('・'), B = y[k].join('・'); if (A !== B) { const t = `${k}: スマホ「${A}」 PC「${B}」`; bad.set(t, [...(bad.get(t) || []), f]); } }
   }
   await b.close(); if (process.env.LIST) console.log([...both].join(' ') + one.join(''));
   if (!both.has('q.bgImage')) bad.set('「この問題だけ」が見つからない', []);
-  Object.keys(KNOWN).filter(k => !known.has(k)).forEach(k => bad.set(`${k}: もう同じ名前なので、KNOWN から消す`, []));
+  for (const k of ['qFontSize', 'cFontSize', 'cAlign', 'layout']) if (!both.has(k)) bad.set(`${k}: 両方に出る形式が見つからない`, []);
   for (const [t, f] of bad) console.log(`NG ${t}（${f.join(' ')}）`);
   console.log(bad.size ? `design words: ちがう名前 ${bad.size}` : `design words ok（${n}）`); process.exit(bad.size ? 1 : 0);
 })();

@@ -1079,7 +1079,7 @@ App.RulePanel = {
             }
         } else if (RE.can('turnWrong', ctx).ok) {
             const a = RE.turnWrongNext(conf, ctx.qType) ? 'next' : 'end';
-            basic = this.row('誤答後', this.select('rp-turn-wrong', [
+            basic = this.row(RE.AFTER_WRONG_NAME, this.select('rp-turn-wrong', [
                 { v: 'end', t: RE.AFTER_WRONG.end },
                 { v: 'next', t: RE.AFTER_WRONG.pass },
             ], a));

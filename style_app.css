@@ -138,25 +138,25 @@
 .view-dock-seg { border: none !important; }
 
 /* ---------- ルールの設定: 上の線・左の線をやめる（選んだ物は地の明るさと文字の色で） ---------- */
-:is(#creator-inline-rules, #ds-reveal) .rp-tile.on::before,
-:is(#creator-inline-rules, #ds-reveal) .seg-ctl button.on::before { content: none !important; display: none !important; }
-:is(#creator-inline-rules, #ds-reveal) .seg-ctl { box-shadow: none !important; }
-:is(#creator-inline-rules, #ds-reveal) .rp-tile { box-shadow: none !important; }
-:is(#creator-inline-rules, #ds-reveal) .rp-tile.on { background: var(--rf-accent-soft) !important; }
-:is(#creator-inline-rules, #ds-reveal) .rp-tile.on > :first-child, :is(#creator-inline-rules, #ds-reveal) .rp-tile.on b { color: var(--rf-accent) !important; }
-:is(#creator-inline-rules, #ds-reveal) .seg-ctl button.on { box-shadow: none !important; }
+:is(#creator-inline-rules, #ds-reveal, #ds-player) .rp-tile.on::before,
+:is(#creator-inline-rules, #ds-reveal, #ds-player) .seg-ctl button.on::before { content: none !important; display: none !important; }
+:is(#creator-inline-rules, #ds-reveal, #ds-player) .seg-ctl { box-shadow: none !important; }
+:is(#creator-inline-rules, #ds-reveal, #ds-player) .rp-tile { box-shadow: none !important; }
+:is(#creator-inline-rules, #ds-reveal, #ds-player) .rp-tile.on { background: var(--rf-accent-soft) !important; }
+:is(#creator-inline-rules, #ds-reveal, #ds-player) .rp-tile.on > :first-child, :is(#creator-inline-rules, #ds-reveal, #ds-player) .rp-tile.on b { color: var(--rf-accent) !important; }
+:is(#creator-inline-rules, #ds-reveal, #ds-player) .seg-ctl button.on { box-shadow: none !important; }
 
 /* =========================================================
  * スマホ（767px以下）だけ: 縦に並べる・不自然な折り返しをなくす
  * ======================================================= */
 @media (max-width: 767px) {
     /* ルールの選択（一斉／順番／指名 など）は1行に1つ。名前と説明を横に */
-    :is(#creator-inline-rules, #ds-reveal) .rp-tiles:not(.rp-seg):not(.rp-pick-list) { display: flex !important; flex-direction: column !important; grid-template-columns: none !important; }
-    :is(#creator-inline-rules, #ds-reveal) .rp-tiles:not(.rp-seg) .rp-tile {
+    :is(#creator-inline-rules, #ds-reveal, #ds-player) .rp-tiles:not(.rp-seg):not(.rp-pick-list) { display: flex !important; flex-direction: column !important; grid-template-columns: none !important; }
+    :is(#creator-inline-rules, #ds-reveal, #ds-player) .rp-tiles:not(.rp-seg) .rp-tile {
         width: 100% !important; display: flex !important; flex-direction: row !important; align-items: baseline !important;
         justify-content: flex-start !important; gap: 10px; text-align: left !important; padding: 12px 14px !important;
     }
-    :is(#creator-inline-rules, #ds-reveal) .rp-tiles:not(.rp-seg) .rp-tile .rp-tile-sub { margin: 0 !important; font-size: var(--fs-sm) !important; white-space: normal; }
+    :is(#creator-inline-rules, #ds-reveal, #ds-player) .rp-tiles:not(.rp-seg) .rp-tile .rp-tile-sub { margin: 0 !important; font-size: var(--fs-sm) !important; white-space: normal; }
     /* 待合室の「遊ぶ場所」も縦に */
     /* 「第1問 ／全2問」を1〜2文字で折り返さない */
     #studio-q-number-large, #studio-q-number-large * { white-space: nowrap; }
@@ -821,7 +821,7 @@ html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-mai
 html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay, #host-lobby, .hl-sheet) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *)::after { content: none !important; }
 html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay, #host-lobby, .hl-sheet) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *):checked { background: var(--qc-accent) !important; }
 html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay, #host-lobby, .hl-sheet) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *):checked::before { transform: translateX(16px) !important; background: var(--qc-accent-ink) !important; }
-html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(#cp-right, #creator-outside-opts, #creator-inline-rules) label:not(.ctl-hidden):not(.hidden):has(> input[type="checkbox"]):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { display: inline-flex !important; align-items: center; gap: 10px !important; cursor: pointer; }
+html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(#cp-right, #creator-outside-opts, #creator-inline-rules:not(#cm-sheet-body *)) label:not(.ctl-hidden):not(.hidden):has(> input[type="checkbox"]):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { display: inline-flex !important; align-items: center; gap: 10px !important; cursor: pointer; }
 
 /* 選択肢の正解: 右の四角（並べ替えの順番の四角と同じ形）。行を押しても切り替わる（2026-12-11 記号を押す形から戻した） */
 #creator-view .choice-row .choice-correct-chk { position: absolute !important; opacity: 0 !important; width: 1px !important; height: 1px !important; pointer-events: none; }
@@ -1151,7 +1151,7 @@ body.is-phone:not(.cs-on):not(.ed-typing):not(.cm-noscroll):has(#creator-view.cm
 /*   一番下の欄が丸いボタンに隠れないよう、書く画面の下に余白 */
 body.is-phone #creator-view.cm-on.cm-edit #creator-editor-wrap::after, body.cs-on .cs-ebody::after { content: ''; order: 99; display: block; height: 72px; }
 /* PCの作る画面: 解答権のタイルの下の小さな補足（「手書きのみ」）は出さない（押すと手書きに切り替わるのは画面で分かる） */
-#creator-view:not(.cm-on) :is(#creator-inline-rules, #ds-reveal) .rp-tile .rp-tile-sub { display: none; }
+#creator-view:not(.cm-on) :is(#creator-inline-rules, #ds-reveal, #ds-player) .rp-tile .rp-tile-sub { display: none; }
 /* PC: 場面の切り替えは右の「デザイン」の真下（ルールの時は出さない）。プレビューの上の帯は空になるので出さない */
 #creator-view.cp-on #creator-bezel-topbar { display: none; }
 #creator-view.cp-on #cp-center-head #creator-preview-slide-tabs { margin: 0 0 0 auto; padding: 0; gap: 4px; border: none; min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
