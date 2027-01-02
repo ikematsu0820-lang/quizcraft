@@ -89,9 +89,9 @@ const { launch, open } = require('./open_lib.js');
         const own = size({ item: { 1: { fs: 60 } } }); n++; if (Math.abs(own[1] - own[0]) < 1) say(`フリー: 自分で決めた大きさが効かない（${own}）`);
         // ---- 短冊の正解: 名前が、答えの字・隣の短冊・ほかの名前・下の正解者に触れず、6文字までは切れない ----
         const WHO = { ふつう: ['さくら', 'みさき', 'けんいちろう', 'ゆうた', 'たろう', 'チーム赤組ゆきだるま', 'はなこ', 'じろう'], 全員6文字: ['けんいちろう', 'さくらんぼう', 'しんのすけお', 'まりあんぬこ', 'りゅうのすけ', 'あやのこうじ', 'たけのこまる', 'ゆきだるまん'] };
-        for (const [name, c] of [['3文字', ['霞ヶ浦', '琵琶湖', '浜名湖', '宍道湖']], ['長い', ['猪苗代湖', 'サロマ湖です', 'インディアナ', '中禅寺湖']], ['1文字', ['春', '夏', '秋', '冬']]]) for (const m of [4, 8]) for (const [kind, who] of Object.entries(WHO)) for (const ok of [1, 3]) {
+        for (const [name, c] of [['3文字', ['霞ヶ浦', '琵琶湖', '浜名湖', '宍道湖']], ['長い', ['猪苗代湖', 'サロマ湖です', 'インディアナ', '中禅寺湖']], ['1文字', ['春', '夏', '秋', '冬']]]) for (const m of [4, 6, 8]) for (const [kind, who] of Object.entries(WHO)) for (const ok of [1, 3]) {
           n++; const k = `短冊 ${name} ${m}人 ${kind} 正解${ok + 1}番`, other = [0, 2, 3, 1].filter(i => i !== ok);
-          begin({ type: 'choice', q: '日本一大きい湖は？', c, correct: [ok], correctIndex: ok, shuffle: false }, des('izakaya'), { mode: 'normal' }, Object.fromEntries(who.slice(0, m).map((name, i) => ['p' + i, { name, isAlive: true, lastAnswer: m === 4 ? [ok, ok, other[0], other[1]][i] : kind === '全員6文字' || i < 7 ? ok : other[1] }])));
+          begin({ type: 'choice', q: '日本一大きい湖は？', c, correct: [ok], correctIndex: ok, shuffle: false }, des('izakaya'), { mode: 'normal' }, Object.fromEntries(who.slice(0, m).map((name, i) => ['p' + i, { name, isAlive: true, lastAnswer: m === 4 ? [ok, ok, other[0], other[1]][i] : m === 6 ? ok : kind === '全員6文字' || i < 7 ? ok : other[1] }])));
           await go({ step: 'answering' }, '.tv-hang'); await go({ step: 'reveal_correct' }, '.rv-stamp', 1500);
           const l = [...M.querySelectorAll('.tv-hang > .choice-item')], st = [...M.querySelectorAll('.rv-stamp')], B = document.getElementById('viewer-content').getBoundingClientRect(), R = (e) => e.getBoundingClientRect();
           if (st.length !== m) say(`${k}: 名前が ${st.length}人`);
