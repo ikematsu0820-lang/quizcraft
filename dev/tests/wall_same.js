@@ -31,6 +31,7 @@ const show = (p, q, conf, ans, n, theme, wait) => p.evaluate(async ([q, conf, an
     (async () => { for (const th of await t.evaluate(() => App.Themes.list.map(x => x.id))) { const [, q, conf, ans] = CASES[0]; see(`競馬 ${th}`, 3, await show(t, q, conf, ans, 3, th, 400)); } })(),
   ]);
   // 書体が後から届いた時: 字の幅を変えて、届いた合図を出す（夜の特番・新聞記事・縁日で、3連単がカードの端で切れていた）
+  await show(p, CASES[0][1], CASES[0][2], B3, 3, '', 250);
   const late = await p.evaluate(async () => {
     const els = Object.values(App.Viewer._answerWallBacks).map(b => b._textEl), over = () => els.filter(e => e.scrollWidth > e.parentElement.clientWidth + 2).length;
     els.forEach(e => { e.style.letterSpacing = '0.25em'; }); await new Promise(r => setTimeout(r, 60)); const was = over();
