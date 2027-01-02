@@ -720,6 +720,9 @@ window.App.Viewer = {
         this._st = st;
         // 正解の発表（reveal.js）: 正解の画面を離れたら次の発表に備える・判定の合図（〇✕を大きく）
         if (window.App.Reveal) { window.App.Reveal.resetFor(st); window.App.Reveal.judgeFlash(viewContainer, st); }
+        // どの場面も、まっさらな並べ方から描く。前の場面で付けた寄せ方が残ると、次の場面がずれる
+        //   （流れる問題が、正解の帯の後だけ画面の上に寄っていた 2027-01-02 持ち主「なおして」。見張りは dev/tests/stage_fresh.js）
+        ['flexDirection', 'justifyContent', 'alignItems'].forEach(k => { mainText.style[k] = ''; });
         // 択一の見せ方（choice_skin.js）の印は、問題の画面を描く時だけ付け直す
         if (window.App.ChoiceSkin) window.App.ChoiceSkin.clear(mainText);
         // タイマーは出題中だけ（正解発表などの画面では消す — 途中で return する
@@ -1764,7 +1767,8 @@ window.App.Viewer = {
                 const size = txt.length > 12 ? base * 0.45 : txt.length > 6 ? base * 0.65 : base;
                 // 横幅にも収める（人数が少ないとカードが縦長になり、はみ出していた）
                 const sizeW = (88 / cols) / Math.max(1, Math.min(txt.length, 6));
-                body.innerHTML = `<div style="font-size:min(${size}cqh, ${sizeW.toFixed(2)}cqw); font-weight:900; color:#111; text-align:center; line-height:1.15; word-break:break-all;"></div>`;
+                body.innerHTML = `<div style="font-size:min(${size}cqh, ${sizeW.toFixed(2)}cqw); font-weight:900; color:#111; text-align:center; line-height:1.15;"></div>`;
+                body.firstChild.className = 'ph';
                 body.firstChild.textContent = txt;
                 if (sortLines) { body.firstChild.dataset.lines = '1'; body.firstChild.style.textAlign = 'left'; }
                 if (choiceLines) body.firstChild.dataset.lines = '1';
@@ -1813,7 +1817,8 @@ window.App.Viewer = {
         // 書く: 基準の大きさ
         cards.forEach(c => {
             const st = c.el.style;
-            st.wordBreak = 'normal'; st.overflowWrap = 'anywhere'; st.width = '';
+            st.wordBreak = ''; st.overflowWrap = ''; st.width = ''; // 折り方は .ph（言葉の途中で折らない）
+            if (!c.lines && c.el.children.length) c.el.textContent = c.el.textContent; // 前に入れた折ってよい印を外して、1行で測る
             st.whiteSpace = c.lines ? 'pre' : 'nowrap';
             st.fontSize = REF + 'px';
         });
@@ -1829,7 +1834,8 @@ window.App.Viewer = {
                 // 1行に1つの答え（並べ替え・順位予想・選択肢の文字）は、行の途中で折らずに全部が収まるまで小さく
                 c.px = Math.max(6, Math.min(c.H * 0.4, REF * c.W / c.sw, REF * c.H / c.sh) * 0.98);
                 // ただし長い行が1つあると全部が豆粒になる（「イタリア館（ファルネーゼのアトラス）」が6px 2026-12-26 小さなモニター）→ 折り返した方が大きい時だけ折る
-                if (c.px < c.H * 0.1) { c.one = c.px; c.px = 0; wrapLater.push(c); }
+                //   縦長のカードでは高さだけで見ると、横いっぱいの字でも「小さい」になり折っていた（競馬の「単勝 ×6.4 3点」2027-01-02）→ 幅とくらべて小さい方で見る
+                if (c.px < Math.min(c.H, c.W) * 0.1) { c.one = c.px; c.px = 0; wrapLater.push(c); }
                 return;
             }
             const px = Math.min(c.H * 0.75, REF * c.W / c.sw * 0.98);
@@ -1847,12 +1853,20 @@ window.App.Viewer = {
             if (c.lines && st.textAlign === 'left' && !c.el.children.length) {
                 const ls = c.el.textContent.split('\n');
                 c.el.textContent = '';
-                ls.forEach(t => { const r = document.createElement('div'); r.style.cssText = 'padding-left:1.25em; text-indent:-1.25em;'; r.textContent = t; c.el.appendChild(r); });
-            }
+                ls.forEach(t => { const r = document.createElement('div'); r.style.cssText = 'padding-left:1.25em; text-indent:-1.25em;'; window.App.Phrase.put(r, t); c.el.appendChild(r); });
+            } else if (!c.el.children.length) window.App.Phrase.put(c.el, c.el.textContent);
             const fits = (px) => { st.fontSize = px + 'px'; return c.el.scrollHeight <= c.H && c.el.scrollWidth <= c.W + 1; };
-            let lo = 6, hi = c.H * (c.lines ? 0.3 : 0.45);
-            if (fits(hi)) lo = hi;
-            else for (let i = 0; i < 7; i++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+            const most = (wrap) => {
+                let lo = 6, hi = c.H * (c.lines ? 0.3 : 0.45);
+                st.overflowWrap = wrap;
+                if (fits(hi)) return hi;
+                for (let i = 0; i < 7; i++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+                return lo;
+            };
+            // 言葉の途中で折らずに入る大きさ。とても長い言葉で字が半分より小さくなる時だけ、途中で折る
+            let lo = most('anywhere');
+            const whole = most('normal');
+            if (whole >= lo * 0.5) lo = whole; else st.overflowWrap = 'anywhere';
             // 折っても大きくならない時は1行のまま
             if (c.one && lo < c.one * 1.3) { st.whiteSpace = c.lines ? 'pre' : 'nowrap'; st.width = ''; lo = Math.max(6, c.one); }
             st.fontSize = (lo / unit).toFixed(2) + 'cqh'; // 画面の大きさが変わっても同じ割合
@@ -2456,7 +2470,7 @@ window.App.Viewer = {
                     const cFont = window.App.RankPick && window.App.RankPick.hbTurnOn(this.config || {}, q) ? `calc(${d.cFontSize || '6vh'} * 0.78)` : tv(d.cFontSize || '6vh');
                     const noCard = App.isNoCard(q, i);
                     html += `<div class="choice-item${noCard ? ' is-no' : ''}" style="${colorStyle} ${bgStyle} ${bStyle} ${transformStyle} font-size:${cFont}; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
-                        ${noCard ? '' : `<span class="choice-prefix${q.type === 'choice' && !d.cPrefixColor && !q.ox ? ' cp-colored' : ''}" style="${q.type === 'choice' && !d.cPrefixColor && !q.ox ? `--cp:${(q.mode || (App.Viewer.config || {}).mode) === 'dobon' ? 'var(--th-accent, #c9a24a)' : ['#2563eb', '#e11d48', '#059669', '#f59e0b', '#7c3aed', '#0d9488'][i % 6]};` : ''} color:${isRevealed || isMissed ? '#fff' : isAssoc && isHidden ? 'rgba(255,255,255,0.32); text-shadow:none' : (q.type === 'choice' && d.cPrefixColor ? d.cPrefixColor : 'var(--th-accent, var(--color-primary, #c9a24a))')}; ${(isMultiType && !q.type.startsWith('ranking') && !isAssoc) || (q.type === 'choice' && App.NoChoiceTag(q, App.Viewer.config)) ? 'display:none;' : ''}${isAssoc ? ' font-size:0.7em; opacity:0.85;' : ''}">${prefixLabel}</span>`}
+                        ${noCard ? '' : `<span class="choice-prefix${q.type === 'choice' && !d.cPrefixColor && !q.ox ? ' cp-colored' : ''}" style="${q.type === 'choice' && !d.cPrefixColor && !q.ox ? `--cp:${(q.mode || (App.Viewer.config || {}).mode) === 'dobon' ? 'var(--th-accent, #c9a24a)' : window.App.ChoiceSkin.FOUR[i % 6]};` : ''} color:${isRevealed || isMissed ? '#fff' : isAssoc && isHidden ? 'rgba(255,255,255,0.32); text-shadow:none' : (q.type === 'choice' && d.cPrefixColor ? d.cPrefixColor : 'var(--th-accent, var(--color-primary, #c9a24a))')}; ${(isMultiType && !q.type.startsWith('ranking') && !isAssoc) || (q.type === 'choice' && App.NoChoiceTag(q, App.Viewer.config)) ? 'display:none;' : ''}${isAssoc ? ' font-size:0.7em; opacity:0.85;' : ''}">${prefixLabel}</span>`}
                         <span style="flex:1; text-align:${noCard ? 'center' : d.cAlign || 'left'}; ${isHidden ? 'visibility:hidden;' : ''}">${noCard ? prefixLabel : c}</span>
                     </div>`;
                 });
@@ -2868,7 +2882,7 @@ window.App.Viewer = {
         if (q.type === 'letter_select') return q.steps ? q.steps.map(s => s.correct).join('') : q.correct;
         if (q.type === 'sort' && q.rp === 'rl' && window.App.RankPick) return window.App.RankPick.correctText(q, this.config || {});
         if (q.type === 'sort') return window.App.Scenes.answerText(q, this.config || {}); // 司会者の画面と同じ字
-        return Array.isArray(q.correct) ? q.correct.join(' / ') : q.correct;
+        return window.App.Deck.answer(q);
     },
 
     renderSortReveal: function (contentBox, q, st) {

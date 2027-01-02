@@ -4,7 +4,7 @@
  * バラエティ枠のような番組らしい画面を、標準の画面型のままでも
  * 組み立てられるように、見た目を部品ごとの設定に分けている。
  *   cSkin     … 選択肢ボタンの形（シンプル／放送パネル／カラーボタン／カプセル／カード）
- *   cPalette  … ボタンの色（'' テーマ色1色／'four' 赤・青・緑・黄の色分け）
+ *   cPalette  … ボタンの色（'' テーマ色1色／'four' 青・赤・緑・黄の色分け。解答者のボタンと同じ色）
  *   qSkin     … 問題文の見せ方（'' 枠／'telop' テロップ帯／'board' ボード）
  *   qNumBadge … テロップ・ボードに問題番号を出すか（未設定は出す）
  *   stageFrame… 画面の外枠と上の帯（frameColor・frameTitle を使う）
@@ -16,7 +16,7 @@
 window.App = window.App || {};
 
 App.ChoiceSkin = {
-    FOUR: ['#e53935', '#1e63d6', '#14a04a', '#f2a900', '#8e24aa', '#00897b'],
+    FOUR: [0, 1, 2, 3, 4, 5].map(i => `var(--ch-${i})`), // 色は style_common.css の1か所（前はモニターだけ A が赤・B が青で、解答者のボタンと逆だった 2027-01-02 持ち主「なおして」）
     CLASSES: ['cskin', 'cskin-panel', 'cskin-button', 'cskin-capsule', 'cskin-card', 'cpal-four',
         'qskin-telop', 'qskin-board', 'qskin-caption', 'cs-framed', 'cs-answer', 'cs-narrow',
         'cskin-tv', 'qskin-tv', 'fx-in-rise', 'fx-in-line', 'fx-in-sweep', 'fx-in-cut', 'fx-rv-glow', 'fx-rv-fill', 'fx-rv-tame', 'fx-rv-fade'],

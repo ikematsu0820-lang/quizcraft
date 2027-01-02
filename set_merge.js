@@ -244,7 +244,7 @@ App.SetMerge = {
             const meta = snap.val() || {};
             const list = Object.entries(meta)
                 .filter(([k, m]) => k !== editing && this.canBring(fam, t, m))
-                .sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+                .sort((a, b) => window.App.Dashboard.byNew({ ...a[1], key: a[0] }, { ...b[1], key: b[0] }));
             const body = ov.querySelector('.sm-body');
             if (!list.length) {
                 body.innerHTML = `<p class="sm-empty">${t ? '一問一答' : name}の保存したセットなし</p>`;

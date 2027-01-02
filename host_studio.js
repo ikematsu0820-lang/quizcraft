@@ -15,6 +15,7 @@ App.Studio = {
     //   前は陣取りの盤面の進行や、前の問題（第2問・解答受付中・問題文）が残っていた
     resetForNewRoom: function () {
         this._zeroStartOk = false;
+        this._finalOn = false; // 前のセットの最終結果は終わり（上の帯の言葉 host_console.js phaseText）
         if (this._clearFinalBoard) this._clearFinalBoard();
         try {
             const T = App.Territory;
@@ -754,7 +755,7 @@ App.Studio = {
                 select.appendChild(setGroup);
 
                 const sortedSets = Object.keys(setsData).map(k => ({ ...setsData[k], key: k }))
-                    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    .sort(App.Dashboard.byNew);
 
                 sortedSets.forEach(set => {
                     this.localSetsCache[set.key] = set; // 一覧用の情報（中身は fullSet で足す）
@@ -782,7 +783,7 @@ App.Studio = {
                 select.appendChild(progGroup);
 
                 const sortedProgs = Object.keys(progData).map(k => ({ ...progData[k], key: k }))
-                    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    .sort(App.Dashboard.byNew);
 
                 sortedProgs.forEach(prog => {
                     this.localProgramsCache[prog.key] = prog;
@@ -2449,10 +2450,8 @@ App.Studio = {
         this._finalFrom = App.RuleEngine.finalStart(App.Data.players, App.Data.currentConfig || {});
         window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ step: 'final_ranking', finalFrom: this._finalFrom });
         // 上の進み具合を「最終結果」に（前は「解答・正解者を表示中」「取り消す：次の問題へ」が残っていた）
-        const prog = document.getElementById('studio-q-number-large');
-        if (prog) prog.innerHTML = '<b>最終結果</b><span class="hc-phase">発表中</span>';
         const H = window.App.HostConsole;
-        if (H) { H.history = []; if (H.updateBack) H.updateBack(); }
+        if (H) { H.updateProgress(this.currentStepId); H.history = []; if (H.updateBack) H.updateBack(); }
         document.getElementById('hc-judge')?.classList.add('hidden');
         this._updateFinalButton();
     },
@@ -6020,8 +6019,6 @@ App.Studio = {
             if (this.timeLimitTimer) { clearTimeout(this.timeLimitTimer); this.timeLimitTimer = null; }
             if (this._timer) { this._timer.remainMs = this._timerRemaining(); this._timer.running = false; this._writeTimer(); }
             window.db.ref(`rooms/${roomId}/status`).update({ step: 'closed' });
-            const ph = document.querySelector('#studio-q-number-large .hc-phase');
-            if (ph) ph.textContent = '締め切り';
             App.Ui.showToast('全員が答えたので締め切りました');
         }, this.AUTO_CLOSE_WAIT_MS);
     },
@@ -6324,8 +6321,6 @@ App.Studio = {
         this._expiredOpen = null;
         if (!e || e.q !== App.State.currentQIndex || this.currentStepId !== 2) return;
         window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ step: e.step });
-        const ph = document.querySelector('#studio-q-number-large .hc-phase');
-        if (ph) ph.textContent = '解答受付中';
     },
 
     // 司会者が問題の時計を延ばす（司会者画面の「+10秒」）
@@ -6400,9 +6395,6 @@ App.Studio = {
             ? { q: App.State.currentQIndex, step: (App.Data.currentConfig || {}).mode === 'buzz' ? 'answering' : 'reveal_q' } : null;
 
         window.db.ref(`rooms/${roomId}/status`).update({ step: 'closed' });
-        // 司会者の上の進み具合も「締め切り」に（前は「解答受付中」のままだった）
-        const ph = document.querySelector('#studio-q-number-large .hc-phase');
-        if (ph) ph.textContent = '締め切り';
 
         // 一斉は全員がこの問題に答えている途中 — 締め切るだけにして、判定・正解発表のあとでセット終了（goNext）
         //   （前はすぐセット終了にしていて、送った答えが判定されなかった。2026-12-18）

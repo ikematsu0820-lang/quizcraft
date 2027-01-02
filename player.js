@@ -781,7 +781,7 @@ function watchLobbyRoster(on) {
         // 外す時は自分の受け取り口だけを外す（off() だけだと、同じ端末で動く司会者の受け取り口まで外れる — 司会者なしで遊ぶ時）
         _lobbyRosterCb = _lobbyRosterRef.on('value', snap => {
             const val = snap.val() || {};
-            _lobbyRoster = Object.keys(val).map(id => ({ id, name: (val[id] && val[id].name) || '---' }));
+            _lobbyRoster = Object.keys(val).filter(id => !(val[id] && val[id].sit)).map(id => ({ id, name: (val[id] && val[id].name) || '---' })); // サドンデスの間は、出る人だけ（モニターの予告と同じ 2027-01-02 持ち主「なおして」）
             renderLobbyRoster();
         });
     } else if (!on && _lobbyRosterRef) {
@@ -2432,7 +2432,7 @@ function renderResultScreen(p) {
         }
     } else {
         // 別解は「 / 」で区切る（モニターと同じ。前は「竹,笹」とカンマで出ていた 2026-12-20 16時）
-        correctText = Array.isArray(currentQuestion.correct) ? currentQuestion.correct.join(' / ') : currentQuestion.correct;
+        correctText = window.App.Deck.answer(currentQuestion);
     }
 
     // 部分点（並べ替え・順位予想で一部合った）— 「不正解」とは出さず、合った物は取り消し線にしない（2026-12-19 持ち主の通し試し）
@@ -2529,7 +2529,9 @@ function renderResultScreen(p) {
     const hideMyAns = noAns;
     // 並べ替え・順位予想は、自分の並びに✓✕を付けた1つの一覧（外れた時）。正解の一覧と2つ並べない
     const sortMine = isRows && !noAns && (p.lastResult === 'lose' || p.lastResult === 'win');
-    const correctHtml = isList
+    // 正解の字が無い問題（司会者が口で出す早押しなど）は、空の札を出さない
+    const noText = !isList && !String(correctText ?? '').trim();
+    const correctHtml = noText ? '' : isList
         ? `<div class="pl-ans-list">${sortMine ? myAnsText : correctText}</div>`
         : PL.chip(correctText, isDobR ? 'bomb' : p.lastResult === 'win' && !noAns && !mineOff ? 'okmine' : 'ok');
     // カードで引いたのがドボンの札なら、ドボンの札の行だけ（前は同じ「4 浜松市」が2行並んだ 2026-12-22 夜）
@@ -2540,7 +2542,7 @@ function renderResultScreen(p) {
         <div class="result-wrap${judgeHtml ? '' : ' no-judge'}">
         <div class="result-judge">${judgeHtml}</div>
         <div class="result-answers">
-            ${judgeHtml ? '' : `<div class="result-kicker">${isDobR ? 'ドボン' : '正解'}</div>`}
+            ${judgeHtml || noText ? '' : `<div class="result-kicker">${isDobR ? 'ドボン' : '正解'}</div>`}
             <div class="result-correct-box${isDobR ? ' is-dobon' : ''}">${correctHtml}</div>
             ${judgeHtml ? '' : dobWho}
             ${mineHtml}

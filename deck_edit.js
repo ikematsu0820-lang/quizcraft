@@ -182,7 +182,7 @@ const BODY = {
         ${tile('addpart', 'score', '得点', half(put('score'), 440, 390))}${Deck.kind(q) === 'buzz' ? tile('addpart', 'name', '押した人', half(say('row', 'さくら', { bg: 'good' }), 540, 170)) : ''}</div>`,
     ans: (q) => {
         const k = Deck.kind(q), abc = (i) => App.ChoiceLabel(i, design().cPrefixType); let h = seg('kind', [['none', '画面だけ'], ['buzz', '早押し'], ['choice', '選択']], k);
-        if (k === 'buzz') h += `<label class="de-rw"><span>正解</span><input type="text" id="de-a" data-in="a" value="${esc(arr(q.correct)[0])}"></label>`;
+        if (k === 'buzz') h += `<label class="de-rw"><span>正解</span><input type="text" id="de-a" data-in="a" value="${esc(arr(q.correct)[0])}" placeholder="${esc(Deck.onScreen(q))}"></label>`;
         if (k === 'choice') h += `<div class="de-ch">${q.c.map((c, i) => `<div>${btn('ok', i, q.correctIndex === i ? ic('check', 20) : abc(i), { on: q.correctIndex === i, l: `${abc(i)}を正解に` })}<input type="text" id="de-c${i}" data-in="c" data-i="${i}" value="${esc(c)}" aria-label="選択肢${abc(i)}">${btn('delc', i, ic('wrong', 18), { cls: 'de-ib', l: '消す' })}</div>`).join('')}${btn('addc', undefined, `${ic('plus', 20)}選択肢`, { cls: 'de-more', off: q.c.length >= 6 })}</div>`;
         if (k !== 'none') h += row('正解の点', step('pt', 10, `<input type="number" min="0" max="9999" data-in="pt" data-np-label="正解の点" aria-label="正解の点" value="${Number(q.points) || 0}">`));
         return h;

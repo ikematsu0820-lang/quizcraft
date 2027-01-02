@@ -78,7 +78,7 @@ App.ItemGrid = {
         const wrap = document.getElementById('ig-wrap'), k = this.spec(window.App.Creator);
         if (!wrap || !k) return;
         const s = k.shape ? this.shape() : {}, n = this.rows(k).length;
-        [['#ig-rows', s.rows], ['#ig-cols', s.cols], ['#ig-n', n]].forEach(([q, v]) => { const el = wrap.querySelector(q); if (el) el.value = v; });
+        [['#ig-rows', s.rows], ['#ig-cols', s.cols], ['#ig-n', n]].forEach(([q, v]) => { const el = wrap.querySelector(q); if (el && !el._typing) el.value = v; }); // 打っている途中の欄は、決まるまで触らない
     },
 
     mount: function (C) {
@@ -97,7 +97,10 @@ App.ItemGrid = {
         ['rows', 'cols', 'n'].forEach(which => {
             const el = wrap.querySelector(`#ig-${which}`);
             // 数を打ち終わってから変える（「10」と打つ途中の「1」で欄が消えないように）
-            if (el) el.onchange = async () => { const v = parseInt(el.value) || 0; if (v > 0) await this.change(C, which, v); this.sync(); };
+            if (!el) return;
+            el.oninput = () => { el._typing = true; }; // 打つたびに盤を描き直すので、前は1字目で元の数に戻っていた（2027-01-02 持ち主「なおして」）
+            el.onblur = () => { el._typing = false; this.sync(); };
+            el.onchange = async () => { el._typing = false; const v = parseInt(el.value) || 0; if (v > 0) await this.change(C, which, v); this.sync(); };
         });
         // 行を書いた・足した・消した・選んだ時に盤を描き直す
         const later = () => requestAnimationFrame(() => { if (wrap.isConnected) this.render(C); });

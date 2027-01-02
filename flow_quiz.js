@@ -28,12 +28,14 @@ App.Flow = {
         // 早い者勝ちで正解が取られたら、そのカードのまま（先のカードは出さない）
         const won = this.won(st, q);
         if (won >= 0) return { i: won, n, ended: false, frac: 0 };
-        // 時計が無いのは、流れる前か締め切った後（解答の発表の間に「まもなく」と出ていた）
-        if (!f || !window.App.TimerView) return { i: -1, n, ended: !!(st && st.step && !['standby', 'question', 'answering', 'reveal_q'].includes(st.step)) };
+        // 受け付けている場面でなければ、時計が残っていても流れ終わり（司会者が早めに解答オープンすると、発表の間に「まもなく」と出ていた 2027-01-02 持ち主「なおして」）
+        //   流れ終わりは、いつも i が n・ended が true。「まだ流れる前」の -1 と混ざらない
+        if (st && st.step && !['standby', 'reveal_q_num', 'question', 'answering', 'reveal_q'].includes(st.step)) return { i: n, n, ended: true, frac: 1 };
+        if (!f || !window.App.TimerView) return { i: -1, n, ended: false, frac: 0 };
         const remain = window.App.TimerView.remainingMs(t, serverNow);
         const elapsed = Math.max(0, (Number(t.totalMs) || 0) - remain);
         const ms = Number(f.ms) || 3000, lead = Number(f.lead) || 0;
-        const ended = remain <= 0 || st.step === 'closed';
+        const ended = remain <= 0;
         if (!ended && elapsed < lead) return { i: -1, n, ended: false, frac: 0 };
         const run = elapsed - lead;
         return { i: ended ? n : Math.min(n - 1, Math.floor(run / ms)), n, ended, frac: ended || run >= n * ms ? 1 : (run % ms) / ms };
@@ -116,12 +118,7 @@ App.Flow = {
             this.status({ ...window.App.Scenes.st.taken(takes.map(x => ({ k: x.i, name: x.name }))), ...(ok ? { step: 'closed' } : {}) });
             S.sendJudgeCue(ok, last.p.name);
             clearTimeout(S._grabHold); S._grabHold = null;
-            if (ok) {
-                const ph = document.querySelector('#studio-q-number-large .hc-phase');
-                if (ph) ph.textContent = '締め切り';
-                return;
-            }
-            if (over) return;
+            if (ok || over) return;
             // 少し見せてから、次のカードの頭から流す
             const qi = window.App.State.currentQIndex;
             S._grabHold = setTimeout(() => {
@@ -214,7 +211,6 @@ App.Flow = {
     // モニターの正解 — グループごとの2つの列
     twoReveal: function (mainText, q) {
         const rows = this.twoRows(q, q.correct);
-        ['flexDirection', 'justifyContent', 'alignItems'].forEach(k => { mainText.style[k] = ''; });
         mainText.innerHTML = `<div class="fl-res">${this.qHtml(q)}<div class="fl-cols">${['0', '1'].map(s =>
             `<div class="fl-col"><b class="fl-side fl-${this.KEYS[s]}">${this.esc((q.sides || [])[s])}</b>${rows.filter(r => r.side === s).map(r => `<span>${this.esc(r.word)}</span>`).join('')}</div>`).join('')}</div></div>`;
     },

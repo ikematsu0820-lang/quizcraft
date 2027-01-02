@@ -1720,8 +1720,8 @@ body.pl-venue #question-text-disp { display: none !important; }
 /* 流れる2択のグループの名前（左は青・右は赤 — ボタンと同じ色） */
 .fl-side { font-style: normal; text-decoration: none; }
 .sort-res-item .fl-side { flex: none; max-width: 45%; padding: 2px 10px; border-radius: 8px; color: #fff; font-size: 14px; overflow-wrap: anywhere; }
-.fl-side.fl-blue { background: #2f6fed; }
-.fl-side.fl-red { background: #e5384f; }
+.fl-side.fl-blue { background: var(--ch-0); }
+.fl-side.fl-red { background: var(--ch-1); }
 
 /* 並べ替え（5つまで）の横長の画面: 左に順番の枠、右に項目。リセットと決定は下に横並び（PCで5つの時、決定が画面の外に出ていた） */
 @media (orientation: landscape) {
@@ -1877,7 +1877,7 @@ body.pl-venue #question-text-disp { display: none !important; }
 .pl-mk.ok { color: #4ade80; } .pl-mk.me { color: var(--pl-gold2, #e8c76f); } .pl-mk.bad { color: #f87171; }
 .pl-mk.bomb .pl-stamp { width: 30px; height: 30px; }
 .pl-key-mini { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 30px; height: 30px; border-radius: 9px; background: #3f3f46; color: #fff; font-family: var(--pl-num, sans-serif); font-size: 17px; font-weight: 700; }
-.pl-key-mini.k0 { background: #2f6fed; } .pl-key-mini.k1 { background: #e5384f; } .pl-key-mini.k2 { background: #14a36b; } .pl-key-mini.k3 { background: #f2a516; } .pl-key-mini.k4 { background: #7c3aed; } .pl-key-mini.k5 { background: #0d9488; }
+.pl-key-mini.k0 { background: var(--ch-0); } .pl-key-mini.k1 { background: var(--ch-1); } .pl-key-mini.k2 { background: var(--ch-2); } .pl-key-mini.k3 { background: var(--ch-3); } .pl-key-mini.k4 { background: var(--ch-4); } .pl-key-mini.k5 { background: var(--ch-5); }
 .pl-key-mini.is-card { background: #262b3a; }
 .pl-sep { display: inline-block; width: 1px; height: 1em; background: rgba(255, 255, 255, 0.2); margin: 0 4px; }
 .pl-ans-list { padding: 10px; border-radius: 14px; background: rgba(255, 255, 255, 0.05); color: #f4f4f5; }
@@ -1913,12 +1913,12 @@ body.pl-venue #question-text-disp { display: none !important; }
     width: 38px; height: 38px; margin: 0; padding: 0; border-radius: 12px;
     background: rgba(0, 0, 0, 0.22); color: #fff !important; font-family: var(--pl-num) !important; font-size: 22px; font-weight: 700;
 }
-#player-game-view .btn-blue { background: #2f6fed !important; }
-#player-game-view .btn-red { background: #e5384f !important; }
-#player-game-view .btn-green { background: #14a36b !important; }
-#player-game-view .btn-yellow { background: #e09a12 !important; }
-#player-game-view .btn-purple { background: #7c3aed !important; }
-#player-game-view .btn-teal { background: #0d9488 !important; }
+#player-game-view .btn-blue { background: var(--ch-0) !important; }
+#player-game-view .btn-red { background: var(--ch-1) !important; }
+#player-game-view .btn-green { background: var(--ch-2) !important; }
+#player-game-view .btn-yellow { background: var(--ch-3) !important; }
+#player-game-view .btn-purple { background: var(--ch-4) !important; }
+#player-game-view .btn-teal { background: var(--ch-5) !important; }
 #player-game-view .btn-neutral { background: #2b3550 !important; }
 /* 選んだ印の白い線は内側に（外側だと、〇✕の大きな札の下・カードの上で線が切れた 2026-12-25 朝） */
 /* 選んだ印は内側の白い線だけ（外への光は一覧の四角で切れて、角の四角い影に見えた 2026-12-28 持ち主） */

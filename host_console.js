@@ -268,12 +268,9 @@ App.HostConsole = {
         const buzz = S.buzzWaits(q);
         const ph = document.querySelector('#studio-q-number-large .hc-phase');
         if (!ph) return;
-        if (buzz && [1, 2].includes(S.currentStepId)) {
-            const t = this.phaseText(S.currentStepId);
-            if (ph.textContent !== t) ph.textContent = t;
-        }
+        if (buzz && [1, 2].includes(S.currentStepId)) this.paintPhase();
         ph.classList.toggle('hc-live', buzz && S.currentStepId === 2 && ph.textContent === '早押し受付中');
-        ph.classList.toggle('hc-wait', buzz && S.currentStepId === 1);
+        ph.classList.toggle('hc-wait', buzz && S.currentStepId === 1 && !S._finalOn);
     },
     // 早押しを出す前は、問題文を伏せる（見えていると、早押しが出ていないのに読み上げてしまう 2026-12-31 持ち主）
     //   押すと下読みできる。文字の場所は空けたままなので、画面は動かない
@@ -461,7 +458,7 @@ App.HostConsole = {
         if (this._watchRoom) window.db.ref(`rooms/${this._watchRoom}/status`).off('value', this._statusCb);
         this._watchRoom = room;
         this.history = [];
-        this._statusCb = (snap) => { this._status = snap.val(); this.updatePlace && this.updatePlace(); this.syncPts(); };
+        this._statusCb = (snap) => { const was = (this._status || {}).step; this._status = snap.val(); if ((this._status || {}).step !== was) this.paintPhase(); this.updatePlace && this.updatePlace(); this.syncPts(); };
         window.db.ref(`rooms/${room}/status`).on('value', this._statusCb);
     },
     STUDIO_KEYS: ['_sd', '_allCorrectDone', '_survivalCounted', '_survivalOutQ', '_clearedCount', 'buzzWinner', 'turnIndex', 'turnAdvancedThisQ', '_qWinners', '_qTries', '_grabTakes', '_wbWinners', 'revealedMultiIndices', '_nominatedId', '_dkStep', '_dkOver', '_turnTried', '_pclock', '_correctShown', '_answersOpened', '_poolRemaining', 'soloState', '_deskSelected', '_pb', '_hist', '_noteShownQ'],
@@ -673,9 +670,18 @@ App.HostConsole = {
     // 進み具合 —「第1問／全10問・解答受付中」と、進行ボタンで何が起きるか
     // ---------------------------------------------------------
     PHASE: { 0: '始まる前', 1: '番号を表示中', 2: '解答受付中', 3: '締め切り', 4: '解答・正解者を表示中', 5: '正解を表示中', 6: '判定中', 7: '結果' },
+    // 上の帯の「今の様子」の言葉は、いつも phaseText の1か所から（前は締め切りや最終結果で、それぞれが直に書いていて、点を足した時などに前の言葉へ戻っていた 2027-01-02 持ち主「なおして」。見張りは dev/tests/phase_words.js）
+    //   部屋の段（締め切り・受付の再開）が変わった時は、ここで言葉だけを描き直す
+    paintPhase: function () {
+        const S = this.S(), ph = document.querySelector('#studio-q-number-large .hc-phase');
+        if (!S || !ph || typeof S.currentStepId !== 'number') return;
+        const t = this.phaseText(S.currentStepId);
+        if (ph.textContent !== t) ph.textContent = t;
+    },
     updateProgress: function (stepId) {
         const el = document.getElementById('studio-q-number-large');
         const qs = window.App.Data.studioQuestions || [];
+        if (el && (this.S() || {})._finalOn) { el.innerHTML = `<b>最終結果</b><span class="hc-phase">${this.phaseText(stepId)}</span>`; return; }
         if (!el || !qs.length) return;
         const i = (window.App.State.currentQIndex || 0) + 1;
         // 番号はどの形式もモニター・開始ボタンと同じ「第◯問」（host_studio.js qNo の1か所。前はパネルだけ「パネル1／2」で、モニターの「第7問」と違った 2027-01-01 持ち主）
@@ -723,6 +729,7 @@ App.HostConsole = {
         const S = this.S();
         const conf = window.App.Data.currentConfig || {};
         const players = Object.values(window.App.Data.players || {});
+        if (S && S._finalOn) return '発表中';
         if (window.App.DeckHost.on() && window.App.DeckHost.phase(stepId)) return window.App.DeckHost.phase(stepId);
         if (S && S._ng && S._ng.finished) return '結果';
         if (S && S.noteShowing && S.noteShowing()) return '解説を表示中';
@@ -733,6 +740,8 @@ App.HostConsole = {
             if (S.pbChooser && S.pbChooser()) return 'パネル選び';
             if (conf.mode === 'nominate') return '指名待ち';
         }
+        // 締め切った後は、答えや点が動いても「締め切り」のまま
+        if (stepId === 2 && (this._status || {}).step === 'closed') return '締め切り';
         // カードのドボンは、正解ではなく全部のカードを開く場面（前は「正解を表示中」2026-12-25 朝）
         if (stepId === 5 && S && S._isDoutQ && S._isDoutQ((window.App.Data.studioQuestions || [])[window.App.State.currentQIndex || 0])) return '結果';
         if (stepId === 4) {
@@ -745,7 +754,7 @@ App.HostConsole = {
         const bq = (window.App.Data.studioQuestions || [])[window.App.State.currentQIndex || 0];
         if (S && S.buzzWaits && S.buzzWaits(bq)) {
             if (stepId === 1) return '早押し 受付前';
-            if (stepId === 2) return (this._status || {}).step === 'closed' ? '締め切り' : S.buzzWinner ? '解答中' : '早押し受付中';
+            if (stepId === 2) return S.buzzWinner ? '解答中' : '早押し受付中';
         }
         if (stepId === 2 && conf.mode === 'normal') {
             const alive = players.filter(p => p && p.name && p.isAlive !== false && !p.sit);
@@ -874,7 +883,7 @@ App.HostConsole = {
         const RE = window.App.RuleEngine;
         const list = RE.sortPlayers(Object.values(players || {}).filter(p => p && p.name), conf, 'periodScore');
         const S = this.S();
-        if (S && typeof S.currentStepId === 'number' && !S._finalOn) this.updateProgress(S.currentStepId); // 解答・判定が入ったら札も合わせる
+        if (S && typeof S.currentStepId === 'number') this.updateProgress(S.currentStepId); // 解答・判定が入ったら札も合わせる
         const show = list.length > 0 && S && S.currentStepId > 0;
         el.classList.toggle('hidden', !show);
         if (!show) return;

@@ -268,7 +268,7 @@ window.App.ProgConfig = {
     openSetSelector: function (containerIndex = null) {
         if (document.getElementById('prog-set-selector-modal')) document.getElementById('prog-set-selector-modal').remove();
 
-        const sets = Object.values(this.localItemsCache || {}).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        const sets = Object.values(this.localItemsCache || {}).sort(window.App.Dashboard.byNew);
 
         const cIdxArg = (containerIndex === null) ? 'null' : containerIndex;
 

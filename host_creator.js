@@ -3349,10 +3349,10 @@ ${this._bulkMemo(target)}"></textarea>
             if (window.App.Dashboard && window.App.Dashboard.buildSetMeta) {
                 // 直した時は update — フォルダ（folder）や公開中（isPublic）など、ここで作らない印を消さない
                 const m = window.App.Dashboard.buildSetMeta(data);
-                if (newFolder) { m.folder = newFolder; window.App.State.newSetFolder = null; }
+                if (newFolder) m.folder = newFolder; // newSetFolder は消さない — 続けて作る2つ目も同じフォルダへ（消すのは、メニューから作り始めた時だけ。host_core.js）
                 if (setId) { m.countLabel = m.countLabel || null; window.db.ref(`saved_sets_meta/${showId}/${ref.key}`).update(m); }
                 else window.db.ref(`saved_sets_meta/${showId}/${ref.key}`).set(m);
-                if (window.App.Dashboard.rememberSaved) window.App.Dashboard.rememberSaved(showId, ref.key, { ...m, createdAt: Date.now() });
+                if (window.App.Dashboard.rememberSaved) window.App.Dashboard.rememberSaved(showId, ref.key, setId ? m : { ...m, createdAt: Date.now() }); // 直した時は作った日を変えない（日付の無い前のセットが、少しの間だけ今日の日付で出ていた）
             }
             // 公開中のセットなら「みんなのセット」の写しも新しくする（public_sets.js）
             if (setId && window.App.PublicSets) window.App.PublicSets.afterSave(ref.key);

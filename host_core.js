@@ -195,6 +195,26 @@ window.App.ChoiceLabel = function (i, type) {
     return String.fromCharCode(65 + i); // 大文字（以前のローマ数字の設定もここ）
 };
 
+// 言葉の途中で折らない（2027-01-02 持ち主「なおして」。競馬の「ぶ／どう」、フリーの「一番大／きい」）。入れる所に class="ph"（style_common.css）、字は App.Phrase.put で入れる
+//   言葉の区切りはブラウザが見つける（word-break: auto-phrase）。それが無いブラウザ（iPhone・iPad）は、ここで言葉の間に折ってよい印を入れる
+window.App.Phrase = {
+    native: () => { try { return window.CSS.supports('word-break', 'auto-phrase'); } catch (e) { return false; } },
+    // 折ってよい所で分けた言葉。助詞・句読点など、かな1字か記号は前の言葉に付ける
+    cut: function (t) {
+        let l = [];
+        try { l = [...new Intl.Segmenter('ja', { granularity: 'word' }).segment(t)].map(x => x.segment); } catch (e) { return [t]; }
+        return l.reduce((o, w) => { if (o.length && (/^[ぁ-んー]$/.test(w) || !/[\p{L}\p{N}]/u.test(w))) o[o.length - 1] += w; else o.push(w); return o; }, []);
+    },
+    put: function (el, text) {
+        const t = String(text ?? '');
+        el.textContent = t;
+        if (this.native()) return;
+        el.textContent = '';
+        this.cut(t).forEach((w, i) => { if (i) el.append(document.createElement('wbr')); el.append(w); });
+    },
+    html: function (text) { const el = document.createElement('span'); this.put(el, text); return el.innerHTML; },
+};
+
 // 並べ替え・予想の項目の記号（画面に出す字）— 競馬は馬番の 1・2・3…、並べ替えとヒット＆ブローは A・B・C…（2027-01-01 持ち主「競馬のコーナーは選択肢をアルファベットではなくて、数字に」）
 //   どの画面もここから出す。答え・正解・セットに入る値（'CAJ'）は全部の形式で A・B・C… のままで、出す時にここで替える — 前のセット・途中の部屋・判定は変わらない
 //   q … 問題。書いている途中は { rp: App.Creator.rankPick }。残っていたら dev/tests/keiba_marks.js が落ちる
@@ -1122,26 +1142,19 @@ window.App.Dashboard = {
         if (this.setsData) { this._ensureFilterUi(listEl); this._render(); }
         else { listEl.innerHTML = ''; this.itemCache = {}; }
 
-        const getTs = (d) => {
-            if (typeof d.createdAt === 'number') return d.createdAt;
-            // timestampオブジェクトや未定義の場合は現在時刻(または大きな値)として扱うことでトップに表示
-            return Date.now() + 10000;
-        };
-
         // 前に見た一覧は、最新が届くまで押せない（薄く出す）— 消したセットや古いフォルダを押せてしまっていた（2026-12-24 確認 14）
         if (this.setsData) listEl.classList.add('is-stale');
         // Fast path — renders almost immediately even for large shows.
         Promise.all([
             window.db.ref(`saved_sets_meta/${showId}`).once('value'),
             window.db.ref(`saved_programs/${showId}`).once('value')
-        ]).finally(() => listEl.classList.remove('is-stale')).then(([metaSnap, progSnap]) => {
+        ]).then(async ([metaSnap, progSnap]) => [await this.fillDates(showId, metaSnap.val() || {}), progSnap]).finally(() => listEl.classList.remove('is-stale')).then(([meta, progSnap]) => {
             // 中身つきの一覧が先に届いていたら、一覧用の軽い情報で上書きしない（上書きすると問題の無い一覧になり、
             //   セットを押しても「読み込み中」のまま開けなかった 2026-12-24）
             if (this._fullSetDataLoaded) return;
-            const meta = metaSnap.val() || {};
             const progs = progSnap.val() || {};
-            this.setsData = Object.keys(meta).map(k => ({ ...meta[k], key: k })).sort((a, b) => getTs(b) - getTs(a));
-            this.progsData = Object.keys(progs).map(k => ({ ...progs[k], key: k })).sort((a, b) => getTs(b) - getTs(a));
+            this.setsData = Object.keys(meta).map(k => ({ ...meta[k], key: k })).sort(this.byNew);
+            this.progsData = Object.keys(progs).map(k => ({ ...progs[k], key: k })).sort(this.byNew);
             this._climb(); // 開いていたフォルダが、もう無い時（別の端末で消した・前に開いたフォルダを覚えていた）
             this._ensureFilterUi(listEl);
             this._render();
@@ -1262,7 +1275,7 @@ window.App.Dashboard = {
         if (board) meta.countLabel = `パネル${(board.panels || []).length}枚`;
         else if (setData.config && setData.config.gameType === 'territory') meta.countLabel = `${questions.length}マス`;
         else if (meta.format === 'フリー') meta.countLabel = `${questions.length}画面`;
-        if (typeof setData.createdAt === 'number') meta.createdAt = setData.createdAt;
+        if (setData.createdAt) meta.createdAt = setData.createdAt; // 保存したばかりのセットは、サーバーの時刻を入れる印（{'.sv'}）のまま渡す（前は数の時だけで、新しいセットの一覧に日付が入らなかった 2027-01-02 持ち主「なおして」）
         if (setData.folder) meta.folder = setData.folder; // 入っているフォルダ（保存したセットの一覧）
         if (meta.format === 'パネル' && window.App.QaCells) meta.panel = window.App.QaCells.formOf(questions); // 盤の形 — 一問一答の問題を入れられるか（qa_cells.js）
         meta.bad = window.App.QuizCheck.incompleteIn(questions).length; // 未完成の問題の数（一覧で知らせる）
@@ -1487,11 +1500,27 @@ window.App.Dashboard = {
         const v = await window.App.Dialog.prompt(message, value || '');
         return String(v || '').split(this.FSEP).join(' ').trim().slice(0, 40);
     },
+    // 新しい順。セットを並べる所（保存したセット・他セットから追加・別のセットへ・出題するセット・番組）は、どこもこれを使う
+    //   作った日の無い前のセットは一番下（前は保存したセットだけ一番上で、ほかの一覧では一番下だった）。日付を作って書き込みはしない
+    //   日付が同じ・無い物どうしは、保存の番号（key。作った順に大きくなる）の新しい方から
+    madeAt: (d) => (d && typeof d.createdAt === 'number' ? d.createdAt : 0),
+    byNew: function (a, b) { const D = window.App.Dashboard, k = (x) => String((x && x.key) || ''); return (D.madeAt(b) - D.madeAt(a)) || (k(a) < k(b) ? 1 : k(a) > k(b) ? -1 : 0); },
+    // 一覧用の情報に作った日が無いセットは、セットの中身にある作った日（保存した時の時刻）を写す。中身にも無い物は、そのまま（この画面を開いている間は読み直さない）
+    _noDate: {},
+    fillDates: async function (showId, meta) {
+        const keys = Object.keys(meta || {}).filter(k => meta[k] && typeof meta[k].createdAt !== 'number' && !this._noDate[`${showId}/${k}`]);
+        if (!keys.length) return meta;
+        const up = {};
+        await Promise.all(keys.map(async (k) => {
+            const v = await window.db.ref(`saved_sets/${showId}/${k}/createdAt`).once('value').then(s => s.val()).catch(() => null);
+            if (typeof v === 'number') { meta[k].createdAt = v; up[`${k}/createdAt`] = v; } else this._noDate[`${showId}/${k}`] = true;
+        }));
+        if (Object.keys(up).length) window.db.ref(`saved_sets_meta/${showId}`).update(up).catch(() => { /* 書けない時は、次に開いた時にまた写す */ });
+        return meta;
+    },
     // 今の並び順の比べ方
     _setCmp: function () {
-        const order = this._sortKey();
-        const ts = (d) => (typeof d.createdAt === 'number') ? d.createdAt : Infinity;
-        const byNew = (a, b) => ts(b) - ts(a);
+        const order = this._sortKey(), byNew = this.byNew;
         const byName = (a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'ja', { numeric: true }) || byNew(a, b);
         const FMT = ['一問一答', '択一', '並べ替え', '予想', '連想', 'パネル', '陣取りパネル', 'カード', 'スライドショー'];
         const fmtRank = (d) => { const i = FMT.indexOf(this.fmtLabel(d)); return i < 0 ? FMT.length : i; };

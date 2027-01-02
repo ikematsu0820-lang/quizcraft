@@ -154,7 +154,7 @@ App.SetSend = {
         window.db.ref(`saved_sets_meta/${showId}`).once('value').then(snap => fam === 'free' ? M.readForms(showId, snap.val() || {}) : snap.val() || {}).then(meta => {
             const list = Object.entries(meta)
                 .filter(([k, m]) => k !== editing && M.canSend(fam, m))
-                .sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+                .sort((a, b) => window.App.Dashboard.byNew({ ...a[1], key: a[0] }, { ...b[1], key: b[0] }));
             this._list = list;
             this._start = M.hereFolder(meta);
             this.renderDest(ov, picked);
