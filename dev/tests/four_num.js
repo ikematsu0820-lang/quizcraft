@@ -1,5 +1,6 @@
 // 4色の択一では「記号の色」が欄に出ない。1色の時に選んだ色が残っていても、モニターのどこにも出さず、テーマの色にする（2027-01-02 持ち主「テーマは3つともはい」の2つ目）
 //   前は、最終結果の順位の番号などにだけ出ていた。全部の番組のテーマで、最終結果・途中経過・第◯問・5つ以上の選択肢の記号を見る。
+//   ・記号を出さない形（パネルの盤・流れる2択・〇✕）と4色のフリーの最終結果も同じ（2027-01-02 持ち主「ほかも全部はい」。欄と描く側は design_keys.js numUse の1か所）
 //   ・1色に戻すと、選んだ色がまた出る（値は消さない）。4色でない択一・カードでは今までどおり出る
 const { launch, open } = require('./open_lib.js');
 const G = '#00ff00';
@@ -28,6 +29,14 @@ const G = '#00ff00';
       if (name !== '第◯問' && (one === one0 || !one.includes('rgb(0, 255, 0)'))) out.push(`${t.id} ${name}: 1色の択一で、選んだ色が出ない`);
       log.push(name);
     }
+    // 欄に出さない形: 1色でも4色でも、残っている「記号の色」は最終結果に出ない（フリーは4色の時だけ）
+    const NO = { パネル: [{ type: 'multi_oral', panel: true, q: 'x', panels: [{ label: 'a', answer: 'b' }], c: ['b'], correct: ['b'] }, ['', 'four']], 流れる2択: [{ ...pick, sides: ['湖', '国'], c: ['琵琶湖', 'カナダ'], correct: '01' }, ['', 'four']], '〇✕': [ox, ['', 'four']], フリー: [{ ...pick, dk: { v: 1, items: [] } }, ['four']] };
+    for (const t of T.list.filter(t => t.tv)) for (const [name, [q, pal]] of Object.entries(NO)) for (const cPalette of pal) {
+      const of = (o) => draw([q], { ...T.apply({}, t.id), cSkin: 'tv', cPalette, ...o }, ...fin), plain = await of({}), mine = await of({ numColor: G });
+      if (plain === 'なし' || plain !== mine) out.push(`${t.id} ${name}${cPalette ? '（4色）' : ''}: 欄に出ない「記号の色」が最終結果に出る（${mine.slice(0, 40)}）`);
+      log.push(name);
+    }
+    if ((await draw([{ ...pick, dk: { v: 1, items: [] } }], { ...T.apply({}, 'golden'), cPalette: '', numColor: G }, ...fin)).includes('rgb(0, 255, 0)') !== true) out.push('1色のフリーで、選んだ色が出ない');
     const d = { ...T.apply({}, 'golden'), cPalette: 'four', numColor: G }, w = App.DesignKeys.worn;
     if (!w || w.call(App.DesignKeys, d, [pick]).numColor || d.numColor !== G) out.push('描く時に外れない・値そのものが消える');
     else if (App.DesignKeys.worn(d, [{ ...pick, mode: 'dobon' }]) !== d) out.push('カードでも外れる');
