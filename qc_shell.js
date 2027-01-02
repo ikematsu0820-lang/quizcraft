@@ -336,11 +336,24 @@
         };
         // キーボードが出ているか。iPhone の innerHeight は、出ている間に引くと縮んで当てにならないので、ページの高さとも比べる
         const open = U.kbOpen = () => Math.max(window.innerHeight, document.documentElement.clientHeight) - vv.height > 120; // creator_script.js も使う
+        // キーボードが出ている間、iPhone は動く所の無い所（見出し・下の帯・収まっている中身）を引くとページごと動かし、見出しが外へ出る。
+        //   見えている所に合わせて縮む画面（FIT）は全部見えているので、そこでは引いても動かさない。中身が長い時は中身だけが動く
+        const FIT = '#creator-view.view-fixed, #sm-overlay:has(> .view-col), #cs-pop, #pc-ov';
+        const hold = (e) => {
+            const root = e.target.closest && e.target.closest(FIT);
+            if (!root || e.touches.length > 1 || e.target.matches('input[type=range]')) return;
+            for (let n = e.target; n !== root.parentElement; n = n.parentElement) {
+                const c = getComputedStyle(n), moves = (o) => /auto|scroll/.test(o);
+                if (n.scrollHeight > n.clientHeight + 1 && moves(c.overflowY) || n.scrollWidth > n.clientWidth + 1 && moves(c.overflowX)) return;
+            }
+            if (e.cancelable) e.preventDefault();
+        };
         const upd = () => {
             const kb = typing() && open();
             fit();
             document.body.classList.toggle('qc-kb', kb);
             if (kb) seen();
+            document[kb ? 'addEventListener' : 'removeEventListener']('touchmove', hold, { passive: false });
             if (kbWas && !kb) { setTimeout(settle, 60); setTimeout(settle, 350); }
             kbWas = kb;
         };

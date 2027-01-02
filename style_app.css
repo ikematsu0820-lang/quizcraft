@@ -733,6 +733,7 @@ html.qc-anim body { overflow: clip visible !important; }
 
 /* ---------- キーボードが出ている間は、下に固定した帯を隠す（一問一答以外の作成画面） ---------- */
 body.qc-kb:not(.cs-on) .cm-bottom-bar { display: none !important; }
+body.qc-kb textarea { overscroll-behavior: contain; }
 /* 書く画面は、見えている所（キーボードの上まで。qc_shell.js の --kb-top・--kb-h）の大きさになる。見出しは上に残り、欄はその下で動く */
 body.qc-kb:not(.cs-on) #creator-view.view-fixed { --cm-foot: 24px; top: var(--kb-top, 0px); bottom: auto; height: var(--kb-h, 100%); }
 
@@ -1203,7 +1204,7 @@ body.cs-popping { overflow: hidden; }
 .csp-head b { flex: 1; color: var(--cs-gold); font: 500 var(--fs-lg) var(--cs-body); }
 .csp-head button { min-height: 44px; padding: 0 12px; background: none; border: none; color: var(--cs-sub); font: 400 var(--fs-md) var(--cs-body); }
 .csp-head .csp-done { color: var(--cs-gold); font-weight: 500; }
-.csp-body { position: relative; overflow-y: auto; overscroll-behavior: contain; padding: 6px 16px 16px; }
+.csp-body { overflow-y: auto; overscroll-behavior: contain; padding: 6px 16px 16px; }
 .csp-body textarea, .csp-body input[type="text"], .csp-body input[type="number"] {
     width: 100%; box-sizing: border-box; margin: 0; padding: 10px 12px; border-radius: 8px;
     background: var(--cs-bg); color: var(--cs-text); font: 400 var(--fs-md)/1.4 var(--cs-body); outline: none; /* 行の高さを決めて、点の欄と1行の欄の高さをそろえる */
