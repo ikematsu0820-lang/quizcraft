@@ -596,3 +596,32 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 #player-panelboard .pbp-panel.has-fimg .pbp-label:not(:empty) { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: block; max-width: none; background: rgba(0, 0, 0, 0.6); padding: 1px 6px; font-size: 12px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #f4f4f5; }
 /* 小さいスマホ: 板を低くして「送信」まで1画面に */
 @media (orientation: portrait) and (max-height: 700px) { #pbp-write { --hw-h: 150px; } }
+
+/* ===== 大きい盤のスマホ（縦向き）での見せ方 — panel_board.js bigCls・mapHtml。解答者・司会者で同じ（2027-01-02 持ち主「ほかも全部はい」） =====
+   横8列から: 左右の半分ずつめくる。全体のマス目（字なし・取った人の色だけ）をいつも出し、今見ている半分を白い枠で囲む */
+.pb-map { display: none; }
+@media (max-width: 767px) and (orientation: portrait) {
+    :is(.pbp-grid, .pbs-map, .pbc-grid, .pbg-num).is-half {
+        --pb-cw: calc((100% - (var(--pc) - 1) * var(--pb-g, 6px)) / var(--pc)); gap: var(--pb-g, 6px); position: relative;
+        overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
+    }
+    .is-half::-webkit-scrollbar { display: none; }
+    .is-half > :first-child { scroll-snap-align: start; }
+    .is-half::after { content: ''; position: absolute; top: 0; left: calc(100% + var(--pb-g, 6px)); width: 100%; height: 1px; scroll-snap-align: start; } /* 2ページ目の始まり（9列は 5＋4 で、右に1つ空く） */
+    .pbg-num.is-half { justify-content: start; }
+    #creator-view.cm-on .pbg-num.is-half.is-tall .pbg-cell { aspect-ratio: 4 / 3; }
+    #creator-view .pb-map { --map-h: 46px; margin: 4px 0; }
+    #creator-view.cm-on.cm-edit :is(#creator-form-container, #ig-wrap) > .pb-map { width: calc(var(--cols) * 14px); }
+    #creator-view #ig-wrap > .pb-map { margin: 14px 0 0; }
+    body:not(.pl-mon) .pb-map {
+        position: relative; flex: none; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 1.5px;
+        height: var(--map-h, 72px); width: clamp(var(--cols) * 12px, var(--map-h, 72px) * var(--cols) / var(--rows) * 1.25, 52vw); padding: 0; border: none; background: none; cursor: pointer; touch-action: manipulation; transition: none; /* ボタンの共通の動きで高さがゆっくり変わると、盤が動く */
+    }
+    #pc-ov .pc-head > .pb-map { --map-h: 40px; flex: none; width: calc(var(--cols) * 12px); margin: 0 auto 0 16px; padding: 0; }
+    .pc-scroll.is-half { scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .pc-scroll.is-half > .pc-board, .pc-scroll.is-half > .pc-board::after { scroll-snap-align: start; }
+    .pc-scroll.is-half > .pc-board::after { content: ''; position: absolute; top: 0; right: 0; width: calc(50% - 2px); height: 1px; }
+    .pb-map i { border-radius: 2px; background: #45454f; }
+    .pb-map i.on { background: #ffe9a8; }
+    .pb-map u { position: absolute; margin: -4px; padding: 2px; box-sizing: content-box; border: 2px solid #fff; border-radius: 5px; pointer-events: none; }
+}
