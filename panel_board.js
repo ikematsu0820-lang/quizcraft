@@ -840,7 +840,7 @@ App.PanelBoard = {
         }
         grid.innerHTML = html;
         // 前の点は書く行にも（1つでもあれば、どの行も同じ幅を空ける）
-        rows.forEach(r => { const t = r.querySelector('.pb-own'); if (t) t.innerHTML = this.oldTag(r); });
+        rows.forEach(r => { const t = r.querySelector('.pb-own'), h = this.oldTag(r); if (t && t.innerHTML !== h) t.innerHTML = h; }); // 同じなら触らない（watchRows が行の変化で描き直すので、回り続ける）
         list.classList.toggle('pb-has-old', rows.some(r => this.oldTag(r)));
         this.fitCells(grid);
         this.syncSize(list);
