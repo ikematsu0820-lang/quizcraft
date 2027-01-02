@@ -74,6 +74,8 @@ const only = (process.env.ONLY || '').split(',').filter(Boolean);
     const q = (c) => ({ type: 'choice', q: '日本一大きい湖は？', c, correct: [1], correctIndex: 1, shuffle: false });
     const L = { a: ['霞ヶ浦', '琵琶湖', '浜名湖', '宍道湖'], b: ['猪苗代湖', 'サロマ湖です', 'インディアナ', '中禅寺湖'], c: ['春', '夏', '秋', '冬'] };
     const nm = ['さくら', 'みさき', 'けんいちろう', 'ゆうた', 'たろう', 'チーム赤組ゆきだるま', 'はなこ', 'じろう'];
+    const six = ['けんいちろう', 'さくらんぼう', 'しんのすけお', 'まりあんぬこ', 'りゅうのすけ', 'あやのこうじ', 'たけのこまる', 'ゆきだるまん'];
+    for (const at of [1, 3]) { await draw({ ...q(L.a), correct: [at], correctIndex: at }, 'izakaya', [{ step: 'answering' }, { step: 'reveal_correct' }], { mode: 'normal' }, Object.fromEntries(six.map((name, i) => ['p' + i, { name, isAlive: true, lastAnswer: String(at) }]))); await m.waitForTimeout(1800); await shot(m, `slip-six-${at}`); }
     for (const [k, c] of Object.entries(L)) for (const n of [4, 8, 12]) {
       const pl = Object.fromEntries(Array.from({ length: n }, (_, i) => ['p' + i, { name: nm[i % 8], isAlive: true, lastAnswer: String(n === 4 ? [1, 1, 2, 3][i] : (i < 7 ? 1 : 3)), lastResult: null }]));
       await draw(q(c), 'izakaya', { step: 'answering' }, { mode: 'normal' }, pl); if (n === 4) await shot(m, `slip-${k}-q`);
