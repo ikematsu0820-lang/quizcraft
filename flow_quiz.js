@@ -207,12 +207,12 @@ App.Flow = {
         }).join('')}</span>`;
     },
     // モニターの問題文（色はデザインの「文字 › 問題文」）
-    qHtml: function (q) { return `<div class="fl-q" style="color:var(--tv-ink, ${this.esc((q.design || {}).qTextColor || 'inherit')})">${this.esc(q.q || '')}</div>`; },
+    qHtml: function (q) { return `<div class="fl-q ph" style="color:var(--tv-ink, ${this.esc((q.design || {}).qTextColor || 'inherit')})">${App.Phrase.html(q.q || '')}</div>`; },
     // モニターの正解 — グループごとの2つの列
     twoReveal: function (mainText, q) {
         const rows = this.twoRows(q, q.correct);
         mainText.innerHTML = `<div class="fl-res">${this.qHtml(q)}<div class="fl-cols">${['0', '1'].map(s =>
-            `<div class="fl-col"><b class="fl-side fl-${this.KEYS[s]}">${this.esc((q.sides || [])[s])}</b>${rows.filter(r => r.side === s).map(r => `<span>${this.esc(r.word)}</span>`).join('')}</div>`).join('')}</div></div>`;
+            `<div class="fl-col"><b class="fl-side ph fl-${this.KEYS[s]}">${App.Phrase.html((q.sides || [])[s])}</b>${rows.filter(r => r.side === s).map(r => `<span class="ph">${App.Phrase.html(r.word)}</span>`).join('')}</div>`).join('')}</div></div>`;
     },
     // 正解者の帯・解説まで画面に入る大きさに（言葉が多い時も、帯が言葉に重ならない）
     fitReveal: function (mainText) {
@@ -311,13 +311,13 @@ App.Flow = {
             const key = `${pos.i}|${pos.ended}`;
             if (key === lastKey) return;
             lastKey = key;
-            const cur = pos.i < 0 ? '<span class="fl-wait">まもなく</span>' : pos.ended ? '<span class="fl-wait">終了</span>' : `<span class="fl-text">${this.esc(q.c[pos.i])}</span>`;
+            const cur = pos.i < 0 ? '<span class="fl-wait">まもなく</span>' : pos.ended ? '<span class="fl-wait">終了</span>' : `<span class="fl-text ph">${App.Phrase.html(q.c[pos.i])}</span>`;
             // 早い者勝ち: 取った人の名前と〇✕を、カードの下のふちに（カードの大きさは変えない）
             const took = grab && !pos.ended ? this.tookBy(st, q, pos.i) : null;
             const dots = [];
             for (let k = 0; k < n; k++) dots.push(`<i class="${k < pos.i || pos.ended ? 'fl-d-past' : k === pos.i ? 'fl-d-now' : ''}"></i>`);
             // 流れる2択: 2つのグループは、読む時間から出しておく
-            const sides = kind === 'two' ? `<div class="fl-sides">${['0', '1'].map(s => `<b class="fl-side fl-${this.KEYS[s]}">${this.esc((q.sides || [])[s])}</b>`).join('')}</div>` : '';
+            const sides = kind === 'two' ? `<div class="fl-sides">${['0', '1'].map(s => `<b class="fl-side ph fl-${this.KEYS[s]}">${App.Phrase.html((q.sides || [])[s])}</b>`).join('')}</div>` : '';
             box.innerHTML = `<div class="fl-now">${cur}${took ? `<div class="fl-took ${took.ok ? 'is-ok' : 'is-ng'}">${this.tookHtml(took)}</div>` : pos.i >= 0 && !pos.ended ? '<i class="fl-bar"></i>' : ''}</div>${sides}<div class="fl-dots">${hide ? `<b>${this.countText(pos, n, true)}</b>` : dots.join('')}</div>`;
         };
         this._loop(box, draw);

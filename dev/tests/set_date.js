@@ -9,7 +9,7 @@ const { launch, open } = require('./open_lib.js');
     const mk = (k, title, createdAt, metaDate) => { const s = { title, folder: '検証', ...(createdAt ? { createdAt } : {}), config: { mode: 'normal' }, questions: [{ type: 'free_written', q: 'Q', correct: ['A'] }] }, m = App.Dashboard.buildSetMeta(s); if (!metaDate) delete m.createdAt; __fakeDb.ref('saved_sets/S/' + k).set(s); __fakeDb.ref('saved_sets_meta/S/' + k).set(m); };
     const now = Date.now(); mk('a1', '三日前', now - 3 * DAY, true); mk('a2', '一覧に日付なし', now - DAY, false); mk('a0', '日付のない前のセット', 0, false);
   }, DAY);
-  const list = async () => { await p.evaluate(() => { App.Dashboard.openSavedItems(); App.Dashboard._folder = '検証'; App.Dashboard.runFilter(); }); await p.waitForTimeout(1300); return p.evaluate(() => [...document.querySelectorAll('#dash-set-list .dash-list-item')].map(e => [e.querySelector('.item-title').textContent, (e.querySelector('.item-meta').textContent.match(/\d{4}\/\d+\/\d+/) || [''])[0]])); };
+  const list = async () => { await p.evaluate(() => App.Dashboard.openSavedItems()); await p.waitForTimeout(1300); await p.evaluate(() => { App.Dashboard._folder = '検証'; App.Dashboard.runFilter(); }); await p.waitForTimeout(300); return p.evaluate(() => [...document.querySelectorAll('#dash-set-list .dash-list-item')].map(e => [e.querySelector('.item-title').textContent, (e.querySelector('.item-meta').textContent.match(/\d{4}\/\d+\/\d+/) || [''])[0]])); };
   const day = (ms) => p.evaluate((t) => new Date(t).toLocaleDateString('ja-JP'), ms), now = Date.now();
   let l = await list();
   ok('前のセットの並び', l.map(x => x[0]).join() === '一覧に日付なし,三日前,日付のない前のセット', l);
