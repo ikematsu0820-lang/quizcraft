@@ -2,7 +2,7 @@
 //   形式ごとに、スマホのデザイン・演出のシートに出る設定を全部書き出し、1つずつ値を変えて、モニター（解答者の画面）のどれかの場面の絵が変わるかを見る。
 //   変わらない設定が出たら、design_keys.js の表でその形式に出さないか、描く側を直す。新しい設定を足した時は、下の V に試す値を足す
 //   前のセットに付いている時だけ出る物（ロゴ・すみの文字・解答者画面の色）は old_decor.js が見る
-//   使い方: SHARD=1/4 node dev/tests/design_keys.js（ONLY=choice,panel_quiz で形式を、THEME=classic でテーマを選べる）
+//   使い方: SHARD=1/4 node dev/tests/design_keys.js（ONLY=choice,panel_quiz で形式を、THEME=classic でテーマを選べる。KEYS=1/2 … 設定を半分ずつ。時間のかかる形式を2本に分ける）
 const { launch } = require('./open_lib.js'); const L = require('./scene_real_lib.js');
 const path = require('path');
 const img = (a, b) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="${a}"/><circle cx="200" cy="150" r="90" fill="${b}"/></svg>`);
@@ -41,7 +41,7 @@ const LIVE = {
   liveAnswerView: '答えている間の人数', speedReveal: '早い順の発表', timerStyle: '時計', timerWarnSec: '時計', timerWarnBlink: '時計', timerWarnEdge: '時計', bgmVol: '音', sfxVol: '音',
 };
 // 中身しだいで変わらないことがある物（形式の名前 → 設定）
-const TIGHT = { 'choice 画像の選択肢': ['rv-rvNoteSize'], ...Object.fromEntries(['sort', 'rank_hb', 'slide_two'].map(k => [k, ['revealBgColor', 'revealTextColor']])), panel_many: ['cTextColor'], card_game: ['numColor'], deck: ['tagColor'] }; // 正解の色とその字・選択肢の字の色・記号の色（4色のカード）は、この形式では最終結果の1位の板・板の字・順位の番号だけに、フリーの札の色は途中で出す札だけに出る（design_live.js の LAST が見る）。画像に高さを使うので、短い解説は「中」も「大」も残りに収まる大きさになる
+const TIGHT = { 'choice 画像の選択肢': ['rv-rvNoteSize'], ...Object.fromEntries(['sort', 'rank_hb', 'slide_two'].map(k => [k, ['revealBgColor', 'revealTextColor']])), panel_many: ['cTextColor'], card_game: ['numColor'], slide_flow: ['numColor'], deck: ['tagColor'] }; // 正解の色とその字・選択肢の字の色・記号の色（4色のカード）は、この形式では最終結果の1位の板・板の字・順位の番号だけに、フリーの札の色は途中で出す札だけに出る（design_live.js の LAST が見る）。画像に高さを使うので、短い解説は「中」も「大」も残りに収まる大きさになる
 // 出さない理由が「変わらない」ではない物（形式の札・名前 → そうか）
 const NOT = { arrange: () => true }; // 並びは、書く画面の縦×横で決める（item_grid.js）
 const NO_JUDGE = ['card_sum', 'rank_pick', 'rank_rl', 'rank_hb']; // 司会者が1人ずつ〇✕を付けない形式（judge_sound.js と同じ）。判定の設定は出さない
@@ -145,8 +145,9 @@ const draw = (p, a) => p.evaluate(async ([q0, conf0, theme, scene, mut, role, sl
       let was = null; for (let i = 0; i < 6; i++) { if (scene !== 'question') await draw(p, [q, rule, theme, 'question', mut, role]); const r = await draw(p, [q, rule, theme, scene, mut, role, 1, motion, hid]); if (was === r.f) break; was = r.f; }
       return { f: was, s: (await shot(role)).toString('base64') };
     };
+    const [kAt, kOf] = (process.env.KEYS || '1/1').split('/').map(Number);
     const ks0 = (await draw(p, [q, rule, theme, 'question', {}])).ks, ks = ks0.split(',');
-    for (const k of process.env.OFF ? [] : keys.filter(k => V[k])) {
+    for (const k of process.env.OFF ? [] : keys.filter((k, i) => V[k] && i % kOf === kAt - 1)) {
       const motion = /^fx/.test(k), pre = PRE[k] || {}; let hit = false;
       for (const mut of V[k].map(v => ({ [k]: v }))) if (!hit && (await draw(p, [q, rule, theme, 'question', mut])).ks !== ks0) hit = true; // 場面が増える・減る（得点の画面・解説の画面）
       const see = SCENES.filter(s => ks.includes(s)).sort((a, b) => (b === seen[k]) - (a === seen[k])).map(s => [s, PLAYER.includes(k) ? 'player' : '']);
@@ -170,7 +171,7 @@ const draw = (p, a) => p.evaluate(async ([q0, conf0, theme, scene, mut, role, sl
       if (!hit && !(TIGHT[name] || []).includes(k)) dead.push(k);
     }
     // 反対も見る: 出していない設定は、どれを変えても絵が変わらない（変わるなら、選べなくなっている）。ほかの場面と解答者の画面は design_live.js
-    const off = (await p.evaluate(() => { const K = App.DesignKeys, h = K.here(); return Object.keys(K.KEYS).filter(k => !K.on(k, h)); })).map(k => V['rv-' + k] ? 'rv-' + k : k).filter(k => V[k] && !(NOT[k] || (() => false))(card, name));
+    const off = kAt > 1 ? [] : (await p.evaluate(() => { const K = App.DesignKeys, h = K.here(); return Object.keys(K.KEYS).filter(k => !K.on(k, h)); })).map(k => V['rv-' + k] ? 'rv-' + k : k).filter(k => V[k] && !(NOT[k] || (() => false))(card, name));
     const lost = [];
     const now = {}, once = async (sc, mut, role) => { if (sc !== 'question') await draw(p, [q, rule, theme, 'question', mut, role, 0, false, true]); return (await draw(p, [q, rule, theme, sc, mut, role, 1, false, true])).f; };
     const differ = async (sc, mut, role) => { // まず1回ずつ。違ったら、落ち着いた絵どうしでもう一度（字の大きさの詰め方は、前の絵しだいで少し変わる）

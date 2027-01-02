@@ -17,7 +17,7 @@ const NONE = { sort: ['cSkin', 'cPalette'], assoc_group: ['cSkin', 'cPalette'], 
 // 「記号の色」の欄が無いのに、最終結果の順位の番号に効く形式（前から）。4色の択一だけ直した（2027-01-02 持ち主）。ほかは、まだ聞いていない
 const NUM = ['panel_quiz', 'panel_genre', 'panel_many', 'slide_two', 'deck'];
 // 反対に、最終結果（フリーは途中）だけに出るので、止まった見本では見えない設定（出しているので、変わらないといけない）
-const LAST = { sort: ['revealBgColor', 'revealTextColor'], rank_hb: ['revealTextColor'], slide_two: ['revealTextColor'], panel_many: ['cTextColor'], card_game: ['numColor'], deck: ['tagColor'] };
+const LAST = { sort: ['revealBgColor', 'revealTextColor'], rank_hb: ['revealTextColor'], slide_two: ['revealTextColor'], panel_many: ['cTextColor'], card_game: ['numColor'], slide_flow: ['numColor'], deck: ['tagColor'] };
 const CASES = [...Object.keys(L.FIX).map(k => [k, k, {}, {}]), ['panel 早押し', 'panel_quiz', { mode: 'buzz' }, {}], ['択一 早押し', 'choice', { mode: 'buzz' }, {}], ['一斉の手書き', 'free', { mode: 'normal' }, { type: 'free_written' }], ['写真だけ', 'slideshow', {}, { q: '', image: L.IMG }]].concat(process.env.ALL ? L.MORE.map(([n, k, c, q]) => [n, k, c || {}, q || {}]) : []); // ALL=1 … ルールの違う物も全部
 (async () => {
   const [at, of] = (process.env.SHARD || '1/1').split('/').map(Number), only = process.env.ONLY && process.env.ONLY.split(',');
