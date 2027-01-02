@@ -1,0 +1,3 @@
+slide_flow: 出していない設定 14
+design live ok
+== live exit 0 27s
