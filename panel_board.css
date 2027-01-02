@@ -202,9 +202,9 @@
 #creator-view.cm-on .pb-row :is(input, textarea) { width: 100%; min-height: 40px !important; font-size: var(--fs-md) !important; box-sizing: border-box; }
 #creator-view.cm-on #creator-outside-opts .pb-hint { white-space: normal !important; flex-basis: 100%; }
 
-/* スマホ: 問題付きは 表／問／裏（答え）＋点 の3段 */
+/* スマホ: 問題付き（1対1）は 見出し／問題／正解 の3段。点はルールで一律 */
 #creator-view.cm-on #pb-list.pb-qmode .pb-row {
-    grid-template-areas: "no front label fimg del" ". qt pq pq ." ". at answer pts .";
+    grid-template-areas: "no front label fimg del" ". qt pq pq ." ". at answer answer .";
 }
 #creator-view.cm-on .pb-row .pb-tag-q { grid-area: qt; background: #1b1b20; color: #8b8b95; }
 #creator-view.cm-on .pb-row .pb-tag-ans { grid-area: at; background: #1b1b20; color: #8b8b95; }
@@ -519,6 +519,12 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 
 /* 取った枚数が得点の時は、パネルごとの点の欄を出さない（rule_panel.js renderPanel 2026-12-24 確認 5） */
 #creator-view.pb-count .pb-pts { display: none; }
+/* 前の1対1に付いているマスごとの点（書く欄は無い。panel_board.js oldTag） */
+.pb-old { color: var(--qc-sub); font-size: var(--fs-xs); font-style: normal; line-height: 1; }
+.pb-own { display: none; }
+#creator-view:not(.cm-on) .pb-has-old .pb-own { display: block; flex: 0 0 46px; text-align: right; line-height: 28px; }
+:is(.pbg-num .pbg-cell, .pc-cells button) > .pb-old { position: absolute; top: 4px; right: 5px; }
+.pc-low .pb-old { display: none; }
 /* PC: 全部のパネルの書く行を並べる時、選んだマスの行に印（panel_board.js showOnly） */
 @media (min-width: 768px) {
     #creator-view:not(.cm-on) #pb-list .pb-row.pbg-sel { background: var(--qc-accent-soft); border-radius: 8px; }
