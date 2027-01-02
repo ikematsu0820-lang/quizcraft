@@ -215,7 +215,7 @@ body.cs-on #creator-view.view-fixed { background: var(--cs-bg); }
 
 /* ---------- 上: 戻る・セット名・見る・保存 ---------- */
 .cs-head {
-    position: relative; z-index: 5; flex: none; display: flex; align-items: center; gap: 4px;
+    position: relative; z-index: 5; flex: none; display: flex; align-items: center; gap: 4px; box-sizing: border-box; width: 100%;
     padding: 8px 8px 4px; background: var(--cs-bg);
 }
 .cs-back { width: 44px; height: 44px; flex: none; display: grid; place-items: center; background: none; border: none; color: var(--cs-sub); transform: rotate(180deg); }
@@ -228,7 +228,7 @@ body.cs-on #creator-view.view-fixed { background: var(--cs-bg); }
 :is(.cs-hbtn, #saved-items-view .sp-pick) { height: 44px; padding: 0 12px; background: none; border: none; color: var(--cs-sub); font: 500 0.92rem var(--cs-body); }
 .cs-hbtn.cs-save { color: var(--cs-gold); font-weight: 400; }
 .cs-sub {
-    position: relative; z-index: 5; flex: none; display: flex; align-items: center; gap: 2px;
+    position: relative; z-index: 5; flex: none; display: flex; align-items: center; gap: 2px; box-sizing: border-box; width: 100%;
     padding: 0 12px 10px 56px; background: var(--cs-bg); border-bottom: 1px solid var(--cs-line);
 }
 .cs-sub { padding-bottom: 0; }
