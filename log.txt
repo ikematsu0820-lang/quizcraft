@@ -1,0 +1,108 @@
+[1] 択一｜タップで確定 オフ｜操作 true｜答えはまだ届かない｜前のボタン player-leave-btn／A霞ヶ浦／B琵琶湖／C浜名湖／D宍道湖｜後のボタン player-leave-btn／A霞ヶ浦／B琵琶湖／C浜名湖／D宍道湖／送信
+[1] 択一の正解2つ｜タップで確定 オン｜操作 true｜答えはまだ届かない｜前のボタン player-leave-btn／A霞ヶ浦／B琵琶湖／C浜名湖／D宍道湖｜後のボタン player-leave-btn／A霞ヶ浦／B琵琶湖／C浜名湖／D宍道湖／送信
+[1] 択一の正解2つ｜タップで確定 オフ｜操作 true｜答えはまだ届かない｜前のボタン player-leave-btn／A霞ヶ浦／B琵琶湖／C浜名湖／D宍道湖｜後のボタン player-leave-btn／A霞ヶ浦／B琵琶湖／C浜名湖／D宍道湖／送信
+[1] 並べ替え｜タップで確定 オン｜操作 true｜答えはまだ届かない｜前のボタン player-leave-btn／A東京／B北海道／C沖縄／D大阪／やり直す｜後のボタン player-leave-btn／やり直す／送信
+[1] 択一｜タップで確定 オン｜操作 true｜答えは届いた｜前のボタン player-leave-btn／A霞ヶ浦／B琵琶湖／C浜名湖／D宍道湖｜後のボタン player-leave-btn／変更
+[1] 一問一答 手書き｜タップで確定 オン｜操作 書く前｜答えはまだ届かない｜前のボタン player-leave-btn／消す｜後のボタン player-leave-btn／消す
+[1] 並べ替え｜タップで確定 オフ｜操作 true｜答えはまだ届かない｜前のボタン player-leave-btn／A東京／B北海道／C沖縄／D大阪／やり直す｜後のボタン player-leave-btn／やり直す／送信
+[1] 一問一答 手書き｜タップで確定 オフ｜操作 書く前｜答えはまだ届かない｜前のボタン player-leave-btn／消す｜後のボタン player-leave-btn／消す
+[1] 一問一答 キーボード｜タップで確定 オン｜操作 文字を打った｜答えはまだ届かない｜前のボタン player-leave-btn／送信｜後のボタン player-leave-btn／送信
+[1] 一問一答 キーボード｜タップで確定 オフ｜操作 文字を打った｜答えはまだ届かない｜前のボタン player-leave-btn／送信｜後のボタン player-leave-btn／送信
+[1] 連想 手書き｜タップで確定 オン｜操作 書く前｜答えはまだ届かない｜前のボタン player-leave-btn／消す｜後のボタン player-leave-btn／消す
+[1] 連想 手書き｜タップで確定 オフ｜操作 書く前｜答えはまだ届かない｜前のボタン player-leave-btn／消す｜後のボタン player-leave-btn／消す
+[1] 順番の択一｜オン｜赤 ボタン player-leave-btn／A霞ヶ浦／B琵琶湖／C浜名湖／D宍道湖｜送信の帯 false
+[1] 順番の択一｜オン｜青 ボタン player-leave-btn／A霞ヶ浦／B琵琶湖／C浜名湖／D宍道湖｜送信の帯 false
+[1] 順番の択一｜オフ｜赤 ボタン player-leave-btn／A霞ヶ浦／B琵琶湖／C浜名湖／D宍道湖｜送信の帯 true
+[1] 順番の択一｜オフ｜青 ボタン player-leave-btn／A霞ヶ浦／B琵琶湖／C浜名湖／D宍道湖｜送信の帯 true
+[2] 2_択一_1回
+   誤答を送った: 答えあり 結果なし 0点 段reveal_q ボタン[player-leave-btn／変更] 字[赤 第1問 0 点 解答済み A 霞ヶ浦 B 琵琶湖 C 浜名湖 D 宍道湖 変更]
+   司会者の〇✕ []
+   2人とも答えて4.6秒: 答えあり 結果なし 0点 段closed ボタン[player-leave-btn] 字[赤 第1問 0 点 締め切り A 霞ヶ浦 B 琵琶湖 C 浜名湖 D 宍道湖]
+   もう一度（変更なし）正解を送る: 答えあり 結果なし 0点 段closed ボタン[player-leave-btn] 字[赤 第1問 0 点 締め切り A 霞ヶ浦 B 琵琶湖 C 浜名湖 D 宍道湖]
+   正解を表示: 答えあり 結果lose 0点 段reveal_correct ボタン[player-leave-btn] 字[赤 第1問 0 点 不正解 B 琵琶湖 C 浜名湖]
+[2] 2_択一_複数回
+   誤答を送った: 答えあり 結果なし 0点 段reveal_q ボタン[player-leave-btn／変更] 字[赤 第1問 0 点 解答済み A 霞ヶ浦 B 琵琶湖 C 浜名湖 D 宍道湖 変更]
+   司会者の〇✕ []
+   2人とも答えて4.6秒: 答えあり 結果なし 0点 段reveal_q ボタン[player-leave-btn／変更] 字[赤 第1問 0 点 解答済み A 霞ヶ浦 B 琵琶湖 C 浜名湖 D 宍道湖 変更]
+   もう一度（変更を押した）正解を送る: 答えあり 結果なし 0点 段reveal_q ボタン[player-leave-btn／A霞ヶ浦／B琵琶湖／C浜名湖／D宍道湖] 字[赤 第1問 0 点 A 霞ヶ浦 B 琵琶湖 C 浜名湖 D 宍道湖]
+   正解を表示: 答えあり 結果lose 0点 段reveal_correct ボタン[player-leave-btn] 字[赤 第1問 0 点 不正解 B 琵琶湖 C 浜名湖]
+[2] 2_択一の正解2つ_1回
+   誤答を送った: 答えあり 結果なし 0点 段reveal_q ボタン[player-leave-btn／変更] 字[赤 第1問 0 点 解答済み A 霞ヶ浦 B 琵琶湖 C 浜名湖 D 宍道湖 C 浜名湖 D 宍道湖 変更]
+   司会者の〇✕ []
+   2人とも答えて4.6秒: 答えあり 結果なし 0点 段closed ボタン[player-leave-btn] 字[赤 第1問 0 点 締め切り A 霞ヶ浦 B 琵琶湖 C 浜名湖 D 宍道湖 C 浜名湖 D 宍道湖]
+   もう一度（変更なし）正解を送る: 答えあり 結果なし 0点 段closed ボタン[player-leave-btn] 字[赤 第1問 0 点 締め切り A 霞ヶ浦 B 琵琶湖 C 浜名湖 D 宍道湖 C 浜名湖 D 宍道湖]
+   正解を表示: 答えあり 結果lose 0点 段reveal_correct ボタン[player-leave-btn] 字[赤 第1問 0 点 不正解 B 琵琶湖 D 宍道湖 C 浜名湖 D 宍道湖]
+[2] 2_択一の正解2つ_複数回
+   誤答を送った: 答えあり 結果なし 0点 段reveal_q ボタン[player-leave-btn／変更] 字[赤 第1問 0 点 解答済み A 霞ヶ浦 B 琵琶湖 C 浜名湖 D 宍道湖 C 浜名湖 D 宍道湖 変更]
+   司会者の〇✕ []
+   2人とも答えて4.6秒: 答えあり 結果なし 0点 段reveal_q ボタン[player-leave-btn／変更] 字[赤 第1問 0 点 解答済み A 霞ヶ浦 B 琵琶湖 C 浜名湖 D 宍道湖 C 浜名湖 D 宍道湖 変更]
+   もう一度（変更を押した）正解を送る: 答えあり 結果なし 0点 段reveal_q ボタン[player-leave-btn／A霞ヶ浦／B琵琶湖／C浜名湖／D宍道湖] 字[赤 第1問 0 点 A 霞ヶ浦 B 琵琶湖 C 浜名湖 D 宍道湖]
+   正解を表示: 答えあり 結果lose 0点 段reveal_correct ボタン[player-leave-btn] 字[赤 第1問 0 点 不正解 B 琵琶湖 D 宍道湖 C 浜名湖 D 宍道湖]
+[2] 2_並べ替え_1回
+   誤答を送った: 答えあり 結果なし 0点 段reveal_q ボタン[player-leave-btn／変更] 字[赤 第1問 0 点 解答済み 1 C 沖縄 2 A 東京 3 D 大阪 4 B 北海道 変更]
+   司会者の〇✕ []
+   2人とも答えて4.6秒: 答えあり 結果なし 0点 段closed ボタン[player-leave-btn／やり直す／送信] 字[赤 第1問 0 点 締め切り 1 C 沖縄 2 A 東京 3 D 大阪 4 B 北海道 やり直す 送信 1 C 沖縄 2 A 東京 3 D 大阪 4 B 北海道]
+   もう一度（変更なし）正解を送る: 答えあり 結果なし 0点 段closed ボタン[player-leave-btn／やり直す／送信] 字[赤 第1問 0 点 締め切り 1 C 沖縄 2 A 東京 3 D 大阪 4 B 北海道 やり直す 送信 1 C 沖縄 2 A 東京 3 D 大阪 4 B 北海道]
+   正解を表示: 答えあり 結果lose 0点 段reveal_correct ボタン[player-leave-btn] 字[赤 第1問 0 点 不正解 1 C 沖縄 正解 4番目 2 A 東京 3 D 大阪 4 B 北海道 正解 1番目]
+[2] 2_並べ替え_複数回
+   誤答を送った: 答えあり 結果なし 0点 段reveal_q ボタン[player-leave-btn／変更] 字[赤 第1問 0 点 解答済み 1 C 沖縄 2 A 東京 3 D 大阪 4 B 北海道 変更]
+   司会者の〇✕ []
+   2人とも答えて4.6秒: 答えあり 結果なし 0点 段reveal_q ボタン[player-leave-btn／変更] 字[赤 第1問 0 点 解答済み 1 C 沖縄 2 A 東京 3 D 大阪 4 B 北海道 変更]
+   もう一度（変更を押した）正解を送る: 答えあり 結果なし 0点 段reveal_q ボタン[player-leave-btn／変更] 字[赤 第1問 0 点 解答済み 1 C 沖縄 2 A 東京 3 D 大阪 4 B 北海道 変更]
+   正解を表示: 答えあり 結果lose 0点 段reveal_correct ボタン[player-leave-btn] 字[赤 第1問 0 点 不正解 1 C 沖縄 正解 4番目 2 A 東京 3 D 大阪 4 B 北海道 正解 1番目]
+[2] 2_一問一答 手書き_1回
+   誤答を送った: 答えあり 結果なし 0点 段reveal_q ボタン[player-leave-btn／変更] 字[赤 第1問 0 点 解答済み 高尾山 変更]
+   司会者の〇✕ []
+   ✕を付けた: 答えあり 結果預かりlose 0点 段reveal_q ボタン[player-leave-btn／変更] 字[赤 第1問 0 点 解答済み 高尾山 変更]
+   3秒後: 答えあり 結果預かりlose 0点 段reveal_q ボタン[player-leave-btn／変更] 字[赤 第1問 0 点 解答済み 高尾山 変更]
+   2人とも答えて4.6秒: 答えあり 結果預かりlose 0点 段closed ボタン[player-leave-btn／消す] 字[赤 第1問 0 点 締め切り 消す 高尾山]
+   もう一度（変更なし）正解を送る: 答えあり 結果預かりlose 0点 段closed ボタン[player-leave-btn／消す] 字[赤 第1問 0 点 締め切り 消す 高尾山]
+   正解を表示: 答えあり 結果lose 0点 段reveal_correct ボタン[player-leave-btn] 字[赤 第1問 0 点 不正解 富士山 高尾山]
+[2] 2_一問一答 手書き_複数回
+   誤答を送った: 答えあり 結果なし 0点 段reveal_q ボタン[player-leave-btn／変更] 字[赤 第1問 0 点 解答済み 高尾山 変更]
+   司会者の〇✕ []
+   ✕を付けた: 答えあり 結果lose 0点 段reveal_q ボタン[player-leave-btn／消す] 字[赤 第1問 0 点 消す 不正解 もう一度]
+   3秒後: 答えなし 結果なし 0点 段reveal_q ボタン[player-leave-btn／消す] 字[赤 第1問 0 点 消す]
+   2人とも答えて4.6秒: 答えなし 結果なし 0点 段reveal_q ボタン[player-leave-btn／消す] 字[赤 第1問 0 点 消す]
+   もう一度（変更なし）正解を送る: 答えあり 結果なし 0点 段reveal_q ボタン[player-leave-btn／変更] 字[赤 第1問 0 点 解答済み 富士山 変更]
+   正解を表示: 答えあり 結果なし 0点 段reveal_correct ボタン[player-leave-btn] 字[赤 第1問 0 点 正解 富士山 富士山]
+[2] 2_一問一答 キーボード_1回
+   誤答を送った: 答えあり 結果なし 0点 段reveal_q ボタン[player-leave-btn／変更] 字[赤 第1問 0 点 解答済み 高尾山 変更]
+   司会者の〇✕ [〇 ✕]
+   ✕を付けた: 答えあり 結果預かりlose 0点 段reveal_q ボタン[player-leave-btn／変更] 字[赤 第1問 0 点 解答済み 高尾山 変更]
+   3秒後: 答えあり 結果預かりlose 0点 段reveal_q ボタン[player-leave-btn／変更] 字[赤 第1問 0 点 解答済み 高尾山 変更]
+   2人とも答えて4.6秒: 答えあり 結果預かりlose 0点 段closed ボタン[player-leave-btn] 字[赤 第1問 0 点 締め切り 高尾山]
+   もう一度（変更なし）正解を送る: 答えあり 結果預かりlose 0点 段closed ボタン[player-leave-btn] 字[赤 第1問 0 点 締め切り 高尾山]
+   正解を表示: 答えあり 結果lose 0点 段reveal_correct ボタン[player-leave-btn] 字[赤 第1問 0 点 不正解 富士山 高尾山]
+[2] 2_一問一答 キーボード_複数回
+   誤答を送った: 答えあり 結果なし 0点 段reveal_q ボタン[player-leave-btn／変更] 字[赤 第1問 0 点 解答済み 高尾山 変更]
+   司会者の〇✕ [〇 ✕]
+   ✕を付けた: 答えあり 結果lose 0点 段reveal_q ボタン[player-leave-btn] 字[赤 第1問 0 点 不正解 もう一度]
+   3秒後: 答えなし 結果なし 0点 段reveal_q ボタン[player-leave-btn] 字[赤 第1問 0 点]
+   2人とも答えて4.6秒: 答えなし 結果なし 0点 段reveal_q ボタン[player-leave-btn] 字[赤 第1問 0 点]
+   もう一度（変更なし）正解を送る: 答えあり 結果なし 0点 段reveal_q ボタン[player-leave-btn／変更] 字[赤 第1問 0 点 解答済み 富士山 変更]
+   正解を表示: 答えあり 結果なし 0点 段reveal_correct ボタン[player-leave-btn] 字[赤 第1問 0 点 富士山]
+[2] 2_連想 手書き_1回
+   誤答を送った: 答えあり 結果なし 0点 段reveal_q ボタン[player-leave-btn／変更] 字[赤 第1問 0 点 解答済み 高尾山 変更]
+   司会者の〇✕ []
+   ✕を付けた: 答えあり 結果lose 0点 段reveal_q ボタン[player-leave-btn／消す] 字[赤 第1問 0 点 解答済み 1 ヒント1 2 ヒント2 3 ヒント3 消す 送信 高尾山]
+   3秒後: 答えあり 結果lose 0点 段reveal_q ボタン[player-leave-btn／消す] 字[赤 第1問 0 点 解答済み 1 ヒント1 2 ヒント2 3 ヒント3 消す 送信 高尾山]
+   2人とも答えて4.6秒: 答えあり 結果lose 0点 段closed ボタン[player-leave-btn／消す] 字[赤 第1問 0 点 締め切り 1 ヒント1 2 ヒント2 3 ヒント3 消す 送信 高尾山]
+   もう一度（変更なし）正解を送る: 答えあり 結果lose 0点 段closed ボタン[player-leave-btn／消す] 字[赤 第1問 0 点 締め切り 1 ヒント1 2 ヒント2 3 ヒント3 消す 送信 高尾山]
+   正解を表示: 答えあり 結果lose 0点 段reveal_correct ボタン[player-leave-btn] 字[赤 第1問 0 点 不正解 バナナ 1 黄色い 2 細長い 3 猿が好き]
+[2] 2_連想 手書き_複数回
+   誤答を送った: 答えあり 結果なし 0点 段reveal_q ボタン[player-leave-btn／変更] 字[赤 第1問 0 点 解答済み 高尾山 変更]
+   司会者の〇✕ []
+   ✕を付けた: 答えあり 結果lose 0点 段reveal_q ボタン[player-leave-btn／消す] 字[赤 第1問 0 点 1 ヒント1 2 ヒント2 3 ヒント3 消す 送信 不正解 もう一度]
+   3秒後: 答えあり 結果lose 0点 段reveal_q ボタン[player-leave-btn／消す] 字[赤 第1問 0 点 1 ヒント1 2 ヒント2 3 ヒント3 消す 送信 不正解 もう一度]
+   2人とも答えて4.6秒: 答えあり 結果lose 0点 段reveal_q ボタン[player-leave-btn／消す] 字[赤 第1問 0 点 1 ヒント1 2 ヒント2 3 ヒント3 消す 送信 不正解 もう一度]
+   もう一度（変更なし）正解を送る: 答えあり 結果lose 0点 段reveal_q ボタン[player-leave-btn／消す] 字[赤 第1問 0 点 1 ヒント1 2 ヒント2 3 ヒント3 消す 送信 不正解 もう一度]
+   正解を表示: 答えあり 結果lose 0点 段reveal_correct ボタン[player-leave-btn] 字[赤 第1問 0 点 不正解 バナナ 1 黄色い 2 細長い 3 猿が好き]
+[1] 択一 の入力の欄は、オンとオフで ちがう
+[1] 択一の正解2つ の入力の欄は、オンとオフで 同じ
+[1] 並べ替え の入力の欄は、オンとオフで 同じ
+[1] 一問一答 手書き の入力の欄は、オンとオフで 同じ
+[1] 一問一答 キーボード の入力の欄は、オンとオフで 同じ
+[1] 連想 手書き の入力の欄は、オンとオフで 同じ
+done
+exit 0 95s
