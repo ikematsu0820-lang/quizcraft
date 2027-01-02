@@ -12,7 +12,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
 // 括り → [カード, 名前]（書く画面の上に出る名前も同じ）
 const GROUPS = {
   問題の形式: [['free', '一問一答'], ['assoc_group', '連想'], ['choice', '択一'], ['sort', '並べ替え']],
-  パネル: [['panel_quiz', '1対1'], ['panel_genre', 'ジャンル×点'], ['panel_many', '多答']],
+  パネル: [['panel_quiz', 'パネル埋め'], ['panel_genre', 'ジャンル×点'], ['panel_many', '多答']],
   カード: [['card_game', 'ドボン'], ['card_sum', 'カウントアップ']],
   予想: [['rank_pick', '競馬'], ['rank_rl', 'ルーレット'], ['rank_hb', 'ヒット＆ブロー'], ['num_group', '数字予想']],
   スライドショー: [['slideshow', '一問一答'], ['slide_flow', '流れる4択'], ['slide_two', '流れる2択']],

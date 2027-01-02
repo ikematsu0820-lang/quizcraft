@@ -33,7 +33,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await card('panel_quiz');
     is(await bulk(), 0, T('1対1のまとめ作成'));
     if (phone) await press('問題作成');
-    is(await now(), '1対1', T('名前'));
+    is(await now(), 'パネル埋め', T('名前'));
     is(await p.evaluate(() => document.querySelector('.fp-now').previousElementSibling.textContent), 'Q1', T('名前の左'));
     is(await p.evaluate(() => document.querySelectorAll('#creator-view .pb-seg, #pb-style-tabs, #pb-front-seg, #pb-ans-seg').length), 0, T('書く画面の切り替え'));
     await write('題', [['果物', '赤いのは？', 'りんご'], ['動物', '首が長いのは？', 'キリン']]);

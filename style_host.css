@@ -5077,7 +5077,7 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 #creator-view.cm-on.cm-edit .multi-row { grid-template-columns: 22px minmax(0, 1fr) auto auto !important; }
 #creator-view.cm-on.cm-edit .multi-row:has(.multi-label) { grid-template-columns: 2.4em minmax(0, 1fr) auto auto !important; }
 #creator-view.cm-on.cm-edit .pb-row { grid-template-areas: "no front label label del" ". back answer pts img" !important; }
-#creator-view.cm-on.cm-edit #pb-list.pb-qmode .pb-row { grid-template-areas: "no front label label del" ". qt pq pq ." ". at answer pts img" !important; }
+#creator-view.cm-on.cm-edit #pb-list.pb-qmode .pb-row { grid-template-areas: "no front label label del" ". qt pq pq ." ". at answer answer img" !important; }
 #creator-view.cm-on.cm-edit .pb-row .cimg-btn { grid-area: img; }
 #creator-view.cm-on .pbq-item .cimg-btn { grid-area: img; }
 #creator-view.cm-on .pbq-item { grid-template-areas: "pts q del" "img a ." !important; }

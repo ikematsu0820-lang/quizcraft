@@ -29,11 +29,12 @@ App.PanelCell = {
                     many || T.PB().frontNow() === 'a' ? { k: 'h', name: '見出し', sel: '.pb-label', img: '_fimg' } : null,
                     many ? null : { k: 'q', name: '問題文', sel: '.pb-pq', img: '_img', q: true },
                     { k: 'a', name: '正解', sel: '.pb-answer', img: many ? '_img' : null },
-                    count ? null : { k: 'p', name: '点', sel: '.pb-pts', num: true },
+                    many && !count ? { k: 'p', name: '点', sel: '.pb-pts', num: true } : null, // 1対1の点はルールで一律
                 ].filter(Boolean);
             },
             // 初めては、1対1は見出し（表が問題文なら問題文）、1対多は正解から
             first: (T) => T.many() ? 'a' : T.PB().frontNow() === 'a' ? 'h' : 'q',
+            tag: (T, r) => T.PB().oldTag(r), // 前の1対1に付いている点
             done: (T) => { T.PB()._nSel = T._i; if (T.list()) T.PB().renderNumGrid(T.list()); },
         },
         // ジャンル×点: 縦の列ごとに（ジャンルの上から下へ、次のジャンルへ）
@@ -96,7 +97,7 @@ App.PanelCell = {
     filled: function (r, f) { return !!(this.val(r, f).trim() || (f.img && r[f.img])); },
     cellHtml: function (K, f, r, k) {
         const t = this.val(r, f).replace(/\n/g, ' ').trim(), im = f.img && r[f.img], un = f.under ? r.querySelector(f.under).value.trim() : '';
-        return `${K === this.KIND.genre ? '' : `<b>${this.esc(this.no(r, k, K))}</b>`}<span${un ? ' class="pc-up"' : ''}>${t ? this.esc(t.slice(0, 40)) : im ? `<img src="${im}" alt="">` : ''}</span>${un ? `<i>${this.esc(un.slice(0, 20))}</i>` : ''}`;
+        return `${K === this.KIND.genre ? '' : `<b>${this.esc(this.no(r, k, K))}</b>`}<span${un ? ' class="pc-up"' : ''}>${t ? this.esc(t.slice(0, 40)) : im ? `<img src="${im}" alt="">` : ''}</span>${un ? `<i>${this.esc(un.slice(0, 20))}</i>` : ''}${K.tag ? K.tag(this, r) : ''}`;
     },
     // マスの高さ → 字の行数（--pc-n。下に薄い字がある時は --pc-u）と、低いマスの形（.pc-low）
     fitCells: function (el, h) {

@@ -1,5 +1,5 @@
 // 確認用: パネルクイズのルールに、効かない点の行（正解・連続正解・全問正解）を出さない（2026-12-24 持ち主 — 点はマスごとに決めている）
-//   2026-12-29: 得点は「マスの点／枚数／司会が決める」の1行、点を書かなかったマスは「点のないマス」。はさみ・1列ボーナスは盤の見出し
+//   2026-12-29: 得点は「マスの点／枚数／司会が決める」の1行、点を書かなかったマスは「点のないマス」。1対1は「一律」と「正解 ◯点」（2027-01-02 持ち主。panel_flat.js）。はさみ・1列ボーナスは盤の見出し
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');

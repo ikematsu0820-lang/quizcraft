@@ -9,7 +9,7 @@
  *   ・〇なら、そのパネルだけ裏返って答えが出る
  *   ・全部のパネルが開いたら（または出題者が終えたら）残りの答えを見せる
  * 解答権は1人ずつ（早押し・順番・指名）。得点はパネルごとの点
- * （空欄ならルールの「正解」の設定）、減点はルールの「誤答」の設定。
+ * （空欄ならルールの「正解」の設定。1対1はいつもルールの点で一律）、減点はルールの「誤答」の設定。
  *
  * 作成画面・出題者画面・モニター・解答者画面をこのファイルにまとめ、
  * 既存のファイルには小さな呼び出しだけを足している。
@@ -407,7 +407,8 @@ App.PanelBoard = {
         return ['none', 'a', 'q'].includes(this.front) ? this.front : 'a';
     },
     // パネルの形。形式選びで選んで始め（start）、書く画面では上に名前だけ（2026-12-31 持ち主「パネルから問題作成に行く時、一対多か一対一かのどっちか選ばせる」）
-    FORMS: [['one', '1対1'], ['board', 'ジャンル×点'], ['many', '多答']],
+    //   名前はここだけ（「新しいセット」の札 data-panel-form も、書く画面の上も、ここから出す）。one は前の「1対1」（2027-01-02 持ち主「名称をパネル埋めに」）。注記では 1対1 のまま
+    FORMS: [['one', 'パネル埋め'], ['board', 'ジャンル×点'], ['many', '多答']],
     formKey: function () { return this.board ? 'board' : this.formNow(); },
     formName: function (k) { return (this.FORMS.find(f => f[0] === (k || this.formKey())) || [])[1] || ''; },
     renderStyleTabs: function () {
@@ -480,6 +481,31 @@ App.PanelBoard = {
     cellPts: function (conf, q, p, i, info) {
         return this.ownPts(p) ? Number(p.pts) : window.App.RuleEngine.correctPoints(conf, q, Object.assign({}, info, window.App.RuleEngine.isRanking(q) ? { pos: this.rankAt(p, i) } : null));
     },
+    // ---- 1対1の点は、どのマスもルールの配点で一律（2027-01-02 持ち主「1対1なら、点数は一律にして、この点という項目は入らない」）
+    //   マスごとに点を書く欄は多答とジャンル×点だけ。前の1対1に書いてあった点は今までどおり効き、付いているマスに出て、ルールの「外す」でまとめて外すだけ（新しくは書けない）
+    isOne: function (q) { return this.is(q) && !this.isBoard(q) && !q.panelSay; },
+    // セットの1対1のマスに付いている前の点（書いている盤も）。many … マスに点を書ける多答の盤もあるか
+    setPts: function () {
+        const C = window.App.Creator || {}, form = document.getElementById('pb-list'), now = window.App.Data.createdQuestions || [];
+        const qs = now.filter((q, i) => this.is(q) && !this.isBoard(q) && !(form && i === C.editingIndex));
+        const rows = form && !this.sayQ ? [...form.querySelectorAll('.pb-row')].map(r => this.rowPts(r)) : [];
+        const old = qs.filter(q => this.isOne(q)).flatMap(q => q.panels.filter(p => p && !p.blank)).filter(p => this.ownPts(p)).map(p => Number(p.pts)).concat(rows.filter(v => v !== ''));
+        return { old, many: qs.some(q => q.panelSay) || (form || !qs.length ? !!this.sayQ : false) };
+    },
+    rowPts: function (row) { const v = ((row.querySelector('.pb-pts') || {}).value || '').trim(); return v === '' || isNaN(Number(v)) ? '' : Number(v); },
+    // マスの右上に出す前の点（1対1だけ。得点が枚数の時は効かないので出さない）
+    oldTag: function (row) {
+        const v = this.sayQ || (window.App.Data.currentConfig || {}).panelScore === 'count' ? '' : this.rowPts(row);
+        return v === '' ? '' : `<i class="pb-old">${v}点</i>`;
+    },
+    dropOldPts: function () {
+        const list = document.getElementById('pb-list'), C = window.App.Creator;
+        (window.App.Data.createdQuestions || []).forEach(q => { if (this.isOne(q)) q.panels = q.panels.map(p => (this.ownPts(p) ? { ...p, pts: '' } : p)); });
+        if (list && !this.sayQ) { list.querySelectorAll('.pb-pts').forEach(el => { el.value = ''; }); this.renderNumGrid(list); }
+        try { C.applyDesignToPreview && C.applyDesignToPreview(); } catch (e) { /* noop */ }
+        if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon();
+    },
+
     // マスの順位（0から）。「3位」の札の付いたマスは、動かしても3位
     rankAt: function (p, i) { const m = /^([1-9]\d*)位$/.exec((p && p.label) || ''); return m ? Number(m[1]) - 1 : i; },
 
@@ -810,9 +836,12 @@ App.PanelBoard = {
             const face = this.sayQ ? lab : ({ a: lab, q, none: '' })[this.frontNow()];
             //   スマホ: 表に何も出ないマスは、書いた正解・問題文を薄い字で（書いた字が完了のあと消えて見えない）
             const under = phone && !face ? a || q || lab : '';
-            html += `<button type="button" class="pbg-cell${cls}${under ? ' under' : ''}" data-k="${k}"><b>${k + 1}</b><span>${this.esc((face || under).slice(0, 24))}</span></button>`;
+            html += `<button type="button" class="pbg-cell${cls}${under ? ' under' : ''}" data-k="${k}"><b>${k + 1}</b><span>${this.esc((face || under).slice(0, 24))}</span>${this.oldTag(r)}</button>`;
         }
         grid.innerHTML = html;
+        // 前の点は書く行にも（1つでもあれば、どの行も同じ幅を空ける）
+        rows.forEach(r => { const t = r.querySelector('.pb-own'), h = this.oldTag(r); if (t && t.innerHTML !== h) t.innerHTML = h; }); // 同じなら触らない（watchRows が行の変化で描き直すので、回り続ける）
+        list.classList.toggle('pb-has-old', rows.some(r => this.oldTag(r)));
         this.fitCells(grid);
         this.syncSize(list);
         // 長押しで動かす
@@ -1314,7 +1343,7 @@ App.PanelBoard = {
             <textarea rows="1" class="pb-label grow-ta" placeholder="見出し" style="flex:1; min-width:0; ${inp}">${e(p.label)}</textarea>${fbtn}
             <span class="pb-tag pb-tag-back">正解</span>
             <textarea rows="1" class="pb-answer grow-ta" placeholder="正解" style="flex:1; min-width:0; ${inp} color:#86efac !important;">${e(p.answer)}</textarea>`}
-            <input type="number" class="pb-pts" placeholder="点" value="${e(p.pts)}" style="flex:0 0 46px; width:46px; ${inp} text-align:right !important; color:var(--qc-accent) !important;">
+            ${this.panelQ ? `<input type="hidden" class="pb-pts" value="${e(p.pts)}"><span class="pb-own"></span>` : `<input type="number" class="pb-pts" placeholder="点" value="${e(p.pts)}" style="flex:0 0 46px; width:46px; ${inp} text-align:right !important; color:var(--qc-accent) !important;">`}
             <button type="button" class="pb-del" title="削除" style="flex:0 0 auto; background:none; border:none; color:rgba(255,255,255,0.35); cursor:pointer; padding:0 4px;">×</button>`;
         // 問題付きをオフにしても、書いた問題は行に持っておく（オンに戻した時に消えないように）
         row.dataset.pq = p.pq || '';
@@ -1374,7 +1403,7 @@ App.PanelBoard = {
             return p;
         }).filter(Boolean);
     },
-    // 表計算ソフトから（1行1枚: 表の問題[タブ]答え[タブ]点）
+    // 表計算ソフトから（1行1枚。1対1: 見出し[タブ]問題文[タブ]正解／多答: 見出し[タブ]正解[タブ]点）
     openPaste: function (list) {
         document.getElementById('pb-paste-modal')?.remove();
         const overlay = document.createElement('div');
@@ -1383,7 +1412,7 @@ App.PanelBoard = {
         overlay.innerHTML = `
             <div class="design-modal-content">
                 <h3 class="modal-title">パネルをまとめて貼り付け</h3>
-                <textarea id="pb-paste-text" placeholder="${this.panelQ ? '果物	りんごの生産量日本一の都道府県は？	青森県\n野菜	ねぎの生産量日本一の都道府県は？	埼玉県	2' : '青森	青森市\n岩手	盛岡市	2'}" style="width:100%; height:180px; min-height:180px; padding:8px; box-sizing:border-box; font-size:var(--fs-sm); background:var(--qc-s2); color:var(--qc-text); border:none; border-radius:8px; resize:vertical;"></textarea>
+                <textarea id="pb-paste-text" placeholder="${this.panelQ ? '果物	りんごの生産量日本一の都道府県は？	青森県\n野菜	ねぎの生産量日本一の都道府県は？	埼玉県' : '青森	青森市\n岩手	盛岡市	2'}" style="width:100%; height:180px; min-height:180px; padding:8px; box-sizing:border-box; font-size:var(--fs-sm); background:var(--qc-s2); color:var(--qc-text); border:none; border-radius:8px; resize:vertical;"></textarea>
                 <label class="qc-sw-row" style="margin:8px 0;"><span>今のパネルを置き換え</span><input type="checkbox" class="qc-sw" id="pb-paste-replace" checked></label>
                 <div class="qd-btns">
                     <button type="button" class="qd-btn qd-cancel" id="pb-paste-cancel">閉じる</button>
@@ -1396,7 +1425,7 @@ App.PanelBoard = {
             const num = (v) => v !== undefined && v !== '' && !isNaN(Number(v)) ? Number(v) : '';
             return overlay.querySelector('#pb-paste-text').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
                 const parts = l.split(/\t|,|，/).map(x => x.trim());
-                if (this.panelQ) return { label: parts[0] || '', pq: parts[1] || '', answer: parts[2] || '', pts: num(parts[3]) };
+                if (this.panelQ) return { label: parts[0] || '', pq: parts[1] || '', answer: parts[2] || '', pts: '', over: num(parts[3]) !== '' }; // 1対1の点はルールで一律（4つ目に点があっても入れない）
                 if (parts.length < 2) return { label: '', answer: parts[0], pts: '' };
                 const pts = parts[2] !== undefined && parts[2] !== '' && !isNaN(Number(parts[2])) ? Number(parts[2]) : '';
                 return { label: parts[0], answer: parts[1], pts };
@@ -1407,7 +1436,7 @@ App.PanelBoard = {
             const rows = readRows();
             if (!rows.length) { window.App.Dialog.alert(this.panelQ ? '「表[タブ]問題文[タブ]答え」の行が見つかりませんでした' : '「表の問題[タブ]答え」の行が見つかりませんでした'); return; }
             const r = this.putCells(window.App.Creator, rows, { clear: overlay.querySelector('#pb-paste-replace').checked });
-            window.App.Ui.showToast(`${r.put}枚のパネルを追加しました${r.left ? `・残り${r.left}枚` : ''}`);
+            window.App.Ui.showToast(`${r.put}枚のパネルを追加しました${r.left ? `・残り${r.left}枚` : ''}${rows.some(x => x.over) ? '・点は一律' : ''}`);
             this.dropPaste();
             close();
         };
@@ -2694,3 +2723,6 @@ function renderPlayerPanelBoard(st, p) {
     const bz = box.querySelector('.pbp-buzz');
     if (bz) bz.onclick = () => { const real = document.getElementById('player-buzz-btn'); if (real) { real.disabled = false; real.click(); } bz.disabled = true; bz.classList.add('pl-lit'); };
 }
+
+// 「新しいセット」のパネルの札の名前
+document.querySelectorAll('[data-panel-form]').forEach(e => { e.textContent = App.PanelBoard.formName(e.dataset.panelForm); });
