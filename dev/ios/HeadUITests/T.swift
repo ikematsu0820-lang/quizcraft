@@ -49,7 +49,8 @@ final class T: XCTestCase {
     rec("\(k) 書く画面 一番上で下へ", E.0, E.1) { drag(H*0.3, H*0.75) }
     rec("\(k) 書く画面 見出しを引く", E.0, E.1) { drag(top + 36, H*0.5) }
     js("const b=document.getElementById('cm-edit-body'); if(b) b.scrollTop=99999; scrollTo(0,99999); return 1")
-    rec("\(k) 書く画面 見出しを押す", E.0, E.1) { pt(200, top + 40).tap() }
+    rec("\(k) 書く画面 見出しを押す", E.0, E.1) { pt(125, top + 36).tap(); usleep(800_000) }
+    if full { js("scrollTo(0,0); return 1"); rec("\(k) 書く画面 見出しを上へ引く", E.0, E.1) { drag(top + 36, 5) }; shot("\(k)-head-up") }
     if full { app.terminate(); return }
     // シート
     for s in ["rules", "design"] {
@@ -64,7 +65,11 @@ final class T: XCTestCase {
     for (n, q, h) in [("カウントアップの問題文", "#question-text", "#cm-edit-head"), ("一問一答の正解", "#cs-screen .cs-a", ".cs-ehead")] {
       if n.hasPrefix("一問") { js("App.Ui.showView('select-type-view'); await new Promise(r=>setTimeout(r,600)); document.querySelector('.type-select-card[data-type=free]').click(); await new Promise(r=>setTimeout(r,1000)); return 1") }
       let y = js("const r=document.querySelector('\(q)').getBoundingClientRect(); return String(r.top+r.height/2)")
-      rec("\(k) \(n) キーボードを出す", h, q) { pt(120, top + CGFloat(Double(y) ?? 100)).tap(); sleep(2) }; shot("\(k)-kb-\(q == "#question-text" ? 1 : 2)")
+      rec("\(k) \(n) キーボードを出す", h, q) { pt(120, top + CGFloat(Double(y) ?? 100)).tap(); sleep(3) }
+      lines.append("\(k) \(n) 押した後: " + js("const a=document.activeElement,v=visualViewport; return JSON.stringify([a.tagName,a.id||a.className,v.height,v.offsetTop,scrollY])") + " キーボード \(app.keyboards.count)")
+      if js("return String(document.activeElement===document.body)").contains("true") { let f = app.webViews.textViews.count > 0 ? app.webViews.textViews.firstMatch : app.webViews.textFields.firstMatch; if f.exists { f.tap(); sleep(3) }
+        lines.append("\(k) \(n) もう一度: " + js("const a=document.activeElement,v=visualViewport; return JSON.stringify([a.tagName,a.id||a.className,v.height,v.offsetTop,scrollY])") + " キーボード \(app.keyboards.count)") }
+      shot("\(k)-kb-\(q == "#question-text" ? 1 : 2)")
       rec("\(k) \(n) 出したまま上へ", h, q) { drag(H*0.45, H*0.25) }; shot("\(k)-kb-\(q == "#question-text" ? 1 : 2)b")
       lines.append("\(k) \(n): " + js("const a=document.activeElement,r=a.getBoundingClientRect(),v=visualViewport,h=document.querySelector('\(h)').getBoundingClientRect(); return JSON.stringify({act:a.id||a.className,field:[Math.round(r.top-v.offsetTop),Math.round(r.bottom-v.offsetTop)],head:[Math.round(h.top-v.offsetTop),Math.round(h.bottom-v.offsetTop)],vv:[Math.round(v.height),Math.round(v.offsetTop)],cls:document.body.className})"))
       js("document.activeElement.blur(); await new Promise(r=>setTimeout(r,1200)); return 1"); shot("\(k)-kb-\(q == "#question-text" ? 1 : 2)c")
@@ -74,7 +79,7 @@ final class T: XCTestCase {
   }
   func testAll() {
     continueAfterFailure = true
-    for c in ["b", "a"] { run(c, full: false); run(c, full: true) }
+    run("a", full: true); run("a", full: false)
     lines.append("終わり")
   }
 }

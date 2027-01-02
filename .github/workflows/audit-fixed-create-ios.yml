@@ -24,7 +24,7 @@ jobs:
           c.sort(); b=[x for x in c if x[0]==c[-1][0]]; b.sort(key=lambda x: x[1]!='iPhone 16'); print(b[0][2]); open('/tmp/iosout/device-used.txt','w').write(str(b[0]))
           P
           )
-          xcrun simctl boot $U; xcrun simctl bootstatus $U -b | tail -2
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false; xcrun simctl boot $U; xcrun simctl bootstatus $U -b | tail -2
           (cd dev/ios && xcodegen generate)
           xcodebuild build-for-testing -project dev/ios/Head.xcodeproj -scheme Head -destination "id=$U" -derivedDataPath /tmp/dd 2>&1 | tail -30
           sleep 60
