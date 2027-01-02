@@ -137,6 +137,8 @@ body:has(#creator-view.deck-on:not(.hidden)) #toast-container { top: calc(60px +
 }
 @media (max-width: 767px) { #creator-view .de :is(.de-tx.de-wide, .de-tx span) { display: none; } }
 @media (max-height: 500px) { #creator-view .de .de-tx.de-wide { display: none; } }
+/* スマホのデザインの横のタブは、ほかの形式と同じで、言葉の長さの幅で1段に（3列に割ると、4つ目から下の段へ落ちた） */
+#creator-view #deck-ed #creator-inline-design:not(.ds-acc) .ds-tabs { display: flex; }
 #deck-ed #cp-right { width: auto; padding: 0; background: none; }
 #deck-ed :is(.cp-tabs, .cp-scope) { display: none; } /* ルールは画面ごとに決めるので、デザインだけ */
 @media (min-width: 768px) and (orientation: portrait) { /* 縦に持ったタブレット: 並びはスマホと同じで、見本を横に多く */

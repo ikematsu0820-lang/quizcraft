@@ -378,6 +378,7 @@ App.RuleEngine = {
         if (conf.turnWrongAction) return conf.turnWrongAction === 'next';
         return !conf.slideshow && String(qType || '').startsWith('assoc');
     },
+    AFTER_WRONG_NAME: '誤答後', // この設定の名前（ルール・スマホの設定の一覧・「？」で同じ）
     // 誤答後（誤答したら問題をどうするか）の言葉は、全部ここから（2027-01-01 持ち主「問題続行と問題終了にしてほしい」）。
     //   ルールの選択肢（早押し host_config.js・順番 rule_panel.js）・「？」と待合室（rule_card.js）・スマホの設定の一覧（creator_mobile.js）が同じ物を見る。直に書くと試験 after_wrong で落ちる
     AFTER_WRONG: { next: '問題続行', end: '問題終了', pass: '次の人へ' },

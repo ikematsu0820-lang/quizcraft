@@ -1086,11 +1086,13 @@ App.PanelBoard = {
         });
         return out;
     },
-    // 盤の上の「縦・横」（1対1・多答と同じ部品 — 2027-01-01 持ち主。前は表の端の「＋」）。縦＝点の行、横＝ジャンル
+    // 行と列の呼び名（2027-01-02 持ち主「縦を得点レベル、横をジャンル数にして欲しいな」）。スマホもPCもここから
+    GENRE_SIZE: { rows: '得点レベル', cols: 'ジャンル数' },
+    // 盤の上の数（ほかの盤の「縦・横」と同じ部品 — 2027-01-01 持ち主。前は表の端の「＋」）。縦＝点の行、横＝ジャンル
     genreSize: function (board) {
         const row = document.createElement('div'), G = window.App.ItemGrid;
         row.className = 'pbg-size';
-        row.innerHTML = G.sizeHtml('pbg');
+        row.innerHTML = G.sizeHtml('pbg', 0, '', this.GENRE_SIZE);
         ['rows', 'cols'].forEach(k => {
             const el = row.querySelector(`#pbg-${k}`);
             el.onchange = async () => { const v = Math.min(10, parseInt(el.value) || 0); if (v > 0) await this.resizeBoard(board, k, v); this.renderGenreTabs(board); };

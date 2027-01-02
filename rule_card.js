@@ -216,14 +216,14 @@ App.RuleCard = {
             if (c.ngWin !== 'burst') { add('超えたら', c.ngBust === 'reset' ? '0に戻る' : 'アウト'); add('ストップ', c.ngStop === 'off' ? 'できない' : 'できる'); }
         } else if (mode === 'buzz') {
             const end = c.buzzWrongAction === 'end' && !ctx.wbContinue;
-            add('誤答後', RE.afterWrong(c, ctx));
+            add(RE.AFTER_WRONG_NAME, RE.afterWrong(c, ctx));
             const pen = c.buzzPenalty === 'reset_all' ? 'none' : (c.buzzPenalty || 'otetski');
             if (pen === 'rest') add('誤答者', `${parseInt(c.buzzRestCount) || 1}問休み`);
             else if (!end) add('誤答者', ctx.isAssoc && c.assocRetry === 'hint' ? '次のヒントで復活' : pen === 'none' ? '答え直しあり' : pen === 'time_ban' ? `${parseInt(c.buzzPenaltyTime) || 3}秒停止` : '答え直しなし');
             if (RE.wrongGiveN(c, q)) add('相手に点', `誤答${RE.wrongGiveN(c, q)}回`);
             if (!end && (c.buzzRequeue === 'reset' || c.buzzPenalty === 'reset_all')) add('ほかの人', '全員押し直し');
             if (ctx.wbContinue) add('正解後', parseInt(c.wbWinCount) ? `${parseInt(c.wbWinCount)}人正解まで続ける` : '正解者は抜けて続ける');
-        } else if (mode === 'turn') add('誤答後', RE.afterWrong(c, ctx));
+        } else if (mode === 'turn') add(RE.AFTER_WRONG_NAME, RE.afterWrong(c, ctx));
         else if (mode === 'nominate' && ctx.isMulti && c.multiKeep) add('指名した人', '時間内は何個でも');
         else if (mode === 'nominate' && !k.isPanel && !ctx.isMulti) add('外したら', c.stealOnMiss ? '早押しで横取り' : '次の指名');
         if (k.isPanel) {
@@ -350,7 +350,7 @@ App.RuleCard = {
         const cols = (l) => { const n = l.length, long = l.some(([k, v]) => String(k).length > 7 || String(v).length > 5); return long ? Math.min(n, 2) : n <= 4 ? n : n <= 6 || n === 9 ? 3 : 4; };
         const cells = (l) => (l.length ? `<div class="rc-pts" style="--rc-n:${cols(l)}">${l.map(([n, v, on]) => `<div class="rc-pt${on ? ' on' : ''}${/^[+−×]?[\d.]/.test(v) ? '' : ' rc-word'}"><span>${esc(n)}</span><b>${esc(v)}</b></div>`).join('')}</div>` : '');
         const rows = d.rules.map(([n, v]) => ({ n, v }));
-        let at = rows.findIndex(r => r.n === '誤答後');
+        let at = rows.findIndex(r => r.n === window.App.RuleEngine.AFTER_WRONG_NAME);
         (edit || []).forEach(e => {
             const i = rows.findIndex(r => r.n === e.label), row = { n: e.label, v: e.v, k: e.k };
             if (i >= 0) { rows[i] = row; at = i; } else rows.splice(++at, 0, row);
