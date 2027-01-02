@@ -1,0 +1,29 @@
+name: New dress cards
+on:
+  push:
+    branches: ['claude/audit-new-dress-cards']
+permissions:
+  contents: write
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - env: { PLAYWRIGHT: "${{ github.workspace }}/node_modules/playwright" }
+        run: |
+          set +e
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          node dev/tests/nd_cards.js
+          for t in ground_pick free_build design_keys old_decor; do timeout 280 node dev/tests/$t.js 2>&1 | tail -15 | sed "s/^/@@ $t /"; done
+      - if: always()
+        run: |
+          git config user.name "nd-audit" && git config user.email "nd-audit@users.noreply.github.com"
+          git checkout -q --orphan ndout; git rm -rq --cached . ; git add -f dev/tests/out/nd && git commit -qm "new dress cards"
+          git push -q -f origin "HEAD:refs/heads/claude/out-nd-cards"
