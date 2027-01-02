@@ -133,15 +133,10 @@ body {
 .view-col { flex: 1 1 auto; min-height: 0; flex-direction: column; }
 .view-fixed > .view-header { flex: none; -webkit-tap-highlight-color: transparent; }
 :is(.view-fixed, .view-col) > .view-body {
-    position: relative; flex: 1 1 auto; min-height: 0; width: auto; max-width: none; margin: 0;
+    flex: 1 1 auto; min-height: 0; width: auto; max-width: none; margin: 0;
     overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; outline: none;
 }
 .view-fixed > .view-body { padding: 16px var(--view-pad) max(20px, env(safe-area-inset-bottom, 0px)); }
-/* キーボードが出ている間: 中身が収まっていても、指の動きは中身で受け止める
- *   （iPhone は、キーボードが出ている時に動く所の無い画面を引くと、ページごと動かして見出しを外へ出す）
- *   見えない1pxで中身をいつも動ける形にし、見出しと下の帯からは引けないようにする。連想などの浮いた表（.csp-body）も同じ */
-body.qc-kb :is(.view-body, .csp-body)::after { content: ''; position: absolute; top: 0; left: 0; width: 1px; height: calc(100% + 1px); visibility: hidden; pointer-events: none; }
-body.qc-kb :is(.view-fixed, .view-col) > :not(.view-body, .view-col), body.qc-kb :is(#cs-pop, #pc-ov) { touch-action: none; }
 /* マウスのある画面: スクロールの帯（10px）の場所をいつも空け、その分だけ右の余白を減らす（見出しと右の端がずれない・長さで横に動かない） */
 @media (hover: hover) and (pointer: fine) {
     .view-fixed > .view-body { scrollbar-gutter: stable; padding-right: calc(var(--view-pad) - 10px); }

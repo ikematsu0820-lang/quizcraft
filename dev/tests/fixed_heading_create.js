@@ -109,14 +109,14 @@ const PAGE = () => {
         if (r.top < r.hb - 1) say(`見出しに ${(r.hb - r.top).toFixed(0)}px 隠れる`);
         if (r.bottom > r.end + 1) say(`下に ${(r.bottom - r.end).toFixed(0)}px 隠れる${r.in ? `（${r.in}）` : ''}`);
         if (r.barOver > 1) say('下の帯がキーボードに隠れる');
-        // 出したまま引いても見出しが外へ出ない: 中身が収まる時も中身が動く形・見出しからは引けない・見えている所がずれたら付いていく
+        // 出したまま引いても見出しが外へ出ない: 見出しからも、収まっている中身からも引けない・見えている所がずれたら付いていく
         const d = await p.evaluate(async () => {
           const a = document.activeElement, ov = a.closest('#cs-pop, #pc-ov, .qd-ov'), H = ov ? ov.querySelector('.csp-head, .pc-head, .qd-title') : window.__parts().head;
-          const box = a.closest('.view-body, .csp-body'), t0 = H.getBoundingClientRect().top; let touch = false; for (let e = H; e; e = e.parentElement) touch = touch || getComputedStyle(e).touchAction === 'none';
+          const box = a.closest('.view-body, .csp-body'), t0 = H.getBoundingClientRect().top; const held = (e) => { const t = new Touch({ identifier: 1, target: e, clientX: 9, clientY: 9 }), ev = new TouchEvent('touchmove', { bubbles: true, cancelable: true, touches: [t], targetTouches: [t], changedTouches: [t] }); e.dispatchEvent(ev); return ev.defaultPrevented; };
           window.__pan(40); await new Promise(r => setTimeout(r, 30)); const t1 = H.getBoundingClientRect().top; window.__pan(0); await new Promise(r => setTimeout(r, 30));
-          return { qd: !!ov && ov.matches('.qd-ov'), still: box && box.scrollHeight <= box.clientHeight, touch, by: t1 - t0 };
+          return { qd: !!ov && ov.matches('.qd-ov'), still: box && box.scrollHeight <= box.clientHeight + 1 && !held(box), touch: held(H), by: t1 - t0 };
         });
-        if (d.still) say('キーボードを出したまま引くと、画面ごと動く（中身が動かない形）');
+        if (d.still) say('キーボードを出したまま、収まっている中身を引くと画面ごと動く');
         if (!d.qd && !d.touch) say('キーボードを出したまま、見出しから画面を引ける');
         if (!d.qd && Math.abs(d.by - 40) > 1) say(`キーボードを出したまま引くと、見出しが ${(40 - d.by).toFixed(0)}px 外へ出る`);
         if (OUT && shot && shots++ < 1) await p.screenshot({ path: `${OUT}/${shot}-kb.png`, clip: { x: 0, y: 0, width: w, height: h - KB } });
@@ -130,6 +130,7 @@ const PAGE = () => {
     const r = await o.p.evaluate(async ([sel, head, fill]) => {
       const ov = document.querySelector(sel), H = ov && ov.querySelector(head); if (!H || !H.getClientRects().length) return 'なし';
       const box = fill && ov.querySelector(fill); if (box) { const d = document.createElement('div'); d.id = 'fx-in'; d.style.cssText = 'height:1500px; flex:none;'; box.appendChild(d); }
+      for (let i = 0, was = NaN; i < 6;) { const y = H.getBoundingClientRect().top; i = y === was ? i + 1 : 0; was = y; await new Promise(r => setTimeout(r, 40)); } // 下から出てくる動きが終わってから測る
       const t0 = H.getBoundingClientRect().top; let n = 0;
       [ov, ...ov.querySelectorAll('*')].forEach(e => { if (/auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 4) { e.scrollTop = 99999; n++; } });
       await new Promise(r => setTimeout(r, 80)); const t1 = H.getBoundingClientRect().top; document.getElementById('fx-in')?.remove();
