@@ -79,10 +79,10 @@ let bad = 0, ok = 0;
       const t0 = await p.evaluate(() => document.getElementById('m').contentDocument.querySelector('.th-rank').className); eq('発表の時は動きが付く', /is-still/.test(t0), false);
       await give('たろう', 40); await same('1位まで出した後', ['1 たろう 70点', '2 はなこ 40点', '3 じろう 30点'], '終える'); await g.shot('3');
       // 参加者の一覧
-      const at = () => p.evaluate(() => ['#console-participants-toggle', '#hc-more', '#console-btn-phase-main'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return `${Math.round(r.right)},${Math.round(r.top)}`; }).join(' '));
+      const at = () => p.evaluate(() => ['#console-participants-toggle', '#hc-more', '#console-btn-phase-main', '.hc-monitor'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return `${Math.round(r.right)},${Math.round(r.top)}`; }).join(' '));
       const was = await at(); await p.click('#console-participants-toggle'); await p.waitForTimeout(400); await g.shot('4');
       eq('参加者の一覧', await p.evaluate(() => [...document.querySelectorAll('#console-participants-grid .pp-row')].filter(e => e.getClientRects().length && document.elementFromPoint(e.getBoundingClientRect().left + 30, e.getBoundingClientRect().top + 15)?.closest('.pp-row') === e).map(e => e.querySelector('.pp-name').textContent).join()), 'たろう,はなこ,じろう');
-      eq('順位の一覧は替わる', await p.evaluate(() => document.getElementById('host-final-board').getClientRects().length), 0); eq('上の帯と進むボタンは動かない', await at(), was);
+      eq('順位の一覧は替わる', await p.evaluate(() => document.getElementById('host-final-board').getClientRects().length), 0); eq('上の帯・モニター・進むボタンは動かない', await at(), was);
       await p.locator('#console-participants-grid .pp-row').nth(2).locator('button', { hasText: '＋1' }).click(); await p.waitForTimeout(400);
       await p.click('#console-participants-toggle'); await same('一覧で直した点', ['1 たろう 70点', '2 はなこ 40点', '3 じろう 31点'], '終える');
     }),
@@ -121,7 +121,7 @@ let bad = 0, ok = 0;
       await p.context().close();
     },
   ];
-  await Promise.all(cases.map(f => f()));
+  await Promise.all(cases.map(f => f().catch(e => { bad++; console.log('NG 止まった', e.message.slice(0, 200)); })));
   console.log(`最終結果: ${ok}か所 ${bad ? `NG ${bad}` : 'すべて同じ'}`);
   await b.close();
   process.exit(bad ? 1 : 0);
