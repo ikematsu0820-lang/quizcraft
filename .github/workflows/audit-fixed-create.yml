@@ -1,0 +1,40 @@
+# 作業用（dev・main には入れない）
+name: fixed create audit
+on:
+  push:
+    branches: ['claude/audit-fixed-create']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [before, after, rel]
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 50 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk >/dev/null
+      - env: { PLAYWRIGHT: playwright }
+        run: |
+          mkdir -p fc/shots; S=${{ matrix.side }}
+          if [ $S = before ]; then git fetch -q origin dev; git worktree add -q /tmp/old origin/dev; (cd /tmp/old && python3 -m http.server 8765 >/dev/null 2>&1 &) ; else python3 -m http.server 8765 >/dev/null 2>&1 & fi
+          sleep 1
+          one() { local o=fc/$S-$1-$2.txt; env $3 timeout 600 node dev/tests/$1.js > $o 2>&1 || echo "EXIT $?" >> $o; }
+          if [ $S = rel ]; then
+            for t in swipe_back steady list_keep_pos keiba_heads assoc_pop set_send send_pick qa_cells merge_labels fixed_heading empty_list write_first make_parts edit_fields panel_create_view panel_board_rows bulk_same toast_seat grow_fields; do one $t x & while [ $(jobs -rp | wc -l) -ge 3 ]; do wait -n; done; done; wait
+            one slide_hold plain MODE=plain & one slide_hold iphone MODE=iphone & wait
+          else
+            PRE=1 PAR=4 SHOT=$PWD/fc/shots timeout 1000 node dev/tests/fixed_heading_create.js > fc/$S.txt 2>&1 || echo "EXIT $?" >> fc/$S.txt
+          fi
+          git config user.name "fixed-create-audit" && git config user.email "fixed-create-audit@users.noreply.github.com"
+          git checkout -q --orphan out
+          git rm -rq --cached . && git add -f fc && git commit -qm "fixed create audit $S ${GITHUB_SHA::7}"
+          git push -qf origin "HEAD:refs/heads/claude/out-fixed-create-$S"
