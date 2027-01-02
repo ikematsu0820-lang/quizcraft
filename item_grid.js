@@ -52,9 +52,10 @@ App.ItemGrid = {
         return r > 0 && c > 0 ? { rows: r, cols: c } : { rows: 0, cols: 0 };
     },
     // 「縦・横・個数」の数字 — どの形式も同じ部品。いつも今見えている数（2026-12-31 持ち主）
-    sizeHtml: function (id, maxN, name) {
+    //   names … 行と列が決まった物の時の呼び名（ジャンル×点は「得点レベル・ジャンル数」— panel_board.js genreSize）
+    sizeHtml: function (id, maxN, name, names) {
         const f = (t, k, max) => this.countHtml(t, `${id}-${k}`, { max });
-        return `${f('縦', 'rows', 10)}${f('横', 'cols', 10)}${maxN ? f(name || 'マス', 'n', maxN) : ''}`;
+        return `${f((names || {}).rows || '縦', 'rows', 10)}${f((names || {}).cols || '横', 'cols', 10)}${maxN ? f(name || 'マス', 'n', maxN) : ''}`;
     },
     // 名前つきの「− 数 ＋」1つ。どの形式の書く画面でも使う（class="pbg-size" の中に並べる）。変わったら欄に change が届く。減らすと中身が消える時に確かめるのは使う側
     countHtml: function (name, id, opt) {

@@ -120,7 +120,7 @@ check('ルールの設定が全部 出す／出さない に入っている', ke
     Object.entries(SHOW).forEach(([k, [c, q, v]]) => [c, { ...c, [k]: v }].forEach(x => { const d = window.App.RuleCard.build(x, [Q[q]], Q[q], {}); [...d.gain, ...d.other, ...d.rules].forEach(r => out.add(r[0])); }));
     return [...out];
   }, [SHOW, Q]);
-  const src = ['rule_panel.js', 'card_rules.js', 'rank_pick.js', 'host_config.js', 'roulette.js'].map(read).join('\n') + read('rule_engine.js').match(/answerSecName: function.*/)[0]; // 答える時間の名前は、画面と「？」が同じ所から取る
+  const src = ['rule_panel.js', 'card_rules.js', 'rank_pick.js', 'host_config.js', 'roulette.js'].map(read).join('\n') + read('rule_engine.js').match(/answerSecName: function.*/)[0] + read('rule_engine.js').match(/AFTER_WRONG_NAME:.*/)[0]; // 答える時間と「誤答後」の名前は、画面と「？」が同じ所から取る
   // 数の付いた名前（3位・差7以内・ヒント2・10マス）と、司会の「？」だけの名前
   const own = /^(\d+位(から)?|誤答 \d+位(から)?|差\d+.*以内|1.?ずれ|ヒント\d*|\d+マス|\d+番|\d+回目(から)?|\d+段(・保証)?|先着\d+人|\d+人目から|\d+個合えば|最大|外れ|解答)$/;
   const odd = names.filter(n => !own.test(n) && !src.includes(n.replace(/ (部分点|1つごと)$/, '')));

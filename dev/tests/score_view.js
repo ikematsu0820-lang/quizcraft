@@ -1,6 +1,6 @@
 // 見張り: 画面に何を見せるかはデザイン（2027-01-01 持ち主「見せ方もデザインではないか？」）。http で開く
-//   1. どの形式でも、ルールに「見せ方」の見出しも「解答者の画面」の欄もない。デザインの「正解発表」に1つだけあり、「テーマ」「形と色」のどちらからも同じ所（正解発表の設定が無い形式では、見出しも「解答者の画面」）（スマホ・PC）
-//      フリー（deck）はルールの欄も「正解発表」も無いので入れない
+//   1. どの形式でも、ルールに「見せ方」の見出しも「解答者の画面」の欄もない。デザインに「解答者の画面」という独立した見出しが1つだけあり、「テーマ」「形と色」のどちらからも同じ所（スマホ・PC。2027-01-02 前は「正解発表」の中で、カウントアップだけ別の見出しだった）
+//      フリー（deck）はルールの欄が無いので、デザインだけを見る
 //   2. 司会者の段が変わる「答えの見せ方」は、ルールの最初の見出し（解答など）にある
 //   3. 開いただけでは値を書かない。選んだ値は、側の切り替え・テーマ・色の組・残したデザインで変わらず、保存して開き直しても同じ。前のセットの値もそのまま選ばれて見える
 //   4. 解答者の画面（上の帯・入った点）と、順位を配る司会者が、選んだ値のとおりに動く
@@ -12,7 +12,7 @@ const direct = fs.readdirSync(ROOT).filter(f => f.endsWith('.js') && f !== 'reve
 if (direct.length) bad.push(`値を直に読んでいる: ${direct}`);
 (async () => {
   const b = await launch(); let forms = 0;
-  await Promise.all([['スマホ', 390, 844], ['PC', 1280, 900]].map(async ([W, w, h]) => {
+  await Promise.all([['スマホ', 390, 844], ['小さいスマホ', 375, 667], ['PC', 1280, 900]].map(async ([W, w, h]) => {
     const sp = w < 768, ctx = await b.newContext({ viewport: { width: w, height: h }, ...(sp ? { isMobile: true, hasTouch: true } : {}) }), ng = (t) => bad.push(`${W} ${t}`);
     await ctx.addInitScript({ path: path.resolve(__dirname, '../fakefb.js') }); await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
     const p = await ctx.newPage(); p.on('pageerror', e => console.log('ERR', W, e.message));
@@ -27,9 +27,9 @@ if (direct.length) bad.push(`値を直に読んでいる: ${direct}`);
       const go = async (k) => { const t = document.querySelector(`.design-subtab-btn[data-tab="${k}"]`); if (!t.classList.contains('on') && t.getAttribute('aria-expanded') !== 'true') t.click(); await wait(40); return [...at(k).querySelectorAll('.rp-tiles:has([data-rp="rv-playerScoreView"])')]; };
       for (const k of [...document.querySelectorAll('.design-subtab-btn')].map(x => x.dataset.tab)) for (const e of await go(k)) {
         const row = e.closest('.rp-row'), c = (row.querySelector('.rp-pick') || e).getBoundingClientRect(), lab = row.querySelector('.rp-row-label'), l = lab && lab.getBoundingClientRect(); // 見えている操作と名前が重ならず、画面の中にある
-        const more = !!at(k).querySelector(':is([data-rp^="rv-"]:not([data-rp="rv-playerScoreView"]), [data-rv-flag])'), tab = document.querySelector(`.design-subtab-btn[data-tab="${k}"]`).textContent.trim();
-        // 正解発表の設定と並ぶ時は行の名前、これだけの時は見出しの名前が「解答者の画面」（2回は並べない）
-        seen.push({ k, name: more ? tab === '正解発表' && lab?.textContent.trim() : lab ? '2回並ぶ' : tab, now: e.querySelector('.on').textContent.trim(), out: !c.height || (l && !l.height) || c.right > innerWidth || (l && l.right > c.left + 1) });
+        const more = !!at(k).querySelector(':is([data-rp^="rv-"]:not([data-rp="rv-playerScoreView"]), [data-rv-flag])'), tabs = [...document.querySelectorAll('.design-subtab-btn')].map(x => x.getBoundingClientRect()), tab = document.querySelector(`.design-subtab-btn[data-tab="${k}"]`).textContent.trim();
+        // 名前は見出しだけ（行にも書いて2回並べない）。ほかの設定と混ざらない
+        seen.push({ k, name: more ? '正解発表の中' : lab ? '2回並ぶ' : tab, wrap: innerWidth < 768 && tabs.some(t => Math.abs(t.top - tabs[0].top) > 1 || t.right > innerWidth - 11 || t.left < 11), now: e.querySelector('.on').textContent.trim(), out: !c.height || (l && !l.height) || c.right > innerWidth || (l && l.right > c.left + 1) });
       }
       if (seen[0]) await go(seen[0].k);
       return seen;
@@ -44,9 +44,13 @@ if (direct.length) bad.push(`値を直に読んでいる: ${direct}`);
       if (!r.heads.length || r.heads.includes('見せ方') || r.left) ng(`${t}: ルールに見せ方が残る（${r.heads}）`);
       if (r.at && r.at !== r.heads[0] && r.at !== '解答') ng(`${t}: 「答えの見せ方」が「${r.at}」にある`);
       await panel('design');
-      for (const side of ['off', 'on']) { const s = await open(side); if (s.length !== 1 || s[0].k !== 'reveal' || s[0].name !== '解答者の画面' || s[0].now !== '得点のみ' || s[0].out) ng(`${t} ${side === 'on' ? '形と色' : 'テーマ'}: ${JSON.stringify(s)}`); }
+      for (const side of ['off', 'on']) { const s = await open(side); if (s.length !== 1 || s[0].k !== 'player' || s[0].name !== '解答者の画面' || s[0].now !== '得点のみ' || s[0].out || s[0].wrap) ng(`${t} ${side === 'on' ? '形と色' : 'テーマ'}: ${JSON.stringify(s)}`); }
       if (await val() !== undefined) ng(`${t}: 開いただけで値が入る（${await val()}）`);
     }
+    // フリー（前に作ったセット）: 作る画面の中のデザインの欄にも、同じ見出し
+    await p.evaluate(() => App.Ui.showView(App.Ui.views.selectType)); await L.start(p, 'deck'); await p.waitForTimeout(700);
+    await p.evaluate(() => document.querySelector('#deck-ed [data-a="tab"][data-v="design"]').click()); await p.waitForTimeout(400); forms++;
+    for (const side of ['off', 'on']) { const s = await open(side); if (s.length !== 1 || s[0].k !== 'player' || s[0].name !== '解答者の画面' || s[0].out || s[0].wrap) ng(`フリー ${side}: ${JSON.stringify(s)}`); }
     // 2. 一斉にすると「解答」に出る
     await L.pick(p, 'choice'); await p.evaluate(([q]) => { App.Data.createdQuestions = [q]; App.Data.currentConfig.mode = 'normal'; }, [L.FIX.choice]);
     await panel('rules'); const at = await p.evaluate(() => document.querySelector('#rp-open-style')?.closest('[data-rp-sec]')?.querySelector('.rp-sec-head').textContent.trim()); if (at !== '解答') ng(`択一の一斉: 「答えの見せ方」は ${at}`);
