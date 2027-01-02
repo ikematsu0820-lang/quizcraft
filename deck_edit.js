@@ -560,7 +560,7 @@ const E = App.DeckEdit = {
         const then = pl.then; pl = null; sel = null;
         document.body.classList.remove('pl-on');
         App.Sheet.hide(root, { keep: true });
-        setTimeout(() => { if (!pl) root.classList.remove('pl'); }, 300); // しまう動きの間は、今の形のまま
+        setTimeout(() => { if (!pl) root.classList.remove('pl', 'sh-full', 'sh-rise'); }, 300); // しまう動きの間は、今の形のまま
         st.replaceChildren(); st._dk = null;
         if (then) then();
     },

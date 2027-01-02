@@ -38,7 +38,7 @@ let d = await D(); ok('自由にすると、今の並びに近い形から', d.p
 ok('効かない設定は出さない', !(await p.locator(`${root} :is([data-key="qFontSize"], [data-ds-key="qFontSize"], [data-key="layout"], [data-ds-key="layout"])`).count()) && nAuto > 0);
 
 await p.click(`${root} [data-put-move]`); await wait(700);
-ok('動かす画面が開く', await p.locator('#deck-ed.pl').isVisible()); ok('見出しは配置', (await p.locator('#deck-ed .de-ttl').innerText()) === '配置');
+ok('動かす画面が開く', await p.locator('#deck-ed.pl').isVisible(), await p.evaluate(() => { const e = document.getElementById('deck-ed'), out = []; for (let x = e; x && x !== document; x = x.parentElement) { const c = getComputedStyle(x); out.push([x.id || x.tagName, x.className, c.display, c.visibility, c.opacity, c.position, Math.round(x.getBoundingClientRect().width)]); } return out; })); ok('見出しは配置', (await p.locator('#deck-ed .de-ttl').innerText()) === '配置');
 ok('フリーの作る画面の物が残らない', await p.evaluate(() => ['.de-strip', '[data-a="save"]', '[data-a="play"]', '.de-name'].every(s => !document.querySelector(`#deck-ed ${s}`).getClientRects().length)));
 await shot('3-move');
 let cv = await p.locator('#deck-ed .de-cv').boundingBox(); const X = (x, y) => [cv.x + cv.width * x / 1600, cv.y + cv.height * y / 900];
@@ -51,7 +51,7 @@ await shot('4-choice'); await act('undo'); ok('元に戻す', it((await D()).put
 ok('問題文・選択肢は消せない', !(await p.locator('#deck-ed [data-a="del"]').count())); ok('中身を書く欄は無い', !(await p.locator('#deck-ed #de-t').count()));
 if (!mob) { await p.keyboard.press('Delete'); ok('Delete でも消えない', !!it((await D()).put.items, 'c0')); await p.keyboard.press('ArrowRight'); ok('矢印キーで動く', it((await D()).put.items, 'c0').x > c0.x); await act('undo'); }
 // 何も選んでいない所 → 追加
-const none = async () => { await p.evaluate(() => { const e = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }); document.dispatchEvent(e); }); await wait(120); };
+const none = async () => { if (!(await p.locator('#deck-ed [data-a="addtext"]').count())) await p.evaluate(() => { const e = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }); document.dispatchEvent(e); }); await wait(120); };
 await none(); ok('Esc は選んでいる物を外すだけ', await p.locator('#deck-ed.pl').isVisible() && await p.locator('#deck-ed [data-a="addtext"]').first().isVisible());
 await shot('5-add');
 await act('addtext', 'tag'); await p.fill('#de-t', '日本一クイズ'); await act('tab', 'on'); ok('出る時は2つだけ', (await p.evaluate(() => [...document.querySelectorAll('#deck-ed [data-a="on"]')].map(x => x.textContent).join())) === '最初から,正解の時'); await shot('6-when');

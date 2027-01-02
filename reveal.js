@@ -533,7 +533,7 @@ App.Reveal = {
             strip.className = 'rv-strip' + (still ? ' rv-still' : '');
             this.setVars(strip, this.colors(d));
             strip.innerHTML = extras;
-            const col = this.kindOf(q.type) === 'sort' ? mainText.querySelector(':scope > div') : null;
+            const col = this.kindOf(q.type) === 'sort' && !window.App.Place.shown(mainText) ? mainText.querySelector(':scope > div') : null;
             if (col) { strip.classList.add('rv-flow'); col.appendChild(strip); } else mainText.appendChild(strip);
             // 縦長の画面などで下の帯が選択肢に重なる時は、選択肢の下に並べる（「正解者」がDの行に重なった 2026-12-22 夜）
             if (mainText.classList.contains('sb-on')) window.App.StageBoxes.answer(mainText);

@@ -59,12 +59,12 @@ const Place = App.Place = {
     start: function (q, conf, pic) {
         const d = q.design || {}, kind = this.fits(q, conf), c = arr(q.c), n = kind === 'free' ? 0 : c.length, out = [], add = (k, x, y, w, h, o) => out.push({ id: o && o.i !== undefined ? 'c' + o.i : k, k, x, y, w, h, ...o });
         const photo = !!(q.image || pic), len = [...plain(q.q)].length, side = App.Design ? App.Design.normalizeLayout(q.layout || d.layout) : 'top', row = n && ['left', 'right'].includes(side);
-        const num = App.ChoiceSkin.numOn(d, q.type, conf), pics = App.HasItemImg(q), L = 32, R = W - 32, END = 810; // 下は、正解した人の帯の分を空ける
+        const num = App.ChoiceSkin.numOn(d, q.type, conf), pics = App.HasItemImg(q), L = 32, END = ['free', 'assoc'].includes(kind) ? 660 : 810; // 下は、正解の帯（一問一答・連想）・正解した人の帯の分を空ける
         let y = num || q.title ? 104 : 60;
         if (num) add('num', L, 28, 190, 62, { look: 'tag' });
         if (q.title) add('title', num ? 240 : L, 28, 1000, 62, { look: 'band' });
         if (kind === 'free') {
-            if (photo) { add('photo', 300, y, 1000, 420, { fit: 'contain' }); add('q', L, y + 444, 1536, 196, { look: 'plate' }); } else add('q', L, 170, 1536, 480, { look: 'plate' });
+            if (photo) { add('photo', 300, y, 1000, END - 200 - y, { fit: 'contain' }); add('q', L, END - 180, 1536, 180, { look: 'plate' }); } else add('q', L, 170, 1536, 480, { look: 'plate' });
             return out;
         }
         // 選択肢の入る所 [x, y, w, h]
@@ -81,7 +81,7 @@ const Place = App.Place = {
                 add('q', L, y, 1536, qh, { look: 'plate' }); y += qh + 30; box = [L, y, 1536, END - y];
             }
         }
-        const cols = Math.max(1, Math.min(n || 1, kind === 'assoc' ? (n > 5 ? 2 : 1) : row ? (n > 6 ? 2 : 1) : App.StageCols(q))), rows = Math.ceil(n / cols), gap = rows > 5 ? 12 : 22;
+        const cols = Math.max(1, Math.min(n || 1, kind === 'assoc' ? (n > 4 ? 2 : 1) : row ? (n > 6 ? 2 : 1) : App.StageCols(q))), rows = Math.ceil(n / cols), gap = rows > 5 ? 12 : 22;
         const w = (box[2] - gap * (cols - 1)) / cols, h = Math.min(q.ox || pics ? 520 : 150, (box[3] - gap * (rows - 1)) / rows);
         for (let i = 0; i < n; i++) add('choice', Math.round(box[0] + (i % cols) * (w + gap)), Math.round(box[1] + Math.floor(i / cols) * (h + gap)), Math.round(w), Math.round(h), { i });
         return out;
@@ -91,23 +91,39 @@ const Place = App.Place = {
     whole: function (items, q, kind, no) {
         const n = kind === 'free' ? 0 : arr(q.c).length, out = items.filter(i => i.k !== 'choice' || i.i < n), has = (k) => out.some(i => i.k === k);
         const box = out.filter(i => i.k === 'choice'), miss = Array.from({ length: n }, (_, i) => i).filter(i => !box.some(x => x.i === i));
-        const put = (list, size, o) => { // list … 足す物、size … 1つの大きさ。全部が入る、一番大きい大きさで
-            for (const f of [1, .85, .7, .55, .42, .32]) {
-                const w = Math.round(size[0] * f), h = Math.round(size[1] * f), at = this.room(out, w, h, list.length);
-                if (at.length === list.length || f === .32) { list.forEach((x, i) => { const [ax, ay] = at[i] || [Math.round((W - w) / 2), H - h - 20]; out.push({ ...x, x: ax, y: ay, w, h, ...o }); }); return; }
+        const put = (list, size, o, min) => { // list … 足す物、size … 1つの大きさ。全部が入る、一番大きい大きさで。min … これより小さくなるなら置かない（false）
+            for (const f of [1, .85, .7, .55, .42, .32].filter(f => !min || f >= min)) {
+                const w = Math.round(size[0] * f), h = Math.round(size[1] * f), at = this.room(out, w, h, list.length, !!q.image);
+                if (at.length === list.length || f === .32) { list.forEach((x, i) => { const [ax, ay] = at[i] || [Math.round((W - w) / 2), H - h - 20]; out.push({ ...x, x: ax, y: ay, w, h, ...o }); }); return true; }
             }
+            return false;
+        };
+        // 空きに入らない時は、選択肢のまとまりの中で並べ直す（選択肢の数を増やす・写真の分を左に空ける）。まとまりの中に、ほかの物が置いてあれば false
+        const again = (more, pic) => {
+            const l = out.filter(i => i.k === 'choice'); if (!l.length || l.some(i => i.r)) return false;
+            const x = Math.min(...l.map(i => i.x)), y = Math.min(...l.map(i => i.y)), w = Math.max(...l.map(i => i.x + i.w)) - x, h = Math.max(...l.map(i => i.y + i.h)) - y;
+            if (out.some(i => i.k !== 'choice' && !wide(i) && i.x < x + w && x < i.x + i.w && i.y < y + h && y < i.y + i.h) || (pic && (w < 900 || h < 220))) return false;
+            const m = l.length + more.length, side = pic ? Math.round(w * .36) : 0, cw = w - side;
+            let cols = Math.max(1, new Set(l.map(i => i.x)).size), rows = Math.ceil(m / cols), gap = rows > 4 ? 12 : 20;
+            while ((h - gap * (rows - 1)) / rows < 72 && cols < 4) { cols++; rows = Math.ceil(m / cols); gap = rows > 4 ? 12 : 20; }
+            const bw = Math.floor((cw - gap * (cols - 1)) / cols), bh = Math.floor((h - gap * (rows - 1)) / rows), all = [...l, ...more.map(i => ({ ...l[l.length - 1], id: 'c' + i, i }))].sort((a, b) => a.i - b.i);
+            const now = all.map((c, i) => ({ ...c, x: x + side + (i % cols) * (bw + gap), y: y + Math.floor(i / cols) * (bh + gap), w: bw, h: bh }));
+            out.splice(0, out.length, ...out.filter(i => i.k !== 'choice'), ...now);
+            if (pic) out.push({ id: 'photo', k: 'photo', fit: 'contain', x, y, w: side - 24, h });
+            return true;
         };
         if (!has('q')) put([{ id: 'q', k: 'q', look: 'plate' }], [1200, 180]);
         if (q.title && !has('title')) put([{ id: 'title', k: 'title', look: 'band' }], [800, 80]);
-        if (q.image && !has('photo') && !(no || []).includes('photo')) put([{ id: 'photo', k: 'photo', fit: 'contain' }], [640, 400]);
-        if (miss.length) { const one = box[box.length - 1]; put(miss.map(i => ({ id: 'c' + i, k: 'choice', i })), one ? [one.w, one.h] : [740, 130], one && one.look ? { look: one.look } : {}); }
+        if (miss.length) { const one = box[box.length - 1], a = [miss.map(i => ({ id: 'c' + i, k: 'choice', i })), one ? [one.w, one.h] : [740, 130], one && one.look ? { look: one.look } : {}]; if (!put(...a, .85) && !again(miss)) put(...a); }
+        if (q.image && !has('photo') && !(no || []).includes('photo')) { const a = [[{ id: 'photo', k: 'photo', fit: 'contain' }], [640, 400], {}]; if (!put(...a, .55) && !again([], true)) put(...a); }
         return out;
     },
-    // w×h が n 個入る空き（上から、左から）
-    room: function (items, w, h, n) {
-        const o = items.filter(i => !wide(i) && !(i.k === 'img' || i.k === 'shape')).map(i => [i.x, i.y, i.w, i.h]), out = [];
+    // w×h が n 個入る空き（上から、左から）。pic … 写真のある問題か（無ければ、写真の場所も空き）
+    room: function (items, w, h, n, pic) {
+        const o = items.filter(i => !wide(i) && !(i.k === 'img' || i.k === 'shape' || (i.k === 'photo' && !pic))).map(i => [i.x, i.y, i.w, i.h]), out = [];
         const xs = [...new Set([...items.filter(i => i.k === 'choice').map(i => i.x), 32, 80, Math.round((W - w) / 2), W - 32 - w, W - 80 - w])].filter(x => x >= 0 && x + w <= W).sort((a, b) => a - b);
-        for (let y = 24; y + h <= H - 16 && out.length < n; y += 10) for (const x of xs) {
+        const low = Math.max(0, ...items.filter(i => i.k === 'choice').map(i => i.y + i.h)), ys = Array.from({ length: Math.max(0, Math.ceil((H - 40 - h) / 10) + 1) }, (_, i) => 24 + i * 10).filter(y => y + h <= H - 16); // 今ある選択肢の下から先に探す
+        for (const y of [...ys.filter(y => y >= low), ...ys.filter(y => y < low)]) for (const x of xs) {
             if (out.length < n && ![...o, ...out.map(([a, b]) => [a, b, w, h])].some(([a, b, c, e]) => x < a + c + 14 && a < x + w + 14 && y < b + e + 10 && b < y + h + 10)) out.push([x, y]);
         }
         return out;

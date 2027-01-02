@@ -18,6 +18,8 @@ Object.assign(CASES, {
   'free 写真': ['free', { image: P }, {}],
   'free 一斉': ['free', { type: 'free_written' }, { mode: 'normal' }],
   'slideshow 写真だけ': ['slideshow', { image: P, q: '' }, {}],
+  // 「配置 › 自由」で組んだ画面（place.js）。効かなくなる設定は出さない
+  'choice 自由': ['choice', { put: 1, image: P }, {}], 'free 自由': ['free', { put: 1 }, {}], 'assoc_group 自由': ['assoc_group', { put: 1 }, {}], 'sort 自由': ['sort', { put: 1 }, {}],
 });
 const G = '#00ff00', D = '#00aa00';
 const V = {
@@ -130,8 +132,9 @@ const draw = (p, a) => p.evaluate(async ([q0, conf0, theme, scene, mut, role, sl
     const { conf, look } = await L.pick(p, card);
     const q = { ...look, ...JSON.parse(JSON.stringify(L.FIX[card])), ...qf, shuffle: false, design: { ...(look.design || {}), ...(qf.layout ? { layout: qf.layout } : {}) } };
     const rule = { ...conf, ...cf };
+    if (q.put) { delete q.put; q.design.put = { on: true, items: await p.evaluate(([q, c]) => App.Place.start(q, c), [q, rule]) }; }
     await p.evaluate(([q, rule, theme]) => {
-      const C = App.Creator, d = App.Data.currentDesign; App.Themes.apply(d, theme); if (q.layout) d.layout = q.layout; Object.assign(App.Data.currentConfig, rule);
+      const C = App.Creator, d = App.Data.currentDesign; App.Themes.apply(d, theme); if (q.layout) d.layout = q.layout; if (q.design.put) d.put = q.design.put; Object.assign(App.Data.currentConfig, rule);
       App.Data.createdQuestions = [{ ...q, design: d }]; C.editingTitle = '年末クイズ大会'; if (q.ox) C.oxMode = true; if (/^free/.test(q.type || '')) C.currentType = q.type;
       App.Data.currentConfig._oneOnOneSuggestedFor = q.type; // 「早押しはどうか」の案は1度だけ（host_config.js）。済みにしておかないと、一斉のルールが早押しに戻る
       App.CreatorMobile.showList();

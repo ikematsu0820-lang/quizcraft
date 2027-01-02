@@ -10,7 +10,7 @@ const ART = process.env.ART && fs.existsSync(process.env.ART) ? require(process.
 const CAN = { free: 'free', assoc_group: 'assoc', choice: 'choice', sort: 'sort', num_group: 'free', slideshow: 'free' }; // 2027-01-02 持ち主「4つともはい」
 const bad = [], ok = (t, c, x) => { if (!c) bad.push(`${t}${x === undefined ? '' : `: ${typeof x === 'string' ? x : JSON.stringify(x)}`}`); };
 (async () => {
-  const b = await launch(), p = await open(b, 1280, 720, { desktop: true }), base = {};
+  const b = await launch(), p = await open(b, 1280, 720, { desktop: true }), base = {}, log = []; p.on('console', m => { if (/error|warn/.test(m.type())) log.push(m.text().slice(0, 300)); }); p.on('pageerror', e => bad.push(`エラー ${e.stack.slice(0, 400)}`));
   await p.evaluate(() => { const h = document.createElement('div'); h.id = 'plh'; h.style.cssText = 'position:fixed;left:0;top:0;width:1280px;height:720px;z-index:999999;background:#000'; document.body.append(h); });
   const shot = async (n) => { if (SHOTS) await p.screenshot({ path: `${SHOTS}/${n}.jpg`, type: 'jpeg', quality: 86 }); };
   // 1つの場面を映す。put … design.put（'start' なら初めの形）、st … 場面に足す進行の中身
@@ -49,7 +49,7 @@ const bad = [], ok = (t, c, x) => { if (!c) bad.push(`${t}${x === undefined ? ''
   // 1 自動は今までのまま
   for (const k of Object.keys(CAN)) for (const scene of ['question', 'answer']) {
     const { q, conf } = base[k], a = await draw(q, conf, scene), c = await draw(q, conf, scene, { put: { on: false, items: [{ id: 'q', k: 'q', x: 0, y: 0, w: 900, h: 300, look: 'plate' }] } });
-    ok(`${k} ${scene} 自動に組んだ形が混ざる`, !a.put && !c.put); ok(`${k} ${scene} 自動の絵が変わる`, a.html === c.html);
+    ok(`${k} ${scene} 自動に組んだ形が混ざる`, !a.put && !c.put); const at = [...a.html].findIndex((ch, i) => ch !== c.html[i]); ok(`${k} ${scene} 自動の絵が変わる`, a.html === c.html, [a.html.slice(at - 60, at + 120), c.html.slice(at - 60, at + 120)]);
   }
 
   // 3 初めの形
@@ -80,7 +80,7 @@ const bad = [], ok = (t, c, x) => { if (!c) bad.push(`${t}${x === undefined ? ''
       const c2 = z.items.filter(i => i.k === 'choice').sort((x, y) => x.b[1] - y.b[1] || x.b[0] - y.b[0]), want = q.correct.split('').map(ch => q.c[ch.charCodeAt(0) - 65]);
       ok(`${name} 正しい順に入れ替わる`, JSON.stringify(c2.map(i => i.t)) === JSON.stringify(want), c2.map(i => i.t)); ok(`${name} 1から順の番号`, c2.map(i => i.lab).join('') === '1234', c2.map(i => i.lab)); ok(`${name} 置いた場所のまま`, JSON.stringify(c2.map(i => i.b)) === JSON.stringify(cho.map(i => i.b).sort((x, y) => x[1] - y[1] || x[0] - y[0])));
     } else ok(`${name} 正解が出ない`, z.text.includes(String(q.correct[0]).replace(/\s/g, '')), z.text.slice(0, 80));
-    if (z.put && z.band) { const over = z.items.filter(i => i.k === 'q' && hit(i.b, z.band) > i.b[2] * i.b[3] * .1); ok(`${name} 正解の帯が問題文に重なる`, !over.length, [z.band, over.map(i => i.b)]); }
+    if (z.put && z.band) { const over = z.items.filter(i => hit(i.b, z.band) > i.b[2] * i.b[3] * .04); ok(`${name} 正解の帯が置いた物に重なる`, !over.length, [z.band, over.map(i => [i.id, i.b])]); }
   }
 
   // 正解を置いた時・正解で出る物を足した時
@@ -111,5 +111,5 @@ const bad = [], ok = (t, c, x) => { if (!c) bad.push(`${t}${x === undefined ? ''
     const r = await draw(base[k].q, base[k].conf, 'answer', { put: 'start', theme: th }); if (k === 'choice') await shot(`th-${th}`); ok(`${th} ${k}`, r.put && !r.items.some(i => i.over) && !r.cut.length, [r.cut, r.items.filter(i => i.over).map(i => i.t)]);
   }
   await b.close();
-  console.log(bad.length ? 'ERR ' + bad.join('\nERR ') : 'place stage ok'); if (bad.length) process.exitCode = 1;
+  console.log(bad.length ? `ERR ${bad.join('\nERR ')}\n${[...new Set(log)].slice(0, 20).join('\n')}` : 'place stage ok'); if (bad.length) process.exitCode = 1;
 })().catch(e => { console.log('ERR', e.stack); process.exit(1); });
