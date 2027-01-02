@@ -2174,12 +2174,19 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
 #player-game-view .player-choice-list.pcl-cards .btn-disabled-choice { background: rgba(34, 197, 94, 0.1); box-shadow: none; }
 #player-game-view .player-choice-list.pcl-cards .btn-disabled-choice .choice-prefix { color: transparent; font-size: 0; width: 28px; height: 28px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322c55e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 28px no-repeat; }
 @media (min-aspect-ratio: 1/1) { #player-game-view .player-choice-list.pcl-cards { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); } }
-/* スマホの横持ち: 札は全部が1画面に入る高さまで縮むので、番号と字を横に並べる（縦に積むと、字が下に切れて読めなかった 2027-01-01） */
+/* スマホの横持ち: 札は全部が1画面に入る高さに分ける。高くなるように、横の数を枚数から決める（--pcl-n、player.js。20枚なら7つずつ3段。前は6つずつ4段で細かった 2027-01-02 持ち主「ほかも全部はい」）。
+   札に高さがある時は番号の下に字、足りない時（枚数が多い・問題文が左にある）は番号と字を横に並べる */
 @media (orientation: landscape) and (max-height: 540px) {
-    #player-game-view .player-choice-list.pcl-cards .answer-btn { flex-direction: row; }
-    #player-game-view .player-choice-list.pcl-cards .answer-btn .choice-text { -webkit-line-clamp: 1; line-height: 1.15; }
+    #player-game-view .player-choice-list.pcl-cards { grid-template-columns: repeat(auto-fill, minmax(max(72px, calc((100% - (var(--pcl-n, 4) - 1) * 8px) / var(--pcl-n, 4) - 0.5px)), 1fr)); gap: 8px; }
+    #player-game-view .player-choice-list.pcl-cards .answer-btn { container-type: size; flex-flow: row wrap; align-content: center; gap: 4px 8px; }
+    #player-game-view .player-choice-list.pcl-cards .answer-btn .choice-text { max-width: calc(100% - 34px); -webkit-line-clamp: 1; line-height: 1.15; }
     #player-game-view .player-choice-list.pcl-cards .answer-btn.is-no .choice-text { font-size: 20px; line-height: 1; }
     #player-game-view .player-choice-list.pcl-cards .btn-disabled-choice .choice-prefix { width: 18px; height: 18px; background-size: contain; }
+    @container (min-height: 42px) {
+        #player-game-view .player-choice-list.pcl-cards .answer-btn:not(.is-no) .choice-text { flex: 0 0 100%; max-width: 100%; }
+        #player-game-view .player-choice-list.pcl-cards .answer-btn.is-no .choice-text { font-size: 28px; }
+    }
+    @container (min-height: 62px) { #player-game-view .player-choice-list.pcl-cards .answer-btn:not(.is-no) .choice-text { -webkit-line-clamp: 2; line-height: 1.25; } }
 }
 /* 手書き: 紙の欄に黒い縁、消すキー */
 #player-game-view .hw-canvas { border-radius: 18px; border: none; box-shadow: 0 0 0 3px #24242a, inset 0 2px 8px rgba(0, 0, 0, 0.12); }

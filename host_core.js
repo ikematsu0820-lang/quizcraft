@@ -137,7 +137,7 @@ window.App.ChoiceCols = function (q, opts) {
 // モニターで選択肢・項目が並ぶ列の数（択一・並べ替え・予想）。モニター（viewer.js）と、作る画面の「縦×横」の数字（item_grid.js）が同じこれを見る
 //   縦×横を決めていればその列。決めていない時: 選択肢が5つ以上は2列、予想の候補が7つ以上は2列・13以上は3列、
 //   写真のある問題は2列（写真に高さを回す 2026-12-30 持ち主）、選択肢に画像があれば ChoiceCols、ほかは1列
-//   カードのドボンは、解答者の画面と同じ4列（2027-01-02 持ち主「ほかも全部はい」。前は2列の細い行だった）
+//   カードのドボンは、解答者の画面と同じ4列（2027-01-02 持ち主「ほかも全部はい」。前は2列の細い行だった）。21枚からは、5段に収まる列
 window.App.StageCols = function (q, opts) {
     if (!q || !Array.isArray(q.c)) return 1;
     const d = q.design || {}, n = q.c.length, t = q.type;
@@ -145,7 +145,7 @@ window.App.StageCols = function (q, opts) {
     if ((parseInt(d.gridRows) || 0) > 0 && (parseInt(d.gridCols) || 0) > 0) return parseInt(d.gridCols);
     const pos = window.App.Design && window.App.Design.normalizeLayout ? window.App.Design.normalizeLayout(q.layout) : 'top';
     const side = pos === 'left' || pos === 'right';
-    if (window.App.isDobonQ(q)) return Math.max(1, Math.min(4, n));
+    if (window.App.isDobonQ(q)) return Math.max(1, Math.min(n, Math.max(4, Math.ceil(n / 5))));
     if (t === 'choice' && !side && n > 4) return 2;
     // 番組のセットのテーマには、4択を2×2に並べる物がある（theme_presets.js tv.cols）
     const two = window.App.Themes ? window.App.Themes.cols(d, q) : 0;

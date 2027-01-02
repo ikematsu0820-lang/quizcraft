@@ -2846,7 +2846,10 @@ function renderPlayerQuestion(q, roomId, playerId) {
             choiceList.style.setProperty('--pcl-rows', pRows);
         }
         // 文字の無い選択肢（記号だけ・画像だけ）は大きな記号のキー
-        if (isDobonMode) choiceList.classList.add('pcl-cards'); // カード（ドボン）はトランプの形の札
+        if (isDobonMode) { // カード（ドボン）はトランプの形の札。横持ちの横の数は、3段までに収まるように（style_player.css）
+            choiceList.classList.add('pcl-cards');
+            choiceList.style.setProperty('--pcl-n', Math.ceil(choices.length / (choices.length <= 6 ? 1 : choices.length <= 14 ? 2 : 3)));
+        }
         if (!isOx && !isDobonMode && choices.every(c => !String(c.text || '').replace(/<[^>]*>/g, '').trim() || (Array.isArray(q.cImg) && q.cImg[c.originalIndex] && !playerImagesOff(q)))) choiceList.classList.add('pcl-keys');
 
         choices.forEach((item, i) => {
