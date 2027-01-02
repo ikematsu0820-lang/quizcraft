@@ -1,0 +1,2 @@
+rule fields ok
+code 0

@@ -1,0 +1,2 @@
+place stage ok
+code 0

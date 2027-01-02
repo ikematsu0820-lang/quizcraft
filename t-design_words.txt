@@ -1,0 +1,4 @@
+q.bgImage qFontSize qWritingMode layout rv-judgeCue rv-winnerShow rv-revealStyle rv-revealPause rvCount rv-rvNote rv-rvNoteSize qNumBadge stageFrame mainBgColor accentColor tagColor qBgColor qTextColor qBorderColor revealBgColor revealTextColor wrongColor tfx_stroke tfx_shadow tfx_fill bgmVol sfxVol align cFontSize cAlign cBgColor cTextColor cBorderColor numColor cPrefixType rvDist cPalette liveAnswerView speedReveal rv-revealSort pbBg pbText pbOk pbOkText pbDone timerWarnSec
+片方だけ fxLevel: — / 強さ
+design words ok（名前 432・選べる物 147）
+code 0
