@@ -759,7 +759,7 @@ body.qc-kb:not(.cs-on) #creator-view.view-fixed { --cm-foot: 24px; top: var(--kb
 :where(#creator-view.cm-on, #cm-sheet, #cs-screen) :where(input, select, textarea) { font-size: var(--fs-md); }
 
 /* 見出し・主役・選んでいる物だけ 500 */
-:is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(h1, h2, h3, .on, .active, .ps-opt.on *, .rp-tile.on *, b, strong, .cp-col-head > span:first-child):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { font-weight: 500 !important; }
+:is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(h1, h2, h3, .on, .active, .ps-opt.on *, .rp-tile.on *, b, strong, .cp-col-head > span:first-child):not(#creator-view:not(.cm-on) #creator-monitor-preview *, .dk-stage *) { font-weight: 500 !important; }
 :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(#creator-set-title, .cs-title):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { font-size: var(--fs-lg) !important; font-weight: 500 !important; }
 :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) .view-header :is(h2, h3):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { font-size: var(--fs-md) !important; font-weight: 500 !important; }
 /* 入力欄の文字はふつうの太さ（全体の CSS が 500、スマホの問題文は JS がテーマの太さを直に付ける） */
