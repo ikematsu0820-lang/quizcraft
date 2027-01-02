@@ -4,7 +4,7 @@
 //     横に持った解答者 … 20枚でも3段に収めて、指で押せる高さにする。全部が1画面に入り、字が切れない
 //   番号の札 … どのテーマの、どの配色でも、札の色と字の色が近すぎない
 //   フリー … 選択肢の字は、どれも同じ大きさ（まだ出ていない選択肢も数える）。大きさを自分で決めた選択肢だけは、その大きさ
-//   短冊の正解 … 選んだ人の名前が、答えの字に触れない
+//   短冊の正解 … 選んだ人の名前が、答えの字・隣の短冊に触れず、6文字までは切れない
 const { launch, open } = require('./open_lib.js');
 (async () => {
   const b = await launch(), ids = await (async () => { const p = await open(b, 400, 300, { desktop: true }); const r = await p.evaluate(() => ['', ...App.Themes.list.filter(t => t.tv).map(t => t.id)]); await p.context().close(); return r; })();
@@ -74,7 +74,7 @@ const { launch, open } = require('./open_lib.js');
           });
         }
       }
-      if (rest) {
+      if (rest.includes('free')) {
         // ---- 番号の札の色: 配色とアクセント色を替えても ----
         for (const t of T.list.filter(t => t.tv)) for (const o of [{}, ...(t.palettes || []).map((_, i) => ({ paletteIdx: i })), { accentColor: '#ffffff' }, { accentColor: '#111111' }, { accentColor: '#ffe24a' }]) {
           n++; const d = { ...T.apply({}, t.id, o.paletteIdx || 0), ...(o.accentColor ? o : {}) }, v = T.tvOf(d), r = T.ratio(v.num === 'var(--th-accent)' ? d.accentColor || t.accent : v.num, v.numText);
@@ -87,14 +87,25 @@ const { launch, open } = require('./open_lib.js');
         const base = size({})[0], late = size({ item: { 2: { on: 2 } }, draw: { step: 0 } }); n++;
         if (late.some(x => Math.abs(x - base) > 0.5)) say(`フリー: あとから出る選択肢があると、大きさが変わる（${late}）`);
         const own = size({ item: { 1: { fs: 60 } } }); n++; if (Math.abs(own[1] - own[0]) < 1) say(`フリー: 自分で決めた大きさが効かない（${own}）`);
-        // ---- 短冊の正解 ----
-        for (const [name, c] of [['3文字', ['霞ヶ浦', '琵琶湖', '浜名湖', '宍道湖']], ['長い', ['猪苗代湖', 'サロマ湖です', 'インディアナ', '中禅寺湖']], ['1文字', ['春', '夏', '秋', '冬']]]) for (const m of [4, 8]) {
-          n++; const k = `短冊 ${name} ${m}人`, who = ['さくら', 'みさき', 'けんいちろう', 'ゆうた', 'たろう', 'チーム赤組ゆきだるま', 'はなこ', 'じろう'];
-          begin({ type: 'choice', q: '日本一大きい湖は？', c, correct: [1], correctIndex: 1, shuffle: false }, des('izakaya'), { mode: 'normal' }, Object.fromEntries(who.slice(0, m).map((name, i) => ['p' + i, { name, isAlive: true, lastAnswer: m === 4 ? [1, 1, 2, 3][i] : i < 7 ? 1 : 3 }])));
+      }
+      if (rest.includes('slip')) {
+        // ---- 短冊の正解: 名前が、答えの字・隣の短冊・ほかの名前・下の正解者に触れず、6文字までは切れない ----
+        const WHO = { ふつう: ['さくら', 'みさき', 'けんいちろう', 'ゆうた', 'たろう', 'チーム赤組ゆきだるま', 'はなこ', 'じろう'], 全員6文字: ['けんいちろう', 'さくらんぼう', 'しんのすけお', 'まりあんぬこ', 'りゅうのすけ', 'あやのこうじ', 'たけのこまる', 'ゆきだるまん'] };
+        for (const [name, c] of [['3文字', ['霞ヶ浦', '琵琶湖', '浜名湖', '宍道湖']], ['長い', ['猪苗代湖', 'サロマ湖です', 'インディアナ', '中禅寺湖']], ['1文字', ['春', '夏', '秋', '冬']]]) for (const m of [4, 6, 8]) for (const [kind, who] of Object.entries(WHO)) for (const ok of [1, 3]) {
+          n++; const k = `短冊 ${name} ${m}人 ${kind} 正解${ok + 1}番`, other = [0, 2, 3, 1].filter(i => i !== ok);
+          begin({ type: 'choice', q: '日本一大きい湖は？', c, correct: [ok], correctIndex: ok, shuffle: false }, des('izakaya'), { mode: 'normal' }, Object.fromEntries(who.slice(0, m).map((name, i) => ['p' + i, { name, isAlive: true, lastAnswer: m === 4 ? [ok, ok, other[0], other[1]][i] : m === 6 ? ok : kind === '全員6文字' || i < 7 ? ok : other[1] }])));
           await go({ step: 'answering' }, '.tv-hang'); await go({ step: 'reveal_correct' }, '.rv-stamp', 1500);
-          const l = [...M.querySelectorAll('.tv-hang > .choice-item')], st = M.querySelectorAll('.rv-stamp');
+          const l = [...M.querySelectorAll('.tv-hang > .choice-item')], st = [...M.querySelectorAll('.rv-stamp')], B = document.getElementById('viewer-content').getBoundingClientRect(), R = (e) => e.getBoundingClientRect();
           if (st.length !== m) say(`${k}: 名前が ${st.length}人`);
-          l.forEach((e, i) => { const tx = box(e.querySelector('.tv-name')), B = document.getElementById('viewer-content').getBoundingClientRect(); e.querySelectorAll('.rv-stamp').forEach(s => { const r = s.getBoundingClientRect(); if (cut(r, tx)) say(`${k}: 「${s.textContent}」が ${c[i]} の字に重なる`); if (r.right > B.right || r.bottom > B.bottom) say(`${k}: 「${s.textContent}」が画面から出る`); }); });
+          const near = [...l.map((e, i) => [e, box(e.querySelector('.tv-name')), `${c[i]} の字`]), ...[...M.querySelectorAll('.rv-strip')].map(e => [null, R(e), '下の正解者'])];
+          st.forEach((s, i) => {
+            const r = R(s), t = s.textContent, mine = s.closest('.choice-item');
+            near.forEach(([, q, what]) => { if (cut(r, q)) say(`${k}: 「${t}」が${what}に重なる`); });
+            l.forEach((e, j) => { if (e !== mine && cut(r, R(e))) say(`${k}: 「${t}」が隣の短冊（${c[j]}）に重なる`); });
+            st.slice(i + 1).forEach(o => { const q = R(o); if (r.right > q.left + 5 && r.left < q.right - 5 && r.bottom > q.top + 5 && r.top < q.bottom - 5) say(`${k}: 「${t}」と「${o.textContent}」が重なる`); });
+            if (r.right > B.right || r.bottom > B.bottom || r.top < B.top) say(`${k}: 「${t}」が画面から出る`);
+            if ([...t].length <= 6 && (s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1)) say(`${k}: 「${t}」が切れる（${s.scrollHeight}/${s.clientHeight}・${s.scrollWidth}/${s.clientWidth}）`);
+          });
         }
       }
       return { out, n };
@@ -124,9 +135,9 @@ const { launch, open } = require('./open_lib.js');
     }
     await p.context().close();
   };
-  // SHARD=1/3 … テーマを分けて流す。テーマによらない物は1つ目で
+  // SHARD=1/4 … テーマを分けて流す。テーマによらない物は1つ目（解答者・番号の色・フリー）と2つ目（短冊）で
   const [at, of] = (process.env.SHARD || '1/1').split('/').map(Number), mine = ids.filter((_, j) => j % of === at - 1), k = Math.min(3, mine.length);
-  await Promise.all([at === 1 && phone(), ...Array.from({ length: k }, (_, i) => work(mine.filter((_, j) => j % k === i), at === 1 && i === 0))]);
+  await Promise.all([at === 1 && phone(), ...Array.from({ length: k }, (_, i) => work(mine.filter((_, j) => j % k === i), i ? [] : [at === 1 && 'free', at === Math.min(2, of) && 'slip']))]);
   await b.close();
   bad.slice(0, 60).forEach(x => console.log('NG ' + x)); console.log(bad.length ? `mon align: 合わない所 ${bad.length}` : `mon align ok（${n}通り）`); process.exit(bad.length ? 1 : 0);
 })();
