@@ -30,8 +30,9 @@ const bad = [], ok = (t, c, x) => { if (!c) bad.push(`${t}${x === undefined ? ''
     App.MonitorStage.settle(h); await wait(60);
     const main = doc.getElementById('viewer-main-text'), put = doc.getElementById('viewer-put'), R = doc.getElementById('viewer-content').getBoundingClientRect();
     const box = (e) => { const r = e.getBoundingClientRect(); return [r.left - R.left, r.top - R.top, r.width, r.height].map(v => Math.round(v * 1600 / R.width)); };
+    const hid = [...doc.querySelectorAll('#viewer-put .dk-who')].filter(e => { const r = e.getBoundingClientRect(), x = e.closest('.dk-it'); return [r.top + 2, r.bottom - 2].some(y => !x.contains(doc.elementsFromPoint(r.left + r.width / 2, y).find(n => n.closest('#viewer-put .dk-it')))); }).map(e => e.textContent);
     const band = doc.querySelector('#viewer-main-text > :is(.rv-band, .rv-strip)');
-    return { put: !!put, html: main.innerHTML + main.className.replace(/fx-in-\S+ ?/g, ''), items: put ? [...put.querySelectorAll('.dk-it')].map(e => ({ id: e.dataset.id, k: e.dataset.k, b: box(e), t: (e.querySelector('.dk-tx') || {}).textContent || '', lab: (e.querySelector('.dk-choice > b') || {}).textContent || '',
+    return { hid, put: !!put, html: main.innerHTML + main.className.replace(/fx-in-\S+ ?/g, ''), items: put ? [...put.querySelectorAll('.dk-it')].map(e => ({ id: e.dataset.id, k: e.dataset.k, b: box(e), t: (e.querySelector('.dk-tx') || {}).textContent || '', lab: (e.querySelector('.dk-choice > b') || {}).textContent || '',
       on: !!e.querySelector('.on'), dim: !!e.querySelector('.dim'), over: [...e.querySelectorAll('.dk-tx')].some(x => { const bd = x.parentElement; return x.scrollWidth > bd.clientWidth + 2 || x.offsetHeight > bd.clientHeight + 2; }) })) : [],
       cut: App.MonitorStage.scan(h), band: band && box(band), wall: !!doc.querySelector('.th-wall'), full: !!doc.querySelector('.rv-full'), text: main.textContent.replace(/\s+/g, ''), name: (doc.querySelector('.th-corner') || {}).textContent || '', note: !!doc.querySelector('.rv-note'), scenes: App.MonitorStage.scenes({ questions: [q], conf, title: '' }, 0).map(x => x.k) };
   }, [q, conf, scene, o]);
@@ -76,6 +77,7 @@ const bad = [], ok = (t, c, x) => { if (!c) bad.push(`${t}${x === undefined ? ''
     const z = await draw(q, conf, 'answer', { put: 'start', slow: 1400 }); await shot(`a-${key}`);
     if (k === 'choice') {
       const right = [].concat(q.correct).map(Number), c2 = z.items.filter(i => i.k === 'choice');
+      ok(`${name} 選んだ人の札が下の選択肢に隠れる`, !z.hid.length, z.hid);
       ok(`${name} 正解だけ光る`, c2.every(i => i.on === right.includes(+i.id.slice(1)) && i.dim === !i.on), c2.map(i => [i.id, i.on, i.dim])); ok(`${name} 正解で場所が動く`, JSON.stringify(c2.map(i => i.b)) === JSON.stringify(cho.map(i => i.b)));
     } else if (k === 'sort') {
       const c2 = z.items.filter(i => i.k === 'choice').sort((x, y) => x.b[1] - y.b[1] || x.b[0] - y.b[0]), want = q.correct.split('').map(ch => q.c[ch.charCodeAt(0) - 65]);

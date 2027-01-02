@@ -206,11 +206,11 @@ const Deck = App.Deck = {
         const all = this.live(q).map(i => (q.pk ? App.Place.fill(i, q, o) : i)).filter(Boolean);
         o = { ...o, most: same(all, q, d) }; // 選択肢の字の大きさ
         const vis = all.filter(i => this.shown(i, o)), had = new Map([...el.children].filter(c => c.dataset.id).map(c => [c.dataset.id, c]));
-        vis.forEach((it, z) => {
+        vis.forEach((it, z) => { // 選んだ人の札が付いた選択肢（配置の自由）は、上にある物ほど手前に — 札が下の選択肢に隠れない
             let e = had.get(it.id); const fresh = !e;
             if (fresh) { e = document.createElement('div'); e.dataset.id = it.id; e.dataset.k = it.b || it.k; e.className = 'dk-it'; el.append(e); }
             had.delete(it.id);
-            e.style.cssText = `left:${pc(it.x, W)};top:${pc(it.y, H)};width:${pc(it.w, W)};height:${pc(it.h, H)};z-index:${z + 1 + (q.pk && it.cd && (it.cd.who || []).length ? 99 : 0)};transform:rotate(${it.r || 0}deg)${it.op != null ? `;opacity:${it.op}` : ''}${it.go != null && o.play ? `;transition:left .6s ${it.go}s,top .6s ${it.go}s,width .6s ${it.go}s,height .6s ${it.go}s` : ''}`; // go … 正解で場所が入れ替わる（並べ替え）
+            e.style.cssText = `left:${pc(it.x, W)};top:${pc(it.y, H)};width:${pc(it.w, W)};height:${pc(it.h, H)};z-index:${q.pk && it.cd && (it.cd.who || []).length ? 200 - z : z + 1};transform:rotate(${it.r || 0}deg)${it.op != null ? `;opacity:${it.op}` : ''}${it.go != null && o.play ? `;transition:left .6s ${it.go}s,top .6s ${it.go}s,width .6s ${it.go}s,height .6s ${it.go}s` : ''}`; // go … 正解で場所が入れ替わる（並べ替え）
             const h = this.inner(it, q, o, d);
             if (e._h !== h) { e.innerHTML = h; e._h = h; e._src = null; }
             if (it.src && e._src !== it.src) { e._src = it.src; this.photo(e.querySelector('img'), it.src, o.small); }
