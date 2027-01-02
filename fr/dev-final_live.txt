@@ -1,0 +1,15 @@
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: TypeError: RE.standings is not a function
+    at see (eval at evaluate (:311:30), <anonymous>:3:50)
+    at eval (eval at evaluate (:311:30), <anonymous>:4:17)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at cases (/tmp/w/dev/tests/final_live.js:114:56)
+    at async /tmp/w/dev/tests/final_live.js:124:3 {
+  log: []
+}
+
+Node.js v20.20.2
