@@ -1,0 +1,34 @@
+name: Rule check audit
+on:
+  push:
+    branches: ['claude/audit-rule-check']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        t: [a, b, c, d]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk >/dev/null
+      - env:
+          PLAYWRIGHT: ${{ github.workspace }}/node_modules/playwright
+          OUT: ${{ github.workspace }}/fr
+          T: ${{ matrix.t }}
+          SHA: ${{ github.sha }}
+        run: |
+          set +e; mkdir -p fr
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          timeout 600 node dev/tests/rc_$T.js > $OUT/log.txt 2>&1; echo "exit $? ${SECONDS}s" >> $OUT/log.txt; cat $OUT/log.txt
+          cd $(mktemp -d); git init -q; git config user.name bot; git config user.email bot@users.noreply.github.com; cp -r $OUT/. .; git add -A; git commit -qm out
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/claude/out-rc-${SHA:0:7}-$T
