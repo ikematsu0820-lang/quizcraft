@@ -48,6 +48,7 @@ App.CreatorScript = {
         const I = (n) => window.App.Icons ? window.App.Icons.svg(n) : '';
         const el = document.createElement('div');
         el.id = 'cs-screen';
+        el.className = 'view-col'; // 見出しは動かさず、.view-body だけを動かす（style_common.css）
         el.innerHTML = `
             <header class="cs-head">
                 <button type="button" class="cs-back qc-back" aria-label="形式選択へ戻る">形式選択</button>
@@ -58,9 +59,11 @@ App.CreatorScript = {
             <div class="cs-sub">
                 <span class="cs-kind"></span>
             </div>
-            <div class="cs-cards"></div>
+            <div class="cs-body view-body">
+                <div class="cs-cards"></div>
+                <div class="cs-pad"></div>
+            </div>
             <div class="cs-undo hidden"><span></span><button type="button">元に戻す</button></div>
-            <div class="cs-pad"></div>
             <section class="cs-composer">
                 <div class="cs-crow">
                     <span class="cs-no"></span>
@@ -116,7 +119,7 @@ App.CreatorScript = {
                 <button type="button" class="cs-new cs-send">別のセットへ</button>
                 <button type="button" class="cs-barsave cs-pickdel">削除</button>
             </div>
-            <div class="cs-epage" aria-hidden="true" inert>
+            <div class="cs-epage view-col" aria-hidden="true" inert>
                 <header class="cs-ehead">
                     <button type="button" class="cs-eback qc-back" aria-label="問題一覧へ戻る">問題一覧</button>
                     <b class="cs-eno"></b>
@@ -125,7 +128,7 @@ App.CreatorScript = {
                     <button type="button" class="cs-mv" data-d="1">下へ</button>
                     <button type="button" class="cs-elook cm-head-ic" aria-label="プレビュー">${I('monitor')}</button>
                 </header>
-                <div class="cs-ebody"></div>
+                <div class="cs-ebody view-body"></div>
                 <div class="cs-ebar"></div>
             </div>
             <div class="cs-sheet hidden">
@@ -162,6 +165,7 @@ App.CreatorScript = {
         $('.cs-pickbtn').onclick = () => window.App.SetSend && window.App.SetSend.toggle();
         $('.cs-send').onclick = () => window.App.SetSend && window.App.SetSend.openDest();
         $('.cs-pickdel').onclick = () => window.App.SetSend && window.App.SetSend.removePicked();
+        el.querySelectorAll('.cs-head, .cs-ehead').forEach(window.App.Ui.tapTop);
         $('.cs-ebody').appendChild($('.cs-composer')); // 書く欄は、右から入る画面の中だけに置く
         // 「次へ」「完了」は画面の下に（親指が届く所。キーボードが出ている時はその真上）。保存は一覧の下の「保存」だけ
         $('.cs-ebar').appendChild($('.cs-next'));
@@ -215,16 +219,12 @@ App.CreatorScript = {
         //   以前は書く欄の bottom だけを後から合わせていたので、欄を移るたびに上下に跳ね、帯に隠れることがあった
         const vv = window.visualViewport;
         if (vv) {
-            const root = document.documentElement;
             const place = () => {
                 const kb = (window.innerHeight - vv.height) > 120 && el.contains(document.activeElement);
-                const was = document.body.classList.contains('cs-kb');
                 document.body.classList.toggle('cs-kb', kb);
-                root.style.setProperty('--cs-vv-top', vv.offsetTop + 'px');
-                root.style.setProperty('--cs-vv-h', vv.height + 'px');
+                window.App.Ui.fitKb();
                 $('.cs-composer').style.bottom = '';
                 this.fitPad();
-                if (kb && !was) this.scrollCardsToFocus();
             };
             // 欄を移った時は、ブラウザが画面を動かし終わるまで数回合わせ直す
             const settle = () => { place(); requestAnimationFrame(place); setTimeout(place, 120); setTimeout(place, 300); };
@@ -476,14 +476,6 @@ App.CreatorScript = {
         el.querySelector('.cs-q').placeholder = '問題文';
         el.querySelector('.cs-a').placeholder = '';
     },
-    // キーボードが出た時、直している問題（なければ最後の問題）が見えるように
-    scrollCardsToFocus: function () {
-        const box = document.querySelector('#cs-screen .cs-cards');
-        if (!box) return;
-        if (this.pageOpen) return; // 書く画面では、問題は上に出ている
-        const on = box.querySelector('.cs-card.on');
-        if (on) on.scrollIntoView({ block: 'nearest' }); else box.scrollTop = box.scrollHeight;
-    },
     fitPad: function () {
         const bar = document.querySelector('#cs-screen .cs-newbar');
         const pad = document.querySelector('#cs-screen .cs-pad');
@@ -672,7 +664,7 @@ App.CreatorScript = {
 
     startEdit: function (i) {
         if (this.listType()) return this.M().slideTo(i);
-        if (!this.pageOpen) this._listY = window.scrollY; // 戻った時に、一覧を同じ所から見せる
+        if (!this.pageOpen) this._listY = window.App.Ui.scrollOf(this.M().view()); // 戻った時に、一覧を同じ所から見せる
         if (this.editIdx === null) { // 書きかけの新しい問題（正解がまだ）は、直し終わったら書く欄に戻す
             const v = this.read();
             this._newDraft = ((v.q || v.img) && v.ans.length) ? null : v;
@@ -706,7 +698,7 @@ App.CreatorScript = {
     // 新しい問題: 右から書く画面を出す（キーボードは出さない。ほかの形式とそろえる）
     openNew: function (at) { // at 'sd' … 「サドンデス」の見出しの＋（同点用の問題）
         if (this.listType()) { if (this.C()) this.C().insertAt = at === 'sd' ? 'sd' : null; return this.M().slideTo(null); }
-        if (!this.pageOpen) this._listY = window.scrollY;
+        if (!this.pageOpen) this._listY = window.App.Ui.scrollOf(this.M().view());
         if (this.C()) this.C().insertAt = at === 'sd' ? 'sd' : null; // 「問題作成」は最後に足す
         this._ins = false;
         this.editIdx = null;
@@ -745,20 +737,11 @@ App.CreatorScript = {
         this.backToListPos(i);
     },
     // 書く画面 → 一覧: 開く前に見ていた所に戻し、直していた問題（上へ・下へで動かした時は動かした先）が見える所に
-    //   キーボードが出ている間は一覧が画面に固定されて、ページの位置が一番上に戻ってしまう（body.cs-kb）。
-    //   キーボードが閉じて元の形に戻ってから、もう一度合わせる（2026-12-28 持ち主「押したら上まで行かされる」）
+    //   （2026-12-28 持ち主「押したら上まで行かされる」。一覧は、キーボードが出ている間も形を変えないので、1回合わせれば動かない）
     backToListPos: function (i) {
-        const y = this._listY;
-        const go = () => {
-            if (this.pageOpen || document.body.classList.contains('cs-kb')) return;
-            if (typeof y === 'number') window.scrollTo(0, y);
-            const card = (i === null || i === undefined) ? null : document.querySelector(`#cs-screen .cs-card[data-i="${i}"]`);
-            if (card) card.scrollIntoView({ block: 'nearest' });
-        };
-        const kb = document.body.classList.contains('cs-kb');
-        go();
-        clearTimeout(this._posT1); clearTimeout(this._posT2);
-        if (kb) { this._posT1 = setTimeout(go, 120); this._posT2 = setTimeout(go, 400); }
+        if (typeof this._listY === 'number') window.App.Ui.scrollTo(this.M().view(), this._listY);
+        const card = (i === null || i === undefined) ? null : document.querySelector(`#cs-screen .cs-card[data-i="${i}"]`);
+        if (card) card.scrollIntoView({ block: 'nearest' });
     },
     restoreNewDraft: function () {
         const d = this._newDraft; this._newDraft = null;

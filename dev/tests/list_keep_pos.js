@@ -36,13 +36,14 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     // Q24 が画面の真ん中あたりに来るまで一覧を下げる
     const toQ24 = () => p.evaluate(() => {
       const c = document.querySelectorAll('#cs-screen .cs-card')[23];
-      window.scrollTo(0, c.getBoundingClientRect().top + window.scrollY - 300);
-      return Math.round(window.scrollY);
+      const v = document.getElementById('creator-view'), U = window.App.Ui;
+      U.scrollTo(v, c.getBoundingClientRect().top + U.scrollOf(v) - 300);
+      return Math.round(U.scrollOf(v));
     });
     const look = (i) => p.evaluate((i) => {
       const c = document.querySelectorAll('#cs-screen .cs-card')[i];
       const r = c.getBoundingClientRect();
-      return { y: Math.round(window.scrollY), seen: r.top >= 0 && r.bottom <= window.innerHeight, list: !document.querySelector('#creator-view').classList.contains('cm-edit') && !document.querySelector('#cs-screen .cs-epage.open') };
+      return { y: Math.round(window.App.Ui.scrollOf(document.getElementById('creator-view'))), seen: r.top >= document.querySelector('#cs-screen .cs-head').getBoundingClientRect().bottom && r.bottom <= document.querySelector('#cs-screen .cs-newbar').getBoundingClientRect().top, list: !document.querySelector('#creator-view').classList.contains('cm-edit') && !document.querySelector('#cs-screen .cs-epage.open') };
     }, i);
     const open = (i) => p.evaluate((i) => document.querySelectorAll('#cs-screen .cs-card .cs-card-in')[i].click(), i);
     const sel = kind === 'free'
