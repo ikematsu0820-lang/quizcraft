@@ -1,0 +1,18 @@
+ERR choice question 自動の絵が変わる: ["v-keep cs-label\">宍道湖</span>\n                    </div></div>fx-in-rise qskin-tv cskin cskin-tv cpal-four","v-keep cs-label\">宍道湖</span>\n                    </div></div>qskin-tv cskin cskin-tv cpal-four"]
+ERR 正解を置いた 早押し: 置いた場所に出ない: [["num","q","photo"],false,false]
+ERR 正解を置いた 一斉: 置いた場所に出ない: [["num","q","text"],false,false]
+ERR 正解を置いた 全画面の正解: 置いた場所に出ない: [["num","q","text"],false,false]
+Failed to load resource: net::ERR_FAILED
+local_db TypeError: Cannot read properties of undefined (reading 'answerText')
+    at Object.fill (http://127.0.0.1:8765/place.js?v=1:143:57)
+    at http://127.0.0.1:8765/deck.js?v=4:206:61
+    at Array.map (<anonymous>)
+    at Object.draw (http://127.0.0.1:8765/deck.js?v=4:206:34)
+    at Object.dra
+local_db TypeError: Cannot read properties of undefined (reading 'answerText')
+    at Object.fill (http://127.0.0.1:8765/place.js?v=1:143:57)
+    at http://127.0.0.1:8765/deck.js?v=4:206:61
+    at Array.map (<anonymous>)
+    at Object.draw (http://127.0.0.1:8765/deck.js?v=4:206:34)
+    at Object.upd
+code 1
