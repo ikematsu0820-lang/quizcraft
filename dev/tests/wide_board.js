@@ -51,8 +51,9 @@ const LOOK = ([gq, cq, R, C, paged, min, box]) => {
   };
   const shot = (p, tag) => process.env.SHOTDIR && p.screenshot({ path: `${OUT}/${tag.replace(/ /g, '-')}.png` });
   const paged = (w, h, C) => w < 768 && h > w && C >= 8;
+  const frame = (p) => p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))))); // 枠は画面が描かれる時に動く（混んでいる台でも待つ）
   // 全体のマス目の右・左を押す（押した側へ）
-  const turn = async (p, right) => { const q = await p.evaluate(() => { const r = [...document.querySelectorAll('.pb-map')].find(e => e.getClientRects().length).getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }); await p.touchscreen.tap(q[0] + q[2] * (right ? 0.85 : 0.15), q[1] + q[3] / 2); await p.waitForTimeout(150); };
+  const turn = async (p, right) => { const q = await p.evaluate(() => { const r = [...document.querySelectorAll('.pb-map')].find(e => e.getClientRects().length).getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }); await p.touchscreen.tap(q[0] + q[2] * (right ? 0.85 : 0.15), q[1] + q[3] / 2); await p.waitForTimeout(150); await frame(p); };
   const both = async (p, tag, args) => { // 左→右→左
     const no = (k, a) => a.forEach(t => bad.push(`${tag} ${k}: ${t}`)); n++;
     no('左', await p.evaluate(LOOK, args)); await shot(p, `${tag} 左`);
@@ -132,7 +133,7 @@ const LOOK = ([gq, cq, R, C, paged, min, box]) => {
       await p.evaluate((C) => document.querySelectorAll('#creator-view .pbg-num .pbg-cell')[C - 1].click(), C); await p.waitForTimeout(700);
       const see = async (k) => (await p.evaluate(LOOK, ['#pc-ov .pc-scroll', '#pc-ov .pc-cells > button', num / C, C, paged(w, h, C), 30, true])).forEach(t => no(`マスの上に書く画面 ${k}: ${t}`));
       await see('右'); if (!(await p.evaluate(() => document.querySelector('#pc-ov .pc-scroll').scrollLeft > 50))) no('押したマスの半分が出ない');
-      await p.evaluate((C) => document.querySelector(`#pc-ov .pc-cells [data-k="${C}"]`).click(), C); await p.waitForTimeout(250);
+      await p.evaluate((C) => document.querySelector(`#pc-ov .pc-cells [data-k="${C}"]`).click(), C); await p.waitForTimeout(250); await frame(p);
       await see('左'); const s = await p.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(), a = r('#pc-ov .pc-in'), c = r('#pc-ov .pc-cells .on'); return [document.querySelector('#pc-ov .pc-scroll').scrollLeft, a.left >= 0 && a.right <= innerWidth && a.left < c.right && a.right > c.left]; }); if (s[0] > 2 || !s[1]) no(`次のマスが見えない ${s}`);
     }
     await p.context().close();
