@@ -2596,7 +2596,7 @@ window.App.Viewer = {
         (this._kvT || []).forEach(clearTimeout);
         if (!this._kvFonts && document.fonts) { // フォントが届いたら測り直す
             this._kvFonts = true;
-            document.fonts.addEventListener('loadingdone', () => { const b = document.getElementById('viewer-main-text'); try { if (b && b.dataset.grow) this.growToFill(b); else this.keepVisible(); } catch (e) { console.warn('keep visible', e); } });
+            document.fonts.addEventListener('loadingdone', () => { const b = document.getElementById('viewer-main-text'), w = b && b.querySelector('.th-wall'); try { if (w) this.fitAnswerText(w); if (b && b.dataset.grow) this.growToFill(b); else this.keepVisible(); } catch (e) { console.warn('keep visible', e); } });
         }
         this._kvT = [60, 300, 900].map(ms => setTimeout(() => { try { this.keepVisible(); } catch (e) { console.warn('keep visible', e); } }, ms));
     },
