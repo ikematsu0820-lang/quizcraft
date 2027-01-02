@@ -1770,7 +1770,7 @@ window.App.Viewer = {
                 body.innerHTML = `<div style="font-size:min(${size}cqh, ${sizeW.toFixed(2)}cqw); font-weight:900; color:#111; text-align:center; line-height:1.15;"></div>`;
                 body.firstChild.className = 'ph';
                 body.firstChild.textContent = txt;
-                if (sortLines) { body.firstChild.dataset.lines = '1'; body.firstChild.style.textAlign = 'left'; }
+                if (sortLines) { body.firstChild.dataset.lines = body.firstChild.dataset.same = '1'; body.firstChild.style.textAlign = 'left'; } // same … 並んだ札の字を同じ大きさに（fitAnswerText）
                 if (choiceLines) body.firstChild.dataset.lines = '1';
             }
             back.append(nameBar, body);
@@ -1844,7 +1844,6 @@ window.App.Viewer = {
             c.one = px;
             wrapLater.push(c); // 1行だと小さくなりすぎる長い答えだけ折り返す
         });
-        cards.forEach(c => { if (c.px) c.el.style.fontSize = (c.px / unit).toFixed(2) + 'cqh'; });
         // 長い答え: 折り返して、高さに収まる大きさを半分ずつ探す（数回で決まる）
         wrapLater.forEach(c => {
             const st = c.el.style;
@@ -1869,8 +1868,15 @@ window.App.Viewer = {
             if (whole >= lo * 0.5) lo = whole; else st.overflowWrap = 'anywhere';
             // 折っても大きくならない時は1行のまま
             if (c.one && lo < c.one * 1.3) { st.whiteSpace = c.lines ? 'pre' : 'nowrap'; st.width = ''; lo = Math.max(6, c.one); }
-            st.fontSize = (lo / unit).toFixed(2) + 'cqh'; // 画面の大きさが変わっても同じ割合
+            c.px = lo;
         });
+        // 競馬・並べ替えなど行で見せる答え: 札ごとの字の数で大きさが決まり、3連単だけ小さかった → 並んだ札は、いちばん小さい札の大きさにそろえる（2027-01-02 持ち主「全部はい」）
+        const same = cards.filter(c => c.px && c.el.dataset.same), low = Math.min(...same.map(c => c.px));
+        same.forEach(c => {
+            c.px = low;
+            if (c.one && low <= c.one) { c.el.style.whiteSpace = 'pre'; c.el.style.width = ''; } // 小さくして1行に入るようになった札は、折らない
+        });
+        cards.forEach(c => { if (c.px) c.el.style.fontSize = (c.px / unit).toFixed(2) + 'cqh'; }); // 画面の大きさが変わっても同じ割合
     },
     // 司会者がめくった札だけ表に
     flipOpened: function (opened) {
@@ -2603,7 +2609,7 @@ window.App.Viewer = {
         (this._kvT || []).forEach(clearTimeout);
         if (!this._kvFonts && document.fonts) { // フォントが届いたら測り直す
             this._kvFonts = true;
-            document.fonts.addEventListener('loadingdone', () => { const b = document.getElementById('viewer-main-text'); try { if (b && b.dataset.grow) this.growToFill(b); else this.keepVisible(); } catch (e) { console.warn('keep visible', e); } });
+            document.fonts.addEventListener('loadingdone', () => { const b = document.getElementById('viewer-main-text'), w = b && b.querySelector('.th-wall'); try { if (w) this.fitAnswerText(w); if (b && b.dataset.grow) this.growToFill(b); else this.keepVisible(); } catch (e) { console.warn('keep visible', e); } });
         }
         this._kvT = [60, 300, 900].map(ms => setTimeout(() => { try { this.keepVisible(); } catch (e) { console.warn('keep visible', e); } }, ms));
     },
