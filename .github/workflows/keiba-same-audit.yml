@@ -1,0 +1,23 @@
+name: Timer merge check
+on:
+  push:
+    branches: ['claude/audit-keiba-same']
+permissions:
+  contents: read
+jobs:
+  part:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy: { fail-fast: false, matrix: { re: ['run (place_stage|place_edit|timer_sample) ', 'run (fold_same|sheet_edge|score_view) ', 'run (design_words|design_sizes|timer_keep|sample_rows|scene_match|panel_make|wall_same) '] } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - env: { PLAYWRIGHT: "${{ github.workspace }}/node_modules/playwright", RE: "${{ matrix.re }}" }
+        run: |
+          IDS=$(CI_LIST=1 bash dev/tests/ci.sh | paste -d'|' - <(grep -oE '^([A-Z]+=[^ ]+ )*run [a-z_0-9]+.*' dev/tests/ci.sh) | grep -E "\|.*$RE" | cut -c1-4 | tr '\n' ' ')
+          sed -i "s|^MINE=.*|MINE=\"$IDS\"|" dev/tests/ci.sh
+          bash dev/tests/ci.sh 2>&1 | grep -A6 "^NG\|^OK" | sed "s/^/@@ /"
