@@ -47,7 +47,6 @@
 .dk-choice.dim > * { opacity: 0.45; }
 .dk-choice.dim { filter: brightness(0.55) saturate(0.6); }
 .dk-who { position: absolute; right: 1.4cqh; bottom: -2.8cqh; max-width: 96%; padding: 0.3cqh 1.6cqh; border-radius: 0.8cqh; background: #ffffff; color: #111111; font-style: normal; font-weight: 800; font-size: 4.2cqh; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#viewer-put .dk-who { bottom: 0.3cqh; } /* 下の選択肢に隠れないように、板の中に */
 .dk-gh, .dk-ph > .dk-tx { opacity: 0.45; }
 .dk-none { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #6b6f7c; background: #d5d8e0; border-radius: 1cqh; } /* まだ選んでいない画像（作る画面だけ） */
 .dk-none svg { width: min(22%, 14cqh); height: auto; }
