@@ -1,0 +1,91 @@
+true {
+ "box": [
+  135.8125,
+  24.703125
+ ],
+ ".dk-choice > b": {
+  "r": [
+   139.390625,
+   17.53125
+  ],
+  "t": [
+   140.96875,
+   14
+  ],
+  "fs": "12.3525px",
+  "lh": "12.3525px",
+  "fw": "500",
+  "ff": "\"LINE Seed JP\", \"M PLUS 1p\", \"Hiragino Kaku Gothic ProN\", sans-serif",
+  "pad": "0px",
+  "mar": "0px 1.23525px 0px 3.21165px",
+  "disp": "flex",
+  "as": "center",
+  "adj": "100%"
+ },
+ ".dk-choice > .dk-tx": {
+  "r": [
+   138.078125,
+   20.171875
+  ],
+  "t": [
+   138.078125,
+   19
+  ],
+  "fs": "16.5421px",
+  "lh": "20.1813px",
+  "fw": "900",
+  "ff": "\"LINE Seed JP\", \"M PLUS 1p\", \"Hiragino Kaku Gothic ProN\", sans-serif",
+  "pad": "0px 0px 0px 3.294px",
+  "mar": "0px",
+  "disp": "block",
+  "as": "auto",
+  "adj": "100%"
+ },
+ "al": "center"
+}
+false {
+ "box": [
+  378.171875,
+  60.203125
+ ],
+ ".dk-choice > b": {
+  "r": [
+   386.90625,
+   42.734375
+  ],
+  "t": [
+   391.21875,
+   33
+  ],
+  "fs": "30.105px",
+  "lh": "30.105px",
+  "fw": "500",
+  "ff": "\"LINE Seed JP\", \"M PLUS 1p\", \"Hiragino Kaku Gothic ProN\", sans-serif",
+  "pad": "0px",
+  "mar": "0px 3.0105px 0px 7.8273px",
+  "disp": "flex",
+  "as": "center",
+  "adj": "100%"
+ },
+ ".dk-choice > .dk-tx": {
+  "r": [
+   383.6875,
+   49.171875
+  ],
+  "t": [
+   385.6875,
+   45
+  ],
+  "fs": "40.3156px",
+  "lh": "49.185px",
+  "fw": "900",
+  "ff": "\"LINE Seed JP\", \"M PLUS 1p\", \"Hiragino Kaku Gothic ProN\", sans-serif",
+  "pad": "0px 0px 0px 8.028px",
+  "mar": "0px",
+  "disp": "block",
+  "as": "auto",
+  "adj": "100%"
+ },
+ "al": "center"
+}
+code 0
