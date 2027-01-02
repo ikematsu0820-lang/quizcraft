@@ -129,7 +129,7 @@ const Place = App.Place = {
         return it.k === 'choice' ? this.choice(it, q, o) : it;
     },
     choice: function (it, q, o) {
-        const c = arr(q.c), i = it.i, d = Deck.look(q.design), kind = q.pk, t = plain(c[i]), only = d.cImgMode === 'only', img = arr(q.cImg)[i] || '', x = { t: img && only ? '' : t, img, ph: !!o.edit && !t && !img };
+        const c = arr(q.c), i = it.i, d = Deck.look(q.design), kind = q.pk, t = plain(c[i]), only = d.cImgMode === 'only', img = arr(q.cImg)[i] || '', x = { t: img && only ? '' : t, full: t, img, ph: !!o.edit && !t && !img };
         if (x.ph) x.t = kind === 'assoc' ? 'ヒント' : '選択肢';
         const out = { ...it, src: img, cd: x };
         if (kind === 'assoc') { // まだ開いていないヒントは、場所だけ。正解の時に、開かなかった分を暗く出す

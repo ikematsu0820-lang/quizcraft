@@ -85,7 +85,6 @@ const S = {
           const pad = cs(e).fontSize ? parseFloat(cs(e).fontSize) * 0.15 : 0, one = r.height < parseFloat(cs(e).fontSize) * 1.9;
           if (q && (r.left < q.left - 1 || r.right > q.right + 1 || (one && (r.top + pad < q.top - 1 || r.bottom - pad > q.bottom + 1)))) out.push(`「${txt}」が板の外に出る`);
           if (e.scrollWidth > e.clientWidth + 1 && cs(e).overflow === 'hidden') out.push(`「${txt}」が切れる`);
-          if (e.closest('.th-rank-no')) continue; // 番号の札の色は、択一の番号と同じ部品（夜の特番は金に白。案の写真で決めた色）
           const layers = []; for (let x = e; x && x !== document.body; x = x.parentElement) { const c = cs(x).backgroundColor; layers.unshift(c); if (!/rgba|\/|transparent/.test(c)) break; }
           if (!layers.some(c => c !== 'rgba(0, 0, 0, 0)') || parseFloat(cs(e).webkitTextStrokeWidth) > 0) continue; // 地に直に書いた字（ふちどりは tv_theme で見る）
           const a = lum(rgb(layers)), z = lum(rgb([...layers, cs(e).color])), ratio = (Math.max(a, z) + 0.05) / (Math.min(a, z) + 0.05);

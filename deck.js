@@ -73,9 +73,14 @@ const fit = (it, font) => {
     cache.set(key, a);
     return a;
 };
+// 選択肢の字は、いちばん小さくなる物に全部をそろえる（2027-01-02 持ち主「ほかも全部はい」。1つずつ合わせると「K2」だけ大きかった）。まだ出ていない選択肢も数えるので、あとから出ても大きさは変わらない。fs を決めた物は、その大きさ
+const same = (items, q, d) => {
+    const c = arr(q.c), text = (i) => String((i.cd ? i.cd.full : c[i.i]) || ''), l = items.filter(i => i.k === 'choice' && !i.fs && text(i).trim() && !(i.cd && (i.cd.ox || i.src)));
+    return l.length ? Math.min(...l.map(i => fit({ ...i, look: 'choice', t: text(i), lab: i.cd && i.cd.lab, long: i.cd && i.cd.long }, fontOf(i, d)))) : 0;
+};
 const fontOf = (it, d) => App.Themes.fontCss(it.font || d.fontFamily) || App.Themes.fontCss('gothic');
 const txt = (it, d) => {
-    const font = fontOf(it, d), max = fit(it, font), s = it.fs ? Math.min(it.fs, max) : max;
+    const font = fontOf(it, d), max = Math.min(fit(it, font), it.most || Infinity), s = it.fs ? Math.min(it.fs, max) : max;
     const ph = it.look !== 'choice';
     return `<span class="dk-tx${ph ? ' ph' : ''}${lines1.has(keyOf(it, font)) ? ' one' : ''}" style="font-size:${u(s)};--theme-font:${font.replace(/"/g, "'")}">${ph ? App.Phrase.html(it.t) : esc(it.t)}</span>`;
 };
@@ -137,7 +142,7 @@ const Deck = App.Deck = {
 
     // ---------- 描く ----------
     // テーマの色と背景。作る画面・小さな絵・モニターで同じ（テーマの無いセットはシンプルの部品で）
-    look: (design) => { const d = design || {}; return d.stage ? d : { ...d, stage: 'plain', ground: d.ground || 'none', look: App.Themes.LOOK }; },
+    look: (design) => { const d = App.DesignKeys.worn(design || {}, [{ dk: 1 }]); return d.stage ? d : { ...d, stage: 'plain', ground: d.ground || 'none', look: App.Themes.LOOK }; },
     //   decor … 上に重ねるロゴ・すみの文字（渡さなければデザインに付いている物）
     dress: function (el, design, decor) {
         const d = this.look(design);
@@ -169,7 +174,7 @@ const Deck = App.Deck = {
         const c = arr(q.c), on = o.ans && (Number(q.correctIndex) || 0) === it.i;
         return { lab: App.ChoiceLabel(it.i, d.cPrefixType), t: c[it.i] || (o.edit ? '選択肢' : ''), ph: o.edit && !c[it.i], on, dim: o.ans && !on, num: this.four(d, it.i, c.length), who: o.ans && o.who && o.who[it.i] };
     },
-    four: (d, i, n) => (d.cPalette === 'four' && n <= 4 ? `--tv-num:${App.ChoiceSkin.btnColor(d, i)};` : ''),
+    four: (d, i, n) => (d.cPalette === 'four' && n <= 4 ? Object.entries(App.ChoiceSkin.fourTag(i)).map(x => x.join(':')).join(';') + ';' : ''),
     inner: function (it, q, o, d) {
         if (it.k === 'text') {
             const c = it.col ? color(it.col) : it.bg ? onColor(it.bg) : '', empty = o.edit && !it.t;
@@ -180,7 +185,7 @@ const Deck = App.Deck = {
         if (it.k === 'img') return `<div class="dk-im dk-im-${it.shape || 'rect'}${it.frame ? ' dk-fr' : ''}"><img alt="" draggable="false"${it.fit === 'contain' ? ' class="dk-all"' : ''}></div>`;
         if (it.k === 'shape') { const s = SHAPE[it.s] || SHAPE.rect; return `<svg class="dk-sh" viewBox="0 0 100 100" preserveAspectRatio="${KEEP.includes(it.s) ? 'xMidYMid meet' : 'none'}" style="--c:${color(it.col || s[2] || 'key')}">${s[1]}</svg>`; }
         if (it.k === 'choice') {
-            const x = it.cd || this.pick(it, q, o, d), who = x.who || [], t = { ...it, look: 'choice', lab: x.lab, long: x.long, t: x.t };
+            const x = it.cd || this.pick(it, q, o, d), who = x.who || [], t = { ...it, look: 'choice', lab: x.lab, long: x.long, t: x.t, most: it.fs ? 0 : o.most };
             if (x.img) Object.assign(t, x.t ? { h: it.h * .3, lab: '' } : {}); // 画像のある選択肢: 字は画像の下
             const own = it.bg && !x.on ? `--tv-face:${color(it.bg)};--tv-face-text:${it.col ? color(it.col) : onColor(it.bg)};` : it.col && !x.on ? `--tv-face-text:${color(it.col)};` : '';
             const b = x.lab ? `<b style="font-size:${u(x.long ? longW(it) : Math.min(it.h * .5, 70))};--nw:${u(x.long ? numW(t) : Math.min(it.h * .8, 110))}">${esc(x.lab)}</b>` : '';
@@ -198,7 +203,9 @@ const Deck = App.Deck = {
     draw: function (el, q, o = {}) {
         const d = this.dress(el, o.design, o.decor);
         el._dk = [q, o];
-        const vis = this.live(q).map(i => (q.pk ? App.Place.fill(i, q, o) : i)).filter(i => i && this.shown(i, o)), had = new Map([...el.children].filter(c => c.dataset.id).map(c => [c.dataset.id, c]));
+        const all = this.live(q).map(i => (q.pk ? App.Place.fill(i, q, o) : i)).filter(Boolean);
+        o = { ...o, most: same(all, q, d) }; // 選択肢の字の大きさ
+        const vis = all.filter(i => this.shown(i, o)), had = new Map([...el.children].filter(c => c.dataset.id).map(c => [c.dataset.id, c]));
         vis.forEach((it, z) => {
             let e = had.get(it.id); const fresh = !e;
             if (fresh) { e = document.createElement('div'); e.dataset.id = it.id; e.dataset.k = it.b || it.k; e.className = 'dk-it'; el.append(e); }

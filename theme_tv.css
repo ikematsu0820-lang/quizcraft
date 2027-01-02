@@ -108,6 +108,18 @@
 .tv-on .c-ox { gap: 3cqh; margin-bottom: 11cqh; }
 .tv-on .c-ox > .choice-item { border: 0; border-radius: var(--tv-radius); box-shadow: inset 0 0 0 0.8cqh var(--tv-rim), 0 1.2cqh 0 var(--tv-depth); }
 
+/* カードのドボン: 番号の札（行と同じ色と形）を真ん中に、字はその下。正解者の帯は出ないので、下まで使う */
+.tv-on .qskin-tv .c-area.c-fit.c-cards { gap: 2.6cqh 1.5cqh; margin-bottom: 2.5cqh; }
+.tv-on .c-area.c-cards > .tv-row.tv-row:not(.has-c-img) { gap: 0.4cqh; padding: 1cqh 1.4cqh 1.7cqh; }
+.tv-on .c-area.c-cards.c-low > .tv-row.tv-row:not(.has-c-img) { gap: 1.2cqh; }
+.tv-on .qskin-tv .c-area.c-fit.c-cards:not(:has(> :nth-child(5))) > .tv-row { max-height: 42cqh; }
+.tv-on .c-area.c-cards > .tv-row.tv-row > .tv-no.tv-no.tv-no { align-self: center; min-width: 1.9em; margin: 0; padding: 0.13em 0.4em; font-size: 1em; border-radius: var(--tv-radius); }
+.tvr-ball .c-area.c-cards > .tv-row.tv-row > .tv-no.tv-no.tv-no { min-width: 0; width: 1.5em; height: 1.5em; padding: 0; border-radius: 50%; }
+.tv-on .c-area.c-cards:not(:has(> :nth-child(5))) > .tv-row.tv-row > .tv-no.tv-no.tv-no { font-size: 1.35em; }
+.tv-on .c-area.c-cards:not(.c-img-wide) > .tv-row.tv-row.has-c-img > .tv-no.tv-no.tv-no { position: absolute; top: 0.9cqh; left: 0.9cqh; z-index: 2; font-size: 0.85em; }
+.tv-on .c-area.c-cards > .tv-row.tv-row.has-c-img { padding: 1cqh 1cqh 1.9cqh; }
+.tv-on .c-cards > .tv-row > .tv-name.tv-name { padding: 0; }
+.tv-on .c-cards > .tv-row > .tv-name.is-short { text-wrap: nowrap; }
 /* ドボン: 開いた札は番号も札の色に */
 .tv-on .tv-row.tv-row:is(.dt-taken, .dt-rest) > .tv-no.tv-no { background: rgba(0, 0, 0, 0.75); color: #ffffff; }
 .tv-on .tv-row.tv-row.dt-rest { opacity: 1; filter: brightness(0.62) saturate(0.7); }
@@ -165,7 +177,8 @@
 .tv-on .th-rank { align-items: stretch; justify-content: flex-start; gap: 2.6cqh; padding: 2.4cqh 4cqw 3.4cqh; }
 .tv-on .th-rank-list { width: 100%; flex: 1; min-height: 0; display: grid; grid-auto-rows: minmax(0, 15cqh); align-content: center; gap: 1.9cqh 1.6cqw; --w: 104cqh; --fs: 7.4cqh; }
 .tv-on .th-rank-2col .th-rank-gain { font-size: 4cqh; }
-.tv-on .th-rank-2col .th-rank-list { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--half), minmax(0, 15cqh)); grid-auto-flow: column; --w: 40cqh; --fs: 6cqh; }
+.tv-on .th-rank-sd { flex: none; margin: 0; font-size: var(--sd, 4cqh); font-weight: 900; opacity: 0.75; }
+.tv-on .th-rank-2col .th-rank-list { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--half), minmax(0, 15cqh)); grid-auto-flow: column; --w: 40cqh; --fs: 6cqh; --sd: 2.8cqh; }
 .tv-on .th-rank-row.th-rank-row {
     grid-template-columns: auto minmax(0, 1fr) auto; gap: 2cqh; padding: 0 3cqh 0 0; align-items: center; min-height: 0;
     color: var(--tv-face-text); background: var(--tv-face); border: 0; border-radius: var(--tv-radius); box-shadow: var(--tv-edge); font-size: var(--fs);
@@ -173,9 +186,9 @@
 .tv-on .th-rank-row .th-rank-no { align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 1.9em; padding: 0 0.3em; box-sizing: border-box; background: var(--tv-num); color: var(--tv-num-text); border-radius: var(--tv-radius) 0 0 var(--tv-radius); font-weight: 900; line-height: 1; }
 .tv-on .th-rank-arrow { margin: 0.2em 0 0; font-size: 0.42em; }
 .tv-on .th-rank-name { display: flex; align-items: center; gap: 2cqh; min-width: 0; font-weight: 900; }
-.tv-on .th-rank-nm { min-width: 0; font-size: min(1em, calc((var(--w) - var(--g, 0) * 13cqh) / var(--len))); overflow: hidden; text-overflow: ellipsis; }
+.tv-on .th-rank-nm { min-width: 0; font-size: min(1em, calc((var(--w) - var(--g, 0) * 13cqh - var(--s, 0) * 5.6 * var(--sd, 4cqh)) / var(--len))); overflow: hidden; text-overflow: ellipsis; }
 /* 長い名前は2行に */
-.tv-on .th-rank .th-rank-name.is-long .th-rank-nm { white-space: normal; line-height: 1.08; word-break: auto-phrase; overflow-wrap: anywhere; text-wrap: balance; font-size: min(0.86em, calc((var(--w) - var(--g, 0) * 13cqh) * 1.5 / var(--len))); }
+.tv-on .th-rank .th-rank-name.is-long .th-rank-nm { white-space: normal; line-height: 1.08; word-break: auto-phrase; overflow-wrap: anywhere; text-wrap: balance; font-size: min(0.86em, calc((var(--w) - var(--g, 0) * 13cqh - var(--s, 0) * 5.6 * var(--sd, 4cqh)) * 1.5 / var(--len))); }
 .tv-on .th-rank-score { font-size: 1.15em; white-space: nowrap; }
 .tv-on .th-rank-score span { font-size: 0.5em; }
 .tv-on .th-rank-gain { flex: none; margin: 0; border: 0; padding: 0.05em 0.45em; font-size: 5cqh; background: var(--tv-win, #d0121e); color: #ffffff; border-radius: 99cqh; }
@@ -388,18 +401,23 @@
 .tvk-led .qskin-tv .q-area { --dots: var(--f) var(--f) var(--f) calc(var(--tag) + var(--f)); }
 .tvk-led .qskin-tv .q-area > .qimg-slot { position: relative; z-index: 1; }
 .tvr-led .tv-row > .tv-name { position: relative; }
+.tvr-led .c-cards > .tv-row > .tv-name::after { content: none; } /* ドボンの札は字の所だけに粒が付いて、板の上のしみに見えるので付けない */
 .tvr-led .c-area:not([style*="grid"]) { gap: 0.9cqh; }
 .tvr-led .c-area:not([style*="grid"]) > .cs-item.tv-row > .tv-no.tv-no { min-width: 2.5em; }
 .tvr-led .c-area:not([style*="grid"]) > .cs-item > .tv-no.tv-no::after { content: '番線'; margin-left: 0.3em; font-size: 0.44em; }
 /* 居酒屋（slip）: 短い4択は、縦書きの短冊を4枚つるす */
 .tvk-slip .qskin-tv .c-area.c-fit.tv-hang > .tv-row.tv-row { justify-self: center; width: 26cqh; max-height: 52cqh; flex-direction: column; gap: 2cqh; padding: 2.4cqh 0 2cqh; }
 .tvk-slip .c-area.tv-hang > .tv-row > .tv-name.tv-name { writing-mode: vertical-rl; text-orientation: upright; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 0; white-space: nowrap; line-height: 1.1; letter-spacing: 0.06em; }
+/* 選んだ人の名前は、短冊の右のふちに縦に重ねる（字は真ん中なので触れない。8人まで縦に入る） */
+.tvk-slip .c-area.c-fit.tv-hang > .tv-row.tv-row:has(> .rv-dist:not(.rv-empty)) { position: relative; z-index: 11; overflow: visible; }
+.tvk-slip .c-area.tv-hang > .tv-row > .rv-dist { right: auto; left: calc(100% - 4.4cqh); flex-flow: column; align-items: flex-start; gap: 0.7cqh; }
+.tvk-slip .c-area.tv-hang .rv-stamp { max-width: 7cqw; padding: 0.3cqh 0.8cqw; font-size: 2.8cqh; }
 .tvk-slip .th-rank:not(.th-rank-2col) .th-rank-list { grid-auto-flow: column; grid-auto-columns: minmax(0, 30cqh); grid-template-rows: minmax(0, 68cqh); justify-content: center; --w: 38cqh; }
 .tvk-slip .th-rank:not(.th-rank-2col) .th-rank-row.th-rank-row { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: 1cqh; padding: 0 0 1.6cqh; }
 .tvk-slip .th-rank:not(.th-rank-2col) .th-rank-no { justify-self: stretch; min-height: 1.5em; flex-direction: row; gap: 1cqh; border-radius: 0; }
 .tvk-slip .th-rank:not(.th-rank-2col) .th-rank-name { writing-mode: vertical-rl; min-height: 0; max-height: 100%; gap: 1cqh; }
-.tvk-slip .th-rank:not(.th-rank-2col) .th-rank-name .th-rank-nm { white-space: nowrap; font-size: min(1.3em, calc((var(--w) - var(--g, 0) * 9cqh) / var(--len))); line-height: 1.5; overflow: visible; }
-.tvk-slip .th-rank:not(.th-rank-2col) .th-rank-gain { writing-mode: horizontal-tb; font-size: 4cqh; }
+.tvk-slip .th-rank:not(.th-rank-2col) .th-rank-name .th-rank-nm { white-space: nowrap; font-size: min(1.3em, calc((var(--w) - (var(--g, 0) + var(--s, 0)) * 9cqh) / var(--len))); line-height: 1.5; overflow: visible; }
+.tvk-slip .th-rank:not(.th-rank-2col) :is(.th-rank-gain, .th-rank-sd) { writing-mode: horizontal-tb; font-size: 4cqh; }
 /* 縁日（mato）: 番号は射的の的、ふちは番号と同じ色 */
 .tvr-mato .tv-row.tv-row { padding-left: 2.2cqh; box-shadow: inset 0 0 0 0.75cqh var(--tv-num), 0 0.9cqh 0 var(--tv-depth); }
 .tvr-mato .tv-row.tv-row > .tv-no.tv-no:not(.tv-hint) { box-shadow: 0 0 0 0.5cqh #ffffff, 0 0 0 1cqh var(--tv-num); }

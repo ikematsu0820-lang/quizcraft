@@ -40,6 +40,8 @@ const F = (q, x = {}) => ({ type: 'free_written', q, correct: ['答'], points: 1
     const { p, eq } = g;
     eq('前のセットを開いた並び', [await g.rows(), await g.data()], ['Q1甲1 Q2乙2 Q3丙3 — 1丁4 2戊5', '甲1 乙2 丙3 丁4* 戊5*']);
     await g.shot('1-list');
+    // PC: 見出しの字の左端は「問題一覧」と同じ（前は「サドンデス」だけ右にずれていた 2027-01-02）
+    if (g.pc) eq('見出しの左端', await p.evaluate(() => { const at = (re) => { const e = [...document.querySelectorAll('#creator-view *')].filter(x => re.test(x.textContent.trim()) && x.getClientRects().length).pop(), r = document.createRange(); r.selectNodeContents(e); return Math.round(r.getBoundingClientRect().left); }; return at(/^サドンデス$/) - at(/^問題一覧$/); }), 0);
     eq('開いて保存しても同じ', await g.save(), ['甲1 乙2 丙3 丁4* 戊5*', null, 'sudden']);
     // ＋ から同点用を足す → 一番下に。続けて足すと次の番号
     await g.plus(); eq('＋の番号', await g.no(), 'サドンデス 3'); await g.shot('2-plus');

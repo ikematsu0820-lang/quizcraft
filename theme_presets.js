@@ -102,7 +102,7 @@ App.Themes = {
             tv: {
                 ground: 'glass', ball: '1', four: true,
                 q: '#f6f8ff', qText: '#10164a', qFrame: 'color-mix(in srgb, var(--th-bg) 42%, #0a0a3c)', name: 'color-mix(in srgb, var(--th-bg) 42%, #0a0a3c)', qRim: '#dfe9ff', key: '#d8131f', tag: 'transparent', tagText: 'var(--th-accent)',
-                face: 'color-mix(in srgb, var(--th-bg) 26%, #070720)', faceText: '#ffffff', rim: '#c9d8ff', depth: '#04041a', radius: '2.4cqh', num: '#ffb800', numText: '#ffffff',
+                face: 'color-mix(in srgb, var(--th-bg) 26%, #070720)', faceText: '#ffffff', rim: '#c9d8ff', depth: '#04041a', radius: '2.4cqh', num: '#ffb800', numText: '#1a1200',
                 base: 'color-mix(in srgb, var(--th-bg) 45%, #9fc0ff)', ink: '#ffffff', out: '#0a0f45', hot: '#ffd62e', good: '#ffd62e', goodText: '#1a1200',
             },
             palettes: [{ name: '青と金', bg: '#1a4fd0', accent: '#ffd24a' }, { name: '紫と金', bg: '#6a2bc4', accent: '#ffd24a' }, { name: '緑と金', bg: '#0b7d57', accent: '#ffd24a' }, { name: 'えんじと金', bg: '#a3173a', accent: '#ffd24a' }],
@@ -784,7 +784,7 @@ App.Themes = {
     },
     hangs: function (d, q) {
         const v = (this.get(d && d.stage) || {}).tv || {}, plain = (x) => String(x || '').replace(/<[^>]*>/g, '');
-        return !!v.hang && q.type === 'choice' && !q.image && !d.ownC && [...plain(q.q)].length <= 24 && q.c.length === v.hang && q.c.every(c => [...plain(c)].length <= 7 && !/[ -~]{3}/.test(plain(c))) && !window.App.HasItemImg(q);
+        return !!v.hang && q.type === 'choice' && !window.App.isDobonQ(q) && !q.image && !d.ownC && [...plain(q.q)].length <= 24 && q.c.length === v.hang && q.c.every(c => [...plain(c)].length <= 7 && !/[ -~]{3}/.test(plain(c))) && !window.App.HasItemImg(q);
     },
     // 漢数字（縦書きの「第十二問」）。100からは数字のまま
     kanji: function (n) { const K = '〇一二三四五六七八九', v = parseInt(n); return v > 0 && v < 100 ? (v > 9 ? (v > 19 ? K[v / 10 | 0] : '') + '十' : '') + (v % 10 ? K[v % 10] : '') : String(n); },
@@ -803,8 +803,11 @@ App.Themes = {
         if (c) { out.row = c; out.radius = c.r; }
         if (d.tagColor) { out.tag = out.name = d.tagColor; out.tagText = this.textOn(d.tagColor); out.nameText = undefined; }
         if (d.numColor) { out.num = d.numColor; out.numText = this.textOn(d.numColor); }
+        out.numText = this.onPlate(out.num === 'var(--th-accent)' ? d.accentColor || t.accent : out.num, out.numText);
         return out;
     },
+    // 札の上の字: 色の差が足りない組（金の札に白など）は、読める方の白か黒に（2027-01-02 持ち主「ほかも全部はい」）。アクセント色や記号の色を替えても、ここを通る
+    onPlate: function (plate, text) { const n = this.ratio(plate, text); return n === null || n >= 3 ? text : this.ratio(plate, '#111111') > this.ratio(plate, '#ffffff') ? '#111111' : '#ffffff'; },
     setTvVars: function (el, d) {
         const t = d && d.stage && this.get(d.stage);
         const tv = this.tvOf(d);
