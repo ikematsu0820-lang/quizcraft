@@ -1,0 +1,2 @@
+== near rank_rules_live exit 0 8s
+券種を足す=欄あり ヒット＆ブロー=欄あり

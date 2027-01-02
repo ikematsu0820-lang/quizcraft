@@ -1,0 +1,24 @@
+== near design_live exit 124 280s
+free: 出していない設定 11
+assoc_group: 出していない設定 12
+deck: 出していない設定 28
+choice: 出していない設定 12
+num_group: 出していない設定 15
+panel_quiz: 出していない設定 27
+panel_genre: 出していない設定 27
+sort: 出していない設定 12
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForTimeout: Target page, context or browser has been closed
+    at exports.run (/home/runner/work/quizcraft/quizcraft/dev/tests/scene_real_lib.js:244:13)
+    at async play (/home/runner/work/quizcraft/quizcraft/dev/tests/design_live.js:37:23)
+    at async diff (/home/runner/work/quizcraft/quizcraft/dev/tests/design_live.js:46:25)
+    at async one (/home/runner/work/quizcraft/quizcraft/dev/tests/design_live.js:54:62)
+    at async /home/runner/work/quizcraft/quizcraft/dev/tests/design_live.js:59:94
+    at async /home/runner/work/quizcraft/quizcraft/dev/tests/design_live.js:59:3 {
+  log: []
+}
+
+Node.js v20.20.2

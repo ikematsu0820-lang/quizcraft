@@ -1,0 +1,2 @@
+== near mode_tabs exit 0 8s
+multi_group: none | 左へ払う none | 右へ払う none | 書いた question-text | 確かめ  | none 消えた false | 戻す(確かめ false) none 戻った true

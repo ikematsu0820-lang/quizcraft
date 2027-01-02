@@ -1,0 +1,81 @@
+== near answer_order_more exit 0 45s
+ok  先着 正解順（前のまま）: 0 +10
+ok  連想 早い人ほど高得点: +10 +5 | 控え | P0+10 P1+5
+ok  一覧 早い人ほど高得点 後ろから: +10(1番目 +10 計10) +5(2番目 +5 計5) +3(3番目 +3 計3) | P0+10 P1+5 P2+3 | P0 P1 P2
+ok  早押し 解答順 誤答・誤答・正解: -10 0 +10
+ok  先着 解答順: 0 0
+ok  連想 先着1人: +10 0 | 控え | P0+10 P1+0
+ok  一覧 早い人ほど高得点 前から: +10(1番目 +10 計10) +5(2番目 +5 計5) +3(3番目 +3 計3) | P0+10 P1+5 P2+3 | P0 P1 P2
+ok  早押し 解答順 5・3・0: -5 -3 0
+ok  先着 解答順 1人目正解: +10 0
+ok  連想 一番乗り: +6 +1 | 控え | P0+6 P1+1
+ok  一覧 間の人が誤答: +10 0 +5
+ok  早押し 一律（前のまま）: -10 -10 +10
+ok  先着 解答順 手書き: 0 0 | 控え | P1+0
+ok  連想 ヒントの点＋一番乗り: +12 +7 | 控え | P0+12 P1+7
+ok  一覧 先着1人: +10 0 0
+ok  一覧 後ろから判定しても押した順: -10 0 +10
+ok  手書き 帯の点も答えた順: +10 +5 | 控え | P0+10 P1+5
+ok  連想 一律は前のまま: -2 +1 | すぐ
+ok  連想 解答順: -10 0 | 控え | P1+0
+ok  一覧 1人目正解・2人目誤答: +10 0
+ok  一覧 一番乗り: +15 +10 +10
+ok  1人ずつは前のまま: +10 +5 +3
+ok  連想 早押し 連想早押し 誤答で終わり 順番 陣取り: 減順 減- 減- -- -- --
+ok  PC 早押しの減点: なし／一律／解答順
+ok  PC 選んだ後: rank -
+ok  PC 先着の順位: 正解順／解答順
+ok  PC 選んだ後: - answer
+ok  スマホ 早押しの減点: なし／一律／解答順
+ok  スマホ 選んだ後: rank -
+ok  スマホ 先着の順位: 正解順／解答順
+ok  スマホ 選んだ後: - answer
+全部そろった
+== near design_live exit 124 280s
+free: 出していない設定 11
+assoc_group: 出していない設定 12
+deck: 出していない設定 28
+choice: 出していない設定 12
+num_group: 出していない設定 15
+panel_quiz: 出していない設定 27
+panel_genre: 出していない設定 27
+sort: 出していない設定 12
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForTimeout: Target page, context or browser has been closed
+    at exports.run (/home/runner/work/quizcraft/quizcraft/dev/tests/scene_real_lib.js:244:13)
+    at async play (/home/runner/work/quizcraft/quizcraft/dev/tests/design_live.js:37:23)
+    at async diff (/home/runner/work/quizcraft/quizcraft/dev/tests/design_live.js:46:25)
+    at async one (/home/runner/work/quizcraft/quizcraft/dev/tests/design_live.js:54:62)
+    at async /home/runner/work/quizcraft/quizcraft/dev/tests/design_live.js:59:94
+    at async /home/runner/work/quizcraft/quizcraft/dev/tests/design_live.js:59:3 {
+  log: []
+}
+
+Node.js v20.20.2
+== near mode_tabs exit 0 8s
+multi_group: none | 左へ払う none | 右へ払う none | 書いた question-text | 確かめ  | none 消えた false | 戻す(確かめ false) none 戻った true
+== near public_sets exit 0 14s
+blocked b: 公開できるのは択一・並べ替えのセットです。 閉じる
+blocked d: 画像の入ったセットは、今は公開できません。 閉じる
+meta: ["U1_a:都道府県クイズ:たろう:copy=true","U1_c:北から並べる:-:copy=false"]
+sheet b: 口頭の早押し セット・1問 スタート リハーサル 編集する 名前を変える 複製する フォルダに入れる 削除する
+list new: 北から並べる 並べ替え 1問 名前なし 2回遊ばれた | 都道府県クイズ 択一 1問 たろう 0回遊ばれた
+list plays: 北から並べる 並べ替え 1問 名前なし 2回遊ばれた | 都道府県クイズ 択一 1問 たろう 0回遊ばれた
+menu a: 都道府県クイズ 択一・1問 北海道から沖縄まで、県庁所在地を4択で たろう・0回遊ばれた 司会者なしで遊ぶ 司会者として遊ぶ 自分のセットに複製する
+menu c: 北から並べる 並べ替え・1問 名前なし・2回遊ばれた 司会者なしで遊ぶ 司会者として遊ぶ
+hosting: true 北から並べる | plays c: 3
+plays after republish: 3
+after unpublish: U1_c
+== near rank_rules_live exit 0 8s
+券種を足す=欄あり ヒット＆ブロー=欄あり
+== near ranked_written exit 0 6s
+can ranked (written): true
+can ranked (multiple): false
+scores: A=5 B=10
+== near setting_rows exit 0 101s
+setting rows ok（行 1752・スイッチ 24・＋ 15）
+== near type_pick exit 0 41s
+type pick ok

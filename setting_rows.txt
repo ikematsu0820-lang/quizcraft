@@ -1,0 +1,2 @@
+== near setting_rows exit 0 101s
+setting rows ok（行 1752・スイッチ 24・＋ 15）

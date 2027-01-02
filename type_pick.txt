@@ -1,0 +1,2 @@
+== near type_pick exit 0 41s
+type pick ok

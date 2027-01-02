@@ -1,0 +1,4 @@
+== near ranked_written exit 0 6s
+can ranked (written): true
+can ranked (multiple): false
+scores: A=5 B=10
