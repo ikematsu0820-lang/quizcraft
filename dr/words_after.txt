@@ -1,0 +1,17 @@
+q.bgImage rv-judgeCue rv-winnerShow rv-playerScoreView rv-revealStyle rv-revealPause rvCount rv-rvNote rv-rvNoteSize qNumBadge stageFrame mainBgColor accentColor tagColor qBgColor qTextColor qBorderColor revealBgColor revealTextColor wrongColor tfx_fill cBgColor cTextColor cBorderColor numColor rvDist cPalette rv-revealSort pbBg pbText pbOk pbOkText pbDone timerWarnSec
+片方だけ qFontSize: — / 大きさ
+片方だけ qWritingMode: — / 向き
+片方だけ align: — / 揃え
+片方だけ layout: — / 位置
+片方だけ cFontSize: — / 大きさ
+片方だけ cAlign: — / 揃え
+片方だけ cPrefixType: — / 記号
+片方だけ bgmVol: — / BGMの音量
+片方だけ sfxVol: — / 効果音の音量
+片方だけ fxLevel: — / 強さ
+片方だけ liveAnswerView: — / 答えている間
+片方だけ speedReveal: — / 正解表示後
+片方だけ tfx_stroke: — / 縁の太さ
+片方だけ tfx_shadow: — / 影
+design words ok（309）
+exit 0
