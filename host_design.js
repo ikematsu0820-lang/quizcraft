@@ -67,45 +67,22 @@ App.Design = {
         return design;
     },
 
-    // デザインの「タイマー」タブの見本 — 10秒を繰り返し数える
+    // 「演出」の「残りわずか」の見本 — 右上の見本のモニター（スマホはシートの上）の時計そのものを、10秒くり返し動かす。
+    //   時計を別に描かない: 前は書く画面に重ねていて、PCではその枠が場所を持たず、画面いっぱいに出て設定に重なっていた（2027-01-02 持ち主「収める」）
     _timerDemoId: null,
-    // タイマーの見本 — 演出タブを開いている間、作成画面のプレビュー（問題の画面）の
-    // 上で実際の位置・大きさに動かして見せる。タブを閉じたら消す。
-    _previewTimerLayer: function (create) {
-        const preview = document.getElementById('creator-monitor-preview');
-        let layer = document.getElementById('creator-timer-layer');
-        if (!create) { layer?.remove(); return null; }
-        if (!preview) return null;
-        if (!layer) {
-            layer = document.createElement('div');
-            layer.id = 'creator-timer-layer';
-            layer.className = 'tv-host';
-            layer.style.cssText = 'position:absolute; inset:0; pointer-events:none; z-index:50;';
-            preview.appendChild(layer);
-        }
-        return layer;
-    },
-    _startTimerDemo: function (box, design) {
-        if (this._timerDemoId) { clearInterval(this._timerDemoId); this._timerDemoId = null; }
-        if (!box || !window.App.TimerView) { this._previewTimerLayer(false); return; }
-        const C = window.App.Creator;
-        const total = 10000;
-        const t0 = Date.now();
+    _startTimerDemo: function (box) {
+        const MS = window.App.MonitorStage, total = 10000, t0 = Date.now();
+        const each = (...time) => ['cp-thumb-stage', 'cm-sheet-stage'].forEach(id => MS.clock(document.getElementById(id), ...time));
+        const stop = () => { if (!this._timerDemoId) return; clearInterval(this._timerDemoId); this._timerDemoId = null; each(); };
+        stop();
+        if (!box) return;
         const tick = () => {
-            // 演出タブが見えなくなったら止める（スマホは閉じても部品が隠れた所に残るので isConnected だけでは止まらない）
-            if (!box.isConnected || !box.offsetParent) { clearInterval(this._timerDemoId); this._timerDemoId = null; this._previewTimerLayer(false); return; }
-            const elapsed = (Date.now() - t0) % (total + 1500);
-            const remain = Math.max(0, total - elapsed);
-            // タイマーが出るのは問題の画面だけ
-            const onQuestion = !C || !C.previewSlide || C.previewSlide === 'question';
-            const layer = this._previewTimerLayer(onQuestion);
-            if (layer) {
-                if (window.App.Themes) window.App.Themes.applyToElement(layer, design);
-                window.App.TimerView.render(layer, design, remain, total);
-            }
+            // 演出が見えなくなったら止める（スマホは閉じても部品が隠れた所に残るので isConnected だけでは止まらない）
+            if (!box.isConnected || !box.offsetParent) { stop(); return; }
+            each(Math.max(0, total - (Date.now() - t0) % (total + 1500)), total);
         };
-        tick();
         this._timerDemoId = setInterval(tick, 100);
+        tick();
     },
 
     selectObject: function (obj) {
@@ -991,7 +968,7 @@ App.Design = {
             if (pcAcc && tab === 'sound') this._soundCards(body.querySelector('.snd-list'));
             wireBody(body);
         };
-        const demo = () => this._startTimerDemo(container.querySelector('#design-timer-demo'), design);
+        const demo = () => this._startTimerDemo(container.querySelector('#design-timer-demo'));
         // PC: 開いている見出しを全部（skip … 描き直さない中身）。上の見出しの高さが変わっても、最後に触った見出しは画面の同じ高さのまま
         let at = null;
         const keepPlace = (run) => {

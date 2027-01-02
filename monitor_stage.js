@@ -306,6 +306,14 @@ App.MonitorStage = {
         return s;
     },
 
+    // 見本のモニターに出ている時計を、その時間にする（時計の出ない場面では何もしない）。時間を渡さなければ、場面の時間に戻す
+    clock: function (host, remainMs, totalMs) {
+        const doc = host && host._ms && host._ms.frame.contentDocument, win = doc && doc.defaultView, V = win && win.App && win.App.Viewer, stage = V && V._st && doc.getElementById('viewer-content');
+        if (!stage || !stage.querySelector(':scope > .tv-root')) return;
+        if (remainMs === undefined) V.updateTimeLimitDisplay(V._st);
+        else win.App.TimerView.render(stage, (V.questions[V._st.qIndex] || {}).design, remainMs, totalMs);
+    },
+
     // 出てくる動きを最後まで進める（回り続ける物はそのまま）。測る前に必ず呼ぶ
     //   正解の帯は画面の下の外から上がってくる。重い端末ではその途中を測って、切れていないのに「文字切れ」になった（2027-01-01）
     settle: function (host) {

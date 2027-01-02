@@ -856,7 +856,6 @@ button.btn-player-hero:hover {
  * 入れ物は container-type:size（モニターの16:9ステージなど）で、
  * 大きさは cqh/cqw で指定 — どの画面でも同じ比率で見える
  * ======================================================= */
-.tv-host { position: relative; container-type: size; }
 .tv-root {
     --tv-color: #ffd700;
     --tv-frac: 1;
