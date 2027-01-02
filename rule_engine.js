@@ -13,6 +13,7 @@
 window.App = window.App || {};
 
 App.RuleEngine = {
+    SUDDEN: 'サドンデス', // 1位同点の決着の呼び名（司会者・モニター・解答者のどの画面もここから。中身は sudden.js）
     // 問題の番号（第◯問）— i は今のセットの中の番号（0から）。base は「最初の番号」のずれ
     //   （同じ部屋で次のセットへ進んだ時に前のセットの続きから数える 2026-12-30 持ち主。status/config の qNumBase）
     qNo: function (i, base) { return (Number(i) || 0) + 1 + (Number(base) || 0); },
@@ -528,7 +529,8 @@ App.RuleEngine = {
     //   点は、遊んでいる時に司会者が数字で打つ（2027-01-01 持ち主「点の札も入力式にするから、ここになくてもいい」）。ルールで決めるのは 出す／なし（conf.hostPts: false）だけ。
     //   配点「司会が決める」（scoreType 'host'）は、「なし」でも出す。サドンデスの間（sudden.js）は点が動かないので出さない。出さない時は null
     //   own  … 前のセットで自分で書いた札の点（conf.hostPts の並び。消さずに、そのままの並びで持つ）
-    //   more … own のうち、下のボタン（pair）に無い点。司会者の画面に出すのはこれ（2027-01-02 前は「+1 −1」と書いたセットで、同じ札が2段に並んだ）
+    //   more … own のうち、配点（base）に無い点。司会者の画面に出すのはこれ（2027-01-02 前は「+1 −1」と書いたセットで、同じ札が2段に並んだ）
+    //          打った数（typed）では決めない — 打つたびに札の段が出たり消えたりして、〇✕が上下に動く（2027-01-02 持ち主「ほかも全部はい」）
     //   base … 打っていない間の [足す点, 引く点]。auto() は今の配点（rule_card.js chipPts が「？」と同じ中身から出す。出せない時は null → 一律の点）
     //   pair … ボタンに出す [足す点, 引く点]。打った数（typed）があれば、その数の ＋と−
     // ---------------------------------------------------------
@@ -540,7 +542,7 @@ App.RuleEngine = {
         const u = Math.max(1, Math.abs(parseInt(c.uniformPts)) || 1), n = this.hostNum(typed);
         const base = (!host && auto && auto()) || [u, -u];
         const own = this.cleanChips(Array.isArray(c.hostPts) ? c.hostPts : []), pair = n ? [n, -n] : base;
-        return { own, more: own.filter(x => !pair.includes(x)), base, pair };
+        return { own, more: own.filter(x => !base.includes(x)), base, pair };
     },
     // 札の点をそろえる — 0 と同じ点は除き、多くて6つ（並びは入れた順のまま）
     cleanChips: function (list) {

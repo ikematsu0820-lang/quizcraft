@@ -1753,7 +1753,7 @@ function renderStateBanner(st, p) {
     let kind = '', title = '', sub = '';
     // サドンデス: 同点の人だけが答える — ほかの人（sit）には、だれの勝負かを出す
     if (open && p.sit && st.sd) {
-        kind = 'other'; title = 'サドンデス'; sub = (st.sd.names || []).join('・');
+        kind = 'other'; title = window.App.RuleEngine.SUDDEN; sub = (st.sd.names || []).join('・');
     } else if (open && p.isAlive !== false && !p.cleared) {
         // カードのドボン: 引いて大丈夫だった時は「セーフ」、当たりを引いた時は「ドボン」（2026-12-21 持ち主: 3画面ともセーフ／ドボンにそろえる）
         const isDobQ = !!(q && (q.mode === 'dobon' || q.mode === 'multi' || mode === 'dobon'));
@@ -2839,14 +2839,22 @@ function renderPlayerQuestion(q, roomId, playerId) {
         let pRows = pCols > 1 ? App.ChoiceRows(q, { noImg: playerImagesOff(q) }) : 0;
         // 縦持ちのスマホで横に4つ並ぶと細長い柱になるので、2×2のキーにする（2026-12-22 新しい型。持ち主が案を見て決めた）
         if (pCols === 4 && pRows === 1 && choices.length === 4 && window.matchMedia && window.matchMedia('(orientation: portrait)').matches) { pCols = 2; pRows = 2; }
-        //   行の数もモニターと同じ（--pcl-rows）。高さは行の数で分ける
+        //   行の数もモニターと同じ（style_player.css --pcl-rows）。高さは行の数で分ける
         if (pCols > 1) {
             choiceList.classList.add('pcl-grid');
-            choiceList.style.setProperty('--pcl-cols', pCols);
-            choiceList.style.setProperty('--pcl-rows', pRows);
+            choiceList.style.setProperty('--pcl-w', pCols);
+            choiceList.style.setProperty('--pcl-h', pRows);
+            // 縦持ちのスマホは横4つまで（style_player.css。5つからは字が2〜3文字ずつ折れた 2027-01-02 持ち主「ほかも全部はい」）
+            const few = Math.min(4, pCols);
+            choiceList.style.setProperty('--pcl-few', few);
+            choiceList.classList.toggle('pcl-slim', few === 4); // 横4つは細いので、記号を字の上に
+            choiceList.style.setProperty('--pcl-few-rows', few < pCols ? Math.ceil(choices.length / few) : pRows);
         }
         // 文字の無い選択肢（記号だけ・画像だけ）は大きな記号のキー
-        if (isDobonMode) choiceList.classList.add('pcl-cards'); // カード（ドボン）はトランプの形の札
+        if (isDobonMode) { // カード（ドボン）はトランプの形の札。横持ちの横の数は、3段までに収まるように（style_player.css）
+            choiceList.classList.add('pcl-cards');
+            choiceList.style.setProperty('--pcl-n', Math.ceil(choices.length / (choices.length <= 6 ? 1 : choices.length <= 14 ? 2 : 3)));
+        }
         if (!isOx && !isDobonMode && choices.every(c => !String(c.text || '').replace(/<[^>]*>/g, '').trim() || (Array.isArray(q.cImg) && q.cImg[c.originalIndex] && !playerImagesOff(q)))) choiceList.classList.add('pcl-keys');
 
         choices.forEach((item, i) => {

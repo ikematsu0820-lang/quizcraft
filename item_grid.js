@@ -161,19 +161,18 @@ App.ItemGrid = {
         const wrap = document.getElementById('ig-wrap');
         if (!wrap) return;
         this.sync();
-        const k = this.kind(C);
-        if (!k) return;
+        const k = this.kind(C), G = window.App.CardGrid;
+        if (!k) { if (G && G.kind(C)) G.render(C, G.kind(C)); return; } // カードの盤は card_grid.js が描く（横だけを変えると枚数が同じで、前は古い列のままだった）
         const rows = this.rows(k);
         const n = rows.length;
         const sz = this.size();
         const grid = wrap.querySelector('.ig-grid');
         // 1列（縦に並ぶだけ）の時は盤を出さない — 行の並びがそのまま場所
         const cols = sz.cols || 0;
-        if (cols < 2 || n < 2) { grid.innerHTML = ''; grid.hidden = true; return; }
+        if (cols < 2 || n < 2) { grid.innerHTML = ''; grid.hidden = true; wrap.querySelector('.pb-map')?.remove(); return; }
         grid.hidden = false;
         this._sel = Math.max(0, Math.min(this._sel, n - 1));
         const total = Math.max(n, sz.rows * sz.cols);
-        grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, ${this.phone() ? '1fr' : '104px'}))`;
         let html = '';
         for (let i = 0; i < total; i++) {
             const r = rows[i];
@@ -182,7 +181,8 @@ App.ItemGrid = {
             html += `<button type="button" class="pbg-cell${txt ? ' has' : ''}${i === this._sel ? ' on' : ''}" data-i="${i}"><b>${this.esc(k.no(r, i))}</b><span>${this.esc(txt.slice(0, 24))}</span></button>`;
         }
         grid.innerHTML = html;
-        if (window.App.PanelBoard && window.App.PanelBoard.fitCells) window.App.PanelBoard.fitCells(grid);
+        window.App.PanelBoard.halfGrid(grid, cols, Array.from({ length: total }, (_, i) => ({ c: i !== this._sel && rows[i] && this.written(k, rows[i]) ? 'var(--qc-sub)' : '', on: i === this._sel })));
+        window.App.PanelBoard.fitCells(grid);
         grid.querySelectorAll('.pbg-cell[data-i]').forEach(b => {
             b.onclick = () => {
                 const i = Number(b.dataset.i);

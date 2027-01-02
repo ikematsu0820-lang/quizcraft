@@ -80,11 +80,11 @@ App.CardGrid = {
         wrap.querySelectorAll('.cg-tabs button').forEach((b, k) => { const on = mark === (k === 1); b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
         const cnt = wrap.querySelector('.cg-tabs i');
         if (cnt) cnt.textContent = `${rows.filter(K.bad).length}枚`;
-        grid.style.gridTemplateColumns = `repeat(${window.App.ItemGrid.shape().cols}, minmax(0, 1fr))`;
         grid.innerHTML = rows.map((r, k) => {
             const bad = !!K.bad && K.bad(r);
             return `<button type="button" class="pbg-cell${T.filled(r, f) ? ' has' : ''}${bad ? ' cg-bad' : ''}${k === this._sel ? ' on' : ''}" data-k="${k}"${mark ? ` aria-pressed="${bad}"` : ''}>${T.cellHtml(K, f, r, k)}</button>`;
         }).join('');
+        window.App.PanelBoard.halfGrid(grid, window.App.ItemGrid.shape().cols, rows.map((r, k) => ({ c: K.bad && K.bad(r) ? 'var(--mp-bad)' : k !== this._sel && T.filled(r, f) ? 'var(--qc-sub)' : '', on: k === this._sel })));
         this.fit(wrap);
         grid.querySelectorAll('.pbg-cell').forEach(b => {
             b.onclick = () => { this._sel = Number(b.dataset.k); if (this.marking()) this.toggle(rows[this._sel]); this.render(C, kind); };

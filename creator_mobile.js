@@ -153,6 +153,7 @@ App.CreatorMobile = {
             <button type="button" id="cm-next-btn" class="cm-bar-btn cm-primary">次の問題へ</button>
         `;
         view.appendChild(editBar);
+        window.App.edMore(editBar); // ルール・デザインの「…」は黄色いボタンの右横（creator_script.js の1つの作り）
 
         // 下から出るパネル
         const sheet = document.createElement('div');

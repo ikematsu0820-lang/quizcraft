@@ -256,7 +256,7 @@ App.RuleCard = {
         } else {
             add('勝利条件', gt === 'timerace' ? 'タイムレース' : gt === 'territory' ? 'パネルの枚数' : '得点制');
             if (gt === 'score' && c.tieBreak === 'time') add('1位同点', '合計時間');
-            if (gt === 'score' && c.tieBreak === 'sudden') add('1位同点', window.App.Sudden.NAME);
+            if (gt === 'score' && c.tieBreak === 'sudden') add('1位同点', window.App.RuleEngine.SUDDEN);
         }
         if (RE.partialMissMatters(c, ctx) && c.partialMiss === true) add('部分点の人', 'ミスに数える');
 

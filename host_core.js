@@ -137,6 +137,7 @@ window.App.ChoiceCols = function (q, opts) {
 // モニターで選択肢・項目が並ぶ列の数（択一・並べ替え・予想）。モニター（viewer.js）と、作る画面の「縦×横」の数字（item_grid.js）が同じこれを見る
 //   縦×横を決めていればその列。決めていない時: 選択肢が5つ以上は2列、予想の候補が7つ以上は2列・13以上は3列、
 //   写真のある問題は2列（写真に高さを回す 2026-12-30 持ち主）、選択肢に画像があれば ChoiceCols、ほかは1列
+//   カードのドボンは、解答者の画面と同じ4列（2027-01-02 持ち主「ほかも全部はい」。前は2列の細い行だった）。21枚からは、5段に収まる列
 window.App.StageCols = function (q, opts) {
     if (!q || !Array.isArray(q.c)) return 1;
     const d = q.design || {}, n = q.c.length, t = q.type;
@@ -144,10 +145,11 @@ window.App.StageCols = function (q, opts) {
     if ((parseInt(d.gridRows) || 0) > 0 && (parseInt(d.gridCols) || 0) > 0) return parseInt(d.gridCols);
     const pos = window.App.Design && window.App.Design.normalizeLayout ? window.App.Design.normalizeLayout(q.layout) : 'top';
     const side = pos === 'left' || pos === 'right';
+    if (window.App.isDobonQ(q)) return Math.max(1, Math.min(n, Math.max(4, Math.ceil(n / 5))));
     if (t === 'choice' && !side && n > 4) return 2;
     // 番組のセットのテーマには、4択を2×2に並べる物がある（theme_presets.js tv.cols）
     const two = window.App.Themes ? window.App.Themes.cols(d, q) : 0;
-    if (t === 'choice' && !side && n === 4 && two && (d.cSkin || 'tv') === 'tv' && !q.multi && q.mode !== 'dobon') return two;
+    if (t === 'choice' && !side && n === 4 && two && (d.cSkin || 'tv') === 'tv') return two;
     if (t === 'sort' && q.rp && q.rp !== 'hb' && !side && n > 6) return n > 12 ? 3 : 2;
     if (q.image && !side && n > 1 && (t === 'choice' || (t === 'sort' && !q.rp))) return 2;
     if (!(opts && opts.noImg) && window.App.HasItemImg(q)) return side ? (n <= 2 ? 1 : 2) : window.App.ChoiceCols(q); // 左右に置いた時は横幅が半分なので2列まで
@@ -414,11 +416,30 @@ window.App.Ui = {
     },
     // 下に出すお知らせ（スマホの作る画面）は、下に留めた帯と「…」のすぐ上に。帯の高さは形式と画面で違う（1段・2段、帯なし）ので、決めた数でなく今の場所を測る
     //   （前は下から96px と決めていて、「問題作成」「保存」に重なった 2027-01-01 持ち主）。試験 toast_seat
-    TOAST_FEET: '.cs-newbar, .cm-bottom-bar, .cs-ebar, .cs-dialbtn, .cs-undo',
-    seatToast: function (container) {
+    //   下に留める部品を足したら、ここに足す（お知らせと「元に戻す」の帯が、両方ともよける）
+    TOAST_FEET: '.cs-newbar, .cm-bottom-bar, .cs-ebar, .cs-dialbtn, .cs-undo, #sv-bar, #host-control-view .studio-bottom-bar',
+    // 今の画面の下に留めた物の高さ（無ければ 0）
+    footHeight: function () {
         const tops = [...document.querySelectorAll(this.TOAST_FEET)].filter(e => !e.closest('.cs-ghost-list, .qc-peek')).map(e => e.getBoundingClientRect())
             .filter(r => r.width && r.height && r.bottom > window.innerHeight / 2 && r.top < window.innerHeight).map(r => r.top);
-        container.style.setProperty('--toast-foot', tops.length ? `${Math.round(window.innerHeight - Math.min(...tops) + 2)}px` : 'env(safe-area-inset-bottom, 0px)');
+        return tops.length ? Math.round(window.innerHeight - Math.min(...tops)) : 0;
+    },
+    seatToast: function (container) {
+        const h = this.footHeight();
+        container.style.setProperty('--toast-foot', h ? `${h + 2}px` : 'env(safe-area-inset-bottom, 0px)');
+    },
+    // 何秒か出たままの帯（セットを消した後の「元に戻す」）— 出ている間に画面が替わっても、いつも今の画面の下の帯の12px上（2027-01-02 持ち主「ほかも全部はい」。
+    //   前は画面ごとに高さを決めた数で書いていて、問題の一覧に移ると下のボタンに重なった）。出ている間だけ測り、隠れたら止まる。試験 undo_seat
+    followFoot: function (bar) {
+        cancelAnimationFrame(bar._seat);
+        let was = -1;
+        const seat = () => {
+            if (!bar.isConnected || bar.classList.contains('hidden')) return;
+            const h = this.footHeight();
+            if (h !== was) { was = h; bar.style.setProperty('--undo-foot', h ? `${h}px` : 'env(safe-area-inset-bottom, 0px)'); }
+            bar._seat = requestAnimationFrame(seat);
+        };
+        seat();
     }
 };
 
@@ -2267,6 +2288,7 @@ window.App.Dashboard = {
         }
         bar.querySelector('span').textContent = text;
         window.App.Sheet.bar(bar, true);
+        window.App.Ui.followFoot(bar);
         document.getElementById('saved-items-view').classList.add('sv-tail'); // 帯の分の余白。帯が消えても、開き直すまで残す（一番下で消した時に、行が下へずれない）
         clearTimeout(this._svUndoT);
         this._svUndoT = setTimeout(() => window.App.Sheet.bar(bar, false), 6000);

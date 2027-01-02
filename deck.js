@@ -67,9 +67,14 @@ const fit = (it, font) => {
     cache.set(key, a);
     return a;
 };
+// 選択肢の字は、いちばん小さくなる物に全部をそろえる（2027-01-02 持ち主「ほかも全部はい」。1つずつ合わせると「K2」だけ大きかった）。まだ出ていない選択肢も数えるので、あとから出ても大きさは変わらない。fs を決めた物は、その大きさ
+const same = (q, d) => {
+    const c = arr(q.c), l = Deck.live(q).filter(i => i.k === 'choice' && !i.fs && String(c[i.i] || '').trim());
+    return l.length ? Math.min(...l.map(i => fit({ ...i, look: 'choice', t: c[i.i] }, fontOf(i, d)))) : 0;
+};
 const fontOf = (it, d) => App.Themes.fontCss(it.font || d.fontFamily) || App.Themes.fontCss('gothic');
 const txt = (it, d) => {
-    const font = fontOf(it, d), max = fit(it, font), s = it.fs ? Math.min(it.fs, max) : max;
+    const font = fontOf(it, d), max = Math.min(fit(it, font), it.most || Infinity), s = it.fs ? Math.min(it.fs, max) : max;
     const ph = it.look !== 'choice';
     return `<span class="dk-tx${ph ? ' ph' : ''}" style="font-size:${u(s)};--theme-font:${font.replace(/"/g, "'")}">${ph ? App.Phrase.html(it.t) : esc(it.t)}</span>`;
 };
@@ -131,7 +136,7 @@ const Deck = App.Deck = {
 
     // ---------- 描く ----------
     // テーマの色と背景。作る画面・小さな絵・モニターで同じ（テーマの無いセットはシンプルの部品で）
-    look: (design) => { const d = design || {}; return d.stage ? d : { ...d, stage: 'plain', ground: d.ground || 'none', look: App.Themes.LOOK }; },
+    look: (design) => { const d = App.DesignKeys.worn(design || {}, [{ dk: 1 }]); return d.stage ? d : { ...d, stage: 'plain', ground: d.ground || 'none', look: App.Themes.LOOK }; },
     dress: function (el, design) {
         const d = this.look(design);
         const key = JSON.stringify(Object.keys(d).filter(k => !/^(bgm|se[A-Z]|snd)/.test(k)).map(k => [k, typeof d[k] === 'string' && d[k].length > 200 ? d[k].length : d[k]]));
@@ -166,9 +171,9 @@ const Deck = App.Deck = {
         if (it.k === 'shape') { const s = SHAPE[it.s] || SHAPE.rect; return `<svg class="dk-sh" viewBox="0 0 100 100" preserveAspectRatio="${KEEP.includes(it.s) ? 'xMidYMid meet' : 'none'}" style="--c:${color(it.col || s[2] || 'key')}">${s[1]}</svg>`; }
         if (it.k === 'choice') {
             const c = arr(q.c), ok = Number(q.correctIndex) || 0, on = o.ans && ok === it.i, dim = o.ans && !on;
-            const num = d.cPalette === 'four' && c.length <= 4 ? `--tv-num:${App.ChoiceSkin.btnColor(d, it.i)};` : '';
+            const num = d.cPalette === 'four' && c.length <= 4 ? Object.entries(App.ChoiceSkin.fourTag(it.i)).map(x => x.join(':')).join(';') : '';
             const who = (o.ans && o.who && o.who[it.i]) || [];
-            return `<div class="dk-bd dk-choice${o.edit && !c[it.i] ? ' dk-ph' : ''}${on ? ' on' : ''}${dim ? ' dim' : ''}" style="${num}"><b style="font-size:${u(Math.min(it.h * .5, 70))};--nw:${u(Math.min(it.h * .8, 110))}">${App.ChoiceLabel(it.i, d.cPrefixType)}</b>${txt({ ...it, look: 'choice', t: c[it.i] || (o.edit ? '選択肢' : '') }, d)}</div>${who.length ? `<em class="dk-who">${esc(who.length > 4 ? `${who.length}人` : who.join('　'))}</em>` : ''}`;
+            return `<div class="dk-bd dk-choice${o.edit && !c[it.i] ? ' dk-ph' : ''}${on ? ' on' : ''}${dim ? ' dim' : ''}" style="${num}"><b style="font-size:${u(Math.min(it.h * .5, 70))};--nw:${u(Math.min(it.h * .8, 110))}">${App.ChoiceLabel(it.i, d.cPrefixType)}</b>${txt({ ...it, look: 'choice', most: it.fs ? 0 : o.most, t: c[it.i] || (o.edit ? '選択肢' : '') }, d)}</div>${who.length ? `<em class="dk-who">${esc(who.length > 4 ? `${who.length}人` : who.join('　'))}</em>` : ''}`;
         }
         if (it.k === 'name') return o.name || o.edit ? `<div class="dk-bd dk-row${o.name ? '' : ' dk-gh'}" style="--b:var(--tv-good);--c:var(--tv-good-text)">${txt({ ...it, look: 'row', t: o.name || '押した人' }, d)}</div>` : '';
         if (it.k === 'score') {
@@ -181,6 +186,7 @@ const Deck = App.Deck = {
     draw: function (el, q, o = {}) {
         const d = this.dress(el, o.design);
         el._dk = [q, o];
+        o = { ...o, most: same(q, d) }; // 選択肢の字の大きさ
         const vis = this.live(q).filter(i => this.shown(i, o)), had = new Map([...el.children].filter(c => c.dataset.id).map(c => [c.dataset.id, c]));
         vis.forEach((it, z) => {
             let e = had.get(it.id); const fresh = !e;
