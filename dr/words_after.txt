@@ -1,0 +1,9 @@
+q.bgImage qFontSize qWritingMode layout rv-judgeCue rv-winnerShow rv-playerScoreView rv-revealStyle rv-revealPause rvCount rv-rvNote rv-rvNoteSize qNumBadge stageFrame mainBgColor accentColor tagColor qBgColor qTextColor qBorderColor revealBgColor revealTextColor wrongColor tfx_stroke tfx_shadow tfx_fill bgmVol sfxVol align cFontSize cAlign cBgColor cTextColor cBorderColor numColor cPrefixType rvDist cPalette liveAnswerView speedReveal rv-revealSort pbBg pbText pbOk pbOkText pbDone timerWarnSec
+片方だけ fxLevel: — / 強さ
+NG qFontSize: スマホ「サイズ」 PC「大きさ」（free assoc_group choice sort card_game rank_pick rank_rl rank_hb num_group slideshow slide_flow）
+NG layout: スマホ「問題文の位置」 PC「位置」（free assoc_group choice sort card_game rank_pick rank_rl rank_hb num_group slideshow slide_flow）
+NG align: スマホ「左右」 PC「揃え」（assoc_group choice sort card_game rank_pick rank_rl rank_hb slide_flow）
+NG cFontSize: スマホ「サイズ」 PC「大きさ」（assoc_group choice sort panel_quiz panel_genre panel_many card_game rank_pick rank_hb slide_flow）
+NG cAlign: スマホ「左右」 PC「揃え」（assoc_group choice sort card_game rank_pick rank_hb slide_flow）
+design words: ちがう名前 5
+exit 1
