@@ -15,7 +15,7 @@ App.QaCells = {
         q: { to: 'pq' }, correct: { to: 'answer' }, image: { to: 'img' }, title: { to: 'label', no: '見出し' }, // 見出しはジャンル×点には置く所が無い
         commentary: { no: '解説' }, publicRate: { no: '世間の正解率' }, revealStyle: { no: '正解の表示方法' }, imgReveal: { no: '画像の見せ方' },
         themeId: { no: 'テーマ' }, bgImage: { no: '背景' }, qNumText: { no: '第○問の文字' }, wiki: { no: 'Wiki検索' },
-        type: {}, cImg: {}, steps: {}, points: {}, loss: {}, timeLimit: {}, design: {}, layout: {}, align: {}, cAlign: {}, specialMode: {}, tpCell: {},
+        type: {}, cImg: {}, steps: {}, points: {}, loss: {}, timeLimit: {}, design: {}, layout: {}, align: {}, cAlign: {}, put: {}, specialMode: {}, tpCell: {},
     },
     MAX_ROWS: 10, // 縦×横で決められる一番大きい数（panel_board.js sizeRow）
 

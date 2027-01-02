@@ -178,7 +178,7 @@ App.VarietyFrame = {
             if (Array.isArray(q.panels) && q.panels.some(p => p && p.img)) out.panels = q.panels.map(p => (p && p.img ? { ...p, img: ref(p.img) } : p));
             if (q.bgImage) out.bgImage = ref(q.bgImage);
             if (q.dk) out.dk = window.App.Deck.mapSrc(q.dk, ref); // フリーの画面に置いた画像
-            return out;
+            return Object.assign(out, window.App.Place.mapSrc(out, ref)); // 「配置 › 自由」で置いた画像
         });
         return r;
     };
@@ -195,7 +195,7 @@ App.VarietyFrame = {
             if (q.dk) out.dk = window.App.Deck.mapSrc(q.dk, val);
             // この問題だけの背景は、その問題の見た目の背景として使う（モニター・出題者画面はそのまま design.bgImage を見る）
             if (q.bgImage) { out.bgImage = val(q.bgImage); out.design = { ...(out.design || {}), bgImage: out.bgImage }; }
-            return out;
+            return Object.assign(out, window.App.Place.mapSrc(out, val));
         });
     };
 })();
@@ -305,21 +305,22 @@ App.QuestionImage = {
     };
     const QI = App.QuestionImage;
     after('getData', function (q) {
-        if (q) { q.image = QI.current || null; q.bgImage = QI.bg || null; } // null で、外した写真・背景も消える
+        if (q) { q.image = QI.current || null; q.bgImage = QI.bg || null; q.put = App.Place.own || null; } // null で、外した写真・背景・この問題だけの配置も消える
         return q;
     });
     after('_readFormDataForPreview', function (q) {
-        if (q) { q.image = QI.current || null; q.bgImage = QI.bg || null; }
+        if (q) { q.image = QI.current || null; q.bgImage = QI.bg || null; q.put = App.Place.own || null; }
         return q;
     });
     after('edit', function (_, args) {
         const q = (window.App.Data.createdQuestions || [])[args[0]];
         QI.current = (q && q.image) || null;
         QI.bg = (q && q.bgImage) || null;
+        App.Place.own = (q && q.put) || null;
         QI.renderControl();
     });
-    after('resetForm', function () { QI.current = null; QI.bg = null; QI.renderControl(); });
-    after('init', function () { QI.current = null; QI.bg = null; });
+    after('resetForm', function () { QI.current = null; QI.bg = null; App.Place.own = null; QI.renderControl(); });
+    after('init', function () { QI.current = null; QI.bg = null; App.Place.own = null; });
     after('renderForm', function () { QI.renderControl(); });
     // 見た目を変えた時・描き直した時も、問題文の枠の画像の置き方を合わせる
     after('applyDesignToPreview', function () { QI.renderControl(); QI.applyBgToPreview(); });

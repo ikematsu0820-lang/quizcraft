@@ -92,7 +92,7 @@ App.FreeBuild = {
         const end = (h) => h.trim() ? `<div class="lk" style="${this.vars(d)}">${h}</div>${this.saveBtn()}` : '';
         return {
             shape: () => {
-                const deck = x.here.deck, tv = (k, all, p) => (deck && !all[k] ? T.baseShape(d)[p] : k); // フリーは番組の部品の形だけで描く（deck.js）
+                const deck = x.here.deck || !!x.here.put, tv = (k, all, p) => (deck && !all[k] ? T.baseShape(d)[p] : k); // フリーは番組の部品の形だけで描く（deck.js）
                 const q = tv(this.cur(d, 'q'), T.SHAPE_Q, 'q'), c = tv(this.cur(d, 'c'), T.SHAPE_C, 'c'), four = d.cPalette === 'four';
                 const rows = parseInt(d.gridRows) || 0, cols = parseInt(d.gridCols) || 0, two = T.cols(d) === 2;
                 const arr = (rows === 2 && cols === 2) || (two && !(rows > 0 && cols > 0)) ? 'g22' : rows === 1 && cols >= 3 ? 'row' : '';

@@ -236,6 +236,7 @@ App.Reveal = {
     // ---------------------------------------------------------
     noteText: function (q, st) { return String((st && st.commentary) || (q && q.commentary) || '').trim(); },
     noteWith: function (q, conf) {
+        if (window.App.Place.on(q, conf)) return false; // 自由に置いた画面には、解説の場所が無い
         const kind = this.kindOf(q.type);
         if (!['text', 'choice', 'sort'].includes(kind) || (window.App.PanelBoard && window.App.PanelBoard.is(q))) return false;
         if (kind === 'choice' && (q.type === 'dobon' || q.mode === 'dobon' || q.mode === 'multi' || q.multi)) return false;
@@ -261,7 +262,7 @@ App.Reveal = {
         const ans = one ? plain(st.correct || (V && V.getAnswerString(q))) : '';
         const head = ans || plain(q.q);
         mainText.innerHTML = '';
-        if (window.App.ChoiceSkin) window.App.ChoiceSkin.frame(document.getElementById('viewer-content'), mainText, board ? { ...d, stageFrame: null } : d, st); // 盤の画面には外枠がないので、解説の画面でも出さない
+        if (window.App.ChoiceSkin) window.App.ChoiceSkin.frame(document.getElementById('viewer-content'), mainText, board || window.App.Place.on(q, V && V.config) ? { ...d, stageFrame: null } : d, st); // 盤・自由に置いた画面には外枠がないので、解説の画面でも出さない
         const box = document.createElement('div');
         box.className = 'rv-next' + (still ? ' rv-still' : '');
         this.setVars(box, this.colors(d));
@@ -375,11 +376,12 @@ App.Reveal = {
     // ため（正解は……）— true の間は呼び出し側は正解を描かない。ルーレットの盤には「ため」が無い
     // ---------------------------------------------------------
     tameOn: function (q, conf, d) { return !(q && q.type === 'sort' && q.rp === 'rl') && this.get('revealPause', conf, d || (q && q.design) || {}, q) === 'tame'; },
+    // まだためている間か（正解はまだ出さない）
+    waiting: function (q, st, d, conf) { return this.tameOn(q, conf, d) && this._tamed !== `${st.qIndex}`; },
     holding: function (mainText, q, st, d, conf) {
         conf = conf || this.viewerConf();
-        if (!this.tameOn(q, conf, d)) return false;
+        if (!this.waiting(q, st, d, conf)) return false;
         const key = `${st.qIndex}`;
-        if (this._tamed === key) return false;
         mainText.querySelectorAll('.rv-tame').forEach(e => e.remove());
         const el = document.createElement('div');
         el.className = 'rv-tame';
@@ -451,6 +453,7 @@ App.Reveal = {
         const extras = this.extrasHtml(q, st, d, conf);
         const num = style === 'count' ? this.numParts(raw) : null;
         if (style === 'count' && !num) style = 'full';
+        if (window.App.Place.shown(mainText) && (style === 'inline' || window.App.Place.late(window.App.Place.of(q, conf)))) style = 'band'; // 自由に置いた画面では、問題文の下に割り込ませない
         mainText.querySelectorAll('.rv-box, .rv-tame').forEach(e => e.remove());
         const box = document.createElement('div');
         const big = style === 'full' || style === 'letters' || style === 'count';
@@ -530,7 +533,7 @@ App.Reveal = {
             strip.className = 'rv-strip' + (still ? ' rv-still' : '');
             this.setVars(strip, this.colors(d));
             strip.innerHTML = extras;
-            const col = this.kindOf(q.type) === 'sort' ? mainText.querySelector(':scope > div') : null;
+            const col = this.kindOf(q.type) === 'sort' && !window.App.Place.shown(mainText) ? mainText.querySelector(':scope > div') : null;
             if (col) { strip.classList.add('rv-flow'); col.appendChild(strip); } else mainText.appendChild(strip);
             // 縦長の画面などで下の帯が選択肢に重なる時は、選択肢の下に並べる（「正解者」がDの行に重なった 2026-12-22 夜）
             if (mainText.classList.contains('sb-on')) window.App.StageBoxes.answer(mainText);
@@ -552,6 +555,7 @@ App.Reveal = {
 
     // いま出している「一緒に出すもの」の控え（box … 入れ物。まだ何も出していない時は null）
     live: function (mainText, q, st, d, conf, box) {
+        window.App.Place.seat(mainText);
         this._live = { mainText, q, st, d, conf, box, parts: this.extrasParts(q, st, d, conf), nodes: box ? [...box.querySelectorAll('.rv-who, .rv-stats, .rv-note')] : [], at: mainText.firstElementChild };
     },
 
@@ -589,6 +593,7 @@ App.Reveal = {
             L.parts = parts; L.nodes = nodes;
             if (band) this.makeRoom(L.mainText, L.box);
         }
+        window.App.Place.seat(L.mainText);
         V.keepVisibleSoon(); // 名前が増えた分、下の一覧や解説を合わせ直す
     },
 
@@ -726,7 +731,8 @@ App.Reveal = {
     creatorQ: function () {
         const C = window.App.Creator, M = window.App.CreatorMobile, type = (C && C.currentType) || '';
         try { if (M.writing()) return window.App.MonitorStage.drawn(); } catch (e) { /* 書く欄がまだない */ }
-        return (window.App.Data.createdQuestions || []).find(q => q && this.kindOf(q.type) === this.kindOf(type)) || { type };
+        const q = (window.App.Data.createdQuestions || []).find(x => x && this.kindOf(x.type) === this.kindOf(type));
+        return q ? { ...q, design: window.App.Data.currentDesign || {} } : { type };
     },
 
     // セットの設定の一覧に出す行（判定の合図・正解の出し方・結果と得点）

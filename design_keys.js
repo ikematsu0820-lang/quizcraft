@@ -19,7 +19,12 @@ App.DesignKeys = {
         const ox = !!C.oxMode, card = type === 'choice_multi', two = !!(C.twoOn && C.twoOn());
         const board = !!(A.PanelBoard && A.PanelBoard.active) || all.some(q => q.panel);
         const kind = A.Reveal.kindOf(type);
+        // 「配置 › 自由」（place.js）: fit … 使える形式か、put … 今その形で映しているか、late … 正解の時に出る物を置いてあるか
+        let q0 = qs[qs.length - 1];
+        if (!q0) try { q0 = A.CreatorMobile.previewQuestion(); } catch (e) { /* 書く欄がまだない */ }
+        const fit = type === 'deck' ? '' : A.Place.fits(q0, conf), put = fit ? A.Place.of({ ...q0, design: d }, conf) : null, late = !!put && A.Place.late(put);
         return {
+            fit, put, late,
             deck: type === 'deck', type, conf, d, side, ox, card, two, board, kind,
             free: type.startsWith('free'), sum: type === 'numgame' || type === 'blackjack',
             rl: type === 'sort' && C.rankPick === 'rl', bet: type === 'sort' && !!C.rankPick && C.rankPick !== 'hb', list: type === 'sort' && (!C.rankPick || C.rankPick === 'hb'), // list … 正解を順の一覧で出す
@@ -30,7 +35,7 @@ App.DesignKeys = {
             text: !all.length || all.some(q => String(q.q || '').trim()) || !all.some(q => q.image), // 写真だけのセットではない
             itemImg: all.some(q => A.HasItemImg(q)), allItemImg: all.length > 0 && all.every(q => A.HasItemImg(q)),
             tv: !!d.stage && d.stage !== 'plain',
-            wall: conf.mode === 'normal' && kind === 'text' && !conf.readAloud, // 一斉の文字の答えは、解答のカードの並びに正解を重ねる（出し方は1つ）
+            wall: conf.mode === 'normal' && kind === 'text' && !conf.readAloud && !late, // 一斉の文字の答えは、解答のカードの並びに正解を重ねる（出し方は1つ）
             judge: A.Reveal.hasJudge(conf) && type !== 'numgame' && type !== 'blackjack', // カウントアップは、引いた数で決まる（〇✕を付けない）
         };
     },
@@ -77,7 +82,13 @@ App.DesignKeys = {
         };
     })(),
     // その設定を出すか（c は here() の答え）
-    on: function (key, c) { const f = this.KEYS[key]; c = c || this.here(); return !f || (c.deck ? this.DECK.includes(key) && (key !== 'numColor' || f(c)) : !!f(c)); },
+    on: function (key, c) { const f = this.KEYS[key]; c = c || this.here(); if (c.put && !this.PUT(c).includes(key)) return !f && !this.AUTO.includes(key); return !f || (c.deck ? this.DECK.includes(key) && (key !== 'numColor' || f(c)) : !!f(c)); },
+    // 「配置 › 自由」で組んだ画面が使う物。ここに無い物（字の大きさ・揃え・並べ方など）は、置いた物ごとに決めるので出さない
+    PUT: function (c) {
+        return ['qSkin', 'cSkin', 'cPalette', 'numColor', 'tagColor', 'cPrefixType', 'cImgMode', 'playerImages', 'revealBorderColor', 'judgeCue', 'fxWrong', 'rvCount', 'rvDist', 'winnerShow', 'logoImage', 'cornerText', 'playerTheme', 'revealPause',
+            'revealSort', ...(c.late || c.kind !== 'text' ? [] : ['revealStyle', 'revealFontSize'])];
+    },
+    AUTO: ['qTitleFontSize', 'qTitleAlign', 'qTitleBgColor', 'qTitleColor', 'qTitleBorderColor', 'tfxQ', 'revealFontSize'], // KEYS に条件の無い物のうち、自由では効かない物
     DECK: ['qSkin', 'cSkin', 'cPalette', 'numColor', 'tagColor', 'cPrefixType'], // フリー（deck.js）が使う物
 
     // 4色の択一か（記号は決まった4色）

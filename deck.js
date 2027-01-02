@@ -40,10 +40,13 @@ const onColor = (c) => (TONE[c] ? `var(${TONE[c][1]})` : App.Themes.textOn(c));
 
 // ---------- 枠に入る一番大きい字 ----------
 let box, cache = new Map();
-const numW = (it) => Math.min(it.h * .5, 70) * 1.85; // 選択肢の記号の札の幅
+const lines1 = new Set(); // 1行で入る字（fit の鍵）
+const numW = (it) => (it.lab === '' ? 0 : it.long ? longW(it) * 5.2 : Math.min(it.h * .5, 70) * 1.85); // 選択肢の記号の札の幅
+const longW = (it) => Math.min(it.h * .3, 44); // 「ヒント1」のような長い記号の字の大きさ
+const keyOf = (it, font) => [String(it.t || ''), it.w, it.h, it.look, font, it.look === 'choice' ? numW(it) : ''].join('|');
 const fit = (it, font) => {
     const t = String(it.t || ''), pad = PAD[it.look] || [6, 4];
-    const key = [t, it.w, it.h, it.look, font].join('|');
+    const key = keyOf(it, font);
     if (cache.has(key)) return cache.get(key);
     if (!box || !box.isConnected) {
         box = document.createElement('div');
@@ -63,20 +66,23 @@ const fit = (it, font) => {
     let a = most('anywhere');
     if (ph) { const whole = most('normal'); if (whole >= a * 0.5) a = whole; }
     a *= .97; // 画面の大きさが違っても、折り返しが変わらないだけの余りを残す
-    if (cache.size > 900) cache = new Map();
+    // 1行で入った字は、どの大きさの舞台でも1行のまま（端末ごとの字の幅の差が余りを超えると、2行に折れて枠からはみ出した 2027-01-02）
+    box.style.fontSize = a / 2 + 'px';
+    if (!/\n/.test(t) && box.scrollHeight < a * .9) lines1.add(key);
+    if (cache.size > 900) { cache = new Map(); lines1.clear(); }
     cache.set(key, a);
     return a;
 };
 // 選択肢の字は、いちばん小さくなる物に全部をそろえる（2027-01-02 持ち主「ほかも全部はい」。1つずつ合わせると「K2」だけ大きかった）。まだ出ていない選択肢も数えるので、あとから出ても大きさは変わらない。fs を決めた物は、その大きさ
-const same = (q, d) => {
-    const c = arr(q.c), l = Deck.live(q).filter(i => i.k === 'choice' && !i.fs && String(c[i.i] || '').trim());
-    return l.length ? Math.min(...l.map(i => fit({ ...i, look: 'choice', t: c[i.i] }, fontOf(i, d)))) : 0;
+const same = (items, q, d) => {
+    const c = arr(q.c), text = (i) => String((i.cd ? i.cd.full : c[i.i]) || ''), l = items.filter(i => i.k === 'choice' && !i.fs && text(i).trim() && !(i.cd && (i.cd.ox || i.src)));
+    return l.length ? Math.min(...l.map(i => fit({ ...i, look: 'choice', t: text(i), lab: i.cd && i.cd.lab, long: i.cd && i.cd.long }, fontOf(i, d)))) : 0;
 };
 const fontOf = (it, d) => App.Themes.fontCss(it.font || d.fontFamily) || App.Themes.fontCss('gothic');
 const txt = (it, d) => {
     const font = fontOf(it, d), max = Math.min(fit(it, font), it.most || Infinity), s = it.fs ? Math.min(it.fs, max) : max;
     const ph = it.look !== 'choice';
-    return `<span class="dk-tx${ph ? ' ph' : ''}" style="font-size:${u(s)};--theme-font:${font.replace(/"/g, "'")}">${ph ? App.Phrase.html(it.t) : esc(it.t)}</span>`;
+    return `<span class="dk-tx${ph ? ' ph' : ''}${lines1.has(keyOf(it, font)) ? ' one' : ''}" style="font-size:${u(s)};--theme-font:${font.replace(/"/g, "'")}">${ph ? App.Phrase.html(it.t) : esc(it.t)}</span>`;
 };
 
 const Deck = App.Deck = {
@@ -101,7 +107,7 @@ const Deck = App.Deck = {
         return [k.has('buzz') && { i: 'bolt', t: '早押し' }, k.has('choice') && { i: 'users', t: '選択' }, pts.length === 1 && pts[0] && { i: 'correct', t: `正解${pts[0]}点` }, pts.length > 1 && { i: 'trophy', t: '得点制' }].filter(Boolean);
     },
     // 今この画面で使う物。選択肢は「選択」、押した人は「早押し」の時だけ
-    live: function (q) { const k = this.kind(q); return this.items(q).filter(i => i && (i.k !== 'choice' || k === 'choice') && (i.k !== 'name' || k === 'buzz')); },
+    live: function (q) { if (q && q.pk) return App.Place.live(q); const k = this.kind(q); return this.items(q).filter(i => i && (i.k !== 'choice' || k === 'choice') && (i.k !== 'name' || k === 'buzz')); },
     // 「次を出す」を押す回数
     steps: function (q) { return Math.max(0, ...this.live(q).flatMap(i => [i.on, i.off]).filter(n => typeof n === 'number')); },
     // on … 出る順（0 最初から・1〜9・'ans' 正解）、off … 消える順
@@ -137,9 +143,10 @@ const Deck = App.Deck = {
     // ---------- 描く ----------
     // テーマの色と背景。作る画面・小さな絵・モニターで同じ（テーマの無いセットはシンプルの部品で）
     look: (design) => { const d = App.DesignKeys.worn(design || {}, [{ dk: 1 }]); return d.stage ? d : { ...d, stage: 'plain', ground: d.ground || 'none', look: App.Themes.LOOK }; },
-    dress: function (el, design) {
+    //   decor … 上に重ねるロゴ・すみの文字（渡さなければデザインに付いている物）
+    dress: function (el, design, decor) {
         const d = this.look(design);
-        const key = JSON.stringify(Object.keys(d).filter(k => !/^(bgm|se[A-Z]|snd)/.test(k)).map(k => [k, typeof d[k] === 'string' && d[k].length > 200 ? d[k].length : d[k]]));
+        const key = JSON.stringify(decor || '') + JSON.stringify(Object.keys(d).filter(k => !/^(bgm|se[A-Z]|snd)/.test(k)).map(k => [k, typeof d[k] === 'string' && d[k].length > 200 ? d[k].length : d[k]]));
         el.classList.add('dk-stage');
         if (el._dkLook === key) return d;
         el._dkLook = key;
@@ -147,8 +154,10 @@ const Deck = App.Deck = {
         this.vars(el, d);
         el.style.background = d.bgImage ? `center / cover url(${d.bgImage})` : App.Themes.stageBg(d) || 'none';
         el.style.backgroundColor = d.mainBgColor || '#0a0a0a';
+        if (d.bgFx === 'studio' && !d.bgImage) el.style.backgroundImage = App.ChoiceSkin.studioBg(d.mainBgColor);
         el.querySelectorAll(':scope > .th-decor').forEach(e => e.remove());
-        App.Viewer.decorOf(d).forEach(w => el.insertAdjacentHTML('beforeend', `<div class="th-decor ${w.cls} th-at-${w.pos}">${w.html}</div>`)); // どの画面にも出るロゴと、すみの文字
+        el.classList.toggle('th-named', (decor || []).some(w => w.pos === 'tr' && w.cls === 'th-corner'));
+        (decor || App.Viewer.decorOf(d)).forEach(w => el.insertAdjacentHTML('beforeend', `<div class="th-decor ${w.cls} th-at-${w.pos}">${w.html}</div>`)); // どの画面にも出るロゴと、すみの文字
         return d;
     },
     // テーマの色だけ（作る画面の色の見本にも）
@@ -160,6 +169,12 @@ const Deck = App.Deck = {
         set('--dk-base-text', /color-mix/.test(tv.base || '') ? 'var(--tv-ink)' : T.textOn(real(tv.base)));
         el.classList.toggle('dk-notag', !tv.tag || tv.tag === 'transparent');
     },
+    // 選択肢の札に出す物（フリー）。デザインの「配置 › 自由」の分は place.js choice
+    pick: function (it, q, o, d) {
+        const c = arr(q.c), on = o.ans && (Number(q.correctIndex) || 0) === it.i;
+        return { lab: App.ChoiceLabel(it.i, d.cPrefixType), t: c[it.i] || (o.edit ? '選択肢' : ''), ph: o.edit && !c[it.i], on, dim: o.ans && !on, num: this.four(d, it.i, c.length), who: o.ans && o.who && o.who[it.i] };
+    },
+    four: (d, i, n) => (d.cPalette === 'four' && n <= 4 ? Object.entries(App.ChoiceSkin.fourTag(i)).map(x => x.join(':')).join(';') + ';' : ''),
     inner: function (it, q, o, d) {
         if (it.k === 'text') {
             const c = it.col ? color(it.col) : it.bg ? onColor(it.bg) : '', empty = o.edit && !it.t;
@@ -170,10 +185,12 @@ const Deck = App.Deck = {
         if (it.k === 'img') return `<div class="dk-im dk-im-${it.shape || 'rect'}${it.frame ? ' dk-fr' : ''}"><img alt="" draggable="false"${it.fit === 'contain' ? ' class="dk-all"' : ''}></div>`;
         if (it.k === 'shape') { const s = SHAPE[it.s] || SHAPE.rect; return `<svg class="dk-sh" viewBox="0 0 100 100" preserveAspectRatio="${KEEP.includes(it.s) ? 'xMidYMid meet' : 'none'}" style="--c:${color(it.col || s[2] || 'key')}">${s[1]}</svg>`; }
         if (it.k === 'choice') {
-            const c = arr(q.c), ok = Number(q.correctIndex) || 0, on = o.ans && ok === it.i, dim = o.ans && !on;
-            const num = d.cPalette === 'four' && c.length <= 4 ? Object.entries(App.ChoiceSkin.fourTag(it.i)).map(x => x.join(':')).join(';') : '';
-            const who = (o.ans && o.who && o.who[it.i]) || [];
-            return `<div class="dk-bd dk-choice${o.edit && !c[it.i] ? ' dk-ph' : ''}${on ? ' on' : ''}${dim ? ' dim' : ''}" style="${num}"><b style="font-size:${u(Math.min(it.h * .5, 70))};--nw:${u(Math.min(it.h * .8, 110))}">${App.ChoiceLabel(it.i, d.cPrefixType)}</b>${txt({ ...it, look: 'choice', most: it.fs ? 0 : o.most, t: c[it.i] || (o.edit ? '選択肢' : '') }, d)}</div>${who.length ? `<em class="dk-who">${esc(who.length > 4 ? `${who.length}人` : who.join('　'))}</em>` : ''}`;
+            const x = it.cd || this.pick(it, q, o, d), who = x.who || [], t = { ...it, look: 'choice', lab: x.lab, long: x.long, t: x.t, most: it.fs ? 0 : o.most };
+            if (x.img) Object.assign(t, x.t ? { h: it.h * .3, lab: '' } : {}); // 画像のある選択肢: 字は画像の下
+            const own = it.bg && !x.on ? `--tv-face:${color(it.bg)};--tv-face-text:${it.col ? color(it.col) : onColor(it.bg)};` : it.col && !x.on ? `--tv-face-text:${color(it.col)};` : '';
+            const b = x.lab ? `<b style="font-size:${u(x.long ? longW(it) : Math.min(it.h * .5, 70))};--nw:${u(x.long ? numW(t) : Math.min(it.h * .8, 110))}">${esc(x.lab)}</b>` : '';
+            const mark = x.ox ? `<svg class="dk-ox" viewBox="0 0 100 100">${SHAPE[x.ox][1]}</svg>` : '';
+            return `<div class="dk-bd dk-choice${x.long ? ' dk-lg' : ''}${x.lab ? '' : ' dk-nl'}${x.img ? ' dk-ci' : ''}${x.ph ? ' dk-ph' : ''}${x.on ? ' on' : ''}${x.dim ? ' dim' : ''}${x.lit ? ' lit' : ''}" style="${x.num || ''}${own}">${b}${x.img ? '<img alt="" draggable="false">' : ''}${mark || (x.img && !x.t ? '' : txt(t, d))}</div>${who.length ? `<em class="dk-who">${esc(who.length > 4 ? `${who.length}人` : who.join('　'))}</em>` : ''}${x.stamp ? `<span class="cs-stamp cs-stamp-${x.stamp}"></span>` : ''}`;
         }
         if (it.k === 'name') return o.name || o.edit ? `<div class="dk-bd dk-row${o.name ? '' : ' dk-gh'}" style="--b:var(--tv-good);--c:var(--tv-good-text)">${txt({ ...it, look: 'row', t: o.name || '押した人' }, d)}</div>` : '';
         if (it.k === 'score') {
@@ -184,18 +201,19 @@ const Deck = App.Deck = {
     },
     // el に q を描く。o … design・edit（作る画面: 全部出す）・play（出る時に動かす）・first・step・ans・name（押した人）・scores・who・small（小さな絵）
     draw: function (el, q, o = {}) {
-        const d = this.dress(el, o.design);
+        const d = this.dress(el, o.design, o.decor);
         el._dk = [q, o];
-        o = { ...o, most: same(q, d) }; // 選択肢の字の大きさ
-        const vis = this.live(q).filter(i => this.shown(i, o)), had = new Map([...el.children].filter(c => c.dataset.id).map(c => [c.dataset.id, c]));
-        vis.forEach((it, z) => {
+        const all = this.live(q).map(i => (q.pk ? App.Place.fill(i, q, o) : i)).filter(Boolean);
+        o = { ...o, most: same(all, q, d) }; // 選択肢の字の大きさ
+        const vis = all.filter(i => this.shown(i, o)), had = new Map([...el.children].filter(c => c.dataset.id).map(c => [c.dataset.id, c]));
+        vis.forEach((it, z) => { // 選んだ人の札が付いた選択肢（配置の自由）は、上にある物ほど手前に — 札が下の選択肢に隠れない
             let e = had.get(it.id); const fresh = !e;
-            if (fresh) { e = document.createElement('div'); e.dataset.id = it.id; e.className = 'dk-it'; el.append(e); }
+            if (fresh) { e = document.createElement('div'); e.dataset.id = it.id; e.dataset.k = it.b || it.k; e.className = 'dk-it'; el.append(e); }
             had.delete(it.id);
-            e.style.cssText = `left:${pc(it.x, W)};top:${pc(it.y, H)};width:${pc(it.w, W)};height:${pc(it.h, H)};z-index:${z + 1};transform:rotate(${it.r || 0}deg)${it.op != null ? `;opacity:${it.op}` : ''}`;
+            e.style.cssText = `left:${pc(it.x, W)};top:${pc(it.y, H)};width:${pc(it.w, W)};height:${pc(it.h, H)};z-index:${q.pk && it.cd && (it.cd.who || []).length ? 200 - z : z + 1};transform:rotate(${it.r || 0}deg)${it.op != null ? `;opacity:${it.op}` : ''}${it.go != null && o.play ? `;transition:left .6s ${it.go}s,top .6s ${it.go}s,width .6s ${it.go}s,height .6s ${it.go}s` : ''}`; // go … 正解で場所が入れ替わる（並べ替え）
             const h = this.inner(it, q, o, d);
             if (e._h !== h) { e.innerHTML = h; e._h = h; e._src = null; }
-            if (it.k === 'img' && it.src && e._src !== it.src) { e._src = it.src; this.photo(e.querySelector('img'), it.src, o.small); }
+            if (it.src && e._src !== it.src) { e._src = it.src; this.photo(e.querySelector('img'), it.src, o.small); }
             if (fresh && o.play && (it.on || o.first) && it.fx && it.fx !== 'none' && e.firstChild) e.firstChild.classList.add('dk-fx-' + it.fx);
         });
         had.forEach(e => e.remove());
@@ -221,8 +239,9 @@ const Deck = App.Deck = {
     },
     // 書体が届いたら、測り直して描き直す
     refit: function () {
-        cache = new Map();
+        cache = new Map(); lines1.clear();
         document.querySelectorAll('.dk-stage').forEach(el => { if (!el._dk) return; [...el.children].forEach(c => { c._h = null; }); this.draw(el, el._dk[0], { ...el._dk[1], play: false }); });
+        const V = App.Viewer; if (V && V._st && document.getElementById('viewer-put')) V.applyTypewriter(V._st); // 文字送りの途中なら、続きから
     },
     fonts: function (q) { this.items(q).forEach(i => { if (i && i.font) App.Themes.ensureFont(i.font); }); },
 
@@ -250,6 +269,7 @@ const Deck = App.Deck = {
     updateLive: function (V) {
         const el = document.getElementById('viewer-deck');
         if (el && el._dk) this.draw(el, el._dk[0], { ...el._dk[1], play: false, ...this.people(V, el._dk[0]) });
+        App.Place.updateLive(V);
     },
 };
 let ft;
