@@ -1,0 +1,13 @@
+choice 自由 choice 自由: 設定 48 | 出していないのに変わる stageFrame（note）
+    theme palette ground bgImage q.bgImage playerImages cPrefixType rv-winnerShow rv-playerScoreView rv-revealPause rv-rvNote rv-rvCount rv-rvDist 形q square 形q slant 形q sticker 形q tate 形q chalk 形q pixel 形c soft 形c square 形c slant 形c pixel mainBgColor accentColor tagColor qBgColor qTextColor qBorderColor cBgColor cTextColor cBorderColor revealBgColor revealTextColor wrongColor cPalette tfx_fill tfx_stroke tfx_shadow textFx fontFamily bgFx bgmVol sfxVol liveAnswerView speedReveal fxLevel bridgeStyle
+design keys NG
+ 
+free 自由 free 自由: 設定 38 | 出していないのに変わる stageFrame（note）
+    theme palette ground bgImage q.bgImage rv-judgeCue rv-winnerShow rv-playerScoreView rv-revealStyle rv-revealPause rv-rvNote rv-rvCount 形q square 形q slant 形q sticker 形q tate 形q chalk 形q pixel mainBgColor accentColor tagColor qBgColor qTextColor qBorderColor revealBgColor revealTextColor wrongColor tfx_fill tfx_stroke tfx_shadow textFx fontFamily bgFx bgmVol sfxVol fxLevel bridgeStyle fxWrong
+design keys NG
+ 
+assoc_group 自由 assoc_group 自由: 設定 42 | 出していないのに変わる stageFrame（note）
+    theme palette ground bgImage q.bgImage rv-judgeCue rv-winnerShow rv-playerScoreView rv-revealStyle rv-revealPause rv-rvNote rv-rvCount 形q square 形q slant 形q sticker 形q tate 形q chalk 形q pixel mainBgColor accentColor tagColor qBgColor qTextColor qBorderColor cBgColor cTextColor cBorderColor numColor revealBgColor revealTextColor wrongColor tfx_fill tfx_stroke tfx_shadow textFx fontFamily bgFx bgmVol sfxVol fxLevel bridgeStyle fxWrong
+design keys NG
+ 
+code 124
