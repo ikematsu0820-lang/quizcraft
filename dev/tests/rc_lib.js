@@ -8,7 +8,7 @@ exports.pool = pool;
 exports.confs = async (b, cards) => { const p = await open(b, 1280, 800), o = {}; for (const c of cards) o[c] = (await L.pick(p, c)).conf; await p.context().close(); return o; };
 exports.game = async (b, conf, qs, tag, names = NAMES) => {
   const p = await open(b, 1280, 800);
-  await p.evaluate(([c, qs]) => { window.open = () => null; window.__qcSkipZeroCheck = true; App.State.currentShowId = 'S'; App.Studio.quickStart({ title: 'T', config: c, questions: qs }); }, [conf, qs]);
+  await p.evaluate(([c, qs]) => { window.open = () => null; window.__qcSkipZeroCheck = true; App.RuleEngine.normalize(c, qs); window.__rcConf = JSON.parse(JSON.stringify(c)); App.State.currentShowId = 'S'; App.Studio.quickStart({ title: 'T', config: c, questions: qs }); }, [conf, qs]);
   await p.waitForTimeout(1200);
   await p.evaluate((names) => { const room = App.State.currentRoomId, add = (id, qs, w, h) => { const f = document.createElement('iframe'); f.id = id; f.style.cssText = `position:fixed;left:-3000px;top:0;width:${w}px;height:${h}px;border:0;z-index:2147483647`; f.src = `${location.pathname}?${qs}`; document.body.appendChild(f); };
     add('vr-m', `vcode=${room}`, 1280, 720); names.forEach((n, i) => add(`vr-p${i}`, `room=${room}&autoName=${encodeURIComponent(n)}`, 390, 844)); }, names);

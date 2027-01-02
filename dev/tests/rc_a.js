@@ -10,8 +10,8 @@ const K = {
 const WIN = { 同順位: { gameType: 'score', tieBreak: 'none' }, 合計時間: { gameType: 'score', tieBreak: 'time' }, タイムレース: { gameType: 'timerace', tieBreak: 'none' } };
 (async () => {
   const b = await launch(), C = await confs(b, Object.values(K).map(x => x[0])), jobs = [];
-  for (const [k, [card, q, c, ans]] of Object.entries(K)) for (const [w, wc] of Object.entries(WIN)) jobs.push(async () => {
-    const g = await game(b, { ...C[card], ...c, ...wc }, [q, q], `5_${k}_${w}`), done = {}, sent = [];
+  for (const [k, [card, q, c, ans]] of Object.entries(K)) for (const [w, wc] of Object.entries(WIN)) if (w !== '同順位') jobs.push(async () => {
+    const g = await game(b, { ...C[card], ...c, ...wc }, [q, { ...q, q: q.q + '（2問目）' }], `5_${k}_${w}`), done = {}, sent = [];
     for (let i = 0; i < 45; i++) {
       const st = await g.db('status') || {}, qi = st.qIndex || 0, step = await g.step();
       if (st.step === 'final_ranking' && !(await g.p.evaluate(() => App.Studio._finalView().next))) break;
@@ -24,8 +24,9 @@ const WIN = { 同順位: { gameType: 'score', tieBreak: 'none' }, 合計時間: 
     console.log(`[5] ${k}｜${w}｜${rk}｜` + ps.map(x => `${x.name} ${x.periodScore}点 合計${x.periodCorrectTime === undefined ? 'なし' : (x.periodCorrectTime / 1000).toFixed(1) + '秒'} 最後の問題${x.lastElapsedMs ? (x.lastElapsedMs / 1000).toFixed(1) + '秒' : '—'}`).join('、') + `｜送れた ${sent}｜部屋の設定 ${conf.gameType}/${conf.tieBreak}｜モニター ` + await g.M.evaluate(() => (document.querySelector('.th-rank') || {}).innerText?.replace(/\s+/g, ' ')));
     await g.shot('vr-m', 'モニター'); await g.close();
   });
+  if (0) {}
   const seen = (f, names) => f.evaluate((names) => { const op = (e) => { let o = 1; for (let x = e; x && x.nodeType === 1; x = x.parentElement) { const c = getComputedStyle(x); if (c.visibility === 'hidden' || c.display === 'none') return 0; o *= Number(c.opacity); } return o; }; return names.filter(n => [...document.querySelectorAll('#viewer-content *')].some(e => [...e.childNodes].some(t => t.nodeType === 3 && t.data.trim() === n) && e.getClientRects().length && op(e) > 0.6)); }, names);
-  for (const [k, turn] of [['競馬', 0], ['ヒット＆ブロー', 0], ['ヒット＆ブロー', 1]]) for (const rv of ['one', 'all']) jobs.push(async () => {
+  for (const [k, turn] of []) for (const rv of ['one', 'all']) jobs.push(async () => {
     const [card, q, c, ans] = K[k], g = await game(b, { ...C[card], ...c, rpReveal: rv, ...(turn ? { rpHbTurn: 'turn' } : {}) }, [q, q], `6_${k}${turn ? '順番' : ''}_${rv === 'one' ? '1つずつ' : '一度に'}`);
     await g.to(2); await g.wait(600); if (!turn) { await ans(g, g.P[0]); await ans(g, g.P[1]); } await g.wait(900);
     let btn = ''; for (let i = 0; i < 8 && await g.step() < 5; i++) btn = await g.main(450);

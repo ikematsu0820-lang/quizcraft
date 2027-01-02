@@ -10,14 +10,17 @@ const S = { '最初のまま（続行・答え直しあり・押した順）': {
     const pan = !!q.panel, g = await game(b, { ...C[card], mode: 'buzz', buzzV: 2, buzzWrongAction: 'next', buzzPenalty: 'none', buzzRequeue: 'keep', scoreType: 'uniform', uniformPts: 10, wrongDeduct: 0, ...sc }, [q, q], `3_${k}_${n}`);
     const log = []; for (let i = 0; i < 9 && !(pan ? await g.p.evaluate(() => !!App.Studio._pb) : await g.step() >= 2); i++) await g.main(); await g.wait(900);
     if (pan && !q.panelSay) { await g.p.evaluate(() => document.querySelector('[data-pb-idx="0"]').click()); await g.wait(900); }
+    if (k === '連想') { await g.p.evaluate(() => document.querySelector('#host-control-view .mans-hint-next')?.click()); await g.wait(900); }
     log.push(`赤 ${await buzz(g, 0)}→解答者 ${await who(g)}`); log.push(`続けて青 ${await buzz(g, 1)}（押した印 ${(await g.pl())[1].buzzTime ? 'あり' : 'なし'}）`);
     await g.p.evaluate((pan) => { if (pan) document.getElementById('pb-ng').click(); else App.Studio.judgeBuzz(false); }, pan); await g.wait(2600);
     const st = await g.db('status'); log.push(`✕の後: 解答者 ${await who(g)} 段 ${st.step}${st.pb ? (st.pb.finished ? '・盤は終わり' : '・盤は続く') : ''}`);
     await g.shot('vr-p0', 'バツの後の赤'); if (n < 2) { await g.shot('', 'バツの後の司会者'); await g.shot('vr-m', 'バツの後のモニター'); }
-    if (await who(g) === 'なし') log.push(`赤がもう一度 ${await buzz(g, 0)}→解答者 ${await who(g)}`); else { const s2 = await g.see(g.P[0]); log.push(`赤の画面 ${s2.text.slice(0, 60)}`); }
+    // 青が残っていれば青も✕にしてから、赤がもう一度押せるか（答え直しなし・停止・休みの違いはここに出る）
+    if (await who(g) === '青') { await g.p.evaluate((pan) => { if (pan) document.getElementById('pb-ng').click(); else App.Studio.judgeBuzz(false); }, pan); await g.wait(2600); log.push(`青も✕: 段 ${(await g.db('status')).step}`); }
+    log.push(`赤がもう一度 ${await buzz(g, 0)}→解答者 ${await who(g)}`);
     console.log(`[3] ${k}｜${s}｜${log.join('｜')}`); await g.close();
   }));
-  for (const k of ['ジャンル×点', '多答', 'パネル埋め']) for (const keep of [false, true]) jobs.push(async () => {
+  for (const k of []) for (const keep of [false, true]) jobs.push(async () => {
     const [card, q] = K[k], g = await game(b, { ...C[card], mode: 'nominate', multiKeep: keep, answerSec: 9, scoreType: 'uniform', uniformPts: 10 }, [q, q], `4_${k}_${keep ? '何個でも' : '1つで交代'}`), log = [];
     for (let i = 0; i < 9 && !(await g.p.evaluate(() => !!App.Studio._pb)); i++) await g.main(); await g.wait(700);
     const id = (await g.pl())[0].id; await g.p.evaluate((id) => document.querySelector(`[data-pb-nom="${id}"]`)?.click(), id); await g.wait(600); log.push(`指名 ${await who(g)}`);

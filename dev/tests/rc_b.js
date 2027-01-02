@@ -13,32 +13,31 @@ const key = async (g, f, t) => f.evaluate((t) => { const e = [...document.queryS
 const html = (f) => f.evaluate(() => { const c = document.getElementById('player-input-container').cloneNode(true); const ft = document.getElementById('choice-submit-footer'); return c.innerHTML.replace(/data:[^"')]+/g, '') + (ft ? '<送信の帯>' : ''); });
 (async () => {
   const b = await launch(), C = await confs(b, ['choice', 'sort', 'free', 'assoc_group']), jobs = [], H = {};
-  for (const [k, [card, q, c, ans]] of Object.entries(K)) for (const on of [true, false]) jobs.push(async () => {
-    const g = await game(b, { ...C[card], scoreType: 'uniform', uniformPts: 10, ...c, mode: 'normal', oneTapSubmit: on }, [q, q], `1_${k}_${on ? 'オン' : 'オフ'}`);
-    await g.to(2); await g.wait(500); const f = g.P[0]; const h0 = await html(f), s0 = await g.see(f);
-    const did = ans ? await ans(g, f, true) : (await key(g, f, '富士山')) ? '文字を打った' : '書く前'; await g.wait(700);
-    const x = (await g.pl())[0], s1 = await g.see(f); await g.shot('vr-p0', '選んだ直後');
-    H[`${k}${on}`] = h0; console.log(`[1] ${k}｜タップで確定 ${on ? 'オン' : 'オフ'}｜操作 ${did}｜答えは${x.lastAnswer === undefined || x.lastAnswer === null ? 'まだ届かない' : '届いた'}｜前のボタン ${s0.btn}｜後のボタン ${s1.btn}`);
-    await g.close();
+  const ID = (x) => JSON.stringify(x.lastAnswer);
+  // 「変更」で選び直して送れるか（1回／複数回 × タップで確定）
+  for (const k of ['択一', '択一の正解2つ', '並べ替え']) for (const at of ['single', 'multiple']) for (const on of [true, false]) jobs.push(async () => {
+    const [card, q, c] = K[k], g = await game(b, { ...C[card], scoreType: 'uniform', uniformPts: 10, ...c, mode: 'normal', answerAttempts: at, oneTapSubmit: on }, [q, { ...q, q: q.q + '（2問目）' }], `2b_${k}_${at === 'single' ? '1回' : '複数回'}_タップ${on ? 'オン' : 'オフ'}`), f = g.P[0], log = [];
+    await g.to(2); await g.wait(500); await K[k][3](g, f, false); await g.wait(250); await g.tap(f, 'button', '送信'); await g.wait(800); log.push(`最初の答え ${ID((await g.pl())[0])}`);
+    const ch = await g.tap(f, '.pl-change-btn'); await g.wait(500); if (k === '並べ替え') { await g.tap(f, 'button', 'やり直す'); await g.wait(200); } if (k === '択一の正解2つ') { await g.tap(f, '.player-choice-list button', '浜名湖'); await g.tap(f, '.player-choice-list button', '宍道湖'); }
+    await K[k][3](g, f, true); await g.wait(300); const s = await g.see(f); await g.shot('vr-p0', '変更して選び直した'); const sent = await g.tap(f, 'button', '送信'); await g.wait(900);
+    log.push(`変更ボタン ${ch ? 'あり' : 'なし'} 選び直した後のボタン [${s.btn}] 送信 ${sent ? '押せた' : 'ない'} 今の答え ${ID((await g.pl())[0])}`);
+    for (let i = 0; i < 6 && await g.step() < 5; i++) await g.main(); await g.wait(1500); log.push(`結果 ${(await g.pl())[0].lastResult} ${(await g.pl())[0].periodScore}点`);
+    console.log(`[2b] ${g.tag}｜${log.join('｜')}`); await g.close();
   });
-  // 順番の択一: ルールに欄は出ないが、前の値が残っていると効くか
-  for (const on of [true, false]) jobs.push(async () => { const g = await game(b, { ...C.choice, mode: 'turn', oneTapSubmit: on }, [F.choice, F.choice], `1_順番の択一_${on ? 'オン' : 'オフ'}`); await g.to(2); await g.wait(900); for (let i = 0; i < 2; i++) { const s = await g.see(g.P[i]); console.log(`[1] 順番の択一｜${on ? 'オン' : 'オフ'}｜${g.names[i]} ボタン ${s.btn}｜送信の帯 ${await g.P[i].evaluate(() => !!document.getElementById('choice-submit-footer'))}`); } await g.close(); });
-  // 2. 解答回数: 赤が誤答 → 司会が✕ → 答え直せるか → 正解
-  const SEND = { 択一: (g, f, ok) => K.択一[3](g, f, ok), 並べ替え: (g, f, ok) => K.並べ替え[3](g, f, ok) };
-  for (const k of Object.keys(K)) for (const at of ['single', 'multiple']) jobs.push(async () => {
-    const [card, q, c] = K[k], g = await game(b, { ...C[card], scoreType: 'uniform', uniformPts: 10, wrongDeduct: 0, ...c, mode: 'normal', answerAttempts: at }, [q, q], `2_${k}_${at === 'single' ? '1回' : '複数回'}`);
-    const f = g.P[0], auto = /択一|並べ替え/.test(k), log = [];
-    const send = async (ok) => { if (auto) { await K[k][3](g, f, ok); await g.wait(200); await g.tap(f, 'button', '送信'); } else await f.evaluate((a) => submitAnswer(myRoomId, myPlayerId, a), ok ? (k.includes('連想') ? 'バナナ' : '富士山') : '高尾山'); await g.wait(700); };
-    const now = async (t) => { const x = (await g.pl())[0], s = await g.see(f); log.push(`${t}: 答え${x.lastAnswer == null ? 'なし' : 'あり'} 結果${x.lastResult || (x.pendingResult ? '預かり' + x.pendingResult : 'なし')} ${x.periodScore}点 段${(await g.db('status')).step} ボタン[${s.btn}] 字[${s.text.slice(0, 90)}]`); };
-    await g.to(2); await g.wait(500); await send(false); await now('誤答を送った');
-    const hb = await g.p.evaluate(() => [...document.querySelectorAll('#host-control-view button')].filter(e => e.getClientRects().length && /^(〇|✕|○|×)$/.test(e.textContent.trim())).map(e => e.textContent.trim() + (e.disabled ? '(押せない)' : '')).join(' ')); log.push(`司会者の〇✕ [${hb}]`);
-    if (!auto) { await g.p.evaluate((id) => App.Studio.updatePlayerScore(id, false), (await g.pl())[0].id); await g.wait(600); await now('✕を付けた'); await g.shot('vr-p0', 'バツの後'); await g.wait(2600); await now('3秒後'); await g.shot('vr-p0', '3秒後'); }
-    await g.P[1].evaluate((a) => submitAnswer(myRoomId, myPlayerId, a), auto ? (k === '並べ替え' ? 'BADC' : k === '択一' ? 1 : [1, 3]) : '富士山'); await g.wait(4600); await now('2人とも答えて4.6秒'); await g.shot('vr-p0', '全員答えた後');
-    const again = await f.evaluate(() => { const b = document.querySelector('.pl-change-btn'); if (b && b.getClientRects().length) { b.click(); return '変更を押した'; } return '変更なし'; }); await g.wait(500); await send(true); await now(`もう一度（${again}）正解を送る`);
-    for (let i = 0; i < 6 && await g.step() < 5; i++) await g.main(); await g.wait(1800); await now('正解を表示'); await g.shot('vr-p0', '正解の後');
-    console.log(`[2] ${g.tag}\n   ` + log.join('\n   ')); await g.close();
+  // 複数回: ✕の後に答え直して〇（手書き・キーボード・連想）
+  for (const k of ['一問一答 手書き', '一問一答 キーボード', '連想 手書き']) for (const at of ['single', 'multiple']) jobs.push(async () => {
+    const [card, q, c] = K[k], g = await game(b, { ...C[card], scoreType: 'uniform', uniformPts: 10, ...c, mode: 'normal', answerAttempts: at }, [q, { ...q, q: q.q + '（2問目）' }], `2c_${k}_${at === 'single' ? '1回' : '複数回'}`), f = g.P[0], log = [];
+    if (k.includes('連想')) { await g.to(2); for (let i = 0; i < 2; i++) { await g.p.evaluate(() => document.querySelector('#host-control-view .mans-hint-next')?.click()); await g.wait(500); } } else await g.to(2);
+    const draw = async () => { const cv = await f.$('#player-input-container canvas'); if (!cv) return false; await g.p.evaluate(() => { document.getElementById('vr-p0').style.left = '0'; }); await g.wait(200); const bb = await cv.boundingBox(); if (!bb) return false; await g.p.mouse.move(bb.x + 40, bb.y + 40); await g.p.mouse.down(); await g.p.mouse.move(bb.x + 150, bb.y + 90, { steps: 6 }); await g.p.mouse.up(); await g.p.evaluate(() => { document.getElementById('vr-p0').style.left = '-3000px'; }); await g.wait(200); return true; };
+    const write = async (t) => { const ok = k.includes('キーボード') ? await key(g, f, t) : await draw(); await g.wait(250); const sent = await g.tap(f, 'button', '送信'); await g.wait(900); return `書けた ${ok} 送信 ${sent}`; };
+    const judge = async (ok) => { await g.p.evaluate(([id, ok]) => App.Studio.updatePlayerScore(id, ok), [(await g.pl())[0].id, ok]); await g.wait(700); };
+    log.push(`1回目 ${await write('高尾山')}`); await g.shot('', '1回目の司会者'); await judge(false); await g.shot('vr-p0', 'バツの直後'); await g.wait(2500); const a = (await g.pl())[0], s = await g.see(f); await g.shot('vr-p0', 'バツの3秒後');
+    log.push(`✕の3秒後 答え ${a.lastAnswer == null ? '空（書ける）' : '残ったまま'} 結果 ${a.lastResult || a.pendingResult || 'なし'} 字 [${s.text.slice(0, 80)}]`);
+    log.push(`2回目 ${await write('富士山')}`); const b2 = (await g.pl())[0]; log.push(`2回目の答え ${b2.lastAnswer == null ? 'なし' : 'あり'} 結果 ${b2.lastResult || b2.pendingResult || 'なし'}`); if (b2.lastAnswer != null && !b2.lastResult && !b2.pendingResult) { await judge(true); await g.shot('vr-p0', '2回目のマルの後'); }
+    for (let i = 0; i < 6 && await g.step() < 5; i++) await g.main(); await g.wait(1500); const z = (await g.pl())[0]; log.push(`最後 ${z.lastResult} ${z.periodScore}点`); console.log(`[2c] ${g.tag}｜${log.join('｜')}`); await g.close();
   });
+  // ジャンル×点に「時間内は何個でも」が残っている時、「？」に出るか
+  jobs.push(async () => { const p = await require('./rc_lib.js').open(b, 1280, 800); console.log('[4] ジャンル×点の「？」', await p.evaluate(([q]) => { const c = { mode: 'nominate', multiKeep: true, answerSec: 30, scoreType: 'uniform' }; const R = App.RuleCard; for (const k of Object.keys(R)) { if (typeof R[k] !== 'function') continue; try { const r = R[k](c, [q]); const s = JSON.stringify(r); if (s && s.includes('指名した人')) return k + ' ' + s.slice(0, 400); } catch (e) { /* 次 */ } } return 'どこにも出ない'; }, [F.panel_genre])); await p.context().close(); });
   await pool(5, jobs);
-  for (const k of Object.keys(K)) console.log(`[1] ${k} の入力の欄は、オンとオフで ${H[k + 'true'] === H[k + 'false'] ? '同じ' : 'ちがう'}`);
   await b.close(); console.log('done');
 })();
