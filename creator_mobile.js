@@ -617,6 +617,9 @@ App.CreatorMobile = {
         const barNew = document.getElementById('cm-bar-new');
         if (barNew) barNew.classList.toggle('hidden', hasBoard);
         this.C().paintListTools(); // まとめ作成・他セットから追加
+        // 下の帯の段の数は形式で変わるので、一覧の下の余白は帯の高さから（＋丸い「…」の分。creator_script.js fitPad と同じ）
+        const bar = document.getElementById('cm-list-bar'), fab = document.getElementById('cm-dialbtn');
+        if (bar && bar.offsetHeight) document.getElementById('cm-list-screen').style.setProperty('--cm-foot', `${bar.offsetHeight + 24 + fab.offsetHeight + 14}px`);
         const count = document.getElementById('cm-count');
         if (count) count.textContent = this.formatLabel().count;
 

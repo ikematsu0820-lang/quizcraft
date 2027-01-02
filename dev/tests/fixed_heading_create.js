@@ -76,7 +76,8 @@ const PAGE = () => {
     if (end[0].c > end[1] + 0.5) say(`一番下の物が下の帯に ${(end[0].c - end[1]).toFixed(0)}px 隠れる`);
     if (Math.abs(end[0].h - m0.h) > 0.5) say(`一番下で見出しが ${m0.h} → ${end[0].h}`);
     // 見出し（ボタンでない所）を押すと一番上へ
-    const spot = await p.evaluate(() => { const q = window.__parts(), R = q.head.getBoundingClientRect(); for (let x = R.left + 6; x < R.right - 6; x += 4) for (const y of [R.top + R.height / 2, R.bottom - 4]) { const e = document.elementFromPoint(x, y); if (e && q.head.contains(e) && !e.closest('button, a, input')) return [x, y]; } return null; });
+    //   指は近くのボタンに吸われるので、ボタンから20px離れた所。題名のボタンで埋まっている一覧には、押す所が無い
+    const spot = await p.evaluate(() => { const q = window.__parts(), R = q.head.getBoundingClientRect(), y = R.top + R.height / 2; const B = [...q.head.querySelectorAll('button')].map(b => b.getBoundingClientRect()).filter(r => r.width); for (let x = R.left + 6; x < R.right - 6; x += 4) { const e = document.elementFromPoint(x, y); if (e && q.head.contains(e) && B.every(r => x < r.left - 20 || x > r.right + 20)) return [x, y]; } return null; });
     if (spot) { await p.touchscreen.tap(...spot); await p.waitForTimeout(900); const c = (await p.evaluate(() => window.__look())).c; if (Math.abs(c - m0.c) > 1) say(`見出しを押しても一番上へ戻らない（${m0.c} → ${c}）`); }
     await p.evaluate(() => window.__fill(0));
   };
