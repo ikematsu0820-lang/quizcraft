@@ -1,0 +1,1 @@
+const t=Date.now();require('child_process').spawn('node', ['dev/tests/mon_align.js'], { stdio: 'inherit', env: { ...process.env, SHARD: '3/4', SHOTS: '' } }).on('exit', c => { console.log('sec', (Date.now()-t)/1000); process.exit(c); });

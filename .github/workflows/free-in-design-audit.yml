@@ -1,0 +1,28 @@
+name: Free in design audit
+on:
+  push:
+    branches: ['claude/audit-free-in-design']
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy: { fail-fast: false, matrix: { k: [ma1, ma2, ma3, ma4] } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - env: { PLAYWRIGHT: "${{ github.workspace }}/node_modules/playwright", SHOTS: /tmp/shots, ART: "${{ github.workspace }}/dev/tests/zz/pics.js", K: "${{ matrix.k }}" }
+        run: |
+          set +e
+          mkdir -p /tmp/shots
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          case "$K" in look|start|theme) T=dev/tests/place_stage.js; export PART=$K;; phone|pc) T=dev/tests/place_edit.js; export SIZE=$K;; *) T=dev/tests/zz/$K.js;; esac
+          [ -f "$T" ] || T=dev/tests/$K.js
+          timeout 900 node $T > /tmp/shots/log-$K.txt 2>&1; echo "code $?" >> /tmp/shots/log-$K.txt; cat /tmp/shots/log-$K.txt
+          cd /tmp/shots && git init -q . && git checkout -q -b out && git add -A && git -c user.name=ci -c user.email=ci@example.com commit -qm shots && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" out:claude/out-fid-${{ matrix.k }}
