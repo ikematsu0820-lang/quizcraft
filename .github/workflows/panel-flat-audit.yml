@@ -1,0 +1,44 @@
+name: Panel flat audit
+on:
+  push:
+    branches: ['claude/audit-panel-flat']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk >/dev/null
+      - env:
+          PLAYWRIGHT: ${{ github.workspace }}/node_modules/playwright
+        run: |
+          set +e; mkdir -p pf/after pf/before
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          git worktree add /tmp/before origin/dev -f >/dev/null
+          (cd /tmp/before && python3 -m http.server 8766 >/dev/null 2>&1 &)
+          sleep 1
+          r() { n=$1; shift; (timeout 280 env "$@"; echo "exit $?") > pf/$n.txt 2>&1; }
+          r flat SHOT=pf/after node dev/tests/panel_flat.js
+          r before LOOK=1 SHOT=pf/before APP_URL=http://127.0.0.1:8766/index.html node dev/tests/panel_flat.js &
+          r cell node dev/tests/panel_cell.js &
+          r rule_pts node dev/tests/panel_rule_pts.js &
+          wait $(jobs -rp | tail -3)
+          r form_pick node dev/tests/form_pick.js & A=$!
+          r type_pick node dev/tests/type_pick.js & B=$!
+          r step_seg node dev/tests/panel_step_seg.js & C=$!
+          r qa_cells node dev/tests/qa_cells.js & D=$!
+          wait $A $B $C $D
+      - if: always()
+        run: |
+          git config user.name "pf-audit" && git config user.email "pf-audit@users.noreply.github.com"
+          git checkout --orphan "pfout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add -f pf && git commit -qm "panel flat audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-pf-${GITHUB_SHA::7}"
