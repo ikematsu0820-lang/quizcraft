@@ -2,7 +2,7 @@ import XCTest
 final class T: XCTestCase {
   let out = ProcessInfo.processInfo.environment["OUT"] ?? "/tmp/iosout"
   let sb = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-  var app = XCUIApplication(); var ch = "a"; var lines: [String] = []; var top: CGFloat = 59
+  var app = XCUIApplication(); var ch = "a"; var lines: [String] = [] { didSet { try? lines.joined(separator: "\n").write(toFile: "\(out)/result.txt", atomically: true, encoding: .utf8) } }; var top: CGFloat = 59
   @discardableResult func js(_ s: String) -> String {
     var r = URLRequest(url: URL(string: "http://127.0.0.1:8765/run?\(ch)")!); r.httpMethod = "POST"; r.httpBody = s.data(using: .utf8); r.timeoutInterval = 40
     let e = expectation(description: "js"); var o = ""
@@ -74,6 +74,7 @@ final class T: XCTestCase {
   }
   func testAll() {
     continueAfterFailure = true
-    for c in ["b", "a"] { run(c, full: false); run(c, full: true); try? lines.joined(separator: "\n").write(toFile: "\(out)/result.txt", atomically: true, encoding: .utf8) }
+    for c in ["b", "a"] { run(c, full: false); run(c, full: true) }
+    lines.append("終わり")
   }
 }

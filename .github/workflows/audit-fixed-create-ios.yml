@@ -27,7 +27,11 @@ jobs:
           xcrun simctl boot $U; xcrun simctl bootstatus $U -b | tail -2
           (cd dev/ios && xcodegen generate)
           xcodebuild build-for-testing -project dev/ios/Head.xcodeproj -scheme Head -destination "id=$U" -derivedDataPath /tmp/dd 2>&1 | tail -30
-          TEST_RUNNER_OUT=/tmp/iosout xcodebuild test-without-building -project dev/ios/Head.xcodeproj -scheme Head -destination "id=$U" -derivedDataPath /tmp/dd 2>&1 | tail -80 | tee /tmp/iosout/xcode.txt || true
+          sleep 60
+          for n in 1 2 3; do
+            TEST_RUNNER_OUT=/tmp/iosout xcodebuild test-without-building -project dev/ios/Head.xcodeproj -scheme Head -destination "id=$U" -derivedDataPath /tmp/dd 2>&1 | tail -80 | tee /tmp/iosout/xcode$n.txt || true
+            grep -q 終わり /tmp/iosout/result.txt && break; cp /tmp/iosout/result.txt /tmp/iosout/result-$n.txt || true
+          done
       - if: always()
         run: |
           mkdir -p shout && cp /tmp/iosout/* shout/ || true
