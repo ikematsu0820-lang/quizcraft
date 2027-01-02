@@ -1,0 +1,2 @@
+merge labels ok（16形式）
+exit 0
