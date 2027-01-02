@@ -1,10 +1,10 @@
-// 見張り: 1対1の点はルールの配点で一律。マスごとに「点」を書く所を出さない（2027-01-02 持ち主「1対1なら、点数は一律にして、この点という項目は入らない」）
+// 見張り: パネル埋め（前の「1対1」）の点はルールの配点で一律。マスごとに「点」を書く所を出さない（2027-01-02 持ち主「1対1なら、点数は一律にして、この点という項目は入らない」）
 //   1. 新しい1対1: スマホの書く面は 見出し・問題文・正解 の3つ（同じ幅）、PCの行にも点の欄なし、ルールは「一律」と「正解 ◯点」。貼り付けの4つ目に点があっても入らない
 //   2. 本番: どのマスも同じ点が入り、「？」も同じ
 //   3. 前の1対1（マスごとの点つき）: 開く・保存で変わらず、本番でも前の点。付いているマス・書く行・ルールに見え、マスを入れ替えると点も動く。書く欄はない
 //   4. ルールの「外す」で、セットの全部の1対1からまとめて外れる（聞いてから）。見えない点が残らない（枚数の間は出さない）
 //   5. 多答とジャンル×点は今までどおり、マスごとに点を書ける
-//   SHOT=フォルダ で写真
+//   SHOT=フォルダ で写真（LOOK=1 なら写真だけ）
 const fs = require('fs'), { launch, open, host } = require('./open_lib.js');
 const SHOT = process.env.SHOT || '', bad = [], is = (t, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) bad.push(`${t}: ${JSON.stringify(got)}（決まりは ${JSON.stringify(want)}）`); };
 if (SHOT) fs.mkdirSync(SHOT, { recursive: true });
@@ -50,23 +50,25 @@ const reopen = (p, title) => p.evaluate(async (title) => { const C = App.Creator
   await Promise.all([['スマホ', 390, 844], ['小さいスマホ', 375, 667], ['PC', 1280, 900]].map(async ([W, w, h]) => {
     const sp = w < 768, shot = async (p, n) => { if (SHOT) await p.screenshot({ path: `${SHOT}/${W}-${n}.png` }); };
     // ---- 1. 新しい1対1 ----
-    let p = await start(b, w, h, 'panel_quiz');
+    let p = await open(b, w, h); await p.evaluate(() => { App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.selectType); document.querySelector('[data-type="panel_quiz"]').scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(400); await shot(p, '新しいセット'); await p.context().close();
+    p = await start(b, w, h, 'panel_quiz');
     is(`${W} 新しい: 点`, await seen(p), { in: 0, cell: '', row: '' });
-    if (sp) { const f = await faces(p, 9); is(`${W} 新しい: 書く面`, f, { f: '見出し・問題文・正解', even: true, old: '' }); await shot(p, '新しい1対1-書く'); await done(p); } else await shot(p, '新しい1対1-書く');
+    if (sp) { const f = await faces(p, 9); is(`${W} 新しい: 書く面`, f, { f: '見出し・問題文・正解', even: true, old: '' }); await shot(p, '新しいパネル埋め-書く'); await done(p); } else await shot(p, '新しいパネル埋め-書く');
     await p.evaluate(() => { App.PanelBoard.openPaste(document.getElementById('pb-list')); const t = document.getElementById('pb-paste-text'); if (/\t\d+(\n|$)/.test(t.placeholder)) console.log('ERR 貼り付けの見本に点がある'); t.value = '川\t世界一長い川は？\tナイル川\t7\n山\t日本一高い山は？\t富士山'; document.getElementById('pb-paste-ok').click(); }); await p.waitForTimeout(500);
     is(`${W} 貼り付けの点`, await p.evaluate(() => `${App.PanelBoard.readPanels(false).filter(x => !x.blank).map(x => `${x.answer}${x.pts}`).join()} ${[...document.querySelectorAll('.toast, #toast, [class*="toast"]')].some(x => /点は一律/.test(x.textContent))}`), 'ナイル川,富士山 true');
     let r = await rules(p, sp); is(`${W} 新しい: ルール`, [r.tiles, r.row, r.old], ['一律*/枚数/司会が決める', '正解', '']);
-    await p.evaluate(() => document.getElementById('rp-uniform')?.scrollIntoView({ block: 'center' })); await shot(p, '新しい1対1-ルール');
+    await p.evaluate(() => document.getElementById('rp-uniform')?.scrollIntoView({ block: 'center' })); await shot(p, '新しいパネル埋め-ルール');
     // ---- 3. 前の1対1 ----
     await p.evaluate(() => App.CreatorMobile.closeSheet?.()); await p.waitForTimeout(400);
     await load(p, sp, OLD, '前'); const was = '5,10, 10,';
     is(`${W} 前: 開いた点`, await ptsNow(p), was); is(`${W} 前: 見える点`, await seen(p), { in: 0, cell: '5点 10点', row: sp ? '' : '5点 10点' });
-    if (sp) { const f = await faces(p); is(`${W} 前: 書く面`, f, { f: '見出し・問題文・正解', even: true, old: '5点 10点' }); await shot(p, '前の1対1-書く'); await done(p); } else await shot(p, '前の1対1-書く');
+    if (sp) { const f = await faces(p); is(`${W} 前: 書く面`, f, { f: '見出し・問題文・正解', even: true, old: '5点 10点' }); await shot(p, '前のパネル埋め-書く'); await done(p); } else await shot(p, '前のパネル埋め-書く');
     await p.evaluate(() => { const c = document.querySelectorAll('.pbg-num .pbg-cell'); document.querySelector('.pbg-num')._onSwap(c[0], c[2]); }); await p.waitForTimeout(200);
     is(`${W} 前: 入れ替え`, [await ptsNow(p), (await seen(p)).cell], [',10,5 10,', '10点 5点']);
     await p.evaluate(() => { const c = document.querySelectorAll('.pbg-num .pbg-cell'); document.querySelector('.pbg-num')._onSwap(c[0], c[2]); }); await p.waitForTimeout(200);
     r = await rules(p, sp); is(`${W} 前: ルール`, r, { tiles: 'マスの点*/枚数/司会が決める', row: '点のないマス', old: '5点 1マス・10点 2マス', cut: false });
-    await p.evaluate(() => document.getElementById('rp-pts-off')?.scrollIntoView({ block: 'center' })); await shot(p, '前の1対1-ルール');
+    await p.evaluate(() => document.getElementById('rp-pts-off')?.scrollIntoView({ block: 'center' })); await shot(p, '前のパネル埋め-ルール');
+    if (process.env.LOOK) { await p.context().close(); return; } // 前の版の写真だけ撮る時
     const tile = async (v) => { await p.evaluate((v) => document.querySelector(`[data-rp="pbScore"][data-val="${v}"]`).click(), v); await p.waitForTimeout(350); };
     await tile('count'); is(`${W} 枚数の間`, [(await ruleNow(p)).old, (await p.evaluate(() => document.querySelectorAll('.pb-old').length))], ['', 0]);
     await tile('pts'); is(`${W} 枚数から戻す`, [(await ruleNow(p)).old, await ptsNow(p)], ['5点 1マス・10点 2マス', was]);

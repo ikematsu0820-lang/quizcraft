@@ -407,7 +407,8 @@ App.PanelBoard = {
         return ['none', 'a', 'q'].includes(this.front) ? this.front : 'a';
     },
     // パネルの形。形式選びで選んで始め（start）、書く画面では上に名前だけ（2026-12-31 持ち主「パネルから問題作成に行く時、一対多か一対一かのどっちか選ばせる」）
-    FORMS: [['one', '1対1'], ['board', 'ジャンル×点'], ['many', '多答']],
+    //   名前はここだけ（「新しいセット」の札 data-panel-form も、書く画面の上も、ここから出す）。one は前の「1対1」（2027-01-02 持ち主「名称をパネル埋めに」）。注記では 1対1 のまま
+    FORMS: [['one', 'パネル埋め'], ['board', 'ジャンル×点'], ['many', '多答']],
     formKey: function () { return this.board ? 'board' : this.formNow(); },
     formName: function (k) { return (this.FORMS.find(f => f[0] === (k || this.formKey())) || [])[1] || ''; },
     renderStyleTabs: function () {
@@ -2722,3 +2723,6 @@ function renderPlayerPanelBoard(st, p) {
     const bz = box.querySelector('.pbp-buzz');
     if (bz) bz.onclick = () => { const real = document.getElementById('player-buzz-btn'); if (real) { real.disabled = false; real.click(); } bz.disabled = true; bz.classList.add('pl-lit'); };
 }
+
+// 「新しいセット」のパネルの札の名前
+document.querySelectorAll('[data-panel-form]').forEach(e => { e.textContent = App.PanelBoard.formName(e.dataset.panelForm); });
