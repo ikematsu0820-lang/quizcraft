@@ -2,6 +2,7 @@
 //   1. スマホのルール・デザインのシート: 名前は、その行の操作と同じ高さ（縦の真ん中）。スイッチはどれも右端。全部の形式 × 選べる解答権
 //      前は「誤答後・誤答者・ほかの人」だけ上に寄り、ルールのスイッチだけ文字のすぐ右だった（PC向けの決まりがシートにも効いていた）
 //   2. PCで問題を開いた時、形の名前の右の「＋」は、名前と同じ高さ。全部の形式
+//      デザインの「配置」の行は、PCの幅でもはみ出さない・重ならない。「特大」「最大」を選んだセットを開くと、PCでも印が付く
 //   3. ジャンル×点の数の欄は「得点レベル・ジャンル数」、ほかの盤は「縦・横」。スマホ2つとPCで同じ名前・1行で、動く向きは前と同じ（得点レベル＝段、ジャンル数＝列）
 const fs = require('fs');
 const { launch, open } = require('./open_lib.js'), L = require('./scene_real_lib.js');
@@ -57,6 +58,25 @@ const unfold = (p) => p.evaluate(() => document.querySelectorAll('#cm-sheet-body
           const r = document.createRange(); r.selectNodeContents(n); const a = r.getBoundingClientRect(), c = i.querySelector('svg').getBoundingClientRect();
           return Math.round((a.top + a.height / 2 - c.top - c.height / 2) * 10) / 10;
         }, JSON.parse(JSON.stringify(L.FIX[f])));
+        for (const wide of [1280, 1100, 1920]) {
+          await p.setViewportSize({ width: wide, height: 900 });
+          const r = await p.evaluate(async () => {
+            const wait = (n) => new Promise(r => setTimeout(r, n)), out = [], D = App.Data.currentDesign, t = document.querySelector('.cp-tab[data-cp-panel="design"]'); if (!t.classList.contains('cp-tab-on')) t.click(); await wait(60);
+            for (const v of ['13vh', '18vh']) {
+              D.qFontSize = D.cFontSize = v; App.Creator.renderActivePanelContent('design'); await wait(40);
+              const h = document.querySelector('.design-subtab-btn[data-tab="place"]'); if (!h) return out; if (h.getAttribute('aria-expanded') !== 'true') h.click(); await wait(40);
+              const box = document.querySelector('.ds-fold[data-tab="place"] .ds-body');
+              box.querySelectorAll('.ds-row').forEach(r => {
+                const l = r.querySelector('.ds-row-l'), c = r.querySelector('.ds-row-c'), a = l.getBoundingClientRect(), m = r.getBoundingClientRect(), b = [...c.querySelectorAll('button')].map(x => x.getBoundingClientRect()); if (!b.length) return;
+                if (b.some(x => x.left < a.right + 2 || x.right > m.right + 4 || Math.abs(x.top - b[0].top) > 1)) out.push(`「${l.textContent}」の行に収まらない`);
+              });
+              ['qFontSize', 'cFontSize'].forEach(k => { const b = [...box.querySelectorAll(`[data-ds-key="${k}"]`)]; if (b.length && b.filter(x => x.classList.contains('on')).map(x => x.dataset.dsVal).join() !== v) out.push(`${k} が ${v} の時に印が付かない`); });
+            }
+            return out;
+          });
+          r.forEach(x => ng(`PC ${wide} デザイン ${x}`, f));
+        }
+        await p.setViewportSize({ width: w, height: h });
         if (d !== null) { plus++; if (Math.abs(d) > 2) ng(`PC「＋」が名前から ${d}px`, f); }
       }
     }

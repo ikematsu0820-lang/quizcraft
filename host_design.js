@@ -324,7 +324,6 @@ App.Design = {
             { v: 'middle', tip: '上下の中央', t: ico('<path d="M2.5 8h2M11.5 8h2"/><rect x="5.5" y="5.5" width="5" height="5" rx="1"/>') },
             { v: 'bottom', tip: '下', t: ico('<path d="M2.5 13.5h11"/><rect x="5.5" y="6" width="5" height="5" rx="1"/>') },
         ];
-        const SIZE3 = this.FONT_SIZES.slice(0, 3);
         // 音量（D12）— BGMと効果音を別々に。空は100
         const VOL_OPTS = [{ v: '', t: '100' }, { v: '75', t: '75' }, { v: '50', t: '50' }, { v: '25', t: '25' }, { v: '0', t: '消す' }];
         const ALIGN_OPTS = [{ v: 'left', t: '左寄せ' }, { v: 'center', t: '中央' }, { v: 'right', t: '右寄せ' }];
@@ -376,29 +375,29 @@ App.Design = {
             : pcRows ? dsRow('配置', `<button type="button" id="design-grid-config-btn" class="ds-pick"><span id="design-grid-summary">${gridSummary()}</span>${chev}</button>`)
             : `<button type="button" id="design-grid-config-btn" class="ds-wide"><span>${choicesLabel}の配置</span><span id="design-grid-summary">${gridSummary()}</span></button>`;
         // 配置 — 文字の大きさ・揃え・位置（色は「形と色」の「色」の1か所だけ 2027-01-01 持ち主「全部はい」）
-        //   1つの設定は field の1回で書く: 名前・最初の値はスマホとPCで同じで、変わるのは操作の形だけ（前は別々に書いていて、名前が違っていた）
+        //   1つの設定は field の1回で書く: 名前・最初の値はスマホとPCで同じで、変わるのは操作の形だけ。選べる物も同じ（前は別々に書いていて名前が違い、大きさはPCだけ3段だった）
         const field = (name, key, sp, pc = sp, def = '') => pcRows ? only(key, dsRow(name, seg(name, key, pc, def))) : miniSelect(name, key, sp, def);
         const DIR = [{ v: '', t: '横書き' }, { v: 'vertical', t: '縦書き' }], AUTO = [{ v: '', t: '自動' }];
         const placeOf = {
             question: () => {
                 const freeType = ((window.App.Creator && window.App.Creator.currentType) || '').startsWith('free');
-                const size = field(N.size, 'qFontSize', this.FONT_SIZES, SIZE3), dir = field(N.dir, 'qWritingMode', DIR);
+                const size = field(N.size, 'qFontSize', this.FONT_SIZES), dir = field(N.dir, 'qWritingMode', DIR);
                 const pos = miniSelect(N.pos, 'layout', [{ v: 'top', t: '上側' }, { v: 'left', t: '左側' }, { v: 'right', t: '右側' }, { v: 'bottom', t: '下側' }].concat(freeType ? [{ v: 'center', t: '中央' }] : []));
                 const img = window.App.QuestionImage && window.App.QuestionImage.supports() && here.photo ? miniSelect('画像の置き方', 'qImgLayout', [{ v: '', t: '文字の上' }, { v: 'side', t: '文字の横' }]) + playerImg() : '';
                 // PCは、左右と上下を「揃え」の1行に並べる
                 if (pcRows) return size + dir + only('align', dsRow(N.align, seg(N.align, 'align', H_ICONS, 'center') + only('qVAlign', seg(N.valign, 'qVAlign', V_ICONS, 'middle')))) + pos + img;
                 return cells(size + miniSelect(N.align, 'align', ALIGN_OPTS, 'center') + miniSelect(N.valign, 'qVAlign', V_ALIGN_OPTS, 'middle') + dir) + cells(pos) + cells(img);
             },
-            qtitle: () => cells(field(N.size, 'qTitleFontSize', this.FONT_SIZES, SIZE3) + field(N.align, 'qTitleAlign', ALIGN_OPTS, H_ICONS, 'center')),
+            qtitle: () => cells(field(N.size, 'qTitleFontSize', this.FONT_SIZES) + field(N.align, 'qTitleAlign', ALIGN_OPTS, H_ICONS, 'center')),
             choices: () => {
                 const C = window.App.Creator || {};
                 const prefix = here.deck || (C.currentType || '').startsWith('choice') && !C.oxMode && C.choiceSubtype !== 'multi';
                 const imgs = window.App.ItemImage && window.App.ItemImage.supports() && shows('cImgMode') ? miniSelect('画像の見せ方', 'cImgMode', [{ v: '', t: '画像と文字' }, { v: 'only', t: '画像だけ' }]) + playerImg() : '';
-                const rows = field(N.size, 'cFontSize', this.FONT_SIZES, SIZE3) + (isPanel ? '' : field(N.align, 'cAlign', ALIGN_OPTS, H_ICONS, 'left'))
+                const rows = field(N.size, 'cFontSize', this.FONT_SIZES) + (isPanel ? '' : field(N.align, 'cAlign', ALIGN_OPTS, H_ICONS, 'left'))
                     + (prefix ? field(N.mark, 'cPrefixType', [{ v: '', t: 'ABC' }, { v: 'lower', t: 'abc' }, { v: 'number', t: '123' }]) : '');
                 return cells(rows) + gridBtn() + cells(imgs);
             },
-            reveal: () => !this._revealColorApplies() ? '' : cells(field(N.size, 'revealFontSize', AUTO.concat(this.FONT_SIZES), AUTO.concat(SIZE3))),
+            reveal: () => !this._revealColorApplies() ? '' : cells(miniSelect(N.size, 'revealFontSize', AUTO.concat(this.FONT_SIZES))),
         };
 
         const bodyHtml = {
