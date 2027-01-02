@@ -167,6 +167,7 @@
   - 番組の型（2026-12-22）: 夜の特番 golden／早押し決戦 classic／昼のバラエティ pop／知の殿堂 clean／夜の街 neon／シンプル plain。`tv` に舞台の柄（`ground` → `GROUND`）・問題の板（`q`…）・札（`tag`）・行（`face`…）・番号（`num`）・台（`base`）・地に直に書く字（`ink`・`out`）・正解（`good`…）の値と、形の印（`ball` 丸い番号・`sticker` 貼り札・`slant` 斜めの札・`cols` 4択の列）。`palettes` に色の組。選ぶと `design.stage`・`cSkin:'tv'`・`qSkin:'tv'`・`look` が入り、`setTvVars` が `--tv-*`・`--fx-k` を付ける（部品は `theme_tv.css`。択一・並べ替え・連想・カード・競馬の行は `choice_skin.js` tvRows が同じ `.tv-row` に）。自分で変えた色（`plainOf` と違う値）は部品の色より先に使う。前の値で保存したセットは `fresh` が読み替える（2027-01-01）。
   - 「第◯問」（2027-01-01）: `bridgeStyle:'tv'` は `bridge_view.js` が `.bv-tv`（帯 `-bar` ＋板 `-plate`）を描き、形は `theme_tv.css` がテーマの印（`tvk-…`）で変える。文字の色・大きさ（`bridgeTextColor`・`bridgeFontSize`）はテーマと違う値を選んだ時だけ効く。`design.look` は今 `'3'`。`'2'` のセットは、前のテーマの動き（`LOOK2_BRIDGE`）のままなら板に替え、選び直した動きは残す。
   - 着せ替え（`group:'dress'`）: 新聞記事／学校／レトロゲーム。2027-01-01 から番組のテーマと同じ `tv` で描く（印は `tate` 縦書きの札・`chalk` チョークの囲み・`pixel` 角の欠けた枠、`qPat` は問題の板の罫線。部品のふちと厚みは `--tv-edge` の1か所）。おもちゃ箱は `hidden`（一覧に出さない、保存済みは動く）。
+  - 世界を持つ着せ替え6つ（2027-01-02）: `memo` 捜査ボード・`led` 駅・`slip` 居酒屋・`mato` 縁日・`zabu` 寄席・`ticket` 映画館。面に重ねる柄は `PAT`（`qPat` 問題の板・`tagPat` 第◯問の札・`facePat` 選択肢の行）、`kan` は漢数字、`read` は長い問題文の書体、`hang` は短い4択を縦書きの短冊にする枚数、`paint` は選択肢ごとの座布団の色。
   - 地の柄の選び替え: `design.ground`（`GROUND` の名前か `'none'`。テーマの柄と同じ時は値を持たない）。読むのは `Themes.groundOf` → `stageBg` の1か所、題名・第◯問・結果の画面へは `groundPick` で渡す（2027-01-01）。
   - 演出（`design.fxLevel`・`fxIn`・`fxReveal`・`fxWrong`）は `ChoiceSkin.FX` に選べる物。クラスは `fx-in-*`・`fx-rv-*`・`fx-ng-*`。
   - テーマを選ぶと `currentDesign` に色・書体・文字の飾りが書き込まれる。
