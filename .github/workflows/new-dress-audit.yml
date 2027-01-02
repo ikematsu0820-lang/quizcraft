@@ -1,0 +1,26 @@
+name: New dress audit
+on:
+  push:
+    branches: ['claude/audit-new-dress']
+permissions:
+  contents: read
+jobs:
+  flow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy: { fail-fast: false, matrix: { tree: [before, after], n: [1, 2, 3, 4, 5, 6] } }
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - env: { PLAYWRIGHT: playwright }
+        run: |
+          set +e
+          # before … アプリだけを着せ替えの前に戻す（試験と並びは同じ）
+          [ "${{ matrix.tree }}" = before ] && git checkout 3f4e823a -- bridge_view.js choice_skin.js host_core.js index.html theme_presets.js theme_tv.css viewer.js
+          sed -i 's|^MINE=.*|MINE="0129 0131 0135 0140 0143 0152 0164 0168 0169"|' dev/tests/ci.sh
+          bash dev/tests/ci.sh 2>&1 | grep "^NG\|^OK" | sed "s/^/@@ ${{ matrix.tree }} /"
