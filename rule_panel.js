@@ -834,7 +834,7 @@ App.RulePanel = {
             box.innerHTML = `${this.head('配点')}<p class="rp-fixed"><b>1問1点</b></p>`;
             return;
         }
-        // パネル（ジャンル×点以外）は「得点 マスの点／枚数／司会が決める」の1行（2026-12-29 持ち主 — 前は配点・正解・得点の3行）
+        // パネル（ジャンル×点以外）は「得点 マスの点（1対1は一律）／枚数／司会が決める」の1行（2026-12-29 持ち主 — 前は配点・正解・得点の3行）
         const PBo = window.App.PanelBoard;
         if (ctx.isPanel && !ctx.panelBoard && !(PBo && PBo.board)) return this.renderPanelPts(box);
         // ジャンル×点の盤は点がマスごと。一律の点と連続正解は効かないので出さない
@@ -995,6 +995,7 @@ App.RulePanel = {
     },
 
     // パネルの得点 — マスの点（点を書かなかったマスは「点のないマス」）／取った枚数／司会が決める
+    //   1対1だけのセットは「一律」（2027-01-02 持ち主）。前の1対1にマスごとの点が付いている間だけ「マスの点」のままで、その点と「外す」が出る（panel_board.js setPts）
     // 配点「順位ごと」の欄（ランキング。一覧でもマス目でも同じ物）
     posRows: function (conf) {
         // 答えの数まで（セットで一番多い数）。初めは上の順位ほど高い点、答えが増えた分は今の表の最後の点（判定と同じ — 開いただけで点が変わらないように）
@@ -1017,11 +1018,16 @@ App.RulePanel = {
         const canPos = RE.can('scorePos', ctx).ok; // ランキングのある盤だけ
         const cur = conf.scoreType === 'host' && canHost ? 'host' : conf.panelScore === 'count' ? 'count' : conf.scoreType === 'pos' && canPos ? 'pos' : 'pts';
         conf.scoreType = ['host', 'pos'].includes(cur) ? cur : 'uniform';
-        const items = [{ value: 'pts', label: 'マスの点' }, { value: 'count', label: '枚数' }].concat(canPos ? [{ value: 'pos', label: '順位ごと' }] : []).concat(canHost ? [{ value: 'host', label: '司会が決める' }] : []);
+        const PB = window.App.PanelBoard, { old, many } = PB.setPts(), flat = !many && !old.length;
+        const items = [{ value: 'pts', label: flat ? '一律' : 'マスの点' }, { value: 'count', label: '枚数' }].concat(canPos ? [{ value: 'pos', label: '順位ごと' }] : []).concat(canHost ? [{ value: 'host', label: '司会が決める' }] : []);
         let html = `${this.head('得点')}${this.tiles('pbScore', items, cur)}`;
+        if (old.length && cur !== 'count') {
+            const n = new Map(); old.sort((a, b) => a - b).forEach(x => n.set(x, (n.get(x) || 0) + 1));
+            html += `<div class="lk-old"><span>${[...n].map(([x, k]) => `${x}点 ${k}マス`).join('・')}</span><button type="button" id="rp-pts-off">外す</button></div>`;
+        }
         if (cur === 'pts' || cur === 'pos') {
             const v = conf.uniformPts !== undefined && conf.uniformPts !== '' ? conf.uniformPts : 1;
-            html += cur === 'pos' ? this.posRows(conf) : this.row('点のないマス', this.num('rp-uniform', v, '点'));
+            html += cur === 'pos' ? this.posRows(conf) : this.row(flat ? '正解' : '点のないマス', this.num('rp-uniform', v, '点'));
             const streak = Number(conf.streakBonus) || 0;
             let adv = '';
             if (RE.can('streakBonus', ctx).ok) adv += this.row('連続正解', `<div style="display:flex; gap:6px; flex-wrap:wrap;">${this.num('rp-streak', streak, '点', { zero: 'なし' })}${streak > 0 ? this.select('rp-streak-grow', [{ v: 'same', t: '一定' }, { v: 'grow', t: '増加' }], conf.streakGrow ? 'grow' : 'same') : ''}</div>`);
@@ -1036,9 +1042,17 @@ App.RulePanel = {
                 if (v === cur) return;
                 conf.panelScore = v === 'count' ? 'count' : null;
                 conf.scoreType = ['host', 'pos'].includes(v) ? v : 'uniform';
+                const list = document.getElementById('pb-list');
+                if (list) PB.renderNumGrid(list); // 前の点は、枚数の間は出さない
                 this.changed();
             };
         });
+        const off = box.querySelector('#rp-pts-off');
+        if (off) off.onclick = async () => {
+            if (!(await window.App.Dialog.confirm('マスごとの点を外しますか？', { ok: '外す', danger: true }))) return;
+            PB.dropOldPts();
+            this.changed();
+        };
         const u = box.querySelector('#rp-uniform');
         if (u) u.oninput = u.onchange = () => { conf.uniformPts = u.value === '' ? '' : Math.max(0, parseInt(u.value) || 0); this.soft(); };
         const sk = box.querySelector('#rp-streak');

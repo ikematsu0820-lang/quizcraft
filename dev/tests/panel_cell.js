@@ -3,7 +3,7 @@
 //   ・「次へ」で次のマスへ止まらずに進む。最後のマスの次は、空きのある次の面の1つ目。全部書いたら閉じる（点は順番に入れない）
 //   ・変換中の Enter では進まない。マス・面を替えても、書く欄から離れない（キーボードが閉じない）
 //   ・キーボードが出ても（390×450・375×360）、7×7の盤が全部見えて、欄が盤からはみ出さない
-//   ・点は数字の盤の「決定」で次のマスへ
+//   ・点（多答）は数字の盤の「決定」で次のマスへ。1対1に点の面は無い（panel_flat.js）
 //   ・ジャンル×点: ジャンル名も盤の上で（× で消す）、縦に進む。左の点はその行の全ジャンルに入り、並べ直すのは閉じてから
 //   ・カード: ドボンは書き終えたら閉じる（印は最初の画面で — dobon_board.js）。カウントアップはカードを書き終えたら「数」へ続く（2026-12-31 持ち主「カードなどもそろえて」）
 const path = require('path'); const fs = require('fs');
@@ -51,7 +51,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   ng(log.join(' ') === '見出し1 見出し2 見出し3 問題文1 問題文2 問題文3 正解1 正解2 正解3', `順番 ${log.join(' ')}`);
   ng(await at(p) === 'なし', `書き終わり ${await at(p)}`);
   ng(await saved(p) === 'h1/q1/a1/ h2/q2/a2/ h3/q3/a3/', `保存 ${await saved(p)}`);
-  // 変換中の Enter・マスと面を替える・点
+  // 変換中の Enter・マスと面を替える
   await tap(p, '.pbg-num .pbg-cell', 1); await p.waitForTimeout(300);
   await p.evaluate(() => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true })));
   const w = [await at(p)];
@@ -59,12 +59,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await tap(p, '.pc-faces [data-face="q"]'); w.push(await at(p));
   ng(w[1] === `${w[0].slice(0, -1)}3` && w[0].endsWith('2') && w[2] === '問題文3', `替える ${w.join(' ')}`);
   ng(await p.evaluate(() => { const x = document.querySelector('#pc-ov .csp-br'); return getComputedStyle(x).visibility === 'visible'; }), '改行が出ない');
-  await tap(p, '.pc-faces [data-face="a"]'); await tap(p, '.pc-cells button', 0); await tap(p, '.pc-faces [data-face="p"]'); await p.waitForTimeout(500);
-  await tap(p, '#np-ov .np-k[data-k="5"]'); await tap(p, '#np-ov .np-ok'); await p.waitForTimeout(600);
-  const np = await p.evaluate(() => `${document.querySelector('.pc-head b').textContent}${document.getElementById('np-ov') ? '・数字の盤' : ''}`);
-  await p.evaluate(() => App.NumPad.close(false)); await p.waitForTimeout(300);
-  await tap(p, '.pc-done');
-  ng(np === '2・数字の盤' && (await saved(p)).startsWith('h1/q1/a1/5 h2/q2/a2/ '), `点 ${np} ${await saved(p)}`);
+  await tap(p, '.pc-done'); await p.waitForTimeout(400);
   // マス数の ＋ で1マス増える（1×3 → 4マス。盤の下の「＋」はやめた 2026-12-31 持ち主）
   await tap(p, '.pbg-size-f:last-child .rp-step', 1); await p.waitForTimeout(300);
   const added = await p.evaluate(() => `${document.querySelectorAll('#pb-list .pb-row').length} ${['rows', 'cols', 'n'].map(k => document.getElementById('pbg-' + k).value)}`);
@@ -85,6 +80,16 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     }
     await p.context().close();
   }
+  // 点
+  p = await open(390, 844, 'panel_many');
+  await tap(p, '.pbg-num .pbg-cell', 0); await p.waitForTimeout(300); for (const t of ['a1', 'a2']) { await p.keyboard.type(t); await p.keyboard.press('Enter'); await p.waitForTimeout(60); }
+  await tap(p, '.pc-cells button', 0); await tap(p, '.pc-faces [data-face="p"]'); await p.waitForTimeout(500);
+  await tap(p, '#np-ov .np-k[data-k="5"]'); await tap(p, '#np-ov .np-ok'); await p.waitForTimeout(600);
+  const np = await p.evaluate(() => `${document.querySelector('.pc-head b').textContent}${document.getElementById('np-ov') ? '・数字の盤' : ''}`);
+  await p.evaluate(() => App.NumPad.close(false)); await p.waitForTimeout(300);
+  await tap(p, '.pc-done');
+  ng(np === '2・数字の盤' && (await saved(p)).startsWith('//a1/5 //a2/'), `点 ${np} ${await saved(p)}`);
+  await p.context().close();
 
   // ---------- ジャンル×点 ----------
   p = await open(390, 844, 'panel_genre');

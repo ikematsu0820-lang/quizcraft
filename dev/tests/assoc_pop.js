@@ -29,7 +29,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.waitForTimeout(1200);
   const out = [];
   out.push('一覧で押す:' + await p.evaluate(() => `${document.getElementById('cs-pop') ? '浮く' : '浮かない'}・${document.querySelector('#creator-view').classList.contains('cm-edit') ? '入力' : '一覧'}`));
-  const y0 = await p.evaluate(() => window.scrollY);
+  const y0 = await p.evaluate(() => window.App.Ui.scrollOf(document.getElementById('creator-view')));
   const what = () => p.evaluate(() => { const o = document.getElementById('cs-pop'); return o ? `${o.querySelector('.csp-sec').textContent}（問題文${o.querySelectorAll('.csp-q').length}・ヒント${o.querySelectorAll('.csp-row').length}・正解${o.querySelectorAll('.csp-ans').length}）書く所「${document.activeElement.value}」` : 'なし'; });
   await p.locator('#creator-view .assoc-row').nth(1).tap(); await p.waitForTimeout(500);
   out.push('ヒントを押す:' + await what());
@@ -53,7 +53,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   out.push('問題文を押す:' + await what());
   await p.evaluate(() => document.getElementById('cs-pop')._close()); await p.waitForTimeout(400);
   out.push('入力画面:' + await p.evaluate(() => `${document.getElementById('cs-pop') ? '残る' : '閉じた'}・${[...document.querySelectorAll('#creator-view .assoc-text-input')].map(x => x.value).join('/')}・${document.getElementById('creator-assoc-answer').value}`));
-  out.push('位置:' + (await p.evaluate(() => window.scrollY) === y0 ? '同じ' : 'ずれた'));
+  out.push('位置:' + (await p.evaluate(() => window.App.Ui.scrollOf(document.getElementById('creator-view'))) === y0 ? '同じ' : 'ずれた'));
   await b.close();
   console.log(out.join(' | '));
 })();

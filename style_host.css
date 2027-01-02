@@ -3400,8 +3400,8 @@ input:checked+.pro-slider:before {
    司会者の画面は除く — 下の余白の上で進行のボタンの帯が止まり、帯の下に黒い帯が残っていた（2026-12-19 試した人）
    一覧の5つの画面（.view-fixed）も除く — 中身が収まるのに、この余白の分だけ画面が動いてかくついていた（2026-12-31 持ち主の録画）
    PCの作る画面（cp-on）も除く — 3列が画面の高さぴったりなので、この余白の分だけ下にずれて黒い余白が出ていた（F7・F14）
-   スマホの問題一覧（cs-on）・ログイン・解答者は --view-foot を小さく — 1問しかなくても一覧が上へ動いて隠れ、小さいスマホの手書きは「送信」が下に切れた（2027-01-01 持ち主 はい） */
-body.cs-on #creator-view, .landing-view { --view-foot: 0px; }
+   スマホの作る画面も .view-fixed（下の帯の分は style_app.css の --cm-foot）。ログイン・解答者は --view-foot を小さく — 1問しかなくても一覧が上へ動いて隠れ、小さいスマホの手書きは「送信」が下に切れた（2027-01-01 持ち主 はい） */
+.landing-view { --view-foot: 0px; }
 #player-game-view { --view-foot: calc(16px + env(safe-area-inset-bottom, 0px)); }
 .view:not(#host-control-view, .view-fixed):not(#creator-view.cp-on) {
     padding-bottom: var(--view-foot, 110px) !important; /* 下の余白がいらない場面は --view-foot で（下と、横向きの1対多 style_player.css） */
@@ -4299,11 +4299,8 @@ body.cs-on #creator-view, .landing-view { --view-foot: 0px; }
 #cm-edit-bar {
     display: none;
 }
-#creator-view.cm-on {
-    padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important; /* .view:not(.landing-view) の padding !important に負けないように */
-}
 #creator-view.cm-on.cm-list #cm-list-screen { display: block; }
-#creator-view.cm-on.cm-list #creator-editor-wrap { display: none !important; }
+#creator-view.cm-on.cm-list #cm-edit-body { display: none; }
 #creator-view.cm-on.cm-edit #cm-edit-head { display: flex; }
 #creator-view.cm-on.cm-edit #cm-edit-bar { display: flex; }
 #creator-view.cm-on.cm-edit .back-to-select-type,
@@ -4469,7 +4466,9 @@ body.cs-on #creator-view, .landing-view { --view-foot: 0px; }
     align-items: center;
     justify-content: space-between;
     gap: 4px;
-    margin: 0 0 8px;
+    flex: none;
+    padding: 15px 15px 8px;
+    -webkit-tap-highlight-color: transparent;
 }
 /* 上は1行: ‹・セット名（下に何問目）・ルール・プレビュー */
 .cm-head-name {
@@ -5079,7 +5078,7 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 #creator-view.cm-on.cm-edit .multi-row { grid-template-columns: 22px minmax(0, 1fr) auto auto !important; }
 #creator-view.cm-on.cm-edit .multi-row:has(.multi-label) { grid-template-columns: 2.4em minmax(0, 1fr) auto auto !important; }
 #creator-view.cm-on.cm-edit .pb-row { grid-template-areas: "no front label label del" ". back answer pts img" !important; }
-#creator-view.cm-on.cm-edit #pb-list.pb-qmode .pb-row { grid-template-areas: "no front label label del" ". qt pq pq ." ". at answer pts img" !important; }
+#creator-view.cm-on.cm-edit #pb-list.pb-qmode .pb-row { grid-template-areas: "no front label label del" ". qt pq pq ." ". at answer answer img" !important; }
 #creator-view.cm-on.cm-edit .pb-row .cimg-btn { grid-area: img; }
 #creator-view.cm-on .pbq-item .cimg-btn { grid-area: img; }
 #creator-view.cm-on .pbq-item { grid-template-areas: "pts q del" "img a ." !important; }
