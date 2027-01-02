@@ -881,7 +881,7 @@ html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-mai
     transform: translateX(100%); transition: transform 0.3s cubic-bezier(.2, .8, .2, 1);
 }
 .cs-epage.open { transform: none; }
-body.cs-kb .cs-epage { top: var(--kb-top, 0px); height: var(--kb-h, 100dvh); }
+body.cs-kb .cs-epage { top: var(--kb-top, 0px); height: var(--kb-h, 100dvh); box-shadow: 0 60px var(--cs-bg); } /* 影: キーボードの上の ＾˅✓ の透ける帯に、下の一覧が見えないように */
 @media (prefers-reduced-motion: reduce) { .cs-epage, .cs-epage.open { transition: none; } }
 .cs-ehead {
     flex: none; display: flex; align-items: center; gap: 4px; min-height: 52px; box-sizing: border-box;
@@ -1203,7 +1203,7 @@ body.cs-popping { overflow: hidden; }
 .csp-head b { flex: 1; color: var(--cs-gold); font: 500 var(--fs-lg) var(--cs-body); }
 .csp-head button { min-height: 44px; padding: 0 12px; background: none; border: none; color: var(--cs-sub); font: 400 var(--fs-md) var(--cs-body); }
 .csp-head .csp-done { color: var(--cs-gold); font-weight: 500; }
-.csp-body { overflow-y: auto; overscroll-behavior: contain; padding: 6px 16px 16px; }
+.csp-body { position: relative; overflow-y: auto; overscroll-behavior: contain; padding: 6px 16px 16px; }
 .csp-body textarea, .csp-body input[type="text"], .csp-body input[type="number"] {
     width: 100%; box-sizing: border-box; margin: 0; padding: 10px 12px; border-radius: 8px;
     background: var(--cs-bg); color: var(--cs-text); font: 400 var(--fs-md)/1.4 var(--cs-body); outline: none; /* 行の高さを決めて、点の欄と1行の欄の高さをそろえる */
@@ -1294,6 +1294,7 @@ body.cs-popping { overflow: hidden; }
 /* スマホ: 見出しは上に残し、中身だけを動かす（箱の作りは style_common.css の .view-col） */
 #sm-overlay:has(> .view-col) { padding: max(16px, env(safe-area-inset-top)) 0 0; overflow: hidden; }
 #sm-overlay > .view-col { max-height: 100%; gap: 0; }
+body.qc-kb #sm-overlay:has(> .view-col) { top: var(--kb-top, 0px); bottom: auto; height: var(--kb-h, 100%); box-sizing: border-box; }
 #sm-overlay > .view-col > .ps-head { flex: none; padding: 0 16px 14px; }
 #sm-overlay > .view-col > .sm-body { padding: 0 16px 24px; }
 #sm-overlay > .view-col > .sm-body > * { flex-shrink: 0; }

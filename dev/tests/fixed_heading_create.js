@@ -15,9 +15,12 @@ const bad = [], seen = { 画面: 0, 欄: 0, 中の画面: 0 };
 const PAGE = () => {
   window.__qcShowRuleScreen = false;
   // キーボードの代わり: 見えている高さだけを縮められる物に替える
-  const vv = new EventTarget(); Object.assign(vv, { offsetTop: 0, offsetLeft: 0, pageTop: 0, scale: 1, kb: 0 });
-  Object.defineProperties(vv, { height: { get: () => innerHeight - vv.kb }, width: { get: () => innerWidth } });
+  const H0 = () => document.documentElement.clientHeight || innerHeight, vv = new EventTarget(); Object.assign(vv, { offsetTop: 0, offsetLeft: 0, pageTop: 0, scale: 1, kb: 0 });
+  Object.defineProperties(vv, { height: { get: () => H0() - vv.kb }, width: { get: () => innerWidth } });
   Object.defineProperty(window, 'visualViewport', { value: vv, configurable: true });
+  // iPhone でキーボードを出したまま引いた時: 見えている所が下へずれ、innerHeight も縮む
+  const ih = Object.getOwnPropertyDescriptor(window, 'innerHeight');
+  window.__pan = (y) => { vv.offsetTop = y; Object.defineProperty(window, 'innerHeight', y ? { ...ih, get: () => vv.height } : ih); vv.dispatchEvent(new Event('scroll')); };
   window.__kb = (n) => { vv.kb = n; vv.dispatchEvent(new Event('resize')); };
   const on = (e) => !!e && e.getClientRects().length > 0;
   // 今の画面の 見出し・動く中身・下の帯
@@ -106,6 +109,16 @@ const PAGE = () => {
         if (r.top < r.hb - 1) say(`見出しに ${(r.hb - r.top).toFixed(0)}px 隠れる`);
         if (r.bottom > r.end + 1) say(`下に ${(r.bottom - r.end).toFixed(0)}px 隠れる${r.in ? `（${r.in}）` : ''}`);
         if (r.barOver > 1) say('下の帯がキーボードに隠れる');
+        // 出したまま引いても見出しが外へ出ない: 中身が収まる時も中身が動く形・見出しからは引けない・見えている所がずれたら付いていく
+        const d = await p.evaluate(async () => {
+          const a = document.activeElement, ov = a.closest('#cs-pop, #pc-ov, .qd-ov'), H = ov ? ov.querySelector('.csp-head, .pc-head, .qd-title') : window.__parts().head;
+          const box = a.closest('.view-body, .csp-body'), t0 = H.getBoundingClientRect().top; let touch = false; for (let e = H; e; e = e.parentElement) touch = touch || getComputedStyle(e).touchAction === 'none';
+          window.__pan(40); await new Promise(r => setTimeout(r, 30)); const t1 = H.getBoundingClientRect().top; window.__pan(0); await new Promise(r => setTimeout(r, 30));
+          return { qd: !!ov && ov.matches('.qd-ov'), still: box && box.scrollHeight <= box.clientHeight, touch, by: t1 - t0 };
+        });
+        if (d.still) say('キーボードを出したまま引くと、画面ごと動く（中身が動かない形）');
+        if (!d.qd && !d.touch) say('キーボードを出したまま、見出しから画面を引ける');
+        if (!d.qd && Math.abs(d.by - 40) > 1) say(`キーボードを出したまま引くと、見出しが ${(40 - d.by).toFixed(0)}px 外へ出る`);
         if (OUT && shot && shots++ < 1) await p.screenshot({ path: `${OUT}/${shot}-kb.png`, clip: { x: 0, y: 0, width: w, height: h - KB } });
       }
       await p.evaluate(() => { document.activeElement && document.activeElement.blur(); window.__kb(0); const c = document.getElementById('cs-pop'); c && c._close && c._close(); document.querySelector('#pc-ov .pc-done')?.click(); document.querySelector('#np-ov .np-ok')?.click(); }); await p.waitForTimeout(260);
