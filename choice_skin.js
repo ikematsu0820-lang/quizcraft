@@ -181,7 +181,7 @@ App.ChoiceSkin = {
         box.querySelectorAll('.c-area > .choice-item').forEach((el, i) => {
             el.classList.add('tv-row');
             // 座布団: 1枚ずつ色を替える（選択肢の色を自分で選んだセットは、その色）
-            if (tv.paint && tv.row.zabu && !own) { const c = tv.paint[i % tv.paint.length]; [['--tv-face', c], ['--tv-face-text', '#ffffff'], ...(d.numColor ? [] : [['--tv-num', '#fffbee'], ['--tv-num-text', c]])].forEach(([k, v]) => el.style.setProperty(k, v)); }
+            if (tv.paint && tv.row.zabu && !own) { const c = tv.paint[i % tv.paint.length]; [['--tv-face', c], ['--tv-face-text', '#ffffff'], ...(d.numColor && d.cPalette !== 'four' ? [] : [['--tv-num', '#fffbee'], ['--tv-num-text', c]])].forEach(([k, v]) => el.style.setProperty(k, v)); }
             if (/^assoc/.test(q.type || '')) el.classList.toggle('tv-shut', !!el.querySelector(':scope > span:last-child[style*="hidden"]'));
             ['background', 'backgroundColor', 'border', 'borderColor', 'color', 'transform', 'boxShadow'].forEach(k => { el.style[k] = ''; });
             if (!d.cAlign && /grid/.test(el.parentElement.style.display) && el.lastElementChild) el.lastElementChild.style.textAlign = 'center';

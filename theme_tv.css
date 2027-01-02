@@ -393,7 +393,7 @@
 .tvr-led .c-area:not([style*="grid"]) > .cs-item > .tv-no.tv-no::after { content: '番線'; margin-left: 0.3em; font-size: 0.44em; }
 /* 居酒屋（slip）: 短い4択は、縦書きの短冊を4枚つるす */
 .tvk-slip .qskin-tv .c-area.c-fit.tv-hang > .tv-row.tv-row { justify-self: center; width: 26cqh; max-height: 52cqh; flex-direction: column; gap: 2cqh; padding: 2.4cqh 0 2cqh; }
-.tvk-slip .c-area.tv-hang > .tv-row > .tv-name.tv-name { writing-mode: vertical-rl; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 0; white-space: nowrap; line-height: 1.1; letter-spacing: 0.06em; }
+.tvk-slip .c-area.tv-hang > .tv-row > .tv-name.tv-name { writing-mode: vertical-rl; text-orientation: upright; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 0; white-space: nowrap; line-height: 1.1; letter-spacing: 0.06em; }
 .tvk-slip .th-rank:not(.th-rank-2col) .th-rank-list { grid-auto-flow: column; grid-auto-columns: minmax(0, 30cqh); grid-template-rows: minmax(0, 68cqh); justify-content: center; --w: 38cqh; }
 .tvk-slip .th-rank:not(.th-rank-2col) .th-rank-row.th-rank-row { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: 1cqh; padding: 0 0 1.6cqh; }
 .tvk-slip .th-rank:not(.th-rank-2col) .th-rank-no { justify-self: stretch; min-height: 1.5em; flex-direction: row; gap: 1cqh; border-radius: 0; }

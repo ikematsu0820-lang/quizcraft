@@ -784,7 +784,7 @@ App.Themes = {
     },
     hangs: function (d, q) {
         const v = (this.get(d && d.stage) || {}).tv || {}, plain = (x) => String(x || '').replace(/<[^>]*>/g, '');
-        return !!v.hang && q.type === 'choice' && !q.image && !d.ownC && [...plain(q.q)].length <= 24 && q.c.length === v.hang && q.c.every(c => [...plain(c)].length <= 7 && !/[ -~]/.test(plain(c))) && !window.App.HasItemImg(q);
+        return !!v.hang && q.type === 'choice' && !q.image && !d.ownC && [...plain(q.q)].length <= 24 && q.c.length === v.hang && q.c.every(c => [...plain(c)].length <= 7 && !/[ -~]{3}/.test(plain(c))) && !window.App.HasItemImg(q);
     },
     // 漢数字（縦書きの「第十二問」）。100からは数字のまま
     kanji: function (n) { const K = '〇一二三四五六七八九', v = parseInt(n); return v > 0 && v < 100 ? (v > 9 ? (v > 19 ? K[v / 10 | 0] : '') + '十' : '') + (v % 10 ? K[v % 10] : '') : String(n); },

@@ -5,7 +5,7 @@
 //   3. デザイン: 全部開けて中の物を1つずつ押しても、どの見出しも閉じない・押した見出しの場所が動かない・ほかの見出しの中身が古いまま残らない
 //   4. 「名前を付けて残す」は1つだけ。「残りわずか」の動く見本は、ほかの見出しを触っても止まらない
 //   5. スマホのデザインは横のタブのまま（▾は無い）
-//   HALF=0・1 で形式を半分ずつ、ONLY=choice で1つだけ。SHOT=出力先 で写真も撮る
+//   PART=0/3・1/3・2/3 で形式を3つに分ける（テーマと背景が増えて、2つだと1本が5分に収まらない）、ONLY=choice で1つだけ。SHOT=出力先 で写真も撮る
 //   フリー（deck）はルールの欄が無いので入れない（デザインの欄は同じ物を借りている。deck_edit.js）
 const path = require('path'); const fs = require('fs');
 const APP = 'file://' + path.resolve(process.env.ROOT || path.resolve(__dirname, '../..'), 'index.html');
@@ -28,8 +28,8 @@ const SHOT = process.env.SHOT; if (SHOT) fs.mkdirSync(SHOT, { recursive: true })
     await p.evaluate(() => document.querySelector('#ps-overlay .ps-go')?.click()); await p.waitForTimeout(600);
   };
   const p0 = await open(true);
-  const HALF = process.env.HALF;
-  const types = (await p0.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]:not([data-type="deck"])')].map(x => x.dataset.type))).filter((t, i) => process.env.ONLY ? t === process.env.ONLY : !HALF || i % 2 === Number(HALF));
+  const [part, parts] = (process.env.PART || '0/1').split('/').map(Number);
+  const types = (await p0.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]:not([data-type="deck"])')].map(x => x.dataset.type))).filter((t, i) => process.env.ONLY ? t === process.env.ONLY : i % parts === part);
   // 5. スマホのデザイン
   await start(p0, types[0]);
   const sp = await p0.evaluate(async () => {
