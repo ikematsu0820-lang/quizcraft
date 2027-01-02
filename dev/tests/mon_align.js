@@ -123,7 +123,9 @@ const { launch, open } = require('./open_lib.js');
     }
     await p.context().close();
   };
-  const k = 4; await Promise.all([phone(), ...Array.from({ length: k }, (_, i) => work(ids.filter((_, j) => j % k === i), i === 0))]);
+  // SHARD=1/3 … テーマを分けて流す。テーマによらない物は1つ目で
+  const [at, of] = (process.env.SHARD || '1/1').split('/').map(Number), mine = ids.filter((_, j) => j % of === at - 1), k = Math.min(3, mine.length);
+  await Promise.all([at === 1 && phone(), ...Array.from({ length: k }, (_, i) => work(mine.filter((_, j) => j % k === i), at === 1 && i === 0))]);
   await b.close();
   bad.slice(0, 60).forEach(x => console.log('NG ' + x)); console.log(bad.length ? `mon align: 合わない所 ${bad.length}` : `mon align ok（${n}通り）`); process.exit(bad.length ? 1 : 0);
 })();
