@@ -32,7 +32,7 @@ jobs:
           python3 -m http.server 8765 >/dev/null 2>&1 &
           sleep 1
           one() { timeout 240 node dev/tests/$1.js > /tmp/$1.txt 2>&1; c=$?; { echo "== $SIDE $1 ($c)"; cat /tmp/$1.txt; } > $OUT/$1.txt; }; export -f one
-          export ONLY=slide_flow; for i in 1 2; do timeout 280 node dev/tests/sf_dbg.js > $OUT/dbg$i.txt 2>&1; done; echo sf_shots | tr ' ' '\n' | xargs -P 4 -I{} bash -c 'one {}'
+          export ONLY=slide_flow,choice; for i in 1 2; do timeout 280 node dev/tests/sf_dbg.js > $OUT/dbg$i.txt 2>&1; done; echo sf_shots | tr ' ' '\n' | xargs -P 4 -I{} bash -c 'one {}'
           cp dev/tests/out/*.png $OUT/ 2>/dev/null; cat $OUT/*.txt
           cd $(mktemp -d); git init -q; git config user.name bot; git config user.email bot@users.noreply.github.com; cp -r $OUT/. .; git add -A; git commit -qm out
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/claude/out-sf-${SHA:0:7}-$SIDE
