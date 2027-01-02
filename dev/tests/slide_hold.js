@@ -7,6 +7,7 @@
 //   MODE=plain … そのまま / MODE=iphone … iPhone のように 100vh・100dvh が見えている高さより大きい端末（CSS の値を読み替えて作る）
 //   使い方: MODE=iphone node dev/tests/slide_hold.js（ONLY=形式の名前、SHOT=フォルダ で動いている途中の写真も残す、PRE=1 は直す前も測れるように落とさない）
 const path = require('path'); const fs = require('fs');
+const L = require('./scene_real_lib');
 const ROOT = path.resolve(__dirname, '../..');
 const WK = process.env.BROWSER === 'webkit'; // iPhone と同じ描き方（WebKit）でも見られるように。指は画面の中で作った物で動かす
 const pw = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
@@ -109,7 +110,7 @@ const PAGE = () => {
   // ---------- 形式ごと ----------
   const format = async (t, prev) => {
     const o = await open(t), { p, watch, drag, back } = o;
-    const card = (x) => p.evaluate((x) => document.querySelector(`#select-type-view .type-select-card[data-type="${x}"]`).click(), x);
+    const card = (x) => L.start(p, x);
     await p.evaluate(() => App.Ui.showView('select-type-view')); await p.waitForTimeout(450);
     // 前に別の形式を開いた後でも
     await card(prev); await p.waitForTimeout(600); await p.evaluate(() => App.Ui.showView('select-type-view')); await p.waitForTimeout(500);
@@ -165,7 +166,7 @@ const PAGE = () => {
     await o.ctx.close();
   };
 
-  const o0 = await open('形式'); const types = await o0.p.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]:not(.disabled)')].filter(c => !c.classList.contains('hidden')).map(c => c.dataset.type)); await o0.ctx.close();
+  const o0 = await open('形式'); const types = await L.types(o0.p); await o0.ctx.close();
   if (types.length < 10) bad.push(`形式が ${types.length} しか見つからない`);
   const only = process.env.ONLY; const jobs = types.map((t, i) => [t, () => format(t, types[(i + 1) % types.length])]).concat([['ほか', others]]).filter(([n]) => !only || n === only);
   await Promise.all(Array.from({ length: +process.env.PAR || 3 }, async () => { for (let j; (j = jobs.shift());) {

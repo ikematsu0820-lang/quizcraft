@@ -41,7 +41,7 @@ if (sets.length) bad.push(`新しく付ける所がある: ${sets}`);
     const want = (o) => JSON.stringify(KEYS.map(k => o[k] || ''));
     const both = async (what, list) => { for (const s of ['off', 'on']) { const r = await look(s), tab = s === 'off' ? 'theme:' : 'back:', w = list.map(x => tab + x).join(), n = s === 'off' ? 'テーマ' : '形と色'; if (r.found.join() !== w) ng(`${what}・${n}: 出ている物 ${r.found.join() || 'なし'}（決まりは ${w || 'なし'}）`); if (!list.length && r.word.length) ng(`${what}・${n}: 言葉が残る ${r.word}`); if (r.cut.length || r.small.length) ng(`${what}・${n}: はみ出し ${r.cut} 小さい ${r.small}`); } };
     // 1. 新しいセット
-    for (const t of await p.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]')].map(x => x.dataset.type))) {
+    for (const t of await L.types(p)) {
       await L.pick(p, t); forms++; if (w === 375) continue;
       await panel(); await both(`新しい ${t}`, []); if (await vals() !== want({})) ng(`新しい ${t}: 値が入る ${await vals()}`);
     }

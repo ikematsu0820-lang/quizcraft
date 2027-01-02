@@ -7,6 +7,7 @@
 //     ・動かしている途中、下に戻る先の画面が見えていて、戻った後と同じ中身・同じ場所（2027-01-01 持ち主「黒ではなく前の画面を見せる」）
 //   動いている間の高さは slide_hold.js が見る
 const path = require('path'); const fs = require('fs');
+const L = require('./scene_real_lib');
 const ROOT = path.resolve(__dirname, '../..');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 const NOT = {
@@ -47,7 +48,7 @@ const AFTER = () => { const v = [...document.querySelectorAll('.view')].find(v =
   };
   const format = async (t) => {
     const { ctx, p, swipe, must, where, press } = await open(t);
-    const card = async () => { await press(`#select-type-view .type-select-card[data-type="${t}"]`); await p.waitForTimeout(550); await ready('#cs-screen'); };
+    const card = async () => { await L.start(p, t); await p.waitForTimeout(550); await ready('#cs-screen'); };
     // 混んでいると開くのが遅れるので、開き切るまで待つ。開かなければ下の must で落ちる
     const ready = (sel) => p.waitForFunction((sel) => { const e = document.querySelector(sel), r = e && e.getBoundingClientRect(); return r && r.width && Math.abs(r.left) < 1 && !document.querySelector('.qc-under, .qc-peek, .qc-drag, .cs-ghost-list, [data-peek]') && !document.getAnimations().some(a => a.playState === 'running' && a.effect && a.effect.target && a.effect.target.contains(e)); }, sel, { timeout: 3000 }).catch(() => {});
     await card();
@@ -114,7 +115,7 @@ const AFTER = () => { const v = [...document.querySelectorAll('.view')].find(v =
     await p.touchscreen.tap(...at); await p.waitForTimeout(400); if (!await p.evaluate(() => !!document.getElementById('np-ov'))) bad.push('数字の欄を押しても、数字の盤が開かない');
     await ctx.close();
   };
-  const o0 = await open('形式'); const types = await o0.p.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]:not(.disabled)')].map(c => c.dataset.type)); await o0.ctx.close();
+  const o0 = await open('形式'); const types = await L.types(o0.p); await o0.ctx.close();
   if (types.length < 10) bad.push(`形式が ${types.length} しか見つからない`);
   const only = process.env.ONLY; const jobs = [['ほか', others], ...types.map(t => [t, () => format(t)])].filter(([n]) => !only || n === only);
   await Promise.all(Array.from({ length: 3 }, async () => { for (let j; (j = jobs.shift());) { try { await j[1](); } catch (e) { bad.push(`${j[0]}: 止まった ${e.message.split('\n')[0]}`); } } }));

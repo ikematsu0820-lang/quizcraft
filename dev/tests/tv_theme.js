@@ -51,10 +51,10 @@ const [part, parts] = (process.env.SHARD || '1/1').split('/').map(Number), ONLY 
     });
     bad.push(...r);
     // 新しいセットはどの形式も「夜の特番」で始まる。保存したセットは、テーマを選んでいなければそのまま（2027-01-01 持ち主「夜の特番から始める」）
-    bad.push(...await p0.evaluate(() => {
+    bad.push(...await p0.evaluate((old) => {
       const out = [], C = App.Creator, D = App.Data, T = App.Themes; App.State.currentShowId = 'S';
       const plain = App.Design.defaultsWithSavedSounds(), keep = ['layout', 'align', 'cAlign', 'qFontSize', 'cFontSize', 'bgImage'];
-      [...document.querySelectorAll('#select-type-view .type-select-card[data-type]')].map(e => e.dataset.type).concat('').forEach(t => {
+      [...document.querySelectorAll('#select-type-view .type-select-card[data-type]')].map(e => e.dataset.type).concat(old, '').forEach(t => {
         if (t) C.initWithType(t); else C.init();
         const d = D.currentDesign, say = (x) => out.push(`新しいセット ${t || '形式なし'}: ${x}`);
         if (d.themeId !== 'golden' || d.stage !== 'golden' || T.isModified(d)) say(`「夜の特番」で始まらない（${d.themeId || 'なし'}）`);
@@ -67,7 +67,7 @@ const [part, parts] = (process.env.SHARD || '1/1').split('/').map(Number), ONLY 
         if (!want && g.mainBgColor !== plain.mainBgColor) out.push('保存したテーマなしのセットの背景が変わった');
       });
       return out;
-    }));
+    }, L.OLD));
   }
   const jobs = themes.flatMap(t => Object.keys(L.FIX).map(c => [t, c])).filter(([t, c], i) => ONLY[0] ? (t === ONLY[0] || ONLY[0] === '*') && (!ONLY[1] || c === ONLY[1]) : themes.indexOf(t) % parts === part - 1);
   let n = 0;
