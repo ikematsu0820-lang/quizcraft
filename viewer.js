@@ -2147,7 +2147,7 @@ window.App.Viewer = {
             const upN = !live && !isFinal && was !== undefined && was > i ? was - i : 0;
             rows += `<div class="th-rank-row${p.rank <= 3 ? ` th-rank-top th-rank-${p.rank}` : ''}${justOpened ? ' th-rank-open' : ''}${upN ? ' th-rank-up' : ''}" data-k="${esc(p.name)}" style="animation-delay:${justOpened ? '0.1' : delayOf(i).toFixed(2)}s">
                     <div class="th-rank-no">${p.rank}${upN ? `<i class="th-rank-arrow">↑${upN}</i>` : ''}</div>
-                    <div class="th-rank-name${wide(p.name) > 8 ? ' is-long' : ''}" style="--len:${wide(p.name)};${p.gain ? ' --g:1;' : ''}${p.sd ? ' --s:1;' : ''}"><span class="th-rank-nm">${esc(p.name)}</span>${p.sd ? `<small class="th-rank-sd">${window.App.Sudden.NAME}</small>` : ''}${p.gain ? `<b class="th-rank-gain">${p.gain > 0 ? '+' : ''}${p.gain}</b>` : ''}</div>
+                    <div class="th-rank-name${wide(p.name) > 8 ? ' is-long' : ''}" style="--len:${wide(p.name)};${p.gain ? ' --g:1;' : ''}${p.sd ? ' --s:1;' : ''}"><span class="th-rank-nm">${esc(p.name)}</span>${p.sd ? `<small class="th-rank-sd">${window.App.RuleEngine.SUDDEN}</small>` : ''}${p.gain ? `<b class="th-rank-gain">${p.gain > 0 ? '+' : ''}${p.gain}</b>` : ''}</div>
                     <div class="th-rank-score">${p.score}<span>${conf.gameType === 'timerace' ? '問正解' : '点'}</span>${p.time !== null ? `<small>${(p.time / 1000).toFixed(2)}秒</small>` : ''}</div>
                 </div>`;
         });
