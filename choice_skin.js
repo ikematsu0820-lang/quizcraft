@@ -229,7 +229,7 @@ App.ChoiceSkin = {
             if (d.stage) this.keyWords(qa);
             // 筆の字のテーマ（tv.read）は、長い問題文だけ読みやすい書体に。自分で書体を選んだ時はその書体のまま
             const T = window.App.Themes, th = T.get(d.stage);
-            qa.classList.toggle('qs-read', !!(th && th.tv && th.tv.read) && d.fontFamily === th.font && [...qa.textContent].length > 30);
+            qa.classList.toggle('qs-read', !!(th && th.tv && th.tv.read) && d.fontFamily === th.font && [...(q.q || '').replace(/<[^>]*>/g, '')].length > 24);
             // 番号を問題の板の外の、縦長のめくりにする（tv.zabu）。板の横に選択肢を置く配置では、板の中の札のまま
             contentBox.classList.toggle('tv-mekuri', contentBox.id === 'viewer-main-text' && !!(T.tvOf(d) || {}).zabu && !!qa.querySelector(':scope > .qs-num') && !/row/.test(contentBox.style.flexDirection) && !contentBox.classList.contains('q-side'));
             // 枠の色などを直接書いている所はテロップ・ボードの見た目に任せる

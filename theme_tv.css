@@ -230,8 +230,9 @@
 .tvk-tate .bv-tv-plate:not(.is-text) .bv-tv-side { font-size: min(17cqh, calc(110cqh / var(--bv-side))); }
 .tvk-tate .has-sub.bv-tv-plate:not(.is-text) .bv-tv-no { font-size: 28cqh; }
 /* 漢数字: 「第十二問」を1字ずつ縦に */
-.tvk-tate .bv-tv-plate.is-kan:not(.is-text) .bv-tv-no { width: 1em; white-space: normal; word-break: break-all; line-height: 1.04; letter-spacing: 0; text-align: center; font-size: min(34cqh, calc(39cqh / var(--bv-n, 1))); }
-.tvk-tate .has-sub.bv-tv-plate.is-kan:not(.is-text) .bv-tv-no { font-size: min(28cqh, calc(29cqh / var(--bv-n, 1))); }
+.tvk-tate .bv-tv-plate.is-kan:not(.is-text) .bv-tv-no { width: 1em; white-space: normal; word-break: break-all; line-height: 1.04; letter-spacing: 0; text-align: center; font-size: min(34cqh, calc(38cqh / var(--bv-n, 1))); }
+.tvk-tate .has-sub.bv-tv-plate.is-kan:not(.is-text) .bv-tv-no { font-size: min(26cqh, calc(28cqh / var(--bv-n, 1))); }
+.tvk-tate .bv-tv-plate.is-kan:not(.is-text) .bv-tv-side { font-size: 15cqh; }
 /* 夜の街: 暗い板に桃色のふち、数字は札の水色 */
 [data-theme-id="neon"].tv-on .bv-tv-plate { background: var(--tv-q); }
 [data-theme-id="neon"].tv-on .bv-tv-no { color: var(--tv-num); }
@@ -377,22 +378,27 @@
 .tvk-memo .qskin-tv.qskin-tv .q-area { --f: 0.9cqh; rotate: -0.3deg; }
 .tvr-memo .tv-row.tv-row { rotate: 0.35deg; }
 .tvr-memo .tv-row.tv-row:nth-child(3n + 2) { rotate: -0.4deg; }
+.tvr-memo .kv-measure .tv-row.tv-row.tv-row { rotate: none; } /* 傾けた角を「はみ出し」と数えると、字が大きくならない */
 .tvr-memo .tv-row.tv-row > .tv-no.tv-no:not(.tv-hint) { align-self: center; margin-left: 1.4cqh; padding: 0.14em 0.42em 0.26em; border-radius: 0; box-shadow: inset 0 -0.14em 0 #151515; clip-path: polygon(13% 0, 87% 0, 100% 100%, 0 100%); }
 .tvr-memo .tv-row.tv-row:has(> .tv-no:not(.tv-hint)) { gap: 1.2cqh; }
 .tvr-memo .tv-row > .tv-name { padding-inline: 2.6cqh; }
 .tvr-memo .cs-item.cs-correct > .tv-name { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cpath d='M60 12C160 1 330 2 384 32 414 60 330 94 190 96 70 97 4 78 8 48 12 20 120 5 250 8' fill='none' stroke='%23d3141f' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 96% no-repeat; }
 /* 駅（led）: 字を光る点で見せる。選択肢は番線 */
-.tvk-led .qskin-tv .qs-text, .tvr-led .tv-row:not(.cs-correct) > .tv-name { --dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M0 0h10v10H0z' opacity='.62'/%3E%3Ccircle cx='5' cy='5' r='4.5'/%3E%3C/svg%3E"); -webkit-mask: var(--dot) 0 0 / 0.56cqh 0.56cqh; mask: var(--dot) 0 0 / 0.56cqh 0.56cqh; }
+.tvk-led .qskin-tv.qskin-tv:not(.fx-in-sweep) .q-area::after, .tvr-led .tv-row:not(.cs-correct) > .tv-name::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M0 0h10v10H0zM5 .5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 1 0 0-9z' fill-rule='evenodd' opacity='.42'/%3E%3C/svg%3E") 0 0 / 0.56cqh 0.56cqh; }
+.tvk-led .qskin-tv.qskin-tv:not(.fx-in-sweep) .q-area::after { inset: var(--f) var(--f) var(--f) calc(var(--tag) + var(--f)); }
+.tvk-led .qskin-tv .q-area > .qimg-slot { position: relative; z-index: 1; }
+.tvr-led .tv-row > .tv-name { position: relative; }
 .tvr-led .c-area:not([style*="grid"]) { gap: 0.9cqh; }
+.tvr-led .c-area:not([style*="grid"]) > .cs-item.tv-row > .tv-no.tv-no { min-width: 2.5em; }
 .tvr-led .c-area:not([style*="grid"]) > .cs-item > .tv-no.tv-no::after { content: '番線'; margin-left: 0.3em; font-size: 0.44em; }
 /* 居酒屋（slip）: 短い4択は、縦書きの短冊を4枚つるす */
-.tvk-slip .qskin-tv .c-area.c-fit.tv-hang > .tv-row.tv-row { justify-self: center; width: 26cqh; max-height: 52cqh; flex-direction: column; gap: 1cqh; padding: 2.4cqh 0 1.6cqh; }
+.tvk-slip .qskin-tv .c-area.c-fit.tv-hang > .tv-row.tv-row { justify-self: center; width: 26cqh; max-height: 52cqh; flex-direction: column; gap: 2cqh; padding: 2.4cqh 0 2cqh; }
 .tvk-slip .c-area.tv-hang > .tv-row > .tv-name.tv-name { writing-mode: vertical-rl; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 0; white-space: nowrap; line-height: 1.1; letter-spacing: 0.06em; }
 .tvk-slip .th-rank:not(.th-rank-2col) .th-rank-list { grid-auto-flow: column; grid-auto-columns: minmax(0, 30cqh); grid-template-rows: minmax(0, 68cqh); justify-content: center; --w: 38cqh; }
 .tvk-slip .th-rank:not(.th-rank-2col) .th-rank-row.th-rank-row { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: 1cqh; padding: 0 0 1.6cqh; }
 .tvk-slip .th-rank:not(.th-rank-2col) .th-rank-no { justify-self: stretch; min-height: 1.5em; flex-direction: row; gap: 1cqh; border-radius: 0; }
 .tvk-slip .th-rank:not(.th-rank-2col) .th-rank-name { writing-mode: vertical-rl; min-height: 0; max-height: 100%; gap: 1cqh; }
-.tvk-slip .th-rank:not(.th-rank-2col) .th-rank-name .th-rank-nm { white-space: nowrap; font-size: min(1em, calc((var(--w) - var(--g, 0) * 9cqh) / var(--len))); line-height: 1.5; overflow: visible; }
+.tvk-slip .th-rank:not(.th-rank-2col) .th-rank-name .th-rank-nm { white-space: nowrap; font-size: min(1.3em, calc((var(--w) - var(--g, 0) * 9cqh) / var(--len))); line-height: 1.5; overflow: visible; }
 .tvk-slip .th-rank:not(.th-rank-2col) .th-rank-gain { writing-mode: horizontal-tb; font-size: 4cqh; }
 /* 縁日（mato）: 番号は射的の的、ふちは番号と同じ色 */
 .tvr-mato .tv-row.tv-row { padding-left: 2.2cqh; box-shadow: inset 0 0 0 0.75cqh var(--tv-num), 0 0.9cqh 0 var(--tv-depth); }
@@ -404,6 +410,7 @@
 .tvk-zabu .tv-mekuri.qskin-tv:not(.sb-on) .q-area { --tag: 0cqh; position: static; animation: none; background: var(--tv-q); box-shadow: inset 0 0 0 0.9cqh var(--tv-q-frame), 0 1cqh 0 var(--tv-depth); }
 .tvk-zabu .tv-mekuri.qskin-tv:not(.sb-on) .q-area::before { content: none; }
 .tvk-zabu .tv-mekuri.qskin-tv:not(.sb-on) .qs-num { left: 3cqh; top: 6.5cqh; bottom: 13cqh; width: 13cqh; box-shadow: 0 1cqh 0 var(--tv-depth), 0 0 0 0.5cqh var(--tv-q-frame); }
+.tvk-zabu .tv-mekuri.qskin-tv:not(.sb-on) .qs-num > span { font-size: min(calc(74cqh / var(--n, 3)), 74cqw); line-height: 1.25; }
 /* 映画館（ticket）: 番号は半券。正解は半券が切れて離れる */
 .tvr-ticket .tv-row.tv-row { border-radius: 1.5cqh; corner-shape: scoop; }
 .tvr-ticket .tv-row.tv-row > .tv-no.tv-no { min-width: 1.8em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='20'%3E%3Ccircle cx='10' cy='10' r='6' fill='%23f6ead0'/%3E%3C/svg%3E") 100% 50% / 0.9cqh 1.8cqh repeat-y, var(--tv-num); border-radius: 1.5cqh 0 0 1.5cqh; corner-shape: scoop; }

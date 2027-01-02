@@ -30,7 +30,7 @@ App.Themes = {
         'deco':    { name: '飾り文字',         css: "'Rampart One', 'Dela Gothic One', sans-serif", google: 'Rampart+One' },
         'mincho':  { name: '特番明朝',         css: "'Shippori Mincho', 'Hiragino Mincho ProN', serif", google: 'Shippori+Mincho:wght@700;800' },
         'yose':    { name: '太筆',             css: "'Potta One', 'Dela Gothic One', sans-serif", google: 'Potta+One' },
-        // 筆文字の「1」は7に、「？」は2に見えるので、数字と「？」だけ手書きの字にする（digits。ensureFont が混ぜる）
+        // 筆文字の「1」は7に、「？」は2に見えるので、英数字と「？」だけ手書きの字にする（digits。ensureFont が混ぜる）
         'menu':    { name: 'お品書き',         css: "'Menu Digits', 'Yuji Boku', 'Shippori Mincho', serif", google: 'Yuji+Boku', digits: 'Yusei+Magic' },
         'pixel':   { name: 'ドット',           css: "'DotGothic16', monospace", google: 'DotGothic16' },
     },
@@ -708,8 +708,8 @@ App.Themes = {
             pin: `${pin} calc(100% - 0.8cqh) 0.6cqh / 2.6cqh 2.6cqh no-repeat`,
             hazard: `${hazard} 0 0 / auto 11% repeat-x, ${hazard} 0 100% / auto 11% repeat-x`,
             film: `${hole} 0 50% / 13% auto repeat-y, ${hole} 100% 50% / 13% auto repeat-y`,
-            lantern: svg(200, 200, "<path d='M0 0h200v17h-200zM0 183h200v17h-200z' fill='#16100c'/><g fill='none' stroke='#000' stroke-width='3' opacity='.2'><path d='M0 46q100 12 200 0M0 73q100 9 200 0M0 100h200M0 127q100 -9 200 0M0 154q100 -12 200 0'/></g>", 1) + ' center / 100% 100%',
-            mekuri: svg(100, 400, "<path d='M0 0h100v16h-100z' fill='#141008'/><path d='M5 24h90v371h-90z' fill='none' stroke='#141008' stroke-width='2.5' opacity='.5'/>", 1) + ' center / 100% 100%',
+            lantern: svg(200, 200, "<path d='M0 0h200v12h-200zM0 188h200v12h-200z' fill='#16100c'/><g fill='none' stroke='#000' stroke-width='3' opacity='.2'><path d='M0 46q100 12 200 0M0 73q100 9 200 0M0 100h200M0 127q100 -9 200 0M0 154q100 -12 200 0'/></g>", 1) + ' center / 100% 100%',
+            mekuri: svg(40, 20, "<path d='M0 0h40v20h-40z' fill='#141008'/>", 1) + ' 0 0 / 100% 2cqh no-repeat',
             hole: svg(40, 40, "<circle cx='20' cy='20' r='9' fill='#6d4426'/><path d='M20 20V0' stroke='#8d6233' stroke-width='5'/>") + ' calc(100% - 0.6cqh) 0 / 2.6cqh 2.6cqh no-repeat',
             tuft: [['0.9cqh 0.9cqh', 0], ['calc(100% - 0.9cqh) 0.9cqh', 90], ['calc(100% - 0.9cqh) calc(100% - 0.9cqh)', 180], ['0.9cqh calc(100% - 0.9cqh)', 270]].map(([at, r]) => `${svg(40, 40, `<path transform='rotate(${r} 20 20)' d='M4 4L34 12M4 4L26 26M4 4L12 34' stroke='#fff' stroke-width='5' stroke-linecap='round' opacity='.75'/>`)} ${at} / 2.2cqh 2.2cqh no-repeat`).join(', '),
         };
@@ -850,9 +850,9 @@ App.Themes = {
         link.rel = 'stylesheet';
         link.href = `https://fonts.googleapis.com/css2?family=${f.google}&display=swap`;
         document.head.appendChild(link);
-        // 数字と「？」だけ別の書体（字の範囲を決めた書体を、並びの先頭に置く）
-        if (f.digits && window.FontFace) fetch(`https://fonts.googleapis.com/css2?family=${f.digits}&text=${encodeURIComponent('0123456789?？')}`)
-            .then(r => r.text()).then(t => { const u = t.match(/url\(([^)]+)\)/); return u && new FontFace('Menu Digits', `url(${u[1]})`, { unicodeRange: 'U+30-39, U+3F, U+FF1F' }).load().then(x => document.fonts.add(x)); }).catch(() => { /* 届かない時は、筆文字の数字のまま */ });
+        // 英数字と「？」だけ別の書体（字の範囲を決めた書体を、並びの先頭に置く）
+        if (f.digits && window.FontFace) fetch(`https://fonts.googleapis.com/css2?family=${f.digits}&text=${encodeURIComponent('0123456789?？ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz')}`)
+            .then(r => r.text()).then(t => { const u = t.match(/url\(([^)]+)\)/); return u && new FontFace('Menu Digits', `url(${u[1]})`, { unicodeRange: 'U+30-39, U+3F, U+41-5A, U+61-7A, U+FF1F' }).load().then(x => document.fonts.add(x)); }).catch(() => { /* 届かない時は、筆文字のまま */ });
     },
 
     // モニター／プレビュー／解答端末の画面にフォントとアクセント色を反映する。

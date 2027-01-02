@@ -2488,6 +2488,8 @@ window.App.Viewer = {
         this.keepVisibleSoon(); // 進行の合図を通らない描き直し（あとから届いた設定など）でも必ず確かめる
         // 解答の人数の札などが少しあとで出て上が詰まるので、少し待ってもう一度合わせ直す
         if (qa && grow) setTimeout(() => { if (qa.isConnected) this.growToFill(contentBox); }, 700);
+        // 書体が後から届いた時も測り直す（仮の書体で測った小さい字のまま残っていた）
+        if (qa && grow && document.fonts) requestAnimationFrame(() => { if (document.fonts.status === 'loading') document.fonts.ready.then(() => { if (qa.isConnected) this.growToFill(contentBox); }); });
     },
 
     // 問題文と選択肢の文字を、はみ出さない範囲で最大1.6倍まで大きくする
