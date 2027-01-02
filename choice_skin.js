@@ -188,7 +188,7 @@ App.ChoiceSkin = {
             ['background', 'backgroundColor', 'border', 'borderColor', 'color', 'transform', 'boxShadow'].forEach(k => { el.style[k] = ''; });
             if (!d.cAlign && /grid/.test(el.parentElement.style.display) && el.lastElementChild) el.lastElementChild.style.textAlign = 'center';
             const name = el.lastElementChild;
-            if (name) { name.classList.add('tv-name'); name.classList.toggle('tv-keep', [...name.textContent].length <= 12); } // 短い名前は途中で折らない（入らない時は字を縮める）
+            if (name) { name.classList.add('tv-name'); name.classList.toggle('tv-keep', !name.classList.contains('c-card-t') && [...name.textContent].length <= 12); } // 短い名前は途中で折らない（入らない時は字を縮める）
             if (d.cPalette === 'four' && q.type === 'choice' && q.c.length <= 4) Object.entries(this.fourTag(i)).forEach(([k, v]) => el.style.setProperty(k, v));
             const pre = el.querySelector('.choice-prefix');
             if (pre && pre.style.display !== 'none') { pre.className = `choice-prefix tv-no${/^assoc/.test(q.type || '') ? ' tv-hint' : ''}`; pre.removeAttribute('style'); }

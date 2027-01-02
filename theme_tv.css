@@ -108,11 +108,14 @@
 .tv-on .c-ox { gap: 3cqh; margin-bottom: 11cqh; }
 .tv-on .c-ox > .choice-item { border: 0; border-radius: var(--tv-radius); box-shadow: inset 0 0 0 0.8cqh var(--tv-rim), 0 1.2cqh 0 var(--tv-depth); }
 
-/* カードのドボン: 番号の札（行と同じ色と形）を真ん中に、字はその下 */
-.tv-on .c-area.c-cards { gap: 1.7cqh 1.5cqh; }
-.tv-on .c-cards > .tv-row.tv-row:not(.has-c-img) { gap: 0.5cqh; padding: 1cqh 1.4cqh; }
+/* カードのドボン: 番号の札（行と同じ色と形）を真ん中に、字はその下。正解者の帯は出ないので、下まで使う */
+.tv-on .qskin-tv .c-area.c-fit.c-cards { gap: 2.6cqh 1.5cqh; margin-bottom: 5cqh; }
+.tv-on .c-area.c-cards > .tv-row.tv-row:not(.has-c-img) { gap: 0.4cqh; padding: 1cqh 1.4cqh 1.7cqh; }
+.tv-on .c-area.c-cards.c-low > .tv-row.tv-row:not(.has-c-img) { gap: 1.2cqh; }
+.tv-on .qskin-tv .c-area.c-fit.c-cards:not(:has(> :nth-child(5))) > .tv-row { max-height: 42cqh; }
 .tv-on .c-area.c-cards > .tv-row.tv-row > .tv-no.tv-no.tv-no { align-self: center; min-width: 1.9em; margin: 0; padding: 0.13em 0.4em; font-size: 1em; border-radius: var(--tv-radius); }
 .tvr-ball .c-area.c-cards > .tv-row.tv-row > .tv-no.tv-no.tv-no { min-width: 0; width: 1.5em; height: 1.5em; padding: 0; border-radius: 50%; }
+.tv-on .c-area.c-cards:not(:has(> :nth-child(5))) > .tv-row.tv-row > .tv-no.tv-no.tv-no { font-size: 1.35em; }
 .tv-on .c-cards > .tv-row > .tv-name.tv-name { padding: 0; }
 /* ドボン: 開いた札は番号も札の色に */
 .tv-on .tv-row.tv-row:is(.dt-taken, .dt-rest) > .tv-no.tv-no { background: rgba(0, 0, 0, 0.75); color: #ffffff; }
@@ -403,8 +406,8 @@
 .tvk-slip .c-area.tv-hang > .tv-row > .tv-name.tv-name { writing-mode: vertical-rl; text-orientation: upright; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 0; white-space: nowrap; line-height: 1.1; letter-spacing: 0.06em; }
 /* 選んだ人の名前は、短冊の右のふちに縦に重ねる（字は真ん中なので触れない。8人まで縦に入る） */
 .tvk-slip .c-area.c-fit.tv-hang > .tv-row.tv-row:has(> .rv-dist:not(.rv-empty)) { position: relative; z-index: 11; overflow: visible; }
-.tvk-slip .c-area.tv-hang > .tv-row > .rv-dist { right: 0; transform: translate(50%, -50%); flex-flow: column; align-items: center; gap: 0.7cqh; }
-.tvk-slip .c-area.tv-hang .rv-stamp { max-width: 8cqw; padding: 0.3cqh 0.8cqw; font-size: 2.8cqh; }
+.tvk-slip .c-area.tv-hang > .tv-row > .rv-dist { right: auto; left: calc(100% - 4.4cqh); flex-flow: column; align-items: flex-start; gap: 0.7cqh; }
+.tvk-slip .c-area.tv-hang .rv-stamp { max-width: 7cqw; padding: 0.3cqh 0.8cqw; font-size: 2.8cqh; }
 .tvk-slip .th-rank:not(.th-rank-2col) .th-rank-list { grid-auto-flow: column; grid-auto-columns: minmax(0, 30cqh); grid-template-rows: minmax(0, 68cqh); justify-content: center; --w: 38cqh; }
 .tvk-slip .th-rank:not(.th-rank-2col) .th-rank-row.th-rank-row { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: 1cqh; padding: 0 0 1.6cqh; }
 .tvk-slip .th-rank:not(.th-rank-2col) .th-rank-no { justify-self: stretch; min-height: 1.5em; flex-direction: row; gap: 1cqh; border-radius: 0; }

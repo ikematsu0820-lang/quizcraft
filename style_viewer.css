@@ -958,21 +958,22 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 
 /* カード（ドボン）: 引いた札はめくれて色が出る・ドボンは大きな印・正解発表は引かなかった札を薄く */
 .choice-item.dt-taken { position: relative; }
-.choice-item .dt-who { margin-left: auto; font-size: 0.55em; font-weight: 500; opacity: 0.9; white-space: nowrap; }
-.choice-item .dt-who + .dt-tag { margin-left: 0.6em; }
-.choice-item .dt-side { margin-left: auto; flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 0.15em; line-height: 1.1; }
-.choice-item .dt-side .dt-who, .choice-item .dt-side .dt-tag { margin-left: 0; }
-.choice-item .dt-tag { margin-left: auto; padding: 0.2em 0.7em; border-radius: 999px; background: rgba(0, 0, 0, 0.28); color: #fff; font-size: 0.55em; font-weight: 700; letter-spacing: 0.1em; white-space: nowrap; }
-/* 札の形: 番号を大きく真ん中に、字はその下。番号だけの札も同じ番号（2027-01-02 持ち主「ほかも全部はい」）。引いた人とセーフ／ドボンは右上の角に重ねるので、番号と字は動かない。画像の入った札だけは item_image.js の形 */
-.c-area.c-cards { gap: 1.6cqh 1.2cqw; }
+/* 札の形: 番号を大きく真ん中に、字はその下。番号だけの札も同じ番号（2027-01-02 持ち主「ほかも全部はい」）。c-low … 段が多い・写真の下で高さが足りない時は、番号の横に字
+   引いた人とセーフ／ドボンは、札の下のふちに重ねる（番号と字は動かさず、上にも乗せない。下の余白はその分） */
+.c-area.c-cards { gap: 2.4cqh 1.2cqw; overflow: visible; }
 .c-cards > .choice-item { position: relative; max-height: 30cqh; }
-.c-cards > .choice-item:not(.has-c-img) { flex-direction: column; justify-content: center; gap: 0.1em; padding: 0.8cqh 1cqw; text-align: center; }
+.c-cards:not(:has(> :nth-child(5))) > .choice-item { max-height: 42cqh; }
+.c-cards > .choice-item:not(.has-c-img) { flex-direction: column; justify-content: center; gap: 0.1em; padding: 0.8cqh 1cqw 1.6cqh; text-align: center; }
+.c-cards.c-low > .choice-item:not(.has-c-img) { flex-direction: row; gap: 0.4em; }
 .c-cards > .choice-item:not(.tv-row) { background: rgba(255, 255, 255, 0.09); border: 0; border-radius: 1.6cqh; }
 .c-cards > .choice-item > .choice-prefix { margin: 0; font-size: 1.15em; line-height: 1; color: var(--th-accent, #c9a24a); }
+.c-cards:not(:has(> :nth-child(5))) > .choice-item > .choice-prefix { font-size: 1.6em; }
 .c-cards .c-card-t { min-width: 0; max-width: 100%; font-size: 0.9em; line-height: 1.15; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
-.c-cards > .choice-item:not(.has-c-img) > :is(.dt-tag, .dt-side) { position: absolute; top: 0.3em; right: 0.3em; margin: 0; }
-.c-cards > .choice-item:not(.has-c-img) > .dt-side { max-width: 36%; }
-.c-cards .dt-who { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.c-cards .c-card-t.is-short { white-space: nowrap; }
+.c-area.c-fit.c-cards > .choice-item.dt-taken { overflow: visible; z-index: 2; }
+.c-cards > .choice-item > .dt-tag, .c-cards .dt-side { position: absolute; display: flex; align-items: center; gap: 0.5em; z-index: 3; left: 50%; bottom: 0; transform: translate(-50%, 55%); margin: 0; padding: 0.15em 0.7em; box-sizing: border-box; max-width: 100%; border-radius: 99cqh; background: #14141c; color: #fff; font-size: 2.7cqh; line-height: 1.2; font-weight: 700; white-space: nowrap; }
+.c-cards .dt-side > .dt-who { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#viewer-main-text.kv-measure .c-cards :is(.dt-tag, .dt-side) { display: none; }
 .choice-item.dt-new { animation: dtFlip 0.6s cubic-bezier(0.3, 0.7, 0.4, 1) both; }
 .choice-item.dt-new.dt-trap { animation: dtFlip 0.6s cubic-bezier(0.3, 0.7, 0.4, 1) both, dtShake 0.5s 0.6s ease both; }
 @keyframes dtFlip { 0% { transform: perspective(60cqw) rotateX(90deg); filter: brightness(2); } 60% { transform: perspective(60cqw) rotateX(-12deg); } 100% { transform: none; filter: none; } }

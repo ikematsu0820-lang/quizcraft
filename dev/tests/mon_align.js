@@ -24,6 +24,7 @@ const { launch, open } = require('./open_lib.js');
       const say = (x) => out.push(x);
       const N = ['はなこ', 'たろう', 'じろう', 'さくらこ', 'けんいちろう', 'みさき', 'ゆきだるまチーム赤組'];
       const W = ['長野', '群馬', '千葉', '岐阜', '山梨', '滋賀', '奈良', '栃木', '埼玉', '神奈川', '鹿児島', '北海道', '和歌山', '東京', '大阪', '京都', '福島', '広島', '徳島', '福岡'];
+      const IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#468"/></svg>');
       for (const t of themes) {
         const at = t || 'テーマなし';
         // ---- サドンデス ----
@@ -44,28 +45,30 @@ const { launch, open } = require('./open_lib.js');
           Object.values(col).forEach(l => { if (Math.max(...l) - Math.min(...l) > 1.5) say(`${k}: 点の右端がそろわない（${l.map(x => x.toFixed(0))}）`); });
         }
         // ---- カードのドボン ----
-        for (const [name, c, more] of [['20枚・1枚だけ字', W.map((_, i) => (i === 1 ? 'りんご' : '')), {}], ['20枚・全部字', W, {}], ['8枚・長い字', ['レオナルド・ダ・ヴィンチ', 'ゴッホ', 'ピカソ', 'クロード・モネ', '葛飾北斎', '東洲斎写楽の役者絵', 'ムンク', 'フェルメール'], {}], ['4枚', W.slice(0, 4), {}], ['20枚・縦4×横5', W, { gridRows: 4, gridCols: 5 }]]) {
+        for (const [name, c, more] of [['20枚・1枚だけ字', W.map((_, i) => (i === 1 ? 'りんご' : '')), {}], ['20枚・全部字', W, {}], ['8枚・長い字', ['レオナルド・ダ・ヴィンチ', 'ゴッホ', 'ピカソ', 'クロード・モネ', '葛飾北斎', '東洲斎写楽の役者絵', 'ムンク', 'フェルメール'], {}], ['4枚', W.slice(0, 4), {}], ['20枚・縦4×横5', W, { gridRows: 4, gridCols: 5 }], ['36枚', Array.from({ length: 36 }, (_, i) => W[i % 20]), {}], ['20枚・写真', W, { img: 1 }], ['20枚・問題文は左', W, { layout: 'left' }]]) {
           const k = `${at} ドボン ${name}`; n++;
-          begin({ type: 'choice', mode: 'dobon', multi: true, q: 'ドボンを避けて選べ', c, correct: [2], shuffle: false }, des(t, more), { mode: 'turn', cdEnd: 'dobon' });
+          begin({ type: 'choice', mode: 'dobon', multi: true, q: 'ドボンを避けて選べ', c, correct: [2], shuffle: false, ...(more.img ? { image: IMG } : {}), ...(more.layout ? { layout: more.layout } : {}) }, des(t, more), { mode: 'turn', cdEnd: 'dobon' });
           const read = () => [...M.querySelectorAll('.c-area > .choice-item')].map(e => {
             const no = e.querySelector('.choice-prefix'), tx = e.querySelector('.c-card-t'), tag = e.querySelector('.dt-side, .dt-tag'), R = e.getBoundingClientRect(), r = (x) => x && (({ left, right, top, bottom }) => ({ left: left - R.left, right: right - R.left, top: top - R.top, bottom: bottom - R.top }))(x);
             return { w: R.width, h: R.height, x: Math.round(R.left), y: R.top, no: r(no && no.getBoundingClientRect()), nt: r(no && box(no)), fs: no && getComputedStyle(no).fontSize, tx: r(tx && box(tx)), tag: r(tag && tag.getBoundingClientRect()), b: R.bottom };
           });
           await go({ step: 'answering', takenChoices: [] }, '.c-cards .choice-prefix');
-          const a = read(), cols = new Set(a.map(x => x.x)).size, want = Math.min(more.gridCols || 4, c.length);
+          const a = read(), cols = new Set(a.map(x => x.x)).size, want = Math.min(more.gridCols || Math.max(4, Math.ceil(c.length / 5)), c.length), low = !!M.querySelector('.c-low');
           if (!a.length || a.some(x => !x.no)) { say(`${k}: 番号の無い札がある`); continue; }
           if (cols !== want) say(`${k}: ${cols}列（ほしい ${want}列）`);
           const same = (f, e = 1) => { const l = a.map(f); return Math.max(...l) - Math.min(...l) <= e; };
           if (new Set(a.map(x => x.fs)).size > 1 || !same(x => x.no.bottom - x.no.top)) say(`${k}: 番号の大きさがそろわない（${[...new Set(a.map(x => x.fs))]}）`);
           if (!same(x => x.w) || !same(x => x.h)) say(`${k}: 札の大きさがそろわない`);
-          if (a.some(x => Math.abs((x.no.left + x.no.right) / 2 - x.w / 2) > 2)) say(`${k}: 番号が真ん中にない`);
-          const low = Math.max(...a.map(x => x.b)); if (low > document.getElementById('viewer-content').getBoundingClientRect().bottom) say(`${k}: 札が画面から出る`);
-          a.forEach((x, i) => { if (x.tx && x.tx.top < x.no.bottom - 2) say(`${k}: ${i + 1}番の字が番号の下にない`); const e = x.tx || x.nt; if (e.bottom > x.h + 1 || e.left < -1 || e.right > x.w + 1 || x.no.top < -1) say(`${k}: ${i + 1}番の字が札から出る`); });
+          if (!low && a.some(x => Math.abs((x.no.left + x.no.right) / 2 - x.w / 2) > 2)) say(`${k}: 番号が真ん中にない`);
+          if (Math.max(...a.map(x => x.b)) > document.getElementById('viewer-content').getBoundingClientRect().bottom) say(`${k}: 札が画面から出る`);
+          a.forEach((x, i) => { if (!low && x.tx && x.tx.top < x.no.bottom - 2) say(`${k}: ${i + 1}番の字が番号の下にない`); const e = x.tx || x.nt; if (e.bottom > x.h + 1 || e.left < -1 || e.right > x.w + 1 || x.no.top < -1) say(`${k}: ${i + 1}番の字が札から出る`); });
           await go({ step: 'answering', takenChoices: [0, 1], takenBy: { 0: '赤井', 1: 'けんいちろう' } }, '.c-cards .dt-tag', 700);
+          const tags = [...M.querySelectorAll('.c-cards > .choice-item > .dt-tag, .c-cards .dt-side')], txt = [...M.querySelectorAll('.c-cards .choice-prefix, .c-cards .c-card-t')];
+          if (tags.length !== 2 || tags.some(e => !/セーフ/.test(e.textContent))) say(`${k}: 引いた札の印が ${tags.length}つ`);
+          tags.forEach(e => txt.forEach(x => { if (cut(e.getBoundingClientRect(), box(x))) say(`${k}: 「${e.textContent}」が ${x.textContent} に重なる`); }));
           read().forEach((x, i) => {
             const d = ['left', 'top', 'right', 'bottom'].some(s => Math.abs(x.no[s] - a[i].no[s]) > 1 || (x.tx && Math.abs(x.tx[s] - a[i].tx[s]) > 1)); if (d) say(`${k}: ${i + 1}番を引いた後に、番号か字が動く`);
-            if (x.tag && (cut(x.tag, x.nt) || (x.tx && cut(x.tag, x.tx)))) say(`${k}: ${i + 1}番の「セーフ」が番号か字に重なる`);
-            if (x.tag && (x.tag.left < -1 || x.tag.right > x.w + 1)) say(`${k}: ${i + 1}番の印が札から出る`);
+            if (x.tag && (x.tag.left < -1 || x.tag.right > x.w + 1)) say(`${k}: ${i + 1}番の印が札の横に出る`);
           });
         }
       }
