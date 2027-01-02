@@ -102,7 +102,7 @@ const { launch, open } = require('./open_lib.js');
             l.forEach((e, j) => { if (e !== mine && cut(r, R(e))) say(`${k}: 「${t}」が隣の短冊（${c[j]}）に重なる`); });
             st.slice(i + 1).forEach(o => { const q = R(o); if (r.right > q.left + 5 && r.left < q.right - 5 && r.bottom > q.top + 5 && r.top < q.bottom - 5) say(`${k}: 「${t}」と「${o.textContent}」が重なる`); });
             if (r.right > B.right || r.bottom > B.bottom || r.top < B.top) say(`${k}: 「${t}」が画面から出る`);
-            if ([...t].length <= 6 && (s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1)) say(`${k}: 「${t}」が切れる`);
+            if ([...t].length <= 6 && (s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1)) say(`${k}: 「${t}」が切れる（${s.scrollHeight}/${s.clientHeight}・${s.scrollWidth}/${s.clientWidth}）`);
           });
         }
       }
