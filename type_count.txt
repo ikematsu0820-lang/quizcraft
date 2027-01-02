@@ -1,0 +1,2 @@
+== mine type_count (0)
+type count ok（30か所）

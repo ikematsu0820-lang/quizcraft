@@ -1,0 +1,2 @@
+== mine choice_colors (0)
+choice colors ok

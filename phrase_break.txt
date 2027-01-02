@@ -1,0 +1,2 @@
+== mine phrase_break (0)
+phrase break ok
