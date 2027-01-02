@@ -695,7 +695,6 @@ window.App.bindEvents = function () {
                 slideshow: () => PS.startSlideshow(),
                 slide_flow: () => PS.startSlideshow('pick'),
                 slide_two: () => PS.startSlideshow('two'),
-                deck: () => C.initWithType('deck'),
             }[type];
             if (direct) { direct(); return; }
             // 数字予想は「一斉に近い数（ニアピン）」だけ（順番に引くはカードへ移した）

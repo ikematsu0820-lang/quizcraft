@@ -92,9 +92,16 @@ exports.MORE = [
 ];
 exports.NAMES = ['さくら', 'けんた', 'みさき', 'ゆうた'];
 
+// 「新しいセット」には並ばないが、前に作ったセットと下書きを今までどおり開いて遊べる形式（2027-01-02 持ち主「問題としてあるのがそもそもおかしい」）
+//   ここに書いてある物だけが、札の無いまま FIX にあってよい（scene_match.js が見る）。全部の形式を見る試験は types と start を使うと、両方を見る
+exports.OLD = ['deck'];
+exports.types = async (p) => (await p.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]:not(.disabled, .hidden)')].map(x => x.dataset.type))).concat(exports.OLD);
+// 「新しいセット」の画面から、その形式を開く（札があれば札を押す）
+exports.start = (p, t) => p.evaluate(([t, old]) => { const c = document.querySelector(`#select-type-view .type-select-card[data-type="${t}"]`); if (c) c.click(); else if (old.includes(t)) App.Creator.initWithType(t); else throw new Error(`「新しいセット」に ${t} が無い`); }, [t, exports.OLD]);
 // 形式の札を押して、その形式の最初の設定と見た目をもらう
 exports.pick = async (p, card) => {
-  await p.evaluate((t) => { App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.selectType); document.querySelector(`#select-type-view .type-select-card[data-type="${t}"]`).click(); }, card);
+  await p.evaluate(() => { App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.selectType); });
+  await exports.start(p, card);
   await p.waitForTimeout(700);
   await p.evaluate(() => document.querySelector('#ps-overlay .ps-go')?.click());
   await p.waitForTimeout(500);

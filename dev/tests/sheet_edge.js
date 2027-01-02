@@ -7,7 +7,7 @@ const { launch, open } = require('./open_lib.js'), L = require('./scene_real_lib
   const b = await launch(), bad = new Set(); let seen = 0, rings = 0;
   for (const [W, H] of [[390, 844], [375, 667]]) {
     const p = await open(b, W, H);
-    const forms = await p.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]')].map(x => x.dataset.type));
+    const forms = await L.types(p);
     for (const t of W === 390 ? forms : ['choice', 'panel_quiz', 'deck']) {
       await L.pick(p, t);
       const r = await p.evaluate(async ([q, t]) => {
