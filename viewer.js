@@ -397,10 +397,8 @@ window.App.Viewer = {
         if (st.judgeCue && st.judgeCue.at && (!prev.judgeCue || prev.judgeCue.at !== st.judgeCue.at)) name = st.judgeCue.ok ? 'seCorrect' : 'seWrong';
         else if (mode === 'buzz' && st.currentAnswerer && st.currentAnswerer !== prev.currentAnswerer) name = 'seBuzz';
         else if (mode === 'normal' && st.step === 'reveal_correct' && prev.step !== 'reveal_correct' && !(st.takenChoices && window.App.RuleEngine.grabOn(this.config, (this.questions || [])[st.qIndex]))) name = 'seCorrect'; // 早い者勝ちは、取った時に鳴っている
-        else if (st.step === 'final_ranking' && typeof st.finalTop === 'number' && st.finalTop) {
-            const rev = st.finalReveal || 0;
-            const prevRev = prev.step === 'final_ranking' ? (prev.finalReveal || 0) : -1;
-            if (rev !== prevRev) name = rev >= st.finalTop ? 'seFanfare' : 'seDrumroll';
+        else if (st.step === 'final_ranking' && st.finalFrom) {
+            if (prev.step !== 'final_ranking' || prev.finalFrom !== st.finalFrom) name = st.finalFrom === 1 ? 'seFanfare' : 'seDrumroll';
         }
         if (!name) return;
         const q = (this.questions || [])[st.qIndex] || (this.questions || [])[0] || {};
@@ -428,6 +426,7 @@ window.App.Viewer = {
                 paint();
                 // ✕の数・残り人数も、その場で描き直す（前は次の問題に進むまで古いままだった）
                 try { this.updateAnsweredChip(); } catch (e) { /* noop */ }
+                try { this.liveRanking(); } catch (e) { console.warn('ranking', e); }
             };
             this._lobbyRef.on('value', this._lobbyCb);
         }
@@ -2078,84 +2077,84 @@ window.App.Viewer = {
     },
 
     renderRanking: function (container, isFinal, st) {
-        window.db.ref(`rooms/${this.roomId}/players`).once('value', snap => {
-            const players = snap.val() || {};
-            // 得点順（同点の扱いはセットのルール — rule_engine.js）
-            const RE = window.App.RuleEngine;
-            const conf = this.config || {};
-            const list0 = Object.entries(players).map(([k, p]) => ({ ...p, _key: k }));
-            const sorted = RE ? RE.sortPlayers(list0, conf, 'periodScore')
-                : list0.sort((a, b) => (b.periodScore || 0) - (a.periodScore || 0));
-            const showTime = conf.tieBreak === 'time' || conf.gameType === 'timerace'; // タイムレースは合計時間も出す
-            // 「得点の画面」（ルール › 正解者の発表）: この問題で入った点を添える
-            const gainOf = {};
-            if (!isFinal && st && Array.isArray(st.rankGains)) st.rankGains.forEach(x => { if (x && x.k) gainOf[x.k] = x.g; });
-            const arr = sorted.map(p => ({
-                name: p.name,
-                gain: gainOf[p._key] || 0,
-                score: p.periodScore || 0,
-                time: showTime && p.periodCorrectTime !== undefined ? p.periodCorrectTime : null,
-                sd: conf.tieBreak === 'sudden' && !!p.sdWin,
-                isAlive: p.isAlive !== false
-            }));
+        this._rankOn = null;
+        window.db.ref(`rooms/${this.roomId}/players`).once('value', snap => this.paintRanking(container, isFinal, st, snap.val()));
+    },
+    // 途中経過・最終結果を出している間に点が変わったら、その場で描き直す（2027-01-02 前は司会者が点を直しても、モニターは前の順位のままだった）
+    liveRanking: function () {
+        const r = this._rankOn;
+        if (r && r.st === this._st && r.container.querySelector('.th-rank')) this.paintRanking(r.container, r.isFinal, r.st, this._lobbyPlayers, true);
+    },
+    // live … 出したまま描き直す時。前と同じなら何もせず、変わっても出る動きは付けない
+    paintRanking: function (container, isFinal, st, players, live) {
+        // 並び・順位・伏せる人は、司会者・解答者と同じ1か所から（rule_engine.js standings）
+        const RE = window.App.RuleEngine;
+        const conf = this.config || {};
+        const showTime = conf.tieBreak === 'time' || conf.gameType === 'timerace'; // タイムレースは合計時間も出す
+        // 「得点の画面」（ルール › 正解者の発表）: この問題で入った点を添える
+        const gainOf = {};
+        if (!isFinal && st && Array.isArray(st.rankGains)) st.rankGains.forEach(x => { if (x && x.k) gainOf[x.k] = x.g; });
+        const alive = RE.standings(players, conf, isFinal && st ? st.finalFrom : 0).rows.filter(r => !r.out).map(({ id, p, rank, hide }) => ({
+            name: p.name,
+            gain: gainOf[id] || 0,
+            score: p.periodScore || 0,
+            time: showTime && p.periodCorrectTime !== undefined ? p.periodCorrectTime : null,
+            sd: conf.tieBreak === 'sudden' && !!p.sdWin,
+            rank, hide
+        }));
+        const sig = JSON.stringify(alive);
+        if (live && sig === this._rankSig) return;
+        this._rankSig = sig;
+        this._rankOn = { container, isFinal, st };
 
-            // 色・書体はテーマの値（style_viewer.css .th-rank）
-            const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            const wide = (t) => window.App.BridgeView.wide(t, 1); // 名前の長さ（全角の字で何文字ぶんか）
-            let rows = '';
-            // 同じ点（時間で決める時は時間も同じ）なら同じ順位
-            const aliveSorted = sorted.filter(p => p.isAlive !== false);
-            const rks = RE && RE.ranksOf ? RE.ranksOf(aliveSorted, conf, 'periodScore') : null;
-            const alive = arr.filter(p => p.isAlive);
-            alive.forEach((p, i) => { const b = alive[i - 1]; p.rank = rks ? rks[i] : ((b && b.score === p.score && b.time === p.time) ? b.rank : i + 1); });
-            // 最終結果を1人ずつ: 上位 finalTop 人のうち、まだ発表していない人は伏せる（3位 → 2位 → 1位 の順に開く）
-            const fTop = isFinal && st && typeof st.finalTop === 'number' ? st.finalTop : 0;
-            const fRev = st && typeof st.finalReveal === 'number' ? st.finalReveal : fTop;
-            const hiddenN = Math.max(0, fTop - fRev);
-            const prevRank = this._rankPrev || {}, prevScore = this._rankPrevScore || {};
-            // 途中経過は下の順位から出して、1位は少し間をおいて（9人以上は下をまとめて、上位3人を1人ずつ 2026-12-23 持ち主）
-            const shown = Math.min(alive.length, 10);
-            const delayOf = (i) => {
-                if (isFinal) return 0.2 + i * 0.12;
-                if (shown <= 8) return 0.2 + (shown - 1 - i) * 0.25 + (i === 0 ? 0.6 : 0);
-                return i >= 3 ? 0.2 : 0.9 + (2 - i) * 0.6 + (i === 0 ? 0.5 : 0);
-            };
-            const cnt = Math.min(alive.length, 10);
-            alive.slice(0, 10).forEach((p, i) => {
-                if (i < hiddenN) {
-                    rows += `<div class="th-rank-row th-rank-hidden"><div class="th-rank-no">${p.rank}</div><div class="th-rank-name">？？？</div><div class="th-rank-score">—</div></div>`;
-                    return;
-                }
-                // 同じ順位の人はまとめて開く
-                const justOpened = fTop && i < fTop && alive[hiddenN] && p.rank === alive[hiddenN].rank;
-                // 前の途中経過より上がった人は「↑」と、前の場所からせり上がる（H5）
-                const was = prevRank[p.name];
-                const upN = !fTop && was !== undefined && was > i ? was - i : 0;
-                rows += `<div class="th-rank-row${p.rank <= 3 ? ` th-rank-top th-rank-${p.rank}` : ''}${justOpened ? ' th-rank-open' : ''}${upN ? ' th-rank-up' : ''}" data-k="${esc(p.name)}" style="animation-delay:${justOpened ? '0.1' : delayOf(i).toFixed(2)}s">
-                        <div class="th-rank-no">${p.rank}${upN ? `<i class="th-rank-arrow">↑${upN}</i>` : ''}</div>
-                        <div class="th-rank-name${wide(p.name) > 8 ? ' is-long' : ''}" style="--len:${wide(p.name)};${p.gain ? ' --g:1;' : ''}"><span class="th-rank-nm">${esc(p.name)}</span>${p.gain ? `<b class="th-rank-gain">${p.gain > 0 ? '+' : ''}${p.gain}</b>` : ''}</div>
-                        <div class="th-rank-score">${p.score}<span>${conf.gameType === 'timerace' ? '問正解' : '点'}</span>${p.time !== null ? `<small>${(p.time / 1000).toFixed(2)}秒</small>` : p.sd ? '<small>サドンデス</small>' : ''}</div>
-                    </div>`;
-            });
-            // 7人以上は行を詰める（10人で見出しと下の行が画面から切れていた）
-            // 途中経過も最終結果も同じ並び: 6人からは2列で、左を上から下へ、次に右（theme_tv.css）。伏せた行も同じ場所に置くので、開いても動かない
-            container.innerHTML = `<div class="th-rank${cnt > 6 ? ' th-rank-many' : ''}${cnt > 5 ? ' th-rank-2col' : ''}" style="--half:${Math.ceil(cnt / 2)};">
-                    <div class="th-rank-title">${isFinal ? '最終結果' : esc((st && st.rankLabel) || '途中経過')}</div>
-                    <div class="th-rank-list">${rows || '<div class="th-rank-empty">参加者がいません</div>'}</div>
-                </div>`;
-            // 点を前の途中経過の値から数え上げる
-            if (!fTop) {
-                container.querySelectorAll('.th-rank-row[data-k]').forEach(el => {
-                    const k = el.dataset.k, cur = alive.find(a => a.name === k);
-                    const from = cur && cur.gain ? cur.score - cur.gain : prevScore[k];
-                    const wait = (parseFloat(el.style.animationDelay) || 0) * 1000 + 400; // 行が出てから数える
-                    if (cur && cur.gain) { const sc = el.querySelector('.th-rank-score'); if (sc && sc.firstChild) sc.firstChild.nodeValue = String(from); }
-                    if (cur && from !== undefined && from !== cur.score) setTimeout(() => this.countUp(el.querySelector('.th-rank-score'), from, cur.score, 1000), wait);
-                });
+        // 色・書体はテーマの値（style_viewer.css .th-rank）
+        const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const wide = (t) => window.App.BridgeView.wide(t, 1); // 名前の長さ（全角の字で何文字ぶんか）
+        let rows = '';
+        // 最終結果で、いま発表した順位（伏せている人のすぐ下。3位 → 2位 → 1位 の順に開く。同じ順位の人はまとめて）
+        const first = alive.find(p => !p.hide), openRank = !live && isFinal && st && st.finalFrom && first && first.rank <= RE.FINAL_TOP ? first.rank : 0;
+        const prevRank = this._rankPrev || {}, prevScore = this._rankPrevScore || {};
+        // 途中経過は下の順位から出して、1位は少し間をおいて（9人以上は下をまとめて、上位3人を1人ずつ 2026-12-23 持ち主）
+        const shown = Math.min(alive.length, 10);
+        const delayOf = (i) => {
+            if (isFinal) return 0.2 + i * 0.12;
+            if (shown <= 8) return 0.2 + (shown - 1 - i) * 0.25 + (i === 0 ? 0.6 : 0);
+            return i >= 3 ? 0.2 : 0.9 + (2 - i) * 0.6 + (i === 0 ? 0.5 : 0);
+        };
+        const cnt = Math.min(alive.length, 10);
+        alive.slice(0, 10).forEach((p, i) => {
+            if (p.hide) {
+                rows += `<div class="th-rank-row th-rank-hidden"><div class="th-rank-no">${p.rank}</div><div class="th-rank-name">？？？</div><div class="th-rank-score">—</div></div>`;
+                return;
             }
-            this._rankPrev = {}; this._rankPrevScore = {};
-            alive.forEach((p, i) => { this._rankPrev[p.name] = i; this._rankPrevScore[p.name] = p.score; });
+            const justOpened = p.rank === openRank;
+            // 前の途中経過より上がった人は「↑」と、前の場所からせり上がる（H5）
+            const was = prevRank[p.name];
+            const upN = !live && !isFinal && was !== undefined && was > i ? was - i : 0;
+            rows += `<div class="th-rank-row${p.rank <= 3 ? ` th-rank-top th-rank-${p.rank}` : ''}${justOpened ? ' th-rank-open' : ''}${upN ? ' th-rank-up' : ''}" data-k="${esc(p.name)}" style="animation-delay:${justOpened ? '0.1' : delayOf(i).toFixed(2)}s">
+                    <div class="th-rank-no">${p.rank}${upN ? `<i class="th-rank-arrow">↑${upN}</i>` : ''}</div>
+                    <div class="th-rank-name${wide(p.name) > 8 ? ' is-long' : ''}" style="--len:${wide(p.name)};${p.gain ? ' --g:1;' : ''}"><span class="th-rank-nm">${esc(p.name)}</span>${p.gain ? `<b class="th-rank-gain">${p.gain > 0 ? '+' : ''}${p.gain}</b>` : ''}</div>
+                    <div class="th-rank-score">${p.score}<span>${conf.gameType === 'timerace' ? '問正解' : '点'}</span>${p.time !== null ? `<small>${(p.time / 1000).toFixed(2)}秒</small>` : p.sd ? '<small>サドンデス</small>' : ''}</div>
+                </div>`;
         });
+        // 7人以上は行を詰める（10人で見出しと下の行が画面から切れていた）
+        // 途中経過も最終結果も同じ並び: 6人からは2列で、左を上から下へ、次に右（theme_tv.css）。伏せた行も同じ場所に置くので、開いても動かない
+        container.innerHTML = `<div class="th-rank${live ? ' is-still' : ''}${cnt > 6 ? ' th-rank-many' : ''}${cnt > 5 ? ' th-rank-2col' : ''}" style="--half:${Math.ceil(cnt / 2)};">
+                <div class="th-rank-title">${isFinal ? '最終結果' : esc((st && st.rankLabel) || '途中経過')}</div>
+                <div class="th-rank-list">${rows || '<div class="th-rank-empty">参加者がいません</div>'}</div>
+            </div>`;
+        // 点を前の途中経過の値から数え上げる
+        if (!live && !isFinal) {
+            container.querySelectorAll('.th-rank-row[data-k]').forEach(el => {
+                const k = el.dataset.k, cur = alive.find(a => a.name === k);
+                const from = cur && cur.gain ? cur.score - cur.gain : prevScore[k];
+                const wait = (parseFloat(el.style.animationDelay) || 0) * 1000 + 400; // 行が出てから数える
+                if (cur && cur.gain) { const sc = el.querySelector('.th-rank-score'); if (sc && sc.firstChild) sc.firstChild.nodeValue = String(from); }
+                if (cur && from !== undefined && from !== cur.score) setTimeout(() => this.countUp(el.querySelector('.th-rank-score'), from, cur.score, 1000), wait);
+            });
+        }
+        this._rankPrev = {}; this._rankPrevScore = {};
+        alive.forEach((p, i) => { this._rankPrev[p.name] = i; this._rankPrevScore[p.name] = p.score; });
     },
 
     renderElimination: function (container, data) {

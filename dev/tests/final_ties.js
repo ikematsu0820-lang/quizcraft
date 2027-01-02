@@ -26,8 +26,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
       S._revealFinalRanking();
       const btn = document.getElementById('btn-phase-main');
       const out = [];
-      for (let i = 0; i < 6; i++) { out.push(btn.textContent); if (btn.textContent === '終える') break; S._finalReveal = Math.min(S._finalTop, S._finalReveal + S._finalNextGroup().n); S._updateFinalButton(); }
-      return out.join(' > ') + ' | top=' + S._finalTop;
+      for (let i = 0; i < 6; i++) { out.push(btn.textContent); if (btn.textContent === '終える') break; S._finalFrom = S._finalView().next.rank; S._updateFinalButton(); }
+      return out.join(' > ');
     }, sc);
     console.log(k, labels);
   }

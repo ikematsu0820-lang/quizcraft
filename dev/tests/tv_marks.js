@@ -11,13 +11,13 @@ const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const [part, parts] = (process.env.SHARD || '1/1').split('/').map(Number);
 const N = ['さくら', 'けんた', 'みさき', 'ゆうた', 'たろう', 'はなこ', 'ひなた', 'りく', 'あおい', 'そうた'], LONG = ['ゆきだるまチーム赤組', 'Christopher', '山田太郎', 'はなこ', 'りく', 'あおい', 'そうたろう君'];
 const pl = (n, f, names = N) => Object.fromEntries(names.slice(0, n).map((name, i) => ['p' + i, { name, isAlive: true, totalScore: f(i), periodScore: f(i) }]));
-const down = (i) => 100 - i * 10, mid = (o = {}) => ({ step: 'intermediate_ranking', ...o }), fin = (r, t = 3) => ({ step: 'final_ranking', finalTop: t, finalReveal: r });
+const down = (i) => 100 - i * 10, mid = (o = {}) => ({ step: 'intermediate_ranking', ...o }), fin = (from) => ({ step: 'final_ranking', finalFrom: from });
 const el = (a, b) => ({ step: 'elimination', eliminationData: { mode: 'dropout', count: b, survivors: N.slice(0, a).map((name, i) => ({ name, score: 90 - i * 10 })), droppedOut: N.slice(a, a + b).map((name, i) => ({ name, score: 5 - i })) } });
 const S = {
   q1: [{ step: 'reveal_q_num' }, pl(4, down)], q12: [{ step: 'reveal_q_num', qNumBase: 11 }, pl(4, down)], q最終: [{ step: 'reveal_q_num', qNumLabel: '最終問題' }, pl(4, down)], q賭け: [{ step: 'reveal_q_num', qNumLabel: '第 12 問　ジャンル: 世界の地理' }, pl(4, down)],
   q長い: [{ step: 'reveal_q_num', qNumLabel: 'スペシャルステージ第100問' }, pl(4, down)], q英: [{ step: 'reveal_q_num', qNumLabel: 'Question 3' }, pl(4, down)],
   途中2: [mid(), pl(2, down)], 途中5: [mid({ rankGains: [{ k: 'p0', g: 10 }, { k: 'p2', g: -10 }] }), pl(5, down)], 途中6: [mid(), pl(6, down)], 途中10: [mid(), pl(10, down)], 途中長い: [mid({ rankGains: [{ k: 'p0', g: 10 }, { k: 'p1', g: -10 }] }), pl(7, i => 1230 - i * 110, LONG)],
-  最終2: [fin(2, 2), pl(2, down)], 最終5伏せ: [fin(0), pl(5, down)], 最終5途中: [fin(2), pl(5, down)], 最終5: [fin(3), pl(5, down)], 最終6: [fin(3), pl(6, down)], 最終10伏せ: [fin(0), pl(10, down)], 最終10: [fin(3), pl(10, down)], 最終同点: [fin(3), pl(4, i => [50, 50, 30, 20][i], LONG)],
+  最終2: [fin(1), pl(2, down)], 最終5伏せ: [fin(4), pl(5, down)], 最終5途中: [fin(2), pl(5, down)], 最終5: [fin(1), pl(5, down)], 最終6: [fin(1), pl(6, down)], 最終10伏せ: [fin(4), pl(10, down)], 最終10: [fin(1), pl(10, down)], 最終同点: [fin(1), pl(4, i => [50, 50, 30, 20][i], LONG)],
   脱落2: [el(1, 1), pl(2, down)], 脱落6: [el(4, 2), pl(6, down)], 脱落10: [el(7, 3), pl(10, down)], 脱落長い: [{ step: 'elimination', eliminationData: { mode: 'dropout', count: 2, survivors: [...LONG, ...N].slice(0, 15).map((name, i) => ({ name, score: 900 - i })), droppedOut: [{ name: LONG[0], score: 3 }, { name: 'けんた', score: 0 }] } }, pl(4, down)],
   得点2: [{ step: 'reveal_q', read: 1 }, pl(2, down)], 得点6: [{ step: 'reveal_q', read: 1 }, pl(6, i => 3 - (i >> 1))], 得点長い: [{ step: 'reveal_q', read: 1 }, pl(7, i => 7 - i, LONG)],
 };

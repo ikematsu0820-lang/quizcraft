@@ -1197,6 +1197,13 @@ window.App.Dashboard = {
     // セットの形式の名前（保存したセットの一覧の札）— 中身から決める
     // 前の名前で残っている一覧の札（saved_sets_meta.format）を今の名前に（2026-12-19 持ち主の指示で短く）
     fmtName: function (f) { return String(f || '').replace(/^(多答|連想|パネル)クイズ$/, '$1'); },
+    // 画面に出す名前。「新しいセット」で括りのある形式は、どれも括りの名前（2027-01-02 前は予想の中で数字予想だけ別の名前、多答も前のセットだけ別の名前だった）。
+    //   fmtName・formatOf は中の分類なので、形式どうしの受け渡し（set_merge.js）だけで使う。画面に出す所は全部これ（試験 merge_labels）
+    FMT_GROUP: { 数字予想: '予想', 多答: 'パネル', ダウト: 'カード' },
+    fmtLabel: function (d) {
+        const f = d.questions ? this.formatOf(d) : this.fmtName(d.format);
+        return this.FMT_GROUP[f] || f;
+    },
     formatOf: function (setData) {
         const qs = Array.isArray(setData.questions) ? setData.questions
             : (setData.questions ? Object.values(setData.questions) : []);
@@ -1298,7 +1305,7 @@ window.App.Dashboard = {
     // 一覧の見え方が前と同じなら描き直さない（並びが入れ替わってカクッとするのを防ぐ）。
     // 中身（編集・複製で使う .questions）だけは新しい物に差し替える
     _sigOf: function () {
-        const pick = (d) => [d.key, d.title, this.fmtName(d.format), d.qCount, d.countLabel || '', d.bad || 0, !!d.isPublic, d.size ? this.formatSize(d.size) : '', d.createdAt || 0, d.folder || ''];
+        const pick = (d) => [d.key, d.title, this.fmtLabel(d), d.qCount, d.countLabel || '', d.bad || 0, !!d.isPublic, d.size ? this.formatSize(d.size) : '', d.createdAt || 0, d.folder || ''];
         return JSON.stringify([(this.setsData || []).map(pick), (this.progsData || []).map(d => [d.key, d.title, d.createdAt || 0])]);
     },
     _render: function () {
@@ -1403,7 +1410,7 @@ window.App.Dashboard = {
             const sizeStr = d.size ? `<span style="color:${sizeColor};">${this.formatSize(d.size)}</span>` : '';
 
             // 札は形式の名前（一問一答・択一…）。前は全部「セット」で見分けがつかなかった
-            const kind = d.questions ? this.formatOf(d) : (this.fmtName(d.format));
+            const kind = this.fmtLabel(d);
             const bad = d.questions ? window.App.QuizCheck.incompleteIn(d.questions).length : (d.bad || 0);
             const div = document.createElement('div');
             div.className = 'dash-list-item item-type-set';
@@ -1476,9 +1483,8 @@ window.App.Dashboard = {
         const ts = (d) => (typeof d.createdAt === 'number') ? d.createdAt : Infinity;
         const byNew = (a, b) => ts(b) - ts(a);
         const byName = (a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'ja', { numeric: true }) || byNew(a, b);
-        const fmt = (d) => d.questions ? this.formatOf(d) : (this.fmtName(d.format));
-        const FMT = ['一問一答', '択一', '並べ替え', '予想', '多答', '連想', '数字予想', 'パネル', '陣取りパネル', 'カード', 'スライドショー'];
-        const fmtRank = (d) => { const i = FMT.indexOf(fmt(d)); return i < 0 ? FMT.length : i; };
+        const FMT = ['一問一答', '択一', '並べ替え', '予想', '連想', 'パネル', '陣取りパネル', 'カード', 'スライドショー'];
+        const fmtRank = (d) => { const i = FMT.indexOf(this.fmtLabel(d)); return i < 0 ? FMT.length : i; };
         return order === 'old' ? (a, b) => -byNew(a, b)
             : order === 'name' ? byName
             : order === 'format' ? (a, b) => (fmtRank(a) - fmtRank(b)) || byNew(a, b)
@@ -1662,7 +1668,7 @@ window.App.Dashboard = {
                     <div class="dp-list">${sets.map(it => `
                         <label class="dp-row"><input type="checkbox" value="${this.esc(it.key)}"><i class="ss-dot">${window.App.Icons.svg('check')}</i>
                             <span class="dp-name">${this.esc(it.title || '名前なし')}</span>
-                            <small>${this.esc(it.folder ? `今「${this._leaf(it.folder)}」` : this.fmtName(it.format))}</small></label>`).join('')}</div>
+                            <small>${this.esc(it.folder ? `今「${this._leaf(it.folder)}」` : this.fmtLabel(it))}</small></label>`).join('')}</div>
                     <div class="qd-btns"><button type="button" class="qd-btn qd-cancel" data-v="no">${window.App.Dialog.cancelWord()}</button><button type="button" class="qd-btn qd-ok" data-v="ok" disabled>入れる</button></div>
                 </div>`;
             const ok = ov.querySelector('[data-v="ok"]');

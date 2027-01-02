@@ -20,7 +20,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     V.roomId = 'R1'; V.config = { mode: 'normal' }; V.questions = [];
   });
   for (const rev of [0, 1, 3]) {
-    await m.evaluate((rev) => window.App.Viewer.render({ step: 'final_ranking', finalTop: 3, finalReveal: rev }), rev);
+    await m.evaluate((rev) => window.App.Viewer.render({ step: 'final_ranking', finalFrom: 4 - rev }), rev);
     await m.waitForTimeout(900);
     await m.screenshot({ path: `${OUT}/final-reveal-${rev}.png` });
     console.log(rev, await m.evaluate(() => [...document.querySelectorAll('.th-rank-row')].map(r => r.innerText.replace(/\s+/g, ' ')).join(' | ')));

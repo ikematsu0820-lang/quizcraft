@@ -28,6 +28,7 @@ const TYPES = {
     return p;
   };
   const pool = async (jobs, n) => { const q = jobs.slice(); await Promise.all(Array.from({ length: n }, async () => { while (q.length) await q.shift()(); })); };
+  let bad = 0;
   // 1. 形式ごとに1問作って、保存する中身にする
   const sets = {};
   await pool(Object.keys(TYPES).map(t => async () => {
@@ -48,8 +49,24 @@ const TYPES = {
     }, t);
     await p.context().close();
   }), 3);
+  // 一覧の札は、「新しいセット」で括りのある形式なら括りの名前、無ければ形式の名前（2027-01-02 前は予想の括りの中で「数字予想」だけ別の名前だった）。前のセットの多答も「パネル」
+  {
+    const p = await open(false);
+    const ng = await p.evaluate((sets) => {
+      const D = App.Dashboard, out = [], head = (s) => s.closest('.ts-sec').querySelector('.type-group-head').textContent.trim(), plain = ['問題の形式', '自由に組む'];
+      Object.keys(sets).forEach(t => {
+        const c = document.querySelector(`#select-type-view .type-select-card[data-type="${t}"]`), want = plain.includes(head(c)) ? c.querySelector('.ts-name').textContent.trim() : head(c);
+        const a = D.fmtLabel(sets[t]), b = D.fmtLabel(D.buildSetMeta(sets[t])); if (a !== want || b !== want) out.push(`${t} の札 ${a}・${b} ← ${want}`);
+      });
+      const old = D.fmtLabel({ questions: [{ type: 'multi_oral', q: 'Q', c: ['1'] }] }); if (old !== 'パネル') out.push(`前の多答の札 ${old}`);
+      return out;
+    }, sets);
+    ng.forEach(x => { console.log(`NG  ${x}`); bad++; });
+    // 画面に出す所が、中の分類の名前（fmtName・formatOf）を直に使っていない
+    for (const f of fs.readdirSync(path.join(__dirname, '../..')).filter(f => /\.js$/.test(f) && !['host_core.js', 'set_merge.js'].includes(f))) if (/\.(fmtName|formatOf)\(/.test(fs.readFileSync(path.join(__dirname, '../..', f), 'utf8'))) { console.log(`NG  ${f}: 札の名前は fmtLabel から`); bad++; }
+    await p.context().close();
+  }
   // 2. 全部を保存した番組で、1つずつ開き直して「他セットから追加」
-  let bad = 0;
   const ng = (t, why) => { bad++; console.log(`NG  ${t}: ${why}`); };
   const FORM = () => [App.Creator.currentType, App.Creator.rankPick || '', App.PanelBoard.active ? App.PanelBoard.formKey() : ''].join('/');
   const check = async (t, mob) => {
