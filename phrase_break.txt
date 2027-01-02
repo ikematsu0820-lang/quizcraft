@@ -1,0 +1,15 @@
+== dev phrase_break (1)
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: TypeError: Cannot set properties of undefined (setting 'native')
+    at eval (eval at evaluate (:311:30), <anonymous>:1:27)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at /tmp/w/dev/tests/phrase_break.js:9:82
+    at async /tmp/w/dev/tests/phrase_break.js:8:3 {
+  log: []
+}
+
+Node.js v20.20.2

@@ -1,0 +1,16 @@
+== dev set_date (1)
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: TypeError: Cannot read properties of undefined (reading 'mode')
+    at Object.runFilter (http://127.0.0.1:8765/host_core.js?v=408:1337:39)
+    at eval (eval at evaluate (:311:30), <anonymous>:1:85)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at list (/tmp/w/dev/tests/set_date.js:12:38)
+    at /tmp/w/dev/tests/set_date.js:14:17 {
+  log: []
+}
+
+Node.js v20.20.2
