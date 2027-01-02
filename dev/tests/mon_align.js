@@ -14,6 +14,7 @@ const { launch, open } = require('./open_lib.js');
     const r = await p.evaluate(async ([themes, rest]) => {
       const V = App.Viewer, T = App.Themes, out = []; let n = 0; App.Ui.showView(App.Ui.views.viewerMain);
       const M = document.getElementById('viewer-main-text'), wait = (ms) => new Promise(r => setTimeout(r, ms));
+      const fonts = () => Promise.race([document.fonts.ready, wait(2500)]);
       const still = document.createElement('style'); still.textContent = '*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}'; document.head.append(still);
       const des = (t, o = {}) => (t ? { ...T.apply({ ...App.Design.defaults }, t), cSkin: 'tv', qSkin: 'tv', ...o } : { ...o });
       const begin = (q, d, conf, pl) => {
@@ -27,7 +28,7 @@ const { launch, open } = require('./open_lib.js');
       const W = ['長野', '群馬', '千葉', '岐阜', '山梨', '滋賀', '奈良', '栃木', '埼玉', '神奈川', '鹿児島', '北海道', '和歌山', '東京', '大阪', '京都', '福島', '広島', '徳島', '福岡'];
       const IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#468"/></svg>');
       for (const t of themes) {
-        const at = t || 'テーマなし'; if (t) { T.ensureFont(T.get(t).font); await wait(300); await document.fonts.ready; }
+        const at = t || 'テーマなし'; if (t) { T.ensureFont(T.get(t).font); await wait(300); await fonts(); }
         // ---- サドンデス ----
         for (const c of [4, 7]) for (const win of [0, c === 7 ? 6 : 1]) {
           const k = `${at} サドンデス ${c}人 ${N[win]}`; n++;
@@ -53,7 +54,7 @@ const { launch, open } = require('./open_lib.js');
             const no = e.querySelector('.choice-prefix'), tx = e.querySelector('.c-card-t'), tag = e.querySelector('.dt-side, .dt-tag'), R = e.getBoundingClientRect(), r = (x) => x && (({ left, right, top, bottom }) => ({ left: left - R.left, right: right - R.left, top: top - R.top, bottom: bottom - R.top }))(x);
             return { w: R.width, h: R.height, x: Math.round(R.left), y: R.top, no: r(no && no.getBoundingClientRect()), nt: r(no && box(no)), fs: no && getComputedStyle(no).fontSize, tx: r(tx && box(tx)), tag: r(tag && tag.getBoundingClientRect()), b: R.bottom };
           });
-          await go({ step: 'answering', takenChoices: [] }, '.c-cards .choice-prefix'); await document.fonts.ready; await wait(120); // 書体が届くと、字の大きさを測り直す
+          await go({ step: 'answering', takenChoices: [] }, '.c-cards .choice-prefix'); await fonts(); await wait(120); // 書体が届くと、字の大きさを測り直す
           const a = read(), cols = new Set(a.map(x => x.x)).size, want = Math.min(more.gridCols || Math.max(4, Math.ceil(c.length / 5)), c.length), low = !!M.querySelector('.c-low');
           if (!a.length || a.some(x => !x.no)) { say(`${k}: 番号の無い札がある`); continue; }
           if (cols !== want) say(`${k}: ${cols}列（ほしい ${want}列）`);
