@@ -9,6 +9,7 @@ const { launch, open } = require('./open_lib.js'); const L = require('./scene_re
     App.Ui.showView(App.Ui.views.viewerMain); V.roomId = 'R'; V._serverOffset = 0;
     window.__fakeDb.ref('rooms/R/players').set(Object.fromEntries(names.map((n, i) => ['s' + i, { name: n, isAlive: true, periodScore: i, totalScore: i, lastAnswer: null }])));
     const box = document.getElementById('viewer-main-text');
+    await document.fonts.ready; V.questions = [{ ...F[0][1], design: {} }]; V.config = { mode: 'normal' }; V.render({ step: 'reveal_q', qIndex: 0 }); await wait(900); // 字の読み込みを待つ
     for (const [k, q, flow] of F) {
       V.questions = [{ ...q, design: {} }]; V.config = { mode: 'normal', ...(k === 'deck' ? { deck: true } : {}), ...(flow ? { slideshow: true, slideKind: flow, flowSec: 3 } : {}) };
       const timer = flow ? { timer: { totalMs: 12000, remainMs: 7500, running: false, flow: { kind: flow, n: q.c.length, ms: 3000 } } } : {};

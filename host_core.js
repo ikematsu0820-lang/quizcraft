@@ -196,21 +196,23 @@ window.App.ChoiceLabel = function (i, type) {
 };
 
 // 言葉の途中で折らない（2027-01-02 持ち主「なおして」。競馬の「ぶ／どう」、フリーの「一番大／きい」）。入れる所に class="ph"（style_common.css）、字は App.Phrase.put で入れる
-//   言葉の区切りはブラウザが見つける（word-break: auto-phrase）。それが無いブラウザ（iPhone・iPad）は、ここで言葉の間に折ってよい印を入れる
+//   言葉の間にだけ折ってよい印（wbr）を入れる。ブラウザの word-break: auto-phrase は、無いブラウザ（iPhone・iPad）があり、「ぶどう」を「ぶ／どう」と分けることもあるので使わない
 window.App.Phrase = {
-    native: () => { try { return window.CSS.supports('word-break', 'auto-phrase'); } catch (e) { return false; } },
-    // 折ってよい所で分けた言葉。助詞・句読点など、かな1字か記号は前の言葉に付ける
+    // 折ってよい所で分けた言葉。助詞・句読点・単位は前の言葉に、「 や × は後ろの言葉に付ける
     cut: function (t) {
         let l = [];
         try { l = [...new Intl.Segmenter('ja', { granularity: 'word' }).segment(t)].map(x => x.segment); } catch (e) { return [t]; }
-        return l.reduce((o, w) => { if (o.length && (/^[ぁ-んー]$/.test(w) || !/[\p{L}\p{N}]/u.test(w))) o[o.length - 1] += w; else o.push(w); return o; }, []);
+        const open = /[「『（【〈《(\[“‘×¥￥$+＋−#＃第約]$/;
+        return l.reduce((o, w) => {
+            const p = o[o.length - 1];
+            const join = p !== undefined && (/^[ぁ-んー]$/.test(w) || open.test(p) || (/[\p{N}]$/u.test(p) && !/^\s/.test(w)) || (!/[\p{L}\p{N}]/u.test(w) && !open.test(w)));
+            if (join) o[o.length - 1] += w; else o.push(w);
+            return o;
+        }, []);
     },
     put: function (el, text) {
-        const t = String(text ?? '');
-        el.textContent = t;
-        if (this.native()) return;
         el.textContent = '';
-        this.cut(t).forEach((w, i) => { if (i) el.append(document.createElement('wbr')); el.append(w); });
+        this.cut(String(text ?? '')).forEach((w, i) => { if (i) el.append(document.createElement('wbr')); el.append(w); });
     },
     html: function (text) { const el = document.createElement('span'); this.put(el, text); return el.innerHTML; },
 };

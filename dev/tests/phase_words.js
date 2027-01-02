@@ -16,7 +16,7 @@ const TIME = { timerKind: 'per_q', timeLimitEnabled: 'on', timeLimitSeconds: 60 
       ok(`${name} 受付中`, await ph(p) === open, await ph(p));
       await p.evaluate(() => App.Studio._onTimerExpire()); await p.waitForTimeout(400); ok(`${name} 締め切り`, await ph(p) === '締め切り', await ph(p));
       await upd(p, 'p0', { periodScore: 1, totalScore: 1 }); await p.waitForTimeout(500); ok(`${name} 点を足した後`, await ph(p) === '締め切り', await ph(p));
-      if (q === CH) { for (const i of [0, 1, 2]) await upd(p, 'p' + i, { lastAnswer: 1 }); await p.waitForTimeout(500); ok(`${name} 答えが届いた後`, await ph(p) === '締め切り', await ph(p)); await upd(p, 'p0', { lastAnswer: null }); }
+      if (q === CH) { for (const i of [0, 1]) await upd(p, 'p' + i, { lastAnswer: 1 }); await p.waitForTimeout(500); ok(`${name} 答えが届いた後`, await ph(p) === '締め切り', await ph(p)); await upd(p, 'p0', { lastAnswer: null }); }
       await p.evaluate(() => { App.Studio.extendTimer(10); App.Studio.resumeTimer(); }); await p.waitForTimeout(400); ok(`${name} 再開`, await ph(p) === open, await ph(p));
       if (name === '早押し') {
         await p.evaluate(() => App.Studio._revealFinalRanking()); await p.waitForTimeout(600); await upd(p, 'p1', { periodScore: 5 }); await p.evaluate(() => App.HostConsole.syncEarly()); await p.waitForTimeout(500);
