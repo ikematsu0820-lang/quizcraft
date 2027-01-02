@@ -420,6 +420,7 @@ App.PanelBoard = {
         }
         // パネルは形式そのものなので、多答の「通常／ランキング」は出さない。代わりに作り方の切り替え
         if (this.board) {
+            this.sayQ = false; this.write = false; this.rank = false; // 前に開いていた多答の印を残さない
             markBoard(true);
             markTitle(true);
             rk.closest('label')?.classList.add('ctl-hidden');
@@ -456,6 +457,9 @@ App.PanelBoard = {
     //   名前はここだけ（「新しいセット」の札 data-panel-form も、書く画面の上も、ここから出す）。one は前の「1対1」（2027-01-02 持ち主「名称をパネル埋めに」）。注記では 1対1 のまま
     FORMS: [['one', 'パネル埋め'], ['board', 'ジャンル×点'], ['many', '多答']],
     formKey: function () { return this.board ? 'board' : this.formNow(); },
+    // 形の印。保存する問題（stamp）と、まだ書いていない間のルールの欄（host_creator.js effectiveQuestionsForRestrictions）が同じ物を使う
+    //   前はルールの欄だけ多答の印を別に見ていて、新しいジャンル×点に多答の「指名した人」が出て、「次のパネル」「誤答のパネル」が出なかった（2027-01-02 持ち主「4つともはい」）
+    marks: function (kind) { const k = kind || this.formKey(); return { panelSay: k === 'many' || null, panelStyle: k === 'board' ? 'board' : null }; },
     formName: function (k) { return (this.FORMS.find(f => f[0] === (k || this.formKey())) || [])[1] || ''; },
     renderStyleTabs: function () {
         window.App.FormPick.head(this.formName());
@@ -1522,8 +1526,7 @@ App.PanelBoard = {
     fillData: function (q, keepEmpty) {
         if (!q || !/^multi/.test(q.type || '')) return q;
         if (!this.active || !(document.getElementById('pb-list') || document.getElementById('pbq-board'))) { if (q.panel) { q.panel = null; q.panels = null; } return q; }
-        const kind = this.board ? 'board' : this.sayQ ? 'many' : 'one';
-        return this.stamp(q, { kind, panels: this.readPanels(keepEmpty), shape: this.shapeData(keepEmpty), write: this.write, rank: this.rank });
+        return this.stamp(q, { kind: this.formKey(), panels: this.readPanels(keepEmpty), shape: this.shapeData(keepEmpty), write: this.write, rank: this.rank });
     },
     // 盤の問題にする — 書く欄（fillData）・まとめ作成（manyOf）・前の一覧の多答（asMany）は、どれもここを通る。kind … one 1対1／board ジャンル×点／many 多答
     //   rank … ランキング（マスの順位の点が使える）
@@ -1535,9 +1538,8 @@ App.PanelBoard = {
         q.type = kind === 'many' && write ? 'multi_written' : 'multi_oral';
         // 1対1 は表に出すもの（panelFront）も持つ。遊ぶ画面は panelFront を見てマスの表を決める（startPanelBoard）
         q.panelFront = kind === 'one' ? this.frontNow() : null;
-        q.panelSay = kind === 'many' || null;
         q.rankPos = (kind === 'many' && !!rank) || null;
-        q.panelStyle = kind === 'board' ? 'board' : null;
+        Object.assign(q, this.marks(kind));
         // 盤面の上に出す題（問題文の欄）。空ならパネル
         if (kind === 'board' && !String(q.q || '').trim()) q.q = 'パネル';
         // 誤答したパネル・次のパネル・1列そろったら はルール（currentConfig）に。問題には持たせない
@@ -1585,7 +1587,7 @@ App.PanelBoard = {
             // 1対多の手書き: 解答者が書いて送る（players/{id}/pbPick の ink → 司会が pbAnswer に）、司会はそのマスを押して〇（2026-12-29 持ち主）
             write: q.panelStyle !== 'board' && !!q.panelSay && /_written$/.test(q.type || ''),
             // 時間内は何個でも（指名）: 指名した人は時間まで答え続ける。時間が来たら減点なしで次の指名
-            keep: q.panelStyle !== 'board' && !!q.panelSay && mode === 'nominate' && !!conf.multiKeep,
+            keep: window.App.RuleEngine.keepOn(conf, q),
             status: {},
             colors: {},
             sel: null,
