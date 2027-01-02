@@ -27,11 +27,12 @@ jobs:
           SIDE: ${{ matrix.side }}
           SHA: ${{ github.sha }}
         run: |
-          mkdir -p fr; T="choice_colors deck_answer stage_fresh type_count phrase_break set_date phase_words"
+          set +e; mkdir -p fr; T="choice_colors deck_answer stage_fresh type_count phrase_break set_date phase_words"
           if [ $SIDE = dev ]; then git worktree add /tmp/w origin/dev -f >/dev/null; for t in $T sf_shots; do cp dev/tests/$t.js /tmp/w/dev/tests/; done; cd /tmp/w; fi
           python3 -m http.server 8765 >/dev/null 2>&1 &
           sleep 1
-          for t in $T sf_shots; do (timeout 240 node dev/tests/$t.js > /tmp/$t.txt 2>&1; echo "== $SIDE $t ($?)" > $OUT/$t.txt; cat /tmp/$t.txt >> $OUT/$t.txt) & [ $(jobs -rp | wc -l) -ge 5 ] && wait -n; done; for j in $(jobs -p | tail -n +2); do wait $j; done
+          one() { timeout 240 node dev/tests/$1.js > /tmp/$1.txt 2>&1; c=$?; { echo "== $SIDE $1 ($c)"; cat /tmp/$1.txt; } > $OUT/$1.txt; }; export -f one
+          echo $T sf_shots | tr ' ' '\n' | xargs -P 4 -I{} bash -c 'one {}'
           cp dev/tests/out/*.png $OUT/ 2>/dev/null; cat $OUT/*.txt
           cd $(mktemp -d); git init -q; git config user.name bot; git config user.email bot@users.noreply.github.com; cp -r $OUT/. .; git add -A; git commit -qm out
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/claude/out-sf-${SHA:0:7}-$SIDE
