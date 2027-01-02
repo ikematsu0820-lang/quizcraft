@@ -1,0 +1,23 @@
+name: Mon align t
+on:
+  push:
+    branches: ['claude/audit-mon-align-t']
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix: { t: [mon_align, four_num, 'tv_marks 1/3', 'tv_marks 2/3', 'tv_marks 3/3', deck_play, dobon_blank, card_monitor, sudden_list, final_live, tv_theme 1/3] }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - env: { PLAYWRIGHT: "${{ github.workspace }}/node_modules/playwright", T: "${{ matrix.t }}" }
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1; set -- $T; mkdir -p dev/tests/out
+          SHARD="${2:-1/1}" timeout 600 node dev/tests/$1.js
