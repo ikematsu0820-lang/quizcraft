@@ -699,6 +699,7 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 .th-rank-score { font-weight: 900; }
 .th-rank-score span { font-size: 0.6em; margin-left: 0.2em; }
 .th-rank-score small { font-size: 0.5em; margin-left: 0.6em; opacity: 0.7; }
+.th-rank-sd { margin-left: 0.9em; font-size: 0.5em; font-weight: 700; opacity: 0.7; } /* サドンデスで決まった人。点の横だと1位の点だけずれるので、名前の横（2027-01-02 持ち主） */
 .th-rank-gain { margin-left: 0.8em; padding: 0 0.4em; border-radius: 0.3em; border: 0.25cqh solid currentColor; font-size: 0.7em; font-weight: 900; } /* 色は行の文字色（上位の行は地がアクセント色で、緑や青の字が消えた） */
 /* 一斉: 解答のカードの上に正解の帯（viewer.js revealOnWall） */
 .th-wall-band { flex: 0 0 auto; width: 96%; margin: 1cqh 0 1.5cqh; padding: 1.4cqh 2.4cqw; box-sizing: border-box; border-radius: 1.2cqh; background: var(--rv-bg); color: var(--rv-fg); display: flex; flex-direction: column; align-items: center; gap: 0.8cqh; animation: thSlide 0.45s ease-out both; }
@@ -962,9 +963,16 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 .choice-item .dt-side { margin-left: auto; flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 0.15em; line-height: 1.1; }
 .choice-item .dt-side .dt-who, .choice-item .dt-side .dt-tag { margin-left: 0; }
 .choice-item .dt-tag { margin-left: auto; padding: 0.2em 0.7em; border-radius: 999px; background: rgba(0, 0, 0, 0.28); color: #fff; font-size: 0.55em; font-weight: 700; letter-spacing: 0.1em; white-space: nowrap; }
-/* 番号だけの札: 引いた後も番号は真ん中のまま（名前と札は横に1行） */
-.choice-item.is-no > .dt-tag { position: absolute; right: 0.8em; }
-.choice-item.is-no > .dt-side { position: absolute; right: 0.8em; flex-direction: row; align-items: center; gap: 0.6em; }
+/* 札の形: 番号を大きく真ん中に、字はその下。番号だけの札も同じ番号（2027-01-02 持ち主「ほかも全部はい」）。引いた人とセーフ／ドボンは右上の角に重ねるので、番号と字は動かない。画像の入った札だけは item_image.js の形 */
+.c-area.c-cards { gap: 1.6cqh 1.2cqw; }
+.c-cards > .choice-item { position: relative; max-height: 30cqh; }
+.c-cards > .choice-item:not(.has-c-img) { flex-direction: column; justify-content: center; gap: 0.1em; padding: 0.8cqh 1cqw; text-align: center; }
+.c-cards > .choice-item:not(.tv-row) { background: rgba(255, 255, 255, 0.09); border: 0; border-radius: 1.6cqh; }
+.c-cards > .choice-item > .choice-prefix { margin: 0; font-size: 1.15em; line-height: 1; color: var(--th-accent, #c9a24a); }
+.c-cards .c-card-t { min-width: 0; max-width: 100%; font-size: 0.9em; line-height: 1.15; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+.c-cards > .choice-item:not(.has-c-img) > :is(.dt-tag, .dt-side) { position: absolute; top: 0.3em; right: 0.3em; margin: 0; }
+.c-cards > .choice-item:not(.has-c-img) > .dt-side { max-width: 36%; }
+.c-cards .dt-who { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .choice-item.dt-new { animation: dtFlip 0.6s cubic-bezier(0.3, 0.7, 0.4, 1) both; }
 .choice-item.dt-new.dt-trap { animation: dtFlip 0.6s cubic-bezier(0.3, 0.7, 0.4, 1) both, dtShake 0.5s 0.6s ease both; }
 @keyframes dtFlip { 0% { transform: perspective(60cqw) rotateX(90deg); filter: brightness(2); } 60% { transform: perspective(60cqw) rotateX(-12deg); } 100% { transform: none; filter: none; } }

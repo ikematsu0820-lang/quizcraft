@@ -2147,8 +2147,8 @@ window.App.Viewer = {
             const upN = !live && !isFinal && was !== undefined && was > i ? was - i : 0;
             rows += `<div class="th-rank-row${p.rank <= 3 ? ` th-rank-top th-rank-${p.rank}` : ''}${justOpened ? ' th-rank-open' : ''}${upN ? ' th-rank-up' : ''}" data-k="${esc(p.name)}" style="animation-delay:${justOpened ? '0.1' : delayOf(i).toFixed(2)}s">
                     <div class="th-rank-no">${p.rank}${upN ? `<i class="th-rank-arrow">↑${upN}</i>` : ''}</div>
-                    <div class="th-rank-name${wide(p.name) > 8 ? ' is-long' : ''}" style="--len:${wide(p.name)};${p.gain ? ' --g:1;' : ''}"><span class="th-rank-nm">${esc(p.name)}</span>${p.gain ? `<b class="th-rank-gain">${p.gain > 0 ? '+' : ''}${p.gain}</b>` : ''}</div>
-                    <div class="th-rank-score">${p.score}<span>${conf.gameType === 'timerace' ? '問正解' : '点'}</span>${p.time !== null ? `<small>${(p.time / 1000).toFixed(2)}秒</small>` : p.sd ? '<small>サドンデス</small>' : ''}</div>
+                    <div class="th-rank-name${wide(p.name) > 8 ? ' is-long' : ''}" style="--len:${wide(p.name)};${p.gain ? ' --g:1;' : ''}${p.sd ? ' --s:1;' : ''}"><span class="th-rank-nm">${esc(p.name)}</span>${p.sd ? `<small class="th-rank-sd">${window.App.Sudden.NAME}</small>` : ''}${p.gain ? `<b class="th-rank-gain">${p.gain > 0 ? '+' : ''}${p.gain}</b>` : ''}</div>
+                    <div class="th-rank-score">${p.score}<span>${conf.gameType === 'timerace' ? '問正解' : '点'}</span>${p.time !== null ? `<small>${(p.time / 1000).toFixed(2)}秒</small>` : ''}</div>
                 </div>`;
         });
         // 7人以上は行を詰める（10人で見出しと下の行が画面から切れていた）
@@ -2395,8 +2395,9 @@ window.App.Viewer = {
 
                 // 択一など: 問題文（写真付きなど）の下に残った高さに収める — 足りない時だけ行が縮む
                 const fill = App.HasItemImg(q) && !isOx && !isMultiQ; // 画像のある選択肢は、残りの高さいっぱいに
-                const fitStyle = `${isRow ? 'flex:none; min-height:0;' : photoQ ? 'flex:0 1 auto; min-height:0;' : 'flex:1 1 auto; min-height:0;'}${gridStyle ? (fill || d.stage ? ' grid-auto-rows:minmax(0, 1fr);' : ' grid-auto-rows:minmax(0, max-content);') : ''}`;
-                html += `<div class="c-area${isOx ? ' c-ox' : ''}${isOx || isMultiQ ? '' : ' c-fit'}${fill ? ' c-stretch' : ''}" style="${isOx ? oxAreaStyle : isMultiQ ? multiAreaStyle : `${gridStyle} ${cAreaStyle} ${fitStyle}`}">`;
+                const cards = App.isDobonQ(q); // カードのドボンは、番号の下に字の札（style_viewer.css .c-cards）
+                const fitStyle = `${isRow ? 'flex:none; min-height:0;' : photoQ ? 'flex:0 1 auto; min-height:0;' : 'flex:1 1 auto; min-height:0;'}${gridStyle ? (fill || cards || d.stage ? ' grid-auto-rows:minmax(0, 1fr);' : ' grid-auto-rows:minmax(0, max-content);') : ''}`;
+                html += `<div class="c-area${isOx ? ' c-ox' : ''}${isOx || isMultiQ ? '' : ' c-fit'}${fill ? ' c-stretch' : ''}${cards ? ' c-cards' : ''}" style="${isOx ? oxAreaStyle : isMultiQ ? multiAreaStyle : `${gridStyle} ${cAreaStyle} ${fitStyle}`}">`;
                 q.c.forEach((c, i) => {
                     if (isOx) {
                         html += `<div class="choice-item" style="justify-content:center; align-items:center; font-size:${photoQ ? '20cqh' : '30vh'}; font-weight:900; line-height:1; color:${i === 0 ? '#22c55e' : '#ef4444'}; ${d.cBgColor ? `background:${d.cBgColor};` : ''} ${d.cBorderColor ? `border:1px solid ${d.cBorderColor};` : ''} transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
@@ -2468,10 +2469,14 @@ window.App.Viewer = {
 
                     // 順位予想のヒット＆ブロー「順番」は右の列に予想の記録が出るので、候補の字を狭まった分だけ小さく（2026-12-27）
                     const cFont = window.App.RankPick && window.App.RankPick.hbTurnOn(this.config || {}, q) ? `calc(${d.cFontSize || '6vh'} * 0.78)` : tv(d.cFontSize || '6vh');
-                    const noCard = App.isNoCard(q, i);
-                    html += `<div class="choice-item${noCard ? ' is-no' : ''}" style="${colorStyle} ${bgStyle} ${bStyle} ${transformStyle} font-size:${cFont}; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
-                        ${noCard ? '' : `<span class="choice-prefix${q.type === 'choice' && !d.cPrefixColor && !q.ox ? ' cp-colored' : ''}" style="${q.type === 'choice' && !d.cPrefixColor && !q.ox ? `--cp:${(q.mode || (App.Viewer.config || {}).mode) === 'dobon' ? 'var(--th-accent, #c9a24a)' : window.App.ChoiceSkin.FOUR[i % 6]};` : ''} color:${isRevealed || isMissed ? '#fff' : isAssoc && isHidden ? 'rgba(255,255,255,0.32); text-shadow:none' : (q.type === 'choice' && d.cPrefixColor ? d.cPrefixColor : 'var(--th-accent, var(--color-primary, #c9a24a))')}; ${(isMultiType && !q.type.startsWith('ranking') && !isAssoc) || (q.type === 'choice' && App.NoChoiceTag(q, App.Viewer.config)) ? 'display:none;' : ''}${isAssoc ? ' font-size:0.7em; opacity:0.85;' : ''}">${prefixLabel}</span>`}
-                        <span style="flex:1; text-align:${noCard ? 'center' : d.cAlign || 'left'}; ${isHidden ? 'visibility:hidden;' : ''}">${noCard ? prefixLabel : c}</span>
+                    if (cards) { // どの札も、番号は同じ形・同じ大きさ（前は字のある札だけ、番号に色が付いて目立った 2027-01-02）。色と大きさは .c-cards
+                        const noCard = App.isNoCard(q, i);
+                        html += `<div class="choice-item${noCard ? ' is-no' : ''}" style="${colorStyle} ${bgStyle} ${bStyle} font-size:${cFont}; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);"><span class="choice-prefix"${d.cPrefixColor ? ` style="color:${d.cPrefixColor};"` : ''}>${prefixLabel}</span>${noCard ? '' : `<span class="c-card-t">${c}</span>`}</div>`;
+                        return;
+                    }
+                    html += `<div class="choice-item" style="${colorStyle} ${bgStyle} ${bStyle} ${transformStyle} font-size:${cFont}; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+                        <span class="choice-prefix${q.type === 'choice' && !d.cPrefixColor && !q.ox ? ' cp-colored' : ''}" style="${q.type === 'choice' && !d.cPrefixColor && !q.ox ? `--cp:${window.App.ChoiceSkin.FOUR[i % 6]};` : ''} color:${isRevealed || isMissed ? '#fff' : isAssoc && isHidden ? 'rgba(255,255,255,0.32); text-shadow:none' : (q.type === 'choice' && d.cPrefixColor ? d.cPrefixColor : 'var(--th-accent, var(--color-primary, #c9a24a))')}; ${(isMultiType && !q.type.startsWith('ranking') && !isAssoc) || (q.type === 'choice' && App.NoChoiceTag(q, App.Viewer.config)) ? 'display:none;' : ''}${isAssoc ? ' font-size:0.7em; opacity:0.85;' : ''}">${prefixLabel}</span>
+                        <span style="flex:1; text-align:${d.cAlign || 'left'}; ${isHidden ? 'visibility:hidden;' : ''}">${c}</span>
                     </div>`;
                 });
                 html += `</div>`;
@@ -2707,7 +2712,7 @@ window.App.Viewer = {
     liftStamps: function (items) {
         items.forEach(el => {
             const dist = el.querySelector(':scope > .rv-dist:not(.rv-empty)');
-            if (!dist || dist.classList.contains('rv-low') || el.parentElement.classList.contains('c-ox')) return;
+            if (!dist || dist.classList.contains('rv-low') || el.parentElement.matches('.c-ox, .tv-hang')) return; // 短冊は右のふちに重ねる（theme_tv.css）
             const d = dist.getBoundingClientRect();
             const text = [...el.children].filter(c => c !== dist && !c.classList.contains('choice-prefix') && c.textContent.trim()).pop();
             if (!text) return;

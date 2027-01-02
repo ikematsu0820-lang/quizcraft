@@ -26,6 +26,8 @@ App.ChoiceSkin = {
         fxReveal: [{ v: 'glow', t: '光って前へ' }, { v: 'tame', t: '溜めてから開く' }, { v: 'fade', t: 'ほかが消える' }, { v: 'fill', t: '塗るだけ' }],
         fxWrong: [{ v: 'shake', t: '揺れる' }, { v: 'sink', t: '沈む' }, { v: 'still', t: '動かない' }],
     },
+    // 4色の記号の札: 色は決まった組、字はいつも白（1色の時の字の色を引き継がない）
+    fourTag: (i) => ({ '--tv-num': App.ChoiceSkin.FOUR[i % App.ChoiceSkin.FOUR.length], '--tv-num-text': '#ffffff' }),
     fxOf: function (d, key) { const v = d && d[key]; return (this.FX[key].find(o => o.v === v) || this.FX[key][0]).v; },
 
     esc: function (v) {
@@ -187,7 +189,7 @@ App.ChoiceSkin = {
             if (!d.cAlign && /grid/.test(el.parentElement.style.display) && el.lastElementChild) el.lastElementChild.style.textAlign = 'center';
             const name = el.lastElementChild;
             if (name) { name.classList.add('tv-name'); name.classList.toggle('tv-keep', [...name.textContent].length <= 12); } // 短い名前は途中で折らない（入らない時は字を縮める）
-            if (d.cPalette === 'four' && q.type === 'choice' && q.c.length <= 4) el.style.setProperty('--tv-num', this.btnColor(d, i));
+            if (d.cPalette === 'four' && q.type === 'choice' && q.c.length <= 4) Object.entries(this.fourTag(i)).forEach(([k, v]) => el.style.setProperty(k, v));
             const pre = el.querySelector('.choice-prefix');
             if (pre && pre.style.display !== 'none') { pre.className = `choice-prefix tv-no${/^assoc/.test(q.type || '') ? ' tv-hint' : ''}`; pre.removeAttribute('style'); }
         });
@@ -441,11 +443,11 @@ App.ChoiceSkin = {
         T.setTvVars(box, { ...now, stage: t.id });
         const vars = this.esc(box.getAttribute('style'));
         const one = (i) => {
-            const num = v.four ? this.FOUR[i] : 'var(--tv-num)', good = i === 1, face = v.paint ? v.paint[i] : 'var(--tv-face)';
+            const num = v.four ? this.FOUR[i] : 'var(--tv-num)', on = v.four ? '#ffffff' : 'var(--tv-num-text)', good = i === 1, face = v.paint ? v.paint[i] : 'var(--tv-face)';
             if (v.hang) return `<div style="height:46cqh; display:flex; flex-direction:column; align-items:center; gap:4cqh; padding-top:3cqh; box-sizing:border-box; background:${good ? 'var(--tv-good)' : face}; box-shadow:inset 0 0 0 0.8cqh var(--tv-rim), 0 1.2cqh 0 var(--tv-depth);">
-                <span style="width:10cqh; height:10cqh; border-radius:50%; display:flex; align-items:center; justify-content:center; background:${num}; color:var(--tv-num-text); font-size:8cqh; font-weight:bold;">${'ABCD'[i]}</span><span style="width:4cqh; height:22cqh; border-radius:1cqh; background:var(--tv-face-text); opacity:0.8;"></span></div>`;
+                <span style="width:10cqh; height:10cqh; border-radius:50%; display:flex; align-items:center; justify-content:center; background:${num}; color:${on}; font-size:8cqh; font-weight:bold;">${'ABCD'[i]}</span><span style="width:4cqh; height:22cqh; border-radius:1cqh; background:var(--tv-face-text); opacity:0.8;"></span></div>`;
             return `<div style="height:${v.cols === 2 ? 25 : 12}cqh; min-width:0; display:flex; align-items:center; box-sizing:border-box; overflow:hidden; border-radius:${v.radius}; background:${good ? 'var(--tv-good)' : face}; box-shadow:${v.pixel ? '0 0 0 1cqh var(--tv-rim)' : '0 1.2cqh 0 var(--tv-depth)'};">
-                <span style="${v.ball || v.rball ? 'width:10cqh; height:10cqh; margin-left:1.4cqh; border-radius:50%;' : 'width:15cqh; height:100%;'} flex:none; display:flex; align-items:center; justify-content:center; background:${num}; color:var(--tv-num-text); font-size:8cqh; font-weight:bold;">${'ABCD'[i]}</span>
+                <span style="${v.ball || v.rball ? 'width:10cqh; height:10cqh; margin-left:1.4cqh; border-radius:50%;' : 'width:15cqh; height:100%;'} flex:none; display:flex; align-items:center; justify-content:center; background:${num}; color:${on}; font-size:8cqh; font-weight:bold;">${'ABCD'[i]}</span>
                 <span style="flex:1; margin:0 5cqh; height:3.4cqh; border-radius:1cqh; background:${good ? 'var(--tv-good-text)' : v.paint ? '#ffffff' : 'var(--tv-face-text)'}; opacity:0.8;"></span></div>`;
         };
         const tag = `<span style="${v.sticker ? 'position:absolute; left:2cqh; top:-5cqh; height:10cqh; padding:0 3cqh; transform:rotate(-4deg);' : 'height:100%; padding:0 4cqh; flex:none;'} ${v.tate ? 'flex-direction:column; justify-content:center; padding:0 1.8cqh; font-size:6cqh; line-height:1.05;' : ''} ${v.slant ? 'clip-path:polygon(0 0, 100% 0, 86% 100%, 0 100%); padding-right:7cqh;' : ''}
