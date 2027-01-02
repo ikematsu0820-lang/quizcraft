@@ -78,7 +78,8 @@ const PAGE = () => {
     // 見出し（ボタンでない所）を押すと一番上へ
     //   指は近くのボタンに吸われるので、ボタンから20px離れた所。題名のボタンで埋まっている一覧には、押す所が無い
     const spot = await p.evaluate(() => { const q = window.__parts(), R = q.head.getBoundingClientRect(), y = R.top + R.height / 2; const B = [...q.head.querySelectorAll('button')].map(b => b.getBoundingClientRect()).filter(r => r.width); for (let x = R.left + 6; x < R.right - 6; x += 4) { const e = document.elementFromPoint(x, y); if (e && q.head.contains(e) && B.every(r => x < r.left - 20 || x > r.right + 20)) return [x, y]; } return null; });
-    if (spot) { await p.touchscreen.tap(...spot); await p.waitForTimeout(900); const c = (await p.evaluate(() => window.__look())).c; if (Math.abs(c - m0.c) > 1) say(`見出しを押しても一番上へ戻らない（${m0.c} → ${c}）`); }
+    //   送った勢いが残っている間に押すと、止まるだけで押したことにならないので、止まってから
+    if (spot) { await p.evaluate(async () => { let was = NaN, n = 0; for (let i = 0; i < 300 && n < 12; i++) { const c = window.__look().c; n = c === was ? n + 1 : 0; was = c; await new Promise(r => requestAnimationFrame(r)); } }); await p.touchscreen.tap(...spot); await p.waitForFunction((c) => Math.abs(window.__look().c - c) <= 1, m0.c, { timeout: 4000 }).catch(() => {}); const c = (await p.evaluate(() => window.__look())).c; if (Math.abs(c - m0.c) > 1) say(`見出しを押しても一番上へ戻らない（${m0.c} → ${c}）`); }
     await p.evaluate(() => window.__fill(0));
   };
   // 書く画面の欄を1つずつ本当に押して、キーボードを出す
