@@ -48,9 +48,9 @@ App.DesignKeys = {
             playerImages: (c) => c.photo || c.itemImg,
             // 選択肢
             cFontSize: items, cPrefixType: (c) => items(c) && !(c.pick && c.conf.slideshow), // 流れる問題は記号を見せない（host_core.js NoChoiceTag）
-            cAlign: (c) => items(c) && !c.allItemImg, // 画像の下の字は、いつも真ん中
+            cAlign: (c) => items(c) && !c.allItemImg && !c.card, // 画像の下の字・カードの番号の下の字は、いつも真ん中
             cPrefixColor: (c) => items(c) && !c.d.stage,
-            numColor: (c) => items(c) && !c.board && !!c.d.stage && !App.DesignKeys.four(c.pick, c.d, c.conf), // 記号の札の色
+            numColor: (c) => App.DesignKeys.numUse(c, c.d, c.conf), // 記号の札の色
             tagColor: (c) => !!c.d.stage, // 「第1問」と番組名の札
             cSkin: (c) => c.pick || c.card, cPalette: (c) => (c.pick && App.DesignKeys.paints(c.d, c.conf)) || (c.card && c.few), arrange: (c) => c.pick,
             cImgMode: (c) => c.itemImg,
@@ -77,16 +77,20 @@ App.DesignKeys = {
         };
     })(),
     // その設定を出すか（c は here() の答え）
-    on: function (key, c) { const f = this.KEYS[key]; c = c || this.here(); return !f || (c.deck ? this.DECK.includes(key) && (key !== 'numColor' || c.d.cPalette !== 'four') : !!f(c)); },
+    on: function (key, c) { const f = this.KEYS[key]; c = c || this.here(); return !f || (c.deck ? this.DECK.includes(key) && (key !== 'numColor' || f(c)) : !!f(c)); },
     DECK: ['qSkin', 'cSkin', 'cPalette', 'numColor', 'tagColor', 'cPrefixType'], // フリー（deck.js）が使う物
 
-    // 4色の択一: 記号は決まった4色なので、「記号の色」は欄に出さず、描く時も使わない（最終結果の順位の番号は、テーマの色）。欄（KEYS.numColor）も描く側（worn）もここを見る
+    // 4色の択一か（記号は決まった4色）
     four: function (pick, d, conf) { return !!pick && d.cPalette === 'four' && this.paints(d, conf); },
     // 選択肢の4色が画面に出るか — 流れる問題は記号を見せないので、色の付いたボタンの形にした時だけ（前は欄だけが出ていて、動かしても変わらなかった 2027-01-02）
     paints: (d, conf) => !(conf && conf.slideshow) || !!(d.cSkin && d.cSkin !== 'tv'),
-    // モニターに着せるデザイン。1色の時に選んだ色は消さずに残るので、ここで外す（1色に戻すと、また効く 2027-01-02 持ち主）。qs … セットの問題
+    // 「記号の色」を使うか: 記号を出さない形（パネルの盤・流れる2択・〇✕）と、記号がいつも4色の形（4色の択一・4色のフリー）では、欄に出さず、描く時も使わない
+    //   欄（KEYS.numColor・on）も、描く側（worn）も、ここだけを見る。c … 形（here() か、問題から作った shapeOf）
+    numUse: function (c, d, conf) { return c.deck ? d.cPalette !== 'four' : !c.ox && !c.two && !c.board && !!d.stage && !this.four(c.pick, d, conf); },
+    shapeOf: (q) => ({ deck: !!q.dk, ox: !!q.ox, two: !!q.sides, board: !!q.panel, pick: q.type === 'choice' && !q.ox && !q.sides && !App.isDobonQ(q) }),
+    // モニターに着せるデザイン。前に選んだ色は消さずに残るので、使わない形ではここで外す（1色に戻すと、また効く 2027-01-02 持ち主）。qs … セットの問題
     worn: function (d, qs, conf) {
-        if (!d || !d.numColor || !this.four((qs || []).some(q => q && q.type === 'choice' && !q.ox && !q.sides && !q.dk && !App.isDobonQ(q)), d, conf)) return d;
+        if (!d || !d.numColor || !(qs || []).some(Boolean) || qs.some(q => q && this.numUse(this.shapeOf(q), d, conf))) return d;
         return { ...App.Themes.fresh(d), numColor: '' };
     },
 
