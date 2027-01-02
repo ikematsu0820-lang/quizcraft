@@ -223,7 +223,7 @@ App.RuleCard = {
             if (!end && (c.buzzRequeue === 'reset' || c.buzzPenalty === 'reset_all')) add('ほかの人', '全員押し直し');
             if (ctx.wbContinue) add('正解後', parseInt(c.wbWinCount) ? `${parseInt(c.wbWinCount)}人正解まで続ける` : '正解者は抜けて続ける');
         } else if (mode === 'turn') add('誤答後', RE.afterWrong(c, ctx));
-        else if (c.multiKeep && RE.can('multiKeep', ctx).ok) add('指名した人', '時間内は何個でも');
+        else if (RE.keepOn(c, q)) add('指名した人', '時間内は何個でも');
         else if (mode === 'nominate' && !k.isPanel && !ctx.isMulti) add('外したら', c.stealOnMiss ? '早押しで横取り' : '次の指名');
         if (k.isPanel) {
             if (['buzz', 'nominate'].includes(mode) && !q.panelSay && (c.panelPick || q.panelPick) === 'winner') add('次のパネル', '直前の正解者');
@@ -255,7 +255,7 @@ App.RuleCard = {
         } else {
             add('勝利条件', gt === 'timerace' ? 'タイムレース' : gt === 'territory' ? 'パネルの枚数' : '得点制');
             if (gt === 'score' && c.tieBreak === 'time') add('1位同点', '合計時間');
-            if (gt === 'score' && c.tieBreak === 'sudden') add('1位同点', window.App.Sudden.NAME);
+            if (gt === 'score' && c.tieBreak === 'sudden') add('1位同点', window.App.RuleEngine.SUDDEN);
         }
         if (RE.partialMissMatters(c, ctx) && c.partialMiss === true) add('部分点の人', 'ミスに数える');
 

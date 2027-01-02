@@ -1290,7 +1290,7 @@ App.RulePanel = {
         const check = (id, label, on) => `<label class="rp-check"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><span>${label}</span></label>`;
         if (gt === 'score') {
             // 同点の扱い — 同じ順位／解答時間の合計／サドンデス（同点の人だけで、1人に決まるまで。同点用の問題は一覧の一番下 — sudden.js）
-            const tieOpts = [{ v: 'none', t: '同順位' }].concat(RE.can('tieBreakTime', ctx).ok ? [{ v: 'time', t: '合計時間' }] : []).concat([{ v: 'sudden', t: 'サドンデス' }]);
+            const tieOpts = [{ v: 'none', t: '同順位' }].concat(RE.can('tieBreakTime', ctx).ok ? [{ v: 'time', t: '合計時間' }] : []).concat([{ v: 'sudden', t: RE.SUDDEN }]);
             const tb = tieOpts.some(o => o.v === conf.tieBreak) ? conf.tieBreak : 'none';
             adv = this.row('1位同点', this.select('rp-tie', tieOpts, tb));
         } else if (gt === 'survival') {

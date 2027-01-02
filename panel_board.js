@@ -1536,7 +1536,7 @@ App.PanelBoard = {
             // 1対多の手書き: 解答者が書いて送る（players/{id}/pbPick の ink → 司会が pbAnswer に）、司会はそのマスを押して〇（2026-12-29 持ち主）
             write: q.panelStyle !== 'board' && !!q.panelSay && /_written$/.test(q.type || ''),
             // 時間内は何個でも（指名）: 指名した人は時間まで答え続ける。時間が来たら減点なしで次の指名
-            keep: q.panelStyle !== 'board' && !!q.panelSay && mode === 'nominate' && !!conf.multiKeep,
+            keep: window.App.RuleEngine.keepOn(conf, q),
             status: {},
             colors: {},
             sel: null,

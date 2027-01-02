@@ -14,8 +14,6 @@ const V = { // 変える値。ここに無い設定は見ない（並びは書�
 const RULE = ['judgeCue', 'revealStyle', 'revealSort', 'revealPause', 'rvCount', 'winnerShow', 'rvDist']; // ルールに持つ物
 // その形式では、もともと欄に出ない物（値だけ残ると変わる）
 const NONE = { sort: ['cSkin', 'cPalette'], assoc_group: ['cSkin', 'cPalette'], free: ['cSkin', 'cPalette'] };
-// 「記号の色」の欄が無いのに、最終結果の順位の番号に効く形式（前から）。4色の択一だけ直した（2027-01-02 持ち主）。ほかは、まだ聞いていない
-const NUM = ['panel_quiz', 'panel_genre', 'panel_many', 'slide_two', 'deck'];
 // 反対に、最終結果（フリーは途中）だけに出るので、止まった見本では見えない設定（出しているので、変わらないといけない）
 const LAST = { sort: ['revealBgColor', 'revealTextColor'], rank_hb: ['revealTextColor'], slide_two: ['revealTextColor'], panel_many: ['cTextColor'], card_game: ['numColor'], slide_flow: ['numColor'], deck: ['tagColor'] };
 const CASES = [...Object.keys(L.FIX).map(k => [k, k, {}, {}]), ['panel 早押し', 'panel_quiz', { mode: 'buzz' }, {}], ['択一 早押し', 'choice', { mode: 'buzz' }, {}], ['一斉の手書き', 'free', { mode: 'normal' }, { type: 'free_written' }], ['写真だけ', 'slideshow', {}, { q: '', image: L.IMG }]].concat(process.env.ALL ? L.MORE.map(([n, k, c, q]) => [n, k, c || {}, q || {}]) : []); // ALL=1 … ルールの違う物も全部
@@ -32,7 +30,7 @@ const CASES = [...Object.keys(L.FIX).map(k => [k, k, {}, {}]), ['panel 早押し
       App.Themes.apply(q.design = { ...(q.design || {}) }, 'golden'); Object.assign(App.Data.currentConfig, rule); App.Data.createdQuestions = [q];
       const K = App.DesignKeys, h = K.here(q.design); return { q, off: Object.keys(K.KEYS).filter(k => !K.on(k, h)) };
     }, [{ ...look, ...JSON.parse(JSON.stringify(L.FIX[card])), ...qf }, rule]);
-    const keys = off.filter(k => k in V && !(k === 'numColor' && NUM.includes(card)) && !(NONE[q.type.split('_')[0]] || NONE[card] || []).includes(k));
+    const keys = off.filter(k => k in V && !(NONE[q.type.split('_')[0]] || NONE[card] || []).includes(k));
     const play = async (l) => {
       const q1 = JSON.parse(JSON.stringify(q)), r1 = { ...rule };
       l.forEach(k => { if (RULE.includes(k)) r1[k] = V[k]; else { q1.design[k] = V[k]; if (['layout', 'align', 'cAlign'].includes(k)) q1[k] = V[k]; } });

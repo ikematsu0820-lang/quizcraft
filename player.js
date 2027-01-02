@@ -400,7 +400,7 @@ function loseMessageHtml(p, again) {
     // 多答を順番・指名で答える時は、外れてもまた答えられる — それだけは札で伝える
     const multiTurn = !!(currentQuestion && /^(multi|ranking)/.test(currentQuestion.type || '') && ['turn', 'nominate'].includes(mode));
     const rest = mode === 'buzz' && roomConfig.buzzPenalty === 'rest' ? `次の${parseInt(roomConfig.buzzRestCount) || 1}問は休み`
-        : multiTurn && mode === 'nominate' && !roomConfig.multiKeep ? '次の指名で再挑戦'
+        : multiTurn && mode === 'nominate' && !window.App.RuleEngine.keepOn(roomConfig, currentQuestion) ? '次の指名で再挑戦'
         // 判定の直後は解答権がまだ自分のままに見えるので、「もう一度あなたの番」は自分1人の時だけ（前は次の人の番なのに出ていた 2026-12-26 朝）
         : multiTurn ? ((localStatus && (localStatus.turnOrderNames || []).length === 1) ? 'もう一度あなたの番' : '次の番で再挑戦') : '';
     if (p && Number(p.partialHits) > 0) return `<div class="pl-res">${PL.stamp('part')}${PL.verdict(plMost() ? `${Number(p.partialHits)}個正解` : '部分点', 'part')}${PL.gain(p) || (plMost() ? PL.zero() : '')}</div>`;
@@ -1753,7 +1753,7 @@ function renderStateBanner(st, p) {
     let kind = '', title = '', sub = '';
     // サドンデス: 同点の人だけが答える — ほかの人（sit）には、だれの勝負かを出す
     if (open && p.sit && st.sd) {
-        kind = 'other'; title = 'サドンデス'; sub = (st.sd.names || []).join('・');
+        kind = 'other'; title = window.App.RuleEngine.SUDDEN; sub = (st.sd.names || []).join('・');
     } else if (open && p.isAlive !== false && !p.cleared) {
         // カードのドボン: 引いて大丈夫だった時は「セーフ」、当たりを引いた時は「ドボン」（2026-12-21 持ち主: 3画面ともセーフ／ドボンにそろえる）
         const isDobQ = !!(q && (q.mode === 'dobon' || q.mode === 'multi' || mode === 'dobon'));
@@ -2846,7 +2846,10 @@ function renderPlayerQuestion(q, roomId, playerId) {
             choiceList.style.setProperty('--pcl-rows', pRows);
         }
         // 文字の無い選択肢（記号だけ・画像だけ）は大きな記号のキー
-        if (isDobonMode) choiceList.classList.add('pcl-cards'); // カード（ドボン）はトランプの形の札
+        if (isDobonMode) { // カード（ドボン）はトランプの形の札。横持ちの横の数は、3段までに収まるように（style_player.css）
+            choiceList.classList.add('pcl-cards');
+            choiceList.style.setProperty('--pcl-n', Math.ceil(choices.length / (choices.length <= 6 ? 1 : choices.length <= 14 ? 2 : 3)));
+        }
         if (!isOx && !isDobonMode && choices.every(c => !String(c.text || '').replace(/<[^>]*>/g, '').trim() || (Array.isArray(q.cImg) && q.cImg[c.originalIndex] && !playerImagesOff(q)))) choiceList.classList.add('pcl-keys');
 
         choices.forEach((item, i) => {

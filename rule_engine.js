@@ -13,6 +13,7 @@
 window.App = window.App || {};
 
 App.RuleEngine = {
+    SUDDEN: 'サドンデス', // 1位同点の決着の呼び名（司会者・モニター・解答者のどの画面もここから。中身は sudden.js）
     // 問題の番号（第◯問）— i は今のセットの中の番号（0から）。base は「最初の番号」のずれ
     //   （同じ部屋で次のセットへ進んだ時に前のセットの続きから数える 2026-12-30 持ち主。status/config の qNumBase）
     qNo: function (i, base) { return (Number(i) || 0) + 1 + (Number(base) || 0); },
@@ -375,6 +376,8 @@ App.RuleEngine = {
         return { ok: !!f.ok(ctx, conf || {}), why: f.why || '' };
     },
 
+    // その問題で「時間内は何個でも」が効くか（本番。前に値だけ残ったジャンル×点・パネル埋めでは効かない）
+    keepOn: function (conf, q) { return !!(conf && conf.multiKeep && q) && this.can('multiKeep', this.context(conf, [q])).ok; },
     // ドボンした人がどうなるか（deduct 減点／zero 持ち点0／out 脱落）。決めていないセットは、減点が入っていれば減点、無ければ持ち点0（2026-12-24 確認 6）
     dobonHit: function (conf) { const c = conf || {}; return c.cdHit || (Number(c.wrongDeduct) > 0 ? 'deduct' : 'zero'); },
     // その言葉 — 「？」（rule_card.js）とスマホの設定の一覧（creator_mobile.js）が同じ物を見る
