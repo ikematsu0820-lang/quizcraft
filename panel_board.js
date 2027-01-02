@@ -804,9 +804,7 @@ App.PanelBoard = {
         requestAnimationFrame(() => {
             const r = row.getBoundingClientRect();
             const bar = document.getElementById('cm-edit-bar') || document.querySelector('.cm-save-bar');
-            let bottom = bar && bar.getBoundingClientRect().top > 0 ? bar.getBoundingClientRect().top : window.innerHeight;
-            const dial = document.querySelector('.cs-dialbtn'); // 右下に浮いている「…」にも重ねない
-            if (dial && dial.offsetParent) bottom = Math.min(bottom, dial.getBoundingClientRect().top);
+            const bottom = bar && bar.getBoundingClientRect().top > 0 ? bar.getBoundingClientRect().top : window.innerHeight;
             if (r.top >= 0 && r.bottom <= bottom - 8) return; // もう見えている
             row.style.scrollMarginBottom = `${Math.max(16, window.innerHeight - bottom + 16)}px`;
             row.scrollIntoView({ block: 'end', behavior: 'smooth' });

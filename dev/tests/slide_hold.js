@@ -24,7 +24,7 @@ const PAGE = () => {
       const ghost = v.classList.contains('cs-ghost-list') ? '写し ' : v.classList.contains('qc-under') ? '下の ' : '';
       const walk = (n) => { for (const e of n.children) {
         const c = getComputedStyle(e); if (c.display === 'none') continue;
-        if (/^(fixed|sticky)$/.test(c.position) || e.matches('.view-header, .cs-head, #cm-edit-head, .cs-dialbtn')) o[ghost + (ghost === '写し ' ? '' : v.id + ' ') + key(e)] = +e.getBoundingClientRect().top.toFixed(1);
+        if (/^(fixed|sticky)$/.test(c.position) || e.matches('.view-header, .cs-head, #cm-edit-head, .cs-dialbtn, .ed-dialbtn')) o[ghost + (ghost === '写し ' ? '' : v.id + ' ') + key(e)] = +e.getBoundingClientRect().top.toFixed(1);
         walk(e);
       } };
       walk(v);

@@ -379,7 +379,6 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .cm-head-no:has(+ .fp-now), .cs-eno:has(+ .fp-now) { flex: none; }
 #creator-view .fp-now { margin: 0 auto 0 4px; }
 /* スマホで問題を直す時は、上の行に ＋・上へ・下へ が並ぶ。名前は出さない */
-#cm-edit-head:has(.cm-mv:not(.hidden)) { flex-wrap: wrap; }
 #cm-edit-head:has(.cm-mv:not(.hidden)) .cm-head-no, .cs-ehead:has(.cs-mv:not(.hidden)) .cs-eno { flex: 1; }
 #creator-view #cm-edit-head:has(.cm-mv:not(.hidden)) .fp-now, #creator-view .cs-ehead:has(.cs-mv:not(.hidden)) .fp-now { display: none; }
 #cp-center-head .fp-now { align-self: flex-end; min-height: 36px; margin: 0 0 -8px 8px; padding: 0 6px 0 8px; border-radius: 8px; }
