@@ -118,7 +118,7 @@ const make = async (b, w, h) => {
   // 書いている途中で書く欄を描き直しても、空の馬の数は変わらない
   eq(n('描き直し'), await t(() => { T.step(1); T.step(1); T.write(0, 'x'); const C = App.Creator; C.renderForm('sort', C._readFormDataForPreview()); return [T.heads(), T.rows()]; }), [10, 10]);
   // 一番下まで動かせば、丸い「…」が下の物に重ならない
-  if (w < 768) eq(n('…の重なり'), await t(async () => { App.Ui.scrollTo(document.getElementById('creator-view'), 99999); await new Promise(r => setTimeout(r, 200)); const f = document.querySelector('.cs-dialbtn'); if (!f || !f.offsetParent) return 0; const F = f.getBoundingClientRect(); return [...document.querySelectorAll('.rp-tk, #sort-shuffle-chk')].filter(e => { const r = e.getBoundingClientRect(); return r.right > F.left && r.bottom > F.top && r.top < F.bottom; }).length; }), 0);
+  if (w < 768) eq(n('…の重なり'), await t(async () => { App.Ui.scrollTo(document.getElementById('creator-view'), 99999); await new Promise(r => setTimeout(r, 200)); const f = [...document.querySelectorAll('.cs-dialbtn, .ed-dialbtn')].find(e => e.getClientRects().length); if (!f) return '…が無い'; const F = f.getBoundingClientRect(); return [...document.querySelectorAll('.rp-tk, #sort-shuffle-chk')].filter(e => { const r = e.getBoundingClientRect(); return r.right > F.left && r.bottom > F.top && r.top < F.bottom; }).length; }), 0);
   await p.context().close();
 };
 // 8. 1倍以下: 的中は的中のまま、点だけ減る（10点×0.5で−5、1倍は±0、持ち点より多くは減らない）。競馬とルーレットで同じ

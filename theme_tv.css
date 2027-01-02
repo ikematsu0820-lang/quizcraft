@@ -412,7 +412,8 @@
 .tvk-slip .c-area.c-fit.tv-hang > .tv-row.tv-row:has(> .rv-dist:not(.rv-empty)) { position: relative; z-index: 11; overflow: visible; }
 .tvk-slip .c-area.tv-hang > .tv-row > .rv-dist { right: auto; left: calc(100% - 4.4cqh); flex-flow: column wrap; justify-content: center; align-content: flex-start; align-items: flex-start; gap: 0.5cqh; max-height: 55.6cqh; }
 .tvk-slip .c-area.tv-hang .rv-stamp { --lean: 0.25; writing-mode: vertical-rl; text-orientation: upright; max-width: none; max-height: 34cqh; padding: 0.7cqh 0.3cqh; font-size: 3.2cqh; letter-spacing: 0; }
-.tvk-slip .c-area.tv-hang .rv-dist:has(> :nth-child(4)) > .rv-stamp { max-height: 18.2cqh; font-size: 2.6cqh; }
+.tvk-slip .c-area.tv-hang .rv-dist:has(> :nth-child(4)) > .rv-stamp { max-height: 20cqh; font-size: 2.6cqh; }
+.tvk-slip .c-area.tv-hang .rv-dist:has(> :nth-child(7)) > .rv-stamp { max-height: 18.1cqh; font-size: 2.35cqh; } /* 書体が届かない時は1文字が2割近く縦に長いので、その分も見る */
 .tvk-slip .th-rank:not(.th-rank-2col) .th-rank-list { grid-auto-flow: column; grid-auto-columns: minmax(0, 30cqh); grid-template-rows: minmax(0, 68cqh); justify-content: center; --w: 38cqh; }
 .tvk-slip .th-rank:not(.th-rank-2col) .th-rank-row.th-rank-row { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: 1cqh; padding: 0 0 1.6cqh; }
 .tvk-slip .th-rank:not(.th-rank-2col) .th-rank-no { justify-self: stretch; min-height: 1.5em; flex-direction: row; gap: 1cqh; border-radius: 0; }

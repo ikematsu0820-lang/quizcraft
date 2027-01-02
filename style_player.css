@@ -1419,7 +1419,8 @@ body.buzz-flash::after {
 /* 選択肢の画像 */
 .answer-btn.has-c-img { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 /* 選択肢をモニターと同じ列の数で（player.js の pcl-grid・--pcl-cols） */
-#player-game-view .player-choice-list.pcl-grid { display: grid; grid-template-columns: repeat(var(--pcl-cols, 2), minmax(0, 1fr)); grid-template-rows: repeat(var(--pcl-rows, 1), 1fr); grid-auto-rows: 1fr; gap: 10px; }
+#player-game-view .player-choice-list.pcl-grid { --pcl-cols: var(--pcl-w); --pcl-rows: var(--pcl-h); display: grid; grid-template-columns: repeat(var(--pcl-cols, 2), minmax(0, 1fr)); grid-template-rows: repeat(var(--pcl-rows, 1), 1fr); grid-auto-rows: 1fr; gap: 10px; }
+@media (max-width: 767px) and (orientation: portrait) { #player-game-view .player-choice-list.pcl-grid { --pcl-cols: var(--pcl-few); --pcl-rows: var(--pcl-few-rows); } #player-game-view .player-choice-list.pcl-slim .answer-btn { flex-direction: column; gap: 6px; padding: 8px 4px; } }
 #player-game-view .player-choice-list.pcl-grid .answer-btn { margin: 0; min-width: 0; height: 100%; min-height: max(9vh, calc(44vh / var(--pcl-rows, 1))); justify-content: center; text-align: center; }
 #player-game-view .player-choice-list.pcl-grid .answer-btn.has-c-img { padding: 10px 8px; }
 .answer-btn-img { display: block; max-height: 18vh; max-width: 100%; object-fit: contain; border-radius: 8px; }
@@ -2141,8 +2142,8 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
 #player-game-view .kb-answer.is-near { flex-direction: column; gap: 12px; }
 #player-game-view .kb-near-disp { display: flex; align-items: center; gap: 8px; min-height: 104px; padding: 0 20px; border-radius: 20px; background: #050506; box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.8), 0 0 0 1px #24242a; }
 #player-game-view .kb-near-disp { position: relative; justify-content: flex-end; container-type: inline-size; }
-#player-game-view .kb-near-val { flex: 1; min-width: 0; overflow: hidden; text-align: right; white-space: nowrap; font-family: var(--pl-num, sans-serif); font-size: min(clamp(44px, 14vw, 72px), calc(130cqw / var(--n, 1))); font-weight: 600; line-height: 1.1; color: var(--pl-gold2, #e8c76f); letter-spacing: 0.04em; text-shadow: 0 0 18px rgba(232, 199, 111, 0.45); }
-#player-game-view .kb-near-val.is-empty { color: #3f3f46; text-shadow: none; }
+#player-game-view .kb-near-val { flex: 1; min-width: 0; overflow: hidden; text-align: right; white-space: nowrap; font-family: var(--pl-num, sans-serif); font-size: min(clamp(44px, 14vw, 72px), calc(130cqw / var(--n, 1))); font-weight: 600; line-height: 1.1; color: var(--pl-gold2, #e8c76f); letter-spacing: 0.04em; } /* 光は付けない（数字の枠で四角く途切れて見えた 2027-01-02 持ち主） */
+#player-game-view .kb-near-val.is-empty { color: #3f3f46; }
 #player-game-view .kb-near-disp:focus-within { box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.8), 0 0 0 2px var(--pl-gold2, #e8c76f); }
 #player-game-view .kb-near-disp .kb-answer-unit { font-size: 22px; font-weight: 700; color: #a1a1aa; }
 /* 日付の問題: 月と日の2つの枠。今打つ枠に金の下線 */
@@ -2380,6 +2381,26 @@ body.pl-mon #player-lobby-msg .pl-lobby-lamp { margin-top: 20px; }
 #player-panelboard > :not(.pbp-grid, .pbs-wrap) { flex: none; }
 #player-panelboard .pbp-grid { grid-auto-rows: minmax(var(--pbp-min, 30px), 1fr); padding-bottom: 0; }
 #player-panelboard .pbp-grid.has-pic { --pbp-min: 54px; }
+/* 大きい盤（縦向きのスマホ。panel_board.js bigCls・placePbMap）: 8段から、または8列からは、押せる高さ（44px）より低くせず、入らない分は盤の中を縦へ動かす */
+.pb-strip { display: contents; }
+@media (max-width: 767px) and (orientation: portrait) {
+    body:not(.pl-mon) #player-panelboard .pbp-grid:is(.is-tall, .is-half):not(.has-pic) { --pbp-min: 44px; }
+    body:not(.pl-mon) #player-panelboard .pbp-grid:is(.is-tall, .is-half):is(.has-pts, .is-board) { --pbp-min: 50px; }
+    body:not(.pl-mon) #player-panelboard .pb-strip:has(> .pb-map) { display: flex; align-items: center; gap: 16px; padding: 4px 4px 0; }
+    #player-panelboard .pb-strip > .pbp-ans { flex: 1; min-width: 0; }
+    #player-panelboard .pb-strip > .pbs-count { margin-left: auto; align-self: flex-end; }
+    #player-panelboard .pbs-top > .pb-strip { align-self: stretch; }
+    #player-panelboard .pbs-map:is(.is-half, .is-tall) { --pb-g: 4px; max-height: var(--pbs-h, none); overflow-y: auto; scrollbar-width: none; }
+    #player-panelboard .pbs-map.is-half { width: 100%; }
+    #player-panelboard .pbs-map.is-half .pbs-dot { aspect-ratio: auto; height: var(--pbs-cell, 44px); }
+    #player-panelboard .pbs-map.is-half .pbs-dot.is-blank { background: rgba(255, 255, 255, 0.04); } /* 左右に分けても、盤の形が分かるように */
+    #player-panelboard .pbs-map.is-tall:not(.is-half) { width: min(100%, var(--pbs-w), max(var(--pbs-fit, 100%), var(--cols) * 44px + (var(--cols) - 1) * 4px)); }
+    /* ジャンル名: 6列からは「…」で切らずに折り返す。盤を縦へ動かしても上に残る */
+    #player-panelboard .is-board:is(.is-many, .is-half) .pbp-cat { display: grid; place-content: center; padding: 4px 2px; font-size: 11px; font-weight: 500; line-height: 1.25; letter-spacing: 0; white-space: normal; overflow-wrap: anywhere; }
+    #player-panelboard .is-board.is-half .pbp-cat { font-size: 13px; }
+    @media (max-height: 700px) { body.pl-mon #player-panelboard .pbp-grid.is-board.is-many { gap: 4px; } body.pl-mon #player-panelboard .is-board.is-many .pbp-cat { padding: 2px; line-height: 1.2; } } /* モニターも出す小さいスマホ: 折り返した分も1画面に */
+    #player-panelboard .is-board:is(.is-tall, .is-half) .pbp-cat { position: sticky; top: 0; z-index: 2; background: #37373f; }
+}
 #player-panelboard .pbp-panel.is-open { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* 終わってから開いた、だれも取っていないマス（多答も同じ）— 取った人の色・金と間違えない明るい灰色 */
 #player-panelboard .is-open:not(.own, .ok, .closed) { background: #5b5b66; }

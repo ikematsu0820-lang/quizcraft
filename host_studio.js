@@ -5391,6 +5391,9 @@ App.Studio = {
         return RE && RE.sortPlayers ? RE.sortPlayers(base, App.Data.currentConfig || {}, 'periodScore') : base.sort((a, b) => (Number(b.periodScore) || 0) - (Number(a.periodScore) || 0));
     },
 
+    // 今、名前を押して指名できるか — 問題を出している間だけ。最終結果では指名することが無い（最後の問題の場面の番号が残っていて「押して指名」が出ていた 2027-01-02）
+    _nominating: function () { return (App.Data.currentConfig || {}).mode === 'nominate' && !this._finalOn && [2, 3].includes(this.currentStepId); },
+
     // 「参加者を見る」のページ — 全員の名前と得点（解答済みは印付き）
     renderParticipantsPage: function (players) {
         const grid = document.getElementById('console-participants-grid');
@@ -5403,8 +5406,8 @@ App.Studio = {
         const html = players.length ? players.map(p => {
             const answered = this._answered(p);
             const out = p.isAlive === false;
-            const canNominate = (App.Data.currentConfig || {}).mode === 'nominate' && [2, 3].includes(this.currentStepId) && !out && !p.sit;
-            const nominated = this._nominatedId === p.id;
+            const canNominate = this._nominating() && !out && !p.sit;
+            const nominated = !this._finalOn && this._nominatedId === p.id;
             // 判定の色（正解は緑・部分点は黄・不正解は赤。判定の前は金）
             const res = p.lastResult || p.pendingResult;
             const tint = res === 'win' ? 'rgba(16, 185, 129, 0.18)' : res === 'lose' ? (Number(p.partialHits) > 0 ? 'rgba(245, 158, 11, 0.16)' : 'rgba(239, 68, 68, 0.14)') : '';
@@ -5430,7 +5433,7 @@ App.Studio = {
     nominatePlayer: function (playerId) {
         const roomId = App.State.currentRoomId;
         if (!roomId || (App.Data.currentConfig || {}).mode !== 'nominate') return;
-        if (![2, 3].includes(this.currentStepId)) { App.Ui.showToast('問題を出してから指名'); return; }
+        if (!this._nominating()) { App.Ui.showToast('問題を出してから指名'); return; }
         const p = (App.Data.players || {})[playerId];
         if (!p) return;
         this._nominatedId = playerId;
@@ -5454,6 +5457,7 @@ App.Studio = {
         if (desk) desk.classList.toggle('hidden', this._showParticipants);
         // 参加者リストのページは参加者だけ（答える順番の設定・問題/正解・進行ボタンは隠す）
         document.getElementById('host-control-view')?.classList.toggle('show-participants', !!this._showParticipants);
+        if (this._showParticipants && this._deskPlayers) this.renderParticipantsPage(this._byScore(this._deskPlayers)); // 開いた時の場面で描き直す（指名できるかは場面で変わる）
         this.paintParticipantsToggle();
     },
 
