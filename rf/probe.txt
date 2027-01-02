@@ -1,0 +1,19 @@
+競馬 stake 得点制: 答え=["A","B"] {"gameType":"score","rows":["1位 たろう 0点 lose 時間=なし","1位 はなこ 0点 lose 時間=なし","1位 じろう 0点 lose 時間=なし"]}
+択一  合計時間: 答え=[0,1] {"gameType":"score","tieBreak":"time","rows":["1位 はなこ 4点 win 時間=1000","2位 たろう 4点 win 時間=5000","3位 じろう 0点 lose 時間=なし"]}
+択一  タイムレース: 答え=[0,1] {"gameType":"timerace","rows":["1位 たろう 1問正解 win 時間=5000","1位 はなこ 1問正解 win 時間=1000","3位 じろう 0問正解 lose 時間=なし"]}
+択一  得点制: 答え=[0,1] {"gameType":"score","rows":["1位 たろう 4点 win 時間=5000","1位 はなこ 4点 win 時間=1000","3位 じろう 0点 lose 時間=なし"]}
+競馬 stake タイムレース: 答え=["A","B"] {"gameType":"timerace","rows":["1位 たろう 0問正解 lose 時間=なし","1位 はなこ 0問正解 lose 時間=なし","1位 じろう 0問正解 lose 時間=なし"]}
+競馬 fixed タイムレース: 答え=["A","B"] {"gameType":"timerace","rows":["1位 じろう 3問正解 win 時間=なし","2位 たろう 0問正解 lose 時間=なし","2位 はなこ 0問正解 lose 時間=なし"]}
+競馬 stake 合計時間: 答え=["A","B"] {"gameType":"score","tieBreak":"time","rows":["1位 たろう 0点 lose 時間=なし","1位 はなこ 0点 lose 時間=なし","1位 じろう 0点 lose 時間=なし"]}
+競馬 fixed 得点制: 答え=["A","B"] {"gameType":"score","rows":["1位 たろう 0点 lose 時間=なし","1位 はなこ 0点 lose 時間=なし","1位 じろう 0点 lose 時間=なし"]}
+競馬 fixed 合計時間: 答え=["A","B"] {"gameType":"score","tieBreak":"time","rows":["1位 たろう 0点 lose 時間=なし","1位 はなこ 0点 lose 時間=なし","1位 じろう 0点 lose 時間=なし"]}
+ルーレット stake 得点制: 答え=["0",0] {"gameType":"score","rows":["1位 たろう 0点 lose 時間=なし","1位 はなこ 0点 lose 時間=なし","1位 じろう 0点 lose 時間=なし"]}
+ルーレット fixed 得点制: 答え=["0",0] {"gameType":"score","rows":["1位 たろう 0点 lose 時間=なし","1位 はなこ 0点 lose 時間=なし","1位 じろう 0点 lose 時間=なし"]}
+ルーレット stake タイムレース: 答え=["0",0] {"gameType":"timerace","rows":["1位 たろう 0問正解 lose 時間=なし","1位 はなこ 0問正解 lose 時間=なし","1位 じろう 0問正解 lose 時間=なし"]}
+ヒット  得点制: 答え=["ABC","BCA"] {"gameType":"score","rows":["1位 たろう 0点 lose 時間=なし","1位 はなこ 0点 lose 時間=なし","1位 じろう 0点 lose 時間=なし"]}
+ルーレット fixed タイムレース: 答え=["0",0] {"gameType":"timerace","rows":["1位 たろう 0問正解 lose 時間=なし","1位 はなこ 0問正解 lose 時間=なし","1位 じろう 0問正解 lose 時間=なし"]}
+ルーレット fixed 合計時間: 答え=["0",0] {"gameType":"score","tieBreak":"time","rows":["1位 たろう 0点 lose 時間=なし","1位 はなこ 0点 lose 時間=なし","1位 じろう 0点 lose 時間=なし"]}
+ルーレット stake 合計時間: 答え=["0",0] {"gameType":"score","tieBreak":"time","rows":["1位 たろう 0点 lose 時間=なし","1位 はなこ 0点 lose 時間=なし","1位 じろう 0点 lose 時間=なし"]}
+ヒット  タイムレース: 答え=["ABC","BCA"] {"gameType":"timerace","rows":["1位 たろう 0問正解 lose 時間=なし","1位 はなこ 0問正解 lose 時間=なし","1位 じろう 0問正解 lose 時間=なし"]}
+ヒット  合計時間: 答え=["ABC","BCA"] {"gameType":"score","tieBreak":"time","rows":["1位 たろう 0点 lose 時間=なし","1位 はなこ 0点 lose 時間=なし","1位 じろう 0点 lose 時間=なし"]}
+probe done
