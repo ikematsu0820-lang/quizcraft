@@ -1,6 +1,6 @@
 // 確認用: 大きい盤のスマホの見せ方（2027-01-02 持ち主「ほかも全部はい」。panel_board.js の WIDE・TALL・mapHtml、docs/POLICY.md）
 //   縦向きのスマホで横8列から: 左右の半分ずつめくる・字のない全体のマス目がいつも見える（色は盤と同じ、枠は今見えている半分、押すとその側へ）。7列まで・横向き・PC は1枚のまま
-//   解答者（1対1・見出し・ジャンル×点・多答・早押し）・司会者・作る画面（パネル埋め・多答・ドボン・カウントアップ・択一）と、マスの上に書く画面。択一の解答者は縦向きのスマホで横4つまで
+//   解答者（1対1・見出し・ジャンル×点・多答・手書き・早押し）・司会者・作る画面（パネル埋め・多答・ドボン・カウントアップ・択一）と、マスの上に書く画面。択一の解答者は縦向きのスマホで横4つまで
 //   落とすもの: マスが44pxより小さい（解答者）・めくる幅がずれる・全体のマス目が画面の外／色や枠が合わない・取ると盤が動く／見ていた側から戻る・ジャンル名が切れる・画面が横へ動く。出力: 全部よければ「wide board ok」
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out', process.env.SHOTDIR || ''); fs.mkdirSync(OUT, { recursive: true });
@@ -13,7 +13,8 @@ const moved = (a, b) => { const x = a.split(' '), y = b.split(' '), k = x.findIn
 const question = (form, R, C) => {
   const A = Array.from({ length: R * C }, (_, i) => `${NAMES[i % 7]}${i + 1}`);
   const panels = A.map((a, i) => form === 'board' ? { label: GENRES[i % C], pts: (Math.floor(i / C) + 1) * 10, pq: '問題', answer: a } : { label: form === 'a' ? `見出し${i + 1}` : '', pq: '問題', answer: a, pts: form === 'a' ? 10 : '' });
-  return { type: 'multi_oral', q: '飲食店チェーンの店舗数', panel: true, panelSay: form === 'many' || null, panelStyle: form === 'board' ? 'board' : null, panelFront: form === 'board' || form === 'many' ? null : form, panels, c: A, correct: A, design: form === 'board' ? {} : { gridRows: R, gridCols: C } };
+  const say = form === 'many' || form === 'write';
+  return { type: form === 'write' ? 'multi_written' : 'multi_oral', q: '飲食店チェーンの店舗数', panel: true, panelSay: say || null, panelStyle: form === 'board' ? 'board' : null, panelFront: form === 'board' || say ? null : form, panels, c: A, correct: A, design: form === 'board' ? {} : { gridRows: R, gridCols: C } };
 };
 // 画面の中で: 盤（grid の要素）と全体のマス目を見て、合わない所を返す。min … マスの小ささの下限
 const LOOK = ([gq, cq, R, C, paged, min, box]) => {
@@ -79,8 +80,9 @@ const LOOK = ([gq, cq, R, C, paged, min, box]) => {
       renderPlayerPanelBoard(JSON.parse(JSON.stringify({ step: 'panelboard', qIndex: 0, playMode: 'venue', ...PB.payload(pb, { i: 0, mode, ans: me, chooser: null, players: P }) })), { name: 'あなた', isAlive: true });
     }, [q, me, taken, bz]);
     const CQ = '#player-panelboard :is(.pbp-panel, .pbs-dot)', at = () => p.evaluate((q) => [...document.querySelectorAll(q)].map(e => { const r = e.getBoundingClientRect(); return `${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)},${Math.round(r.height)}`; }).join(' '), CQ);
-    for (const [form, R, C] of [['none', 7, 8], ['none', 10, 10], ['a', 8, 9], ['none', 7, 7], ['board', 7, 8], ['board', 10, 10], ['board', 4, 6], ['many', 7, 8], ['many', 10, 10], ['many', 10, 7]]) {
-      const tag = `解答者 ${w}×${h} ${form} ${R}×${C}${bz ? ' 早押し' : ''}`, q = question(form, R, C), is = paged(w, h, C), GQ = form === 'many' ? '#player-panelboard .pbs-map' : '#player-panelboard .pbp-grid', no = (t) => bad.push(`${tag}: ${t}`);
+    for (const [form, R, C] of [['none', 7, 8], ['none', 10, 10], ['a', 8, 9], ['none', 7, 7], ['board', 7, 8], ['board', 10, 10], ['board', 4, 6], ['many', 7, 8], ['many', 10, 10], ['many', 10, 7], ['write', 8, 10]]) {
+        if (bz && form === 'write') continue; // 手書きは順番か指名
+      const tag = `解答者 ${w}×${h} ${form} ${R}×${C}${bz ? ' 早押し' : ''}`, q = question(form, R, C), is = paged(w, h, C), GQ = form === 'many' || form === 'write' ? '#player-panelboard .pbs-map' : '#player-panelboard .pbp-grid', no = (t) => bad.push(`${tag}: ${t}`);
       await draw(q, 0); const a = await at(); await draw(q, 9); { const m = moved(a, await at()); if (m) no(`取ると盤が動く ${m}`); }
       await both(p, tag, [GQ, CQ, R, C, is, 44]);
       if (is) { // めくった後に取られても、見ていた側のまま。色は盤と同じ

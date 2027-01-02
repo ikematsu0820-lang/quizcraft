@@ -2563,7 +2563,7 @@ function placePbMap() {
         wrap.style.setProperty('--pbs-h', `${h}px`);
         wrap.style.setProperty('--pbs-cell', `${Math.max(MIN, Math.floor((h - gap) / n))}px`);
         wrap.style.setProperty('--pbs-fit', `${Math.floor(h * (parseFloat(wrap.style.getPropertyValue('--pbs-ar')) || 1))}px`);
-    } else if (shown) {
+    } else if (shown && box.querySelector('.pbp-grid')) { // 手書きの多答は、全体のマス目も決まった高さ（下に書く板が続く）
         const g = box.querySelector('.pbp-grid'), n = rows(g), cat = g.querySelector('.pbp-cat'), px = (k) => parseFloat(getComputedStyle(g).getPropertyValue(k)) || 44, min = Math.max(px('--pbp-min'), px('--pbp-need'));
         size(g.offsetHeight + box.querySelector('.pb-strip').offsetHeight, n * (min + 2) + (n - 1) * 6 + (cat ? cat.offsetHeight + 6 : 0));
     }
