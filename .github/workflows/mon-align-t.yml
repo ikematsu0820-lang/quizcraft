@@ -8,7 +8,7 @@ jobs:
     timeout-minutes: 12
     strategy:
       fail-fast: false
-      matrix: { t: ['1/3', '2/3', '3/3'] }
+      matrix: { t: ['1/3', '2/3', '3/3', grow] }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v4
@@ -19,4 +19,4 @@ jobs:
       - env: { PLAYWRIGHT: "${{ github.workspace }}/node_modules/playwright", T: "${{ matrix.t }}" }
         run: |
           python3 -m http.server 8765 >/dev/null 2>&1 &
-          sleep 1; mkdir -p dev/tests/out; SHARD="$T" timeout 300 node dev/tests/mon_align.js
+          sleep 1; mkdir -p dev/tests/out; if [ "$T" = grow ]; then for t in monitor_grow card_monitor dobon_blank; do node dev/tests/$t.js; done; else SHARD="$T" timeout 300 node dev/tests/mon_align.js; fi
