@@ -260,7 +260,7 @@
                 if (row.to) {
                     const u = row.to(), el = u && u.el || u;
                     Move.lay(el, tg);
-                    const list = el && !el.matches('.qc-peek') && el.querySelector(':scope > .view-body');
+                    const list = el && !el.matches('.qc-peek') && U.bodyOf(el);
                     if (list) list.scrollTop = 0; // 開いた時（showView の toTop）と同じ場所に
                     u && u.after && u.after();
                 }
@@ -292,18 +292,20 @@
     });
 
     // ---------- 見出しを押すと一番上へ ----------
-    //   一覧の5つの画面（.view-fixed）はページが動かないので、iPhone の「時計を押すと一番上へ」が効かない。代わりに見出しを押す（2026-12-31 持ち主「足す」）
+    //   見出しを固定した画面（.view-fixed）はページが動かないので、iPhone の「時計を押すと一番上へ」が効かない。代わりに見出しを押す（2026-12-31 持ち主「足す」）
     //   指の端末だけ。見出しの中のボタン（‹・ログアウト・選択）はそのまま
     //   （iPhone は押せる物でない所の click を document まで届けないので、見出しに直に付ける）
-    document.querySelectorAll('.view-fixed > .view-header').forEach(head => {
+    //   後から作る見出し（作る画面）は、作った所で App.Ui.tapTop(見出し) を呼ぶ
+    U.tapTop = (head) => {
         head.addEventListener('click', (e) => {
             if (e.target.closest('button, a, input') || window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-            const body = head.parentElement.querySelector(':scope > .view-body');
+            const body = U.bodyOf(head.parentElement);
             if (!body || !body.scrollTop) return;
             const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             body.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
         });
-    });
+    };
+    document.querySelectorAll('.view-fixed > .view-header, #creator-view > .view-header').forEach(U.tapTop);
 
     // ---------- キーボード ----------
     const vv = window.visualViewport;
@@ -322,13 +324,25 @@
             window.scrollTo(window.scrollX, y + 1);
             window.scrollTo(window.scrollX, y);
         };
+        // 見えている所（キーボードの上まで）の場所と高さ。書く画面はこれに合わせて縮み、見出しはキーボードが出ても上に残る（style_app.css）
+        const fit = U.fitKb = () => { // creator_script.js（一問一答の書く画面）も使う
+            document.documentElement.style.setProperty('--kb-top', vv.offsetTop + 'px');
+            document.documentElement.style.setProperty('--kb-h', vv.height + 'px');
+        };
+        // 縮んだ後、書いている欄が見出しや下に隠れない所へ
+        const seen = () => {
+            const a = document.activeElement, v = visibleView(), b = v && U.bodyOf(v);
+            if (b && a !== b && b.contains(a)) a.scrollIntoView({ block: 'nearest' });
+        };
         const upd = () => {
             const kb = typing() && (window.innerHeight - vv.height) > 120;
+            fit();
             document.body.classList.toggle('qc-kb', kb);
+            if (kb) seen();
             if (kbWas && !kb) { setTimeout(settle, 60); setTimeout(settle, 350); }
             kbWas = kb;
         };
-        vv.addEventListener('resize', upd);
+        vv.addEventListener('resize', upd); vv.addEventListener('scroll', fit);
         document.addEventListener('focusin', () => { upd(); setTimeout(upd, 150); setTimeout(upd, 400); });
         document.addEventListener('focusout', () => setTimeout(upd, 80));
     }

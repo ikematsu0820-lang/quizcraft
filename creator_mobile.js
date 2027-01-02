@@ -70,11 +70,12 @@ App.CreatorMobile = {
     ensureDom: function () {
         const view = this.view();
         if (!view || document.getElementById('cm-list-screen')) return;
-        const wrap = document.getElementById('creator-editor-wrap');
+        const wrap = document.getElementById('cm-edit-body'); // 書く画面の、見出しの下の動く所
 
         // ① 問題一覧
         const list = document.createElement('div');
         list.id = 'cm-list-screen';
+        list.className = 'view-body'; // 見出しの下の動く所（style_common.css の .view-fixed）
         list.innerHTML = `
             <div class="cm-list-meta"><span id="cm-type-chip" class="cm-chip"></span><span id="cm-count"></span></div>
             <div id="cm-warn" class="cm-warn hidden"></div>
@@ -120,6 +121,7 @@ App.CreatorMobile = {
             <button type="button" id="cm-head-preview" class="cm-head-ic" aria-label="プレビュー">${window.App.Icons.svg('monitor')}</button>
         `;
         view.insertBefore(head, wrap);
+        window.App.Ui.tapTop(head);
         // 上は1行に: 戻る・セット名（その下に何問目）・ルール・プレビュー（セット全体と問題の2段に分かれていた）
         const setTitle = document.getElementById('creator-set-title');
         const syncName = () => {
@@ -205,6 +207,9 @@ App.CreatorMobile = {
     // ---------------------------------------------------------
     // 表示の切り替え
     // ---------------------------------------------------------
+    // 見出しは動かさず、下の中身（.view-body）だけを動かす箱にする（style_common.css の .view-fixed）。読み込んだ時にも1回 —
+    //   初めて開く時は apply より先に画面の動き（qc_shell.js）が始まるので、その時にはもうこの箱になっているように
+    frame: function () { const v = this.view(); if (v) v.classList.toggle('view-fixed', this.isMobile()); },
     apply: function () {
         const view = this.view();
         if (!view) return;
@@ -212,6 +217,7 @@ App.CreatorMobile = {
         const on = this.isMobile();
         const changed = view.classList.contains('cm-on') !== on;
         view.classList.toggle('cm-on', on);
+        this.frame();
         view.classList.toggle('cm-list', on && this.screen === 'list');
         view.classList.toggle('cm-edit', on && this.screen === 'edit');
         document.body.classList.toggle('cm-creator-active', on && !view.classList.contains('hidden'));
@@ -262,7 +268,7 @@ App.CreatorMobile = {
         if (this.C()) this.C().insertAt = null; // 一覧に戻ったら、途中に足すのは終わり
         this.screen = 'list';
         this.apply();
-        window.scrollTo(0, 0);
+        window.App.Ui.toTop(this.view());
     },
 
     showEdit: function (index) {
@@ -278,7 +284,7 @@ App.CreatorMobile = {
         this.screen = 'edit';
         this.apply();
         if (window.App.ItemImage) window.App.ItemImage.decorateAll(); // 行の「…」は入力画面になってから付ける
-        window.scrollTo(0, 0);
+        window.App.Ui.toTop(this.view());
         // 問題文には入らない — 書く所が開くのは、その欄を押した時だけ（2027-01-01 持ち主。creator_script.js popWire）
     },
 
@@ -389,7 +395,7 @@ App.CreatorMobile = {
             if (i + 1 < qs.length) C.edit(i + 1);
         }
         this.renderEditHead();
-        window.scrollTo(0, 0);
+        window.App.Ui.toTop(this.view());
         this.showSavedNote(savedAt, added);
     },
 
@@ -398,10 +404,11 @@ App.CreatorMobile = {
     showSavedNote: function (idx, added) {
         const qs = window.App.Data.createdQuestions || [];
         const q = qs[idx];
-        const head = document.getElementById('cm-edit-head');
-        if (!q || !head) return;
+        const box = document.getElementById('cm-edit-body');
+        if (!q || !box) return;
         let note = document.getElementById('cm-saved-note');
-        if (!note) { note = document.createElement('div'); note.id = 'cm-saved-note'; head.parentNode.insertBefore(note, head.nextSibling); }
+        if (!note) { note = document.createElement('div'); note.id = 'cm-saved-note'; }
+        box.prepend(note); // 見出しの下の、動く所の一番上
         const text = String(q.q || '').replace(/\s+/g, ' ');
         note.innerHTML = `<span class="cm-sn-mark">✓</span><span class="cm-sn-text"><b>${window.App.Sudden.no(qs, window.App.Sudden.conf(), idx)}</b>「${this.esc(text.length > 18 ? text.slice(0, 18) + '…' : text)}」を${added ? '追加' : '保存'}しました</span><button type="button" class="cm-sn-fix">直す</button>`;
         note.classList.remove('cm-sn-in'); void note.offsetWidth; note.classList.add('cm-sn-in');
@@ -477,7 +484,7 @@ App.CreatorMobile = {
         const v0 = this.view();
         if (v0 && v0.classList.contains('cm-slide-in') && v0.classList.contains('cm-edit')) return;
         const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        this._listY = window.scrollY;
+        this._listY = window.App.Ui.scrollOf(this.view());
         const ghost = reduce ? null : this.listGhost(this._listY);
         this.showEdit(index);
         if (!ghost) return;
@@ -490,7 +497,7 @@ App.CreatorMobile = {
         const y = this._listY || 0;
         const done = () => {
             this.showList();
-            window.scrollTo(0, y);
+            window.App.Ui.scrollTo(this.view(), y);
             // 直していた問題が見える所に（上へ・下へで動かした時は、動かした先）
             const see = flashIdx !== undefined ? flashIdx : seeIdx;
             if (see !== undefined && see !== null) document.querySelector(`#cs-screen .cs-card[data-i="${see}"]`)?.scrollIntoView({ block: 'nearest' });
@@ -522,7 +529,7 @@ App.CreatorMobile = {
         if (!this.listType()) return this.renderList();
         S.ensureDom(); S.render();
     },
-    // 動いている間だけ下に見せる一覧の写し（押せない）。止まっている時の一覧と同じ場所に見えるよう、写しの中を y まで動かしておく（見出しは上に張り付いたまま）
+    // 動いている間だけ下に見せる一覧の写し（押せない）。止まっている時の一覧と同じ場所に見えるよう、写しの中身を y まで動かしておく（見出しは動かない）
     listGhost: function (y) {
         const src = document.getElementById('cs-screen'), view = this.view();
         // 前の写しが残っていたら消す（写しは一度に1つだけ）
@@ -539,10 +546,10 @@ App.CreatorMobile = {
             view.querySelectorAll(':scope > .view-header, :scope > #cm-list-screen').forEach(x => g.appendChild(x.cloneNode(true)));
         }
         g.classList.add('cs-ghost-list');
-        g.style.cssText = `display:block; position:fixed; left:0; right:0; top:0; margin:0 auto; height:${window.App.ViewMove.screen().height}px; min-height:0; overflow:hidden; z-index:0; pointer-events:none;`;
+        g.style.cssText = `display:flex; position:fixed; left:0; right:0; top:0; margin:0 auto; height:${window.App.ViewMove.screen().height}px; min-height:0; overflow:hidden; z-index:0; pointer-events:none;`;
         g.setAttribute('aria-hidden', 'true'); g.inert = true;
         document.body.appendChild(g);
-        g.scrollTop = y;
+        window.App.Ui.scrollTo(g, y);
         return g;
     },
     runSlide: function (cls, ghost, after) {
@@ -610,6 +617,9 @@ App.CreatorMobile = {
         const barNew = document.getElementById('cm-bar-new');
         if (barNew) barNew.classList.toggle('hidden', hasBoard);
         this.C().paintListTools(); // まとめ作成・他セットから追加
+        // 下の帯の段の数は形式で変わるので、一覧の下の余白は帯の高さから（＋丸い「…」の分。creator_script.js fitPad と同じ）
+        const bar = document.getElementById('cm-list-bar'), fab = document.getElementById('cm-dialbtn');
+        if (bar && bar.offsetHeight) document.getElementById('cm-list-screen').style.setProperty('--cm-foot', `${bar.offsetHeight + 24 + fab.offsetHeight + 14}px`);
         const count = document.getElementById('cm-count');
         if (count) count.textContent = this.formatLabel().count;
 
@@ -941,6 +951,7 @@ App.CreatorMobile = {
         return (tid && window.App.Themes && window.App.Themes.forQuestion) ? window.App.Themes.forQuestion({ ...out, themeId: tid }) : out;
     },
 };
+App.CreatorMobile.frame();
 
 /* =========================================================
  * 入力のしやすさ（PC・スマホ共通）

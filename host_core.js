@@ -313,10 +313,20 @@ window.App.Ui = {
         }
     },
 
-    // 画面の一番上へ。一覧の5つの画面（.view-fixed）はページではなく見出しの下（.view-body）が動く
+    // 見出しの下の動く所（.view-body）。見出しを固定した画面（.view-fixed。style_common.css）は、ページではなくここが動く
+    //   スマホの作る画面には、形式で違う一覧2つと書く画面の3つがあるので、今出ている物
+    bodyOf: function (view) {
+        if (!view || !view.matches('.view-fixed, .view-col')) return null;
+        const all = [...view.querySelectorAll(':scope > .view-body, :scope > .view-col > .view-body')];
+        return all.find(b => b.getClientRects().length) || all[0] || null;
+    },
+    // 今どこまで動かしてあるか・そこへ動かす。固定でない画面（PCの作る画面など）はページ
+    scrollOf: function (view) { const b = this.bodyOf(view); return b ? b.scrollTop : window.scrollY; },
+    scrollTo: function (view, y) { const b = this.bodyOf(view); if (b) b.scrollTop = y; else window.scrollTo(0, y); },
+    // 画面の一番上へ
     toTop: function (view) {
         window.scrollTo(0, 0);
-        const body = view && view.querySelector(':scope > .view-body');
+        const body = this.bodyOf(view);
         if (!body) return;
         body.scrollTop = 0;
         // PCのキー（スペース・矢印・PageDown）でそのまま動かせるように

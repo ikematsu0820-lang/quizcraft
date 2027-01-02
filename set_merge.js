@@ -135,13 +135,14 @@ App.SetMerge = {
         document.querySelectorAll('#sm-overlay').forEach(x => x.remove());
         const ov = document.createElement('div');
         ov.id = 'sm-overlay';
+        const ph = window.App.CreatorMobile && window.App.CreatorMobile.isMobile(); // スマホは見出しを固定し、中身だけ動かす（style_common.css の .view-col）
         ov.innerHTML = `
-            <div class="ps-panel sm-panel" role="dialog" aria-label="${this.esc(title)}">
+            <div class="ps-panel sm-panel${ph ? ' view-col' : ''}" role="dialog" aria-label="${this.esc(title)}">
                 <div class="ps-head">
                     <button type="button" class="ps-back sm-close">閉じる</button>
                     <div class="ps-title">${title}</div>
                 </div>
-                <div class="sm-body">${inner}</div>
+                <div class="sm-body${ph ? ' view-body' : ''}">${inner}</div>
             </div>`;
         window.App.Sheet.show(ov, () => this.close(), { full: true, outside: true, still: !!old });
         ov.querySelector('.sm-close').onclick = () => this.close();
@@ -212,7 +213,7 @@ App.SetMerge = {
                 html += list.filter(([, m]) => (m.folder || '') === cur).map(e => row(e)).join('');
             }
             box.innerHTML = html;
-            const top = () => { const ov = document.getElementById('sm-overlay'); if (ov) ov.scrollTop = 0; };
+            const top = () => { const ov = document.getElementById('sm-overlay'); if (ov) { ov.scrollTop = 0; body.scrollTop = 0; } };
             box.querySelectorAll('[data-key]').forEach(b => { b.onclick = () => o.onPick(b.dataset.key); });
             box.querySelectorAll('.qd-fold').forEach(b => { b.onclick = () => { st.cur = b.dataset.f; paint(); top(); }; });
             box.querySelectorAll('.qd-up').forEach(b => { b.onclick = () => { st.cur = b.dataset.up; paint(); top(); }; });
