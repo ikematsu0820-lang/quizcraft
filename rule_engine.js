@@ -13,6 +13,7 @@
 window.App = window.App || {};
 
 App.RuleEngine = {
+    SUDDEN: 'サドンデス', // 1位同点の決着の呼び名（司会者・モニター・解答者のどの画面もここから。中身は sudden.js）
     // 問題の番号（第◯問）— i は今のセットの中の番号（0から）。base は「最初の番号」のずれ
     //   （同じ部屋で次のセットへ進んだ時に前のセットの続きから数える 2026-12-30 持ち主。status/config の qNumBase）
     qNo: function (i, base) { return (Number(i) || 0) + 1 + (Number(base) || 0); },

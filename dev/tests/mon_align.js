@@ -114,7 +114,7 @@ const { launch, open } = require('./open_lib.js');
         n++; const r = await p.evaluate(async ([w, h]) => {
           const f = document.getElementById('pp'); f.style.width = w + 'px'; f.style.height = h + 'px'; await new Promise(r => setTimeout(r, 300));
           const B = [...f.contentDocument.querySelectorAll('.pcl-cards .answer-btn')].map(e => [e, e.getBoundingClientRect()]);
-          const out = (e, r) => [...e.children].some(c => { const k = c.getBoundingClientRect(); return k.width && (k.top < r.top - 1 || k.bottom > r.bottom + 1 || k.left < r.left - 1 || k.right > r.right + 1); });
+          const out = (e, r) => [...e.children].some(c => { const k = c.getBoundingClientRect(); return k.width && (c.scrollWidth > c.clientWidth + 1 || c.scrollHeight > c.clientHeight + 3 || k.top < r.top - 1 || k.bottom > r.bottom + 1 || k.left < r.left - 1 || k.right > r.right + 1); });
           return { n: B.length, h: Math.round(Math.min(...B.map(x => x[1].height))), out: B.filter(([e, r]) => r.bottom > h || r.right > w || out(e, r)).map(x => x[0].textContent.trim()) };
         }, [w, h]);
         if (r.n !== c.length) bad.push(`解答者 ${w} ${name}: 札が ${r.n}枚`); else if (r.h < min) bad.push(`解答者 ${w} ${name}: 札の高さ ${r.h}px（${min}px は欲しい）`);
