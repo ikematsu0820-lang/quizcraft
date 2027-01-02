@@ -292,13 +292,22 @@ App.PanelCell = {
         // ジャンルが多い時は、1列が細くなりすぎる前に横へ送る
         bd.style.width = G ? `${Math.max(sc.clientWidth, 36 + c * (52 + gap))}px` : '';
         cells.style.gap = `${gap}px`;
+        const half = !G && !this._K.board && this.PB().paged(c), W = sc.clientWidth, pc = Math.ceil(c / 2); // 8列からは、ほかの盤と同じに半分ずつめくる（panel_board.js）
+        sc.classList.toggle('is-half', half);
+        ov.querySelector('.pb-map')?.remove();
+        if (half) {
+            bd.style.width = `${W * 2 + gap}px`;
+            cells.style.gridTemplateColumns = `repeat(${c}, ${(W - (pc - 1) * gap) / pc}px)`;
+            ov.querySelector('.pc-head .csp-br').insertAdjacentHTML('beforebegin', this.PB().mapHtml([...cells.children].map(b => ({ c: b.matches('.on') ? '' : b.matches('.bad') ? 'var(--mp-bad)' : b.matches('.has') ? 'var(--qc-sub)' : '', on: b.matches('.on') })), c));
+        }
         if (this._K.board) ov.classList.remove('pc-low'); else this.fitCells(ov, h);
         this.place();
         const on = cells.querySelector('.on');
         if (!on) return;
         const top = on.offsetTop, bot = top + on.offsetHeight, lef = on.offsetLeft, rig = lef + on.offsetWidth;
         if (top < sc.scrollTop) sc.scrollTop = Math.max(0, top - 8); else if (bot > sc.scrollTop + sc.clientHeight) sc.scrollTop = bot - sc.clientHeight + 8;
-        if (lef < sc.scrollLeft) sc.scrollLeft = Math.max(0, lef - 8); else if (rig > sc.scrollLeft + sc.clientWidth) sc.scrollLeft = rig - sc.clientWidth + 8;
+        if (half) { sc.scrollLeft = lef > W ? W + gap : 0; this.PB().mapWire(ov.querySelector('.pb-map'), sc); }
+        else if (lef < sc.scrollLeft) sc.scrollLeft = Math.max(0, lef - 8); else if (rig > sc.scrollLeft + sc.clientWidth) sc.scrollLeft = rig - sc.clientWidth + 8;
         this.place();
     },
     // 段ごとの盤: 全部の段が見える高さに（低くしすぎない — 入らない時は送る）
