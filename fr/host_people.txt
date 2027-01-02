@@ -1,0 +1,2 @@
+host people ok
+exit 0
