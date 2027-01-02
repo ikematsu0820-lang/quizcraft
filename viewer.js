@@ -2397,7 +2397,7 @@ window.App.Viewer = {
                 const fill = App.HasItemImg(q) && !isOx && !isMultiQ; // 画像のある選択肢は、残りの高さいっぱいに
                 const cards = App.isDobonQ(q); // カードのドボンは、番号の下に字の札（style_viewer.css .c-cards）
                 const fitStyle = `${isRow ? 'flex:none; min-height:0;' : photoQ ? 'flex:0 1 auto; min-height:0;' : 'flex:1 1 auto; min-height:0;'}${gridStyle ? (fill || cards || d.stage ? ' grid-auto-rows:minmax(0, 1fr);' : ' grid-auto-rows:minmax(0, max-content);') : ''}`;
-                html += `<div class="c-area${isOx ? ' c-ox' : ''}${isOx || isMultiQ ? '' : ' c-fit'}${fill ? ' c-stretch' : ''}${cards ? ` c-cards${Math.ceil(q.c.length / App.StageCols(q)) > (photoQ ? 2 : 5) ? ' c-low' : ''}` : ''}" style="${isOx ? oxAreaStyle : isMultiQ ? multiAreaStyle : `${gridStyle} ${cAreaStyle} ${fitStyle}`}">`;
+                html += `<div class="c-area${isOx ? ' c-ox' : ''}${isOx || isMultiQ ? '' : ' c-fit'}${fill ? ' c-stretch' : ''}${cards ? ` c-cards${Math.ceil(q.c.length / App.StageCols(q)) > (photoQ ? 2 : 4) ? ' c-low' : ''}` : ''}" style="${isOx ? oxAreaStyle : isMultiQ ? multiAreaStyle : `${cards ? gridStyle.replace(' gap:2vh;', '') : gridStyle} ${cAreaStyle} ${fitStyle}`}">`;
                 q.c.forEach((c, i) => {
                     if (isOx) {
                         html += `<div class="choice-item" style="justify-content:center; align-items:center; font-size:${photoQ ? '20cqh' : '30vh'}; font-weight:900; line-height:1; color:${i === 0 ? '#22c55e' : '#ef4444'}; ${d.cBgColor ? `background:${d.cBgColor};` : ''} ${d.cBorderColor ? `border:1px solid ${d.cBorderColor};` : ''} transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">

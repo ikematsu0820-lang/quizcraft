@@ -128,8 +128,8 @@ html.viewer-page:has(#viewer-main-view) { scrollbar-gutter: auto; }
 .c-area.c-fit { margin-bottom: 2.5cqh; }
 .cskin .c-area.c-fit.kv-tight[style] > .cs-item { min-height: 0; }
 /* 数が多い時は、行のすき間と余白を詰めて文字に回す（8つの並べ替えで、余白ばかりで文字が一番小さくなっていた） */
-.c-area.c-fit.kv-tight:has(> .choice-item:nth-child(5)) { gap: 1cqh; }
-#viewer-main-text .c-area.c-fit.kv-tight:has(> :nth-child(5)) > .choice-item:not(.tv-row) { padding-top: 0.6cqh; padding-bottom: 0.6cqh; }
+.c-area.c-fit.kv-tight:not(.c-cards):has(> .choice-item:nth-child(5)) { gap: 1cqh; }
+#viewer-main-text .c-area.c-fit.kv-tight:not(.c-cards):has(> :nth-child(5)) > .choice-item:not(.tv-row) { padding-top: 0.6cqh; padding-bottom: 0.6cqh; }
 
 .choice-item:last-child {
     border-bottom: none;
@@ -958,13 +958,14 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 
 /* カード（ドボン）: 引いた札はめくれて色が出る・ドボンは大きな印・正解発表は引かなかった札を薄く */
 .choice-item.dt-taken { position: relative; }
-/* 札の形: 番号を大きく真ん中に、字はその下。番号だけの札も同じ番号（2027-01-02 持ち主「ほかも全部はい」）。c-low … 段が多い・写真の下で高さが足りない時は、番号の横に字
+/* 札の形: 番号を大きく真ん中に、字はその下。番号だけの札も同じ番号（2027-01-02 持ち主「ほかも全部はい」）。c-low … 5段から・写真の下の3段からは、札が平たいので番号の横に字（下に積むと、番号も字も半分の大きさになった）
    引いた人とセーフ／ドボンは、札の下のふちに重ねる（番号と字は動かさず、上にも乗せない。下の余白はその分） */
 .c-area.c-cards { gap: 2.4cqh 1.2cqw; overflow: visible; }
 .c-cards > .choice-item { position: relative; max-height: 30cqh; }
 .c-cards:not(:has(> :nth-child(5))) > .choice-item { max-height: 42cqh; }
 .c-cards > .choice-item:not(.has-c-img) { flex-direction: column; justify-content: center; gap: 0.1em; padding: 0.8cqh 1cqw 1.6cqh; text-align: center; }
 .c-cards.c-low > .choice-item:not(.has-c-img) { flex-direction: row; gap: 0.4em; }
+.c-cards > .choice-item.has-c-img { padding: 1cqh 1cqw 1.8cqh; }
 .c-cards > .choice-item:not(.tv-row) { background: rgba(255, 255, 255, 0.09); border: 0; border-radius: 1.6cqh; }
 .c-cards > .choice-item > .choice-prefix { margin: 0; font-size: 1.15em; line-height: 1; color: var(--th-accent, #c9a24a); }
 .c-cards:not(:has(> :nth-child(5))) > .choice-item > .choice-prefix { font-size: 1.6em; }
