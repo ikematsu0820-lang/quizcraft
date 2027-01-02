@@ -538,6 +538,7 @@ App.HostConsole = {
                 Object.keys(updates).forEach(pid => window.db.ref(`rooms/${room}/players/${pid}`).set(updates[pid]));
                 const st = Object.assign({}, h.status);
                 delete st.timer; delete st.answerTimer;
+                delete st.finalFrom; // 最終結果で点を戻しても、発表した順位はそのまま（伏せ直さない）
                 window.db.ref(`rooms/${room}/status`).update(st);
                 if (S._timer && h.timerRemain !== null) {
                     S._timer.remainMs = h.timerRemain;
@@ -821,7 +822,7 @@ App.HostConsole = {
         const S = this.S();
         const step = S && S.currentStepId;
         const ps = Object.entries(window.App.Data.players || {}).filter(([, p]) => p && p.name);
-        // 問題の間だけ（待合室・最終結果では出さない）
+        // 問題の間と最終結果（点を直すと、3つの画面の順位もすぐ変わる — host_studio.js _paintFinal）。待合室では出さない
         const on = ps.length && this.room() && typeof step === 'number' && step >= 1 && step <= 5;
         const auto = this.ptsAuto();
         if (on) {
@@ -834,7 +835,7 @@ App.HostConsole = {
         const put = (c, html) => { const x = el.querySelector(c); if (x._h !== html) { x._h = html; x.innerHTML = html; } };
         const chip = (n) => `<button type="button" data-d="${n}" class="${n > 0 ? 'up' : 'down'}">${RE.chipText(n)}</button>`;
         put('.hc-pts-who', ps.map(([id, p]) => `<button type="button" data-who="${this.esc(id)}" class="${id === this._ptsSel ? 'on' : ''}">${this.esc(p.name)}</button>`).join(''));
-        put('.hc-pts-own', give.own.map(chip).join(''));
+        put('.hc-pts-own', give.more.map(chip).join(''));
         put('.hc-pts-pair', give.pair.map(chip).join(''));
         const num = el.querySelector('#hc-pts-n');
         num.placeholder = String(give.base[0]);

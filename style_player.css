@@ -648,79 +648,14 @@
     box-shadow: 0 0 20px rgba(0, 184, 148, 0.2);
 }
 
-/* 解答順表示 */
-.turn-order-list-container {
-    background: rgba(155, 89, 182, 0.1);
-    border: 1px solid rgba(155, 89, 182, 0.2);
-    border-radius: 12px;
-    padding: 15px;
-    margin: 20px auto;
-    width: 90%;
-    max-width: 400px;
-    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
-}
-
-.turn-order-title {
-    font-size: 0.8em;
-    font-weight: 800;
-    color: #9b59b6;
-    margin-bottom: 12px;
-    text-align: center;
-    letter-spacing: 2px;
-}
-
-.turn-order-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.turn-order-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: white;
-    padding: 8px 12px;
-    border-radius: 8px;
-    border: 1px solid rgba(0, 0, 0, 0.05);
-    transition: all 0.3s ease;
-}
-
-.turn-order-item.is-me {
-    border: 2px solid #7c3aed;
-    background: #ede9fe;
-    font-weight: 500;
-}
-
-.turn-order-item.is-active {
-    transform: scale(1.02);
-    box-shadow: 0 4px 15px rgba(155, 89, 182, 0.2);
-    border: 2px solid #9b59b6;
-}
-
-.turn-order-num {
-    width: 24px;
-    height: 24px;
-    background: #9b59b6;
-    color: white;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.8em;
-    font-weight: 900;
-}
-
-.turn-order-name {
-    font-weight: 700;
-    font-size: 0.95em;
-    flex: 1;
-}
-
-.turn-order-item.is-active .turn-order-name {
-    color: #9b59b6;
-}
-
+/* 答える順番・チャレンジャー（第◯問の画面の下）— 最終結果の一覧と同じ暗い行と金。自分は金の行、今の番は番号の丸が金（2027-01-02 前はここだけ白と紫） */
+.turn-order-title { margin-bottom: 12px; text-align: center; font-size: 14px; font-weight: 700; letter-spacing: 0.2em; color: var(--pl-gold2, #e8c76f); }
+.turn-order-grid { display: flex; flex-direction: column; gap: 8px; }
+.turn-order-item { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; box-sizing: border-box; border-radius: 14px; background: rgba(255, 255, 255, 0.05); color: #f4f4f5; }
+.turn-order-item.is-me { background: rgba(232, 199, 111, 0.16); color: var(--pl-gold2, #e8c76f); }
+.turn-order-num { flex: none; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--pl-num, sans-serif); font-size: 16px; color: #a1a1aa; }
+.turn-order-item.is-active .turn-order-num { background: var(--pl-gold2, #e8c76f); color: #1a1408; }
+.turn-order-name { flex: 1; min-width: 0; text-align: left; font-size: 15px; font-weight: 700; }
 
 .sort-choice-grid {
     display: grid;
@@ -2043,7 +1978,7 @@ body.pl-venue #question-text-disp { display: none !important; }
 #player-game-view .prep-display-box { margin: 18vh auto 0 !important; padding: 0 !important; background: none !important; border: none !important; box-shadow: none !important; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 #player-game-view .prep-kicker { font-size: 15px; font-weight: 700; color: var(--pl-gold2, #e8c76f); letter-spacing: 0.5em; padding-left: 0.5em; }
 #player-game-view .prep-qnum { color: #f4f4f5 !important; font-size: max(28px, min(clamp(52px, 17vw, 76px), 82vw / var(--n, 1))) !important; font-weight: 900; letter-spacing: 0.06em; line-height: 1.1; text-shadow: none !important; }
-#player-game-view .turn-order-list-container { width: 100%; max-width: 440px; margin: 24px auto 0; background: none; border: none; box-shadow: none; }
+#player-game-view .turn-order-list-container { width: 100%; max-width: 440px; margin: 24px auto 0; }
 
 /* 早押しボタン — 本物の早押しボタンのような丸いボタン（2026-12-22。前は横長の「PUSH!」）
    押したことになる範囲はボタンの所だけ（2026-12-11 持ち主の決めごとのまま）。色はセットの色 */

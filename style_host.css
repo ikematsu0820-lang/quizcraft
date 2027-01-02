@@ -5677,7 +5677,6 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: var(-
 
 /* 最終結果の発表中の司会者の画面 — 最後の問題の欄は隠し、順位を出す（host_studio.js _renderFinalBoard） */
 #host-control-view.hf-final .simple-player-section,
-#host-control-view.hf-final #console-participants-page,
 #host-control-view.hf-final .console-card-wrapper,
 #host-control-view.hf-final #studio-title-banner,
 #host-control-view.hf-final #hc-judge { display: none !important; }

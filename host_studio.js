@@ -371,6 +371,7 @@ App.Studio = {
             this._playerCount = count;
             this.paintParticipantsToggle();
             this.updatePlayerList(players);
+            if (this._finalOn && document.getElementById('host-final-board')) this._paintFinal(); // 最終結果の間に点が変わった
 
             // ★ Turn/Solo Mode: Update UI on player join/leave in pre-setup or Step 0
             if (App.Data.currentConfig?.mode === 'turn' || App.Data.currentConfig?.mode === 'solo') {
@@ -766,7 +767,7 @@ App.Studio = {
                     const count = set.countLabel || `${qn}問`;
                     opt.textContent = `${badN ? '［未完成］' : ''}${set.title}（${count}）`;
                     // 下から出るシートでは、名前と「形式・問題数」を2行に（App.SelectSheet）
-                    const fmt = App.Dashboard && App.Dashboard.fmtName ? App.Dashboard.fmtName(set.format) : '';
+                    const fmt = App.Dashboard ? App.Dashboard.fmtLabel(set) : '';
                     opt.dataset.main = set.title || '';
                     opt.dataset.sub = [fmt, count, badN ? '未完成' : ''].filter(Boolean).join('・');
                     if (set.folder) opt.dataset.folder = set.folder; // 保存したセットのフォルダ（シートはフォルダごとに開く）
@@ -2438,16 +2439,15 @@ App.Studio = {
         this._revealFinalRanking();
     },
     // 最終結果は 3位 → 2位 → 1位 と、押すたびに1人ずつ発表する（持ち主と決めた）
-    //   status.finalReveal … 上位のうち何人を見せたか（下から）。上位の数 finalTop まで来たら全員
+    //   status.finalFrom … 何位まで発表したか（3位まで発表したら 3）。並び・伏せる人・次に発表する順位は rule_engine.js standings の1か所
+    _finalFrom: 0,
+    _finalView: function () { return App.RuleEngine.standings(App.Data.players, App.Data.currentConfig || {}, this._finalFrom); },
     _revealFinalRanking: function () {
         this._finalOn = true; // 最終結果の間（host_console.js updateTop3）
         this._applyAllCorrectBonus();
-        // 上位は3位まで。同じ順位の人はまとめて発表するので、3位が同点なら3人より多くなる
-        const ranks = this._finalRanks();
-        const top = ranks.filter(r => r <= 3).length;
-        this._finalTop = top;
-        this._finalReveal = top > 1 ? 0 : top;
-        window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ step: 'final_ranking', finalTop: top, finalReveal: this._finalReveal });
+        if (this._showParticipants) this.toggleParticipantsPage(false); // 参加者を開いたまま進んだ時も、順位から
+        this._finalFrom = App.RuleEngine.finalStart(App.Data.players, App.Data.currentConfig || {});
+        window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ step: 'final_ranking', finalFrom: this._finalFrom });
         // 上の進み具合を「最終結果」に（前は「解答・正解者を表示中」「取り消す：次の問題へ」が残っていた）
         const prog = document.getElementById('studio-q-number-large');
         if (prog) prog.innerHTML = '<b>最終結果</b><span class="hc-phase">発表中</span>';
@@ -2455,22 +2455,6 @@ App.Studio = {
         if (H) { H.history = []; if (H.updateBack) H.updateBack(); }
         document.getElementById('hc-judge')?.classList.add('hidden');
         this._updateFinalButton();
-    },
-    // 残っている人の順位（得点の高い順。同点の扱いはルールの「同点は解答時間の合計で順位」どおり）
-    _finalRanks: function () {
-        const conf = App.Data.currentConfig || {};
-        const RE = window.App.RuleEngine;
-        const alive = Object.values(App.Data.players || {}).filter(p => p && p.isAlive !== false);
-        const sorted = RE.sortPlayers(alive, conf, 'periodScore');
-        return RE.ranksOf(sorted, conf, 'periodScore');
-    },
-    // 次に発表する順位と人数（伏せている中で一番下の順位の人たち）
-    _finalNextGroup: function () {
-        const ranks = this._finalRanks();
-        const i = (this._finalTop || 0) - (this._finalReveal || 0) - 1;
-        if (i < 0) return null;
-        const rank = ranks[i];
-        return { rank, n: ranks.slice(0, i + 1).filter(r => r === rank).length };
     },
     // 司会者の画面にも順位を出す（前は最後の問題のままで、順位が見えなかった）
     //   司会者は全員の順位が見える。モニターでまだ発表していない上位には「まだ」と付ける
@@ -2481,44 +2465,38 @@ App.Studio = {
         view.classList.add('hf-final');
         let box = document.getElementById('host-final-board');
         if (!box) { box = document.createElement('div'); box.id = 'host-final-board'; main.prepend(box); }
-        const conf = App.Data.currentConfig || {};
-        const RE = window.App.RuleEngine;
-        const all = Object.values(App.Data.players || {});
-        const sorted = RE && RE.sortPlayers ? RE.sortPlayers(all, conf, 'periodScore') : all.slice().sort((a, b) => (b.periodScore || 0) - (a.periodScore || 0));
-        const alive = sorted.filter(p => p && p.isAlive !== false);
-        const rks = RE && RE.ranksOf ? RE.ranksOf(alive, conf, 'periodScore') : alive.map((p, i) => i + 1);
-        alive.forEach((p, i) => { p._rk = rks[i]; });
-        const hiddenN = Math.max(0, (this._finalTop || 0) - (this._finalReveal || 0));
-        const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const conf = App.Data.currentConfig || {}, all = this._finalView().rows, top = App.RuleEngine.FINAL_TOP;
+        const esc = (v) => this._esc(v);
         const unit = conf.gameType === 'timerace' ? '問正解' : '点';
-        const rows = alive.map((p, i) => `<div class="hf-row${i < hiddenN ? ' hf-wait' : ''}${p._rk <= 3 ? ' hf-top' : ''}"><b class="hf-no">${p._rk}</b><span class="hf-name">${esc(p.name || '---')}${conf.tieBreak === 'sudden' && p.sdWin ? '<small class="hf-sd">サドンデス</small>' : ''}</span><span class="hf-score">${p.periodScore || 0}${unit}</span>${i < hiddenN ? '<span class="hf-tag">伏せ中</span>' : p._rk <= 3 && (this._finalTop || 0) > 0 ? '<span class="hf-tag on">発表済み</span>' : ''}</div>`).join('');
-        const out = sorted.filter(p => p && p.isAlive === false);
-        box.innerHTML = `<div class="hf-head">最終結果</div>
+        const rows = all.filter(r => !r.out).map(({ p, rank, hide }) => `<div class="hf-row${hide ? ' hf-wait' : ''}${rank <= top ? ' hf-top' : ''}"><b class="hf-no">${rank}</b><span class="hf-name">${esc(p.name)}${conf.tieBreak === 'sudden' && p.sdWin ? '<small class="hf-sd">サドンデス</small>' : ''}</span><span class="hf-score">${p.periodScore || 0}${unit}</span>${hide ? '<span class="hf-tag">伏せ中</span>' : rank <= top ? '<span class="hf-tag on">発表済み</span>' : ''}</div>`).join('');
+        const out = all.filter(r => r.out);
+        const html = `<div class="hf-head">最終結果</div>
             <div class="hf-list">${rows || '<div class="hf-empty">参加者がいません</div>'}</div>
-            ${out.length ? `<div class="hf-out">脱落: ${out.map(p => esc(p.name || '---')).join('、')}</div>` : ''}`;
+            ${out.length ? `<div class="hf-out">脱落: ${out.map(r => esc(r.p.name)).join('、')}</div>` : ''}`;
+        if (box._html !== html) { box._html = html; box.innerHTML = html; }
     },
     _clearFinalBoard: function () {
         document.getElementById('host-control-view')?.classList.remove('hf-final');
         document.getElementById('host-final-board')?.remove();
     },
-    _updateFinalButton: function () {
+    // 順位の一覧と、発表のボタンの名前を今の点に。最終結果の間は、点が変わるたびにも呼ぶ（2027-01-02 持ち主「5つともはい」。前は発表のボタンを押した時だけで、点を直しても前の順位のままだった）
+    _paintFinal: function () {
         try { this._renderFinalBoard(); } catch (e) { console.warn(e); }
-        const btn = document.getElementById('btn-phase-main');
-        if (!btn) { if (this._finalReveal >= this._finalTop) this._askAfterFinal(); return; }
-        const g = this._finalReveal < this._finalTop ? this._finalNextGroup() : null;
-        if (g) {
-            btn.textContent = g.n > 1 ? `${g.rank}位を発表（${g.n}人）` : `${g.rank}位を発表`;
-            btn.onclick = () => {
-                const now = this._finalNextGroup();
-                this._finalReveal = Math.min(this._finalTop, this._finalReveal + (now ? now.n : 1));
-                window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ finalReveal: this._finalReveal });
-                this._updateFinalButton();
-            };
-        } else {
-            btn.textContent = '終える';
-            btn.onclick = () => this._askAfterFinal();
-        }
+        const btn = document.getElementById('btn-phase-main'), g = this._finalView().next;
+        if (!btn) return g;
+        btn.textContent = !g ? '終える' : g.n > 1 ? `${g.rank}位を発表（${g.n}人）` : `${g.rank}位を発表`;
+        btn.onclick = !g ? () => this._askAfterFinal() : () => {
+            const now = this._finalView().next;
+            if (now) this._finalFrom = now.rank;
+            window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ finalFrom: this._finalFrom });
+            this._updateFinalButton();
+        };
         if (this.syncMainButton) this.syncMainButton();
+        return g;
+    },
+    _updateFinalButton: function () {
+        const g = this._paintFinal();
+        if (!g && !document.getElementById('btn-phase-main')) this._askAfterFinal();
     },
     // 同じ部屋のまま、次のセットを選びに行く（最後の問題のあとの「同じ部屋で次へ」と、途中の「別のセットに切り替える」で共通）
     //   解答者は部屋に残ったまま。点数を引き継ぐか、0点から始めるかを聞く
@@ -5125,9 +5103,9 @@ App.Studio = {
         });
         const esc = (t) => this._esc(String(t));
         const waiting = players.filter(p => !has(p) && p.isAlive !== false && !p.cleared && !p.sit).length;
-        const nOk = list.filter(p => res(p) === 'win').length;
+        const nOk = list.filter(p => res(p) === 'win').length, closed = this.currentStepId >= 3; // 締め切った後は、もう待っていない（2027-01-02 前は正解を出しても「解答待ち」「まだ ◯人」のままだった）
         board.innerHTML = `
-            <div class="kbj-head"><span>解答 ${list.length}人${waiting ? `・まだ ${waiting}人` : ''}</span><span>${near ? '一番近い' : '正解'} ${nOk}人</span></div>
+            <div class="kbj-head"><span>解答 ${list.length}人${waiting ? `・${closed ? '未解答' : 'まだ'} ${waiting}人` : ''}</span><span>${near ? '一番近い' : '正解'} ${nOk}人</span></div>
             <div class="kbj-list">${list.length ? list.map(p => {
                 const r = res(p);
                 const locked = !single && !!p.lastResult;
@@ -5137,7 +5115,7 @@ App.Studio = {
                     <button type="button" class="kbj-b kbj-ok${r === 'win' ? ' on' : ''}" data-kbj="${p.id}" data-ok="1" ${locked ? 'disabled' : ''}>〇</button>
                     <button type="button" class="kbj-b kbj-ng${r === 'lose' ? ' on' : ''}" data-kbj="${p.id}" data-ok="0" ${locked ? 'disabled' : ''}>✕</button>
                 </div>`;
-            }).join('') : this.currentStepId < 2 ? '<div class="kbj-none kbj-before">問題は解答者に未表示</div>' : '<div class="kbj-none">解答待ち</div>'}</div>`;
+            }).join('') : this.currentStepId < 2 ? '<div class="kbj-none kbj-before">問題は解答者に未表示</div>' : `<div class="kbj-none">${closed ? '解答なし' : '解答待ち'}</div>`}</div>`;
         board.querySelectorAll('[data-kbj]').forEach(b => {
             b.onclick = () => {
                 const ok = b.dataset.ok === '1';
@@ -5232,7 +5210,7 @@ App.Studio = {
         const rowsEl = listEl;
         listEl = document.createElement('div');
         if (!shown.length) {
-            listEl.innerHTML = `<div class="desk-none">${grab ? 'まだ取った人なし' : mode === 'buzz' ? 'まだ押した人なし' : 'まだ解答なし'}</div>`; // 早押しは見出し「押した順」に合わせる（2026-12-25 朝）
+            listEl.innerHTML = `<div class="desk-none">${this.currentStepId >= 3 ? '' : 'まだ'}${grab ? '取った人なし' : mode === 'buzz' ? '押した人なし' : '解答なし'}</div>`; // 早押しは見出し「押した順」に合わせる（2026-12-25 朝）
         }
         // 1人1行: 札（選んだ記号・券種）→ 印（〇△✕）→ 名前 → 答え（右）。見た目は host_shell.css の .desk-row
         const shortAns = (p) => {
