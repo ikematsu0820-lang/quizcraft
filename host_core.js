@@ -108,12 +108,14 @@ window.App.QuizCheck = {
 // 問題ごとの記号の種類。カード（ダウト）は枚数が26を超えるので、いつも数字（1 2 3）
 window.App.PrefixOf = function (q) {
     if (q && (q.multi || q.mode === 'dobon' || q.mode === 'multi')) return 'number';
+    if (q && q.type === 'choice' && (window.App.Data.currentConfig || {}).slideshow) return ''; // 流れる問題は記号の種類を選べない（design_keys.js）。前に選んだ値が残っていても、司会者の一覧は A B C
     return ((q && q.design) || {}).cPrefixType;
 };
 // 作る画面での記号の種類（いまの形式とデザインから）
 window.App.CreatorPrefix = function () {
     const C = window.App.Creator;
     if (C && ((C.choiceSubtype === 'multi' && String(C.currentType || '').startsWith('choice')) || C.twoOn())) return 'number'; // 流れる2択の言葉も数字
+    if (C && (window.App.Data.currentConfig || {}).slideshow && String(C.currentType || '').startsWith('choice')) return '';
     return (window.App.Data.currentDesign || {}).cPrefixType;
 };
 // 選択肢の記号 — 〇✕の問題は記号（A/B）ではなく〇・✕そのもの（2026-12-19 持ち主の通し試し）
