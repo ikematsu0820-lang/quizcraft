@@ -1,0 +1,2 @@
+== mine set_date (0)
+set date ok

@@ -1,0 +1,2 @@
+== mine stage_fresh (1)
+NG free reveal_q: [["column","center","center"],[6,33]] → [["column","center","center"],[6,32]]
