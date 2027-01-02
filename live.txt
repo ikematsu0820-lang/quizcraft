@@ -1,0 +1,29 @@
+slide_flow 50 
+  h|reveal_q_num|B#|1|rgb(154, 154, 163)|rgba(0, 0, 0, 0)|none|rgb(154, 154, 163)|0px|none|12px|"Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif||horizontal-tb|none|0px
+  h|reveal_q_num|B#|2|rgb(154, 154, 163)|rgba(0, 0, 0, 0)|none|rgb(154, 154, 163)|0px|none|12px|"Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif||horizontal-tb|none|0px
+  h|reveal_q_num|B#|3|rgb(154, 154, 163)|rgba(0, 0, 0, 0)|none|rgb(154, 154, 163)|0px|none|12px|"Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif||horizontal-tb|none|0px
+  h|reveal_q_num|B#|4|rgb(154, 154, 163)|rgba(0, 0, 0, 0)|none|rgb(154, 154, 163)|0px|none|12px|"Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif||horizontal-tb|none|0px
+  h|reveal_q|B#|1|rgb(154, 154, 163)|rgba(0, 0, 0, 0)|none|rgb(154, 154, 163)|0px|none|12px|"Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif||horizontal-tb|none|0px
+  h|reveal_q|B#|2|rgb(154, 154, 163)|rgba(0, 0, 0, 0)|none|rgb(154, 154, 163)|0px|none|12px|"Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif||horizontal-tb|none|0px
+  h|reveal_q|B#|3|rgb(154, 154, 163)|rgba(0, 0, 0, 0)|none|rgb(154, 154, 163)|0px|none|12px|"Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif||horizontal-tb|none|0px
+  h|reveal_q|B#|4|rgb(154, 154, 163)|rgba(0, 0, 0, 0)|none|rgb(154, 154, 163)|0px|none|12px|"Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif||horizontal-tb|none|0px
+  h|reveal_q|SPAN#.dr-tag|2|rgb(236, 236, 239)|rgb(40, 40, 46)|none|rgb(236, 236, 239)|0px|none|12px|"Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif||horizontal-tb|none|0px
+  h|reveal_q|SPAN#.dr-tag|3|rgb(236, 236, 239)|rgb(40, 40, 46)|none|rgb(236, 236, 239)|0px|none|12px|"Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif||horizontal-tb|none|0px
+  h|reveal_q|SPAN#.dr-tag|4|rgb(236, 236, 239)|rgb(40, 40, 46)|none|rgb(236, 236, 239)|0px|none|12px|"Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif||horizontal-tb|none|0px
+  h|reveal_player|SPAN#.dr-tag|2|rgb(236, 236, 239)|rgb(40, 40, 46)|none|rgb(236, 236, 239)|0px|none|12px|"Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif||horizontal-tb|none|0px
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForTimeout: Target page, context or browser has been closed
+    at exports.run (/home/runner/work/quizcraft/quizcraft/dev/tests/scene_real_lib.js:235:15)
+    at async play (/home/runner/work/quizcraft/quizcraft/dev/tests/design_live.js:39:23)
+    at async diff (/home/runner/work/quizcraft/quizcraft/dev/tests/design_live.js:48:25)
+    at async hunt (/home/runner/work/quizcraft/quizcraft/dev/tests/design_live.js:53:214)
+    at async one (/home/runner/work/quizcraft/quizcraft/dev/tests/design_live.js:55:19)
+    at async /home/runner/work/quizcraft/quizcraft/dev/tests/design_live.js:61:94
+    at async /home/runner/work/quizcraft/quizcraft/dev/tests/design_live.js:61:3 {
+  log: []
+}
+
+Node.js v20.20.2

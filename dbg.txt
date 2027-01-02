@@ -1,0 +1,9 @@
+KEYS theme,palette,ground,bgImage,q.bgImage,qFontSize,align,qWritingMode,layout,cFontSize,cAlign,rv-winnerShow,rv-playerScoreView,rv-revealPause,rv-rvNote,rv-rvNoteSize,rv-rvCount,rv-rvDist,qNumBadge,stageFrame,形q square,形q slant,形q sticker,形q tate,形q chalk,形q pixel,形q telop,形q board,形q caption,形q plain,形c soft,形c square,形c slant,形c pixel,形c panel,形c button,形c capsule,形c card,形c plain,arrange,mainBgColor,accentColor,tagColor,qBgColor,qTextColor,qBorderColor,cBgColor,cTextColor,cBorderColor,numColor,revealBgColor,revealTextColor,wrongColor,tfx_fill,tfx_stroke,tfx_shadow,textFx,fontFamily,bgFx,bgmVol,sfxVol,timerWarnSec,liveAnswerView,speedReveal,fxLevel,bridgeStyle,fxReveal
+DUMP title cPalette 10 10
+DUMP title cPrefixType 10 10
+DUMP question cPalette 20 20
+DUMP question cPrefixType 20 20
+DUMP answer cPalette 38 38
+DUMP answer cPrefixType 38 38
+slide_flow: 設定 67
+design keys ok
