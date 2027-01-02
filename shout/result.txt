@@ -1,0 +1,102 @@
+a 大きさ [812,812,812,874]
+a a 一覧 上へ: コマ145 見出し 0〜0 中身 57〜57 ページ 0〜0 ずれ 0〜0
+a a 一覧 見出しを引く: コマ149 見出し 0〜0 中身 57〜57 ページ 0〜0 ずれ 0〜0
+a a 一覧 一番上で下へ: コマ126 見出し 0〜0 中身 57〜125 ページ 0〜0 ずれ 0〜0
+a a 書く画面 上へ: コマ114 見出し 0〜0 中身 -108〜67 ページ 0〜0 ずれ 0〜0
+a a 書く画面 一番上で下へ: コマ114 見出し 0〜0 中身 -94〜95 ページ 0〜0 ずれ 0〜0
+a a 書く画面 見出しを引く: コマ158 見出し 0〜0 中身 67〜67 ページ 0〜0 ずれ 0〜0
+a a 書く画面 見出しを押す: コマ147 見出し 0〜0 中身 -94〜-94 ページ 0〜0 ずれ 0〜0
+a 押した物 ["cs-card-in"]
+a a card_sum キーボードを出す: コマ611 見出し 0〜0 中身 79〜79 ページ 0〜0 ずれ 0〜0
+a card_sum 出した後: {"act":"question-text","field":[79,127],"vv":[409,0],"ih":812,"y":0,"cls":"is-phone cm-creator-active qc-kb ed-typing"} キーボード 1
+a a card_sum 出したまま上へ: コマ142 見出し 0〜0 中身 -253〜79 ページ 0〜0 ずれ 0〜0
+a a card_sum 出したまま下へ: コマ127 見出し 0〜0 中身 -244〜-244 ページ 0〜0 ずれ 0〜0
+a a card_sum 出したまま見出しを上へ引く: コマ145 見出し 0〜0 中身 -244〜-244 ページ 0〜0 ずれ 0〜0
+a a card_sum 出したまま下の方から上へ: コマ181 見出し 0〜0 中身 -244〜-244 ページ 0〜0 ずれ 0〜0
+a card_sum 引いた後: {"act":"question-text","field":[-244,-196],"vv":[409,0],"ih":812,"y":0,"cls":"is-phone cm-creator-active qc-kb ed-typing"}
+a card_sum 閉じた後: {"view":[0,812],"vv":[812,0],"y":0,"cls":"is-phone cm-creator-active"}
+a a free キーボードを出す: コマ426 見出し 0〜0 中身 159〜163 ページ 0〜0 ずれ 0〜0
+a free 出した後: {"act":"cs-a","field":[163,187],"vv":[409,0],"ih":812,"y":0,"cls":"is-phone cm-creator-active cs-editing cs-on qc-kb ed-typing cs-kb"} キーボード 1
+a a free 出したまま上へ: コマ125 見出し 0〜0 中身 163〜163 ページ 0〜0 ずれ 0〜0
+a a free 出したまま下へ: コマ124 見出し 0〜0 中身 163〜163 ページ 0〜0 ずれ 0〜0
+a a free 出したまま見出しを上へ引く: コマ158 見出し 0〜0 中身 163〜163 ページ 0〜0 ずれ 0〜0
+a a free 出したまま下の方から上へ: コマ211 見出し 0〜0 中身 163〜163 ページ 0〜0 ずれ 0〜0
+a free 引いた後: {"act":"cs-a","field":[163,187],"vv":[409,0],"ih":812,"y":0,"cls":"is-phone cm-creator-active cs-editing cs-on qc-kb ed-typing cs-kb"}
+a free 閉じた後: {"view":[0,812],"vv":[812,0],"y":0,"cls":"is-phone cm-creator-active cs-editing cs-on"}
+a a assoc_group キーボードを出す: コマ314 見出し 16〜16 中身 72〜72 ページ 0〜0 ずれ 0〜0
+a assoc_group 出した後: {"act":"","field":[72,116],"vv":[409,0],"ih":812,"y":0,"cls":"is-phone cm-creator-active cs-popping qc-kb"} キーボード 1
+a a assoc_group 出したまま上へ: コマ120 見出し 16〜16 中身 72〜72 ページ 0〜0 ずれ 0〜0
+a a assoc_group 出したまま下へ: コマ117 見出し 16〜16 中身 72〜72 ページ 0〜0 ずれ 0〜0
+a a assoc_group 出したまま見出しを上へ引く: コマ135 見出し 16〜16 中身 72〜72 ページ 0〜0 ずれ 0〜0
+a a assoc_group 出したまま下の方から上へ: コマ182 見出し 16〜16 中身 72〜72 ページ 0〜0 ずれ 0〜0
+a assoc_group 引いた後: {"act":"","field":[72,116],"vv":[409,0],"ih":812,"y":0,"cls":"is-phone cm-creator-active cs-popping qc-kb"}
+a assoc_group 閉じた後: {"view":[0,812],"vv":[812,0],"y":0,"cls":"is-phone cm-creator-active"}
+safari 大きさ [714,714,714,874]
+a safari 一覧 上へ: コマ76 見出し 0〜0 中身 -75〜57 ページ 0〜0 ずれ 0〜0
+a safari 一覧 見出しを引く: コマ153 見出し 0〜0 中身 -130〜-117 ページ 0〜0 ずれ 0〜0
+a safari 一覧 一番上で下へ: コマ118 見出し 0〜0 中身 57〜124 ページ 0〜0 ずれ 0〜0
+a safari 書く画面 上へ: コマ124 見出し 0〜0 中身 -168〜67 ページ 0〜0 ずれ 0〜0
+a safari 書く画面 一番上で下へ: コマ143 見出し 0〜0 中身 -158〜81 ページ 0〜0 ずれ 0〜0
+a safari 書く画面 見出しを引く: コマ119 見出し 0〜0 中身 67〜67 ページ 0〜0 ずれ 0〜0
+a safari 書く画面 見出しを押す: コマ127 見出し 0〜0 中身 -158〜67 ページ 0〜0 ずれ 0〜0
+safari 押した物 ["cs-card-in","cm-head-no"]
+a safari 書く画面 見出しを上へ引く: コマ111 見出し 0〜0 中身 67〜67 ページ 0〜0 ずれ 0〜0
+a safari card_sum キーボードを出す: コマ280 見出し 0〜0 中身 79〜79 ページ 0〜0 ずれ 0〜0
+safari card_sum 出した後: {"act":"question-text","field":[79,127],"vv":[377,0],"ih":714,"y":0,"cls":"is-phone cm-creator-active qc-kb ed-typing"} キーボード 1
+a safari card_sum 出したまま上へ: コマ110 見出し 0〜0 中身 -268〜79 ページ 0〜0 ずれ 0〜0
+a safari card_sum 出したまま下へ: コマ116 見出し 0〜0 中身 -277〜-276 ページ 0〜0 ずれ 0〜0
+a safari card_sum 出したまま見出しを上へ引く: コマ112 見出し 0〜0 中身 -276〜-276 ページ 0〜0 ずれ 0〜0
+a safari card_sum 出したまま下の方から上へ: コマ133 見出し 0〜0 中身 -276〜-276 ページ 0〜0 ずれ 0〜0
+safari card_sum 引いた後: {"act":"question-text","field":[-276,-228],"vv":[377,0],"ih":714,"y":0,"cls":"is-phone cm-creator-active qc-kb ed-typing"}
+safari card_sum 閉じた後: {"view":[0,714],"vv":[714,0],"y":0,"cls":"is-phone cm-creator-active"}
+a safari free キーボードを出す: コマ355 見出し 0〜0 中身 159〜163 ページ 0〜0 ずれ 0〜0
+safari free 出した後: {"act":"cs-a","field":[163,187],"vv":[377,0],"ih":714,"y":0,"cls":"is-phone cm-creator-active cs-editing cs-on cs-kb qc-kb ed-typing"} キーボード 1
+a safari free 出したまま上へ: コマ113 見出し 0〜0 中身 114〜163 ページ 0〜0 ずれ 0〜0
+a safari free 出したまま下へ: コマ131 見出し 0〜0 中身 150〜150 ページ 0〜0 ずれ 0〜0
+a safari free 出したまま見出しを上へ引く: コマ114 見出し 0〜0 中身 150〜150 ページ 0〜0 ずれ 0〜0
+a safari free 出したまま下の方から上へ: コマ132 見出し 0〜0 中身 150〜150 ページ 0〜0 ずれ 0〜0
+safari free 引いた後: {"act":"cs-a","field":[150,174],"vv":[377,0],"ih":714,"y":0,"cls":"is-phone cm-creator-active cs-editing cs-on cs-kb qc-kb ed-typing"}
+safari free 閉じた後: {"view":[0,714],"vv":[714,0],"y":0,"cls":"is-phone cm-creator-active cs-editing cs-on"}
+a safari assoc_group キーボードを出す: コマ247 見出し 16〜16 中身 72〜72 ページ 0〜0 ずれ 0〜0
+safari assoc_group 出した後: {"act":"","field":[72,116],"vv":[377,0],"ih":714,"y":0,"cls":"is-phone cm-creator-active cs-popping qc-kb"} キーボード 1
+a safari assoc_group 出したまま上へ: コマ111 見出し 16〜16 中身 72〜72 ページ 0〜0 ずれ 0〜0
+a safari assoc_group 出したまま下へ: コマ105 見出し 16〜16 中身 72〜72 ページ 0〜0 ずれ 0〜0
+a safari assoc_group 出したまま見出しを上へ引く: コマ99 見出し 16〜16 中身 72〜72 ページ 0〜0 ずれ 0〜0
+a safari assoc_group 出したまま下の方から上へ: コマ120 見出し 16〜16 中身 72〜72 ページ 0〜0 ずれ 0〜0
+safari assoc_group 引いた後: {"act":"","field":[72,116],"vv":[377,0],"ih":714,"y":0,"cls":"is-phone cm-creator-active cs-popping qc-kb"}
+safari assoc_group 閉じた後: {"view":[0,714],"vv":[714,0],"y":0,"cls":"is-phone cm-creator-active"}
+full-a 大きさ [812,812,812,874]
+a full-a 一覧 上へ: コマ94 見出し 0〜0 中身 -170〜57 ページ 0〜0 ずれ 0〜0
+a full-a 一覧 見出しを引く: コマ174 見出し 0〜0 中身 -190〜-179 ページ 0〜0 ずれ 0〜0
+a full-a 一覧 一番上で下へ: コマ113 見出し 0〜0 中身 57〜125 ページ 0〜0 ずれ 0〜0
+a full-a 書く画面 上へ: コマ105 見出し 0〜0 中身 -108〜67 ページ 0〜0 ずれ 0〜0
+a full-a 書く画面 一番上で下へ: コマ118 見出し 0〜0 中身 -94〜90 ページ 0〜0 ずれ 0〜0
+a full-a 書く画面 見出しを引く: コマ141 見出し 0〜0 中身 67〜67 ページ 0〜0 ずれ 0〜0
+a full-a 書く画面 見出しを押す: コマ145 見出し 0〜0 中身 -94〜-94 ページ 0〜0 ずれ 0〜0
+full-a 押した物 ["cs-card-in"]
+a full-a 書く画面 見出しを上へ引く: コマ147 見出し 0〜0 中身 -94〜-94 ページ 0〜0 ずれ 0〜0
+a full-a card_sum キーボードを出す: コマ607 見出し 0〜0 中身 79〜79 ページ 0〜0 ずれ 0〜0
+full-a card_sum 出した後: {"act":"question-text","field":[79,127],"vv":[409,0],"ih":812,"y":0,"cls":"is-phone cm-creator-active qc-kb ed-typing"} キーボード 1
+a full-a card_sum 出したまま上へ: コマ173 見出し 0〜0 中身 -253〜79 ページ 0〜0 ずれ 0〜0
+a full-a card_sum 出したまま下へ: コマ130 見出し 0〜0 中身 -244〜-244 ページ 0〜0 ずれ 0〜0
+a full-a card_sum 出したまま見出しを上へ引く: コマ99 見出し 0〜0 中身 -244〜-244 ページ 0〜0 ずれ 0〜0
+a full-a card_sum 出したまま下の方から上へ: コマ183 見出し 0〜0 中身 -244〜-244 ページ 0〜0 ずれ 0〜0
+full-a card_sum 引いた後: {"act":"question-text","field":[-244,-196],"vv":[409,0],"ih":812,"y":0,"cls":"is-phone cm-creator-active qc-kb ed-typing"}
+full-a card_sum 閉じた後: {"view":[-62,812],"vv":[750,62],"y":62,"cls":"is-phone cm-creator-active"}
+a full-a free キーボードを出す: コマ481 見出し -62〜0 中身 97〜163 ページ 0〜62 ずれ 0〜62
+full-a free 出した後: {"act":"cs-a","field":[163,187],"vv":[409,0],"ih":812,"y":0,"cls":"is-phone cm-creator-active cs-editing cs-on qc-kb ed-typing cs-kb"} キーボード 1
+a full-a free 出したまま上へ: コマ121 見出し 0〜0 中身 163〜163 ページ 0〜0 ずれ 0〜0
+a full-a free 出したまま下へ: コマ112 見出し 0〜0 中身 163〜163 ページ 0〜0 ずれ 0〜0
+a full-a free 出したまま見出しを上へ引く: コマ124 見出し 0〜0 中身 163〜163 ページ 0〜0 ずれ 0〜0
+a full-a free 出したまま下の方から上へ: コマ159 見出し 0〜0 中身 163〜163 ページ 0〜0 ずれ 0〜0
+full-a free 引いた後: {"act":"cs-a","field":[163,187],"vv":[409,0],"ih":812,"y":0,"cls":"is-phone cm-creator-active cs-editing cs-on qc-kb ed-typing cs-kb"}
+full-a free 閉じた後: {"view":[-62,812],"vv":[750,62],"y":62,"cls":"is-phone cm-creator-active cs-editing cs-on"}
+a full-a assoc_group キーボードを出す: コマ283 見出し 16〜16 中身 72〜72 ページ 62〜62 ずれ 62〜62
+full-a assoc_group 出した後: {"act":"","field":[72,116],"vv":[409,62],"ih":750,"y":62,"cls":"is-phone cm-creator-active cs-popping qc-kb"} キーボード 1
+a full-a assoc_group 出したまま上へ: コマ107 見出し 16〜16 中身 72〜72 ページ 62〜62 ずれ 62〜62
+a full-a assoc_group 出したまま下へ: コマ104 見出し 16〜16 中身 72〜72 ページ 62〜62 ずれ 62〜62
+a full-a assoc_group 出したまま見出しを上へ引く: コマ126 見出し 16〜16 中身 72〜72 ページ 62〜62 ずれ 62〜62
+a full-a assoc_group 出したまま下の方から上へ: コマ166 見出し 16〜16 中身 72〜72 ページ 62〜62 ずれ 62〜62
+full-a assoc_group 引いた後: {"act":"","field":[72,116],"vv":[409,62],"ih":750,"y":62,"cls":"is-phone cm-creator-active cs-popping qc-kb"}
+full-a assoc_group 閉じた後: {"view":[-62,812],"vv":[750,62],"y":62,"cls":"is-phone cm-creator-active"}
+終わり

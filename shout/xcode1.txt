@@ -1,0 +1,80 @@
+    t =   400.78s         Find the Application 'com.apple.springboard'
+    t =   400.81s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   400.81s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   400.82s         Find the Application 'com.apple.springboard'
+    t =   400.86s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   400.86s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   400.86s         Find the Application 'com.apple.springboard'
+    t =   400.90s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   400.90s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   400.91s         Find the Application 'com.apple.springboard'
+    t =   400.94s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   400.94s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   401.45s     Wait for com.apple.springboard to idle
+    t =   402.39s Press Application 'com.apple.springboard'[0.00, 0.00] -> (192.0, -296.0) for 0.0 seconds, then drag to Application 'com.apple.springboard'[0.00, 0.00] -> (192.0, 8.0) with velocity of 700.00 pixels per second, and then hold for 0.1 seconds 
+    t =   402.39s     Wait for com.apple.springboard to idle
+    t =   402.40s     Find the Application 'com.apple.springboard'
+    t =   402.43s Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   402.44s Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   402.44s     Check for interrupting elements affecting " " Application
+    t =   402.45s         Wait for qc.head.HeadHost to idle
+    t =   402.51s     Synthesize event
+    t =   402.51s         Find the Application 'com.apple.springboard'
+    t =   402.55s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   402.56s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   402.56s         Find the Application 'com.apple.springboard'
+    t =   402.59s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   402.60s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   402.61s         Find the Application 'com.apple.springboard'
+    t =   402.65s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   402.65s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   402.66s         Find the Application 'com.apple.springboard'
+    t =   402.70s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   402.70s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   402.71s         Find the Application 'com.apple.springboard'
+    t =   402.74s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   402.74s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   403.57s     Wait for com.apple.springboard to idle
+    t =   404.54s Press Application 'com.apple.springboard'[0.00, 0.00] -> (192.0, 53.0) for 0.0 seconds, then drag to Application 'com.apple.springboard'[0.00, 0.00] -> (192.0, 120.0) with velocity of 700.00 pixels per second, and then hold for 0.1 seconds 
+    t =   404.54s     Wait for com.apple.springboard to idle
+    t =   404.55s     Find the Application 'com.apple.springboard'
+    t =   404.60s Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   404.60s Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   404.61s     Check for interrupting elements affecting " " Application
+    t =   404.62s         Wait for qc.head.HeadHost to idle
+    t =   404.66s     Synthesize event
+    t =   404.67s         Find the Application 'com.apple.springboard'
+    t =   404.72s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   404.72s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   404.72s         Find the Application 'com.apple.springboard'
+    t =   404.76s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   404.76s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   404.78s         Find the Application 'com.apple.springboard'
+    t =   404.83s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   404.83s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   404.84s         Find the Application 'com.apple.springboard'
+    t =   404.88s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   404.88s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   404.90s         Find the Application 'com.apple.springboard'
+    t =   404.94s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   404.95s             Ignoring failure to get hierarchy for remote element in process 13443 (Error getting main window kAXErrorServerNotFound)
+    t =   405.41s     Wait for com.apple.springboard to idle
+    t =   409.55s Terminate qc.head.HeadHost:18745
+    t =   410.60s Tear Down
+Test Case '-[HeadUITests.T testAll]' passed (411.513 seconds).
+Test Suite 'T' passed at 2027-01-02 02:32:31.512.
+	 Executed 1 test, with 0 failures (0 unexpected) in 411.513 (411.518) seconds
+Test Suite 'HeadUITests.xctest' passed at 2027-01-02 02:32:31.513.
+	 Executed 1 test, with 0 failures (0 unexpected) in 411.513 (411.519) seconds
+Test Suite 'All tests' passed at 2027-01-02 02:32:31.514.
+	 Executed 1 test, with 0 failures (0 unexpected) in 411.513 (411.527) seconds
+2027-01-02 02:33:10.494 xcodebuild[8292:29751] [MT] IDETestOperationsObserverDebug: 497.989 elapsed -- Testing started completed.
+2027-01-02 02:33:10.495 xcodebuild[8292:29751] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 02:33:10.495 xcodebuild[8292:29751] [MT] IDETestOperationsObserverDebug: 497.989 sec, +497.989 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/dd/Logs/Test/Test-Head-2027.01.02_02-24-45-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
