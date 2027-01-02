@@ -26,16 +26,7 @@ jobs:
           (cd /tmp/before && python3 -m http.server 8766 >/dev/null 2>&1 &)
           sleep 1
           r() { n=$1; shift; (timeout 280 env "$@"; echo "exit $?") > pf/$n.txt 2>&1; }
-          r flat SHOT=pf/after node dev/tests/panel_flat.js
-          r before LOOK=1 SHOT=pf/before APP_URL=http://127.0.0.1:8766/index.html node dev/tests/panel_flat.js &
-          r cell node dev/tests/panel_cell.js &
-          r rule_pts node dev/tests/panel_rule_pts.js &
-          wait $(jobs -rp | tail -3)
-          r form_pick node dev/tests/form_pick.js & A=$!
-          r type_pick node dev/tests/type_pick.js & B=$!
-          r step_seg node dev/tests/panel_step_seg.js & C=$!
-          r qa_cells node dev/tests/qa_cells.js & D=$!
-          wait $A $B $C $D
+          for k in 1 2 3; do r fc_after$k node dev/tests/flow_corners.js; r fc_before$k APP_URL=http://127.0.0.1:8766/index.html node dev/tests/flow_corners.js; done
       - if: always()
         run: |
           git config user.name "pf-audit" && git config user.email "pf-audit@users.noreply.github.com"
