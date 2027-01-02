@@ -1,0 +1,17 @@
+HIT cPrefixType lower question 
+HIT cPalette  question 
+choice: 設定 68
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: Target page, context or browser has been closed
+    at draw (/home/runner/work/quizcraft/quizcraft/dev/tests/sf_dbg.js:76:26)
+    at still (/home/runner/work/quizcraft/quizcraft/dev/tests/sf_dbg.js:145:151)
+    at async one (/home/runner/work/quizcraft/quizcraft/dev/tests/sf_dbg.js:156:100)
+    at async /home/runner/work/quizcraft/quizcraft/dev/tests/sf_dbg.js:195:94
+    at async /home/runner/work/quizcraft/quizcraft/dev/tests/sf_dbg.js:195:3 {
+  log: []
+}
+
+Node.js v20.20.2
