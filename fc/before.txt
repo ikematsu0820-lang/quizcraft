@@ -1,0 +1,360 @@
+NG ほか 393 他セットから追加: 見出しが 16 → -1266
+NG ほか 393 追加する問題: 見出しが 16 → -1413
+NG assoc_group 393 書く画面: 上へ送ると見出しが 520px 動く
+NG assoc_group 393 書く画面: 上へ送るとページが 520px 動く
+NG assoc_group 393 書く画面: 見出しを引くと見出しが 441px 動く
+NG assoc_group 393 書く画面: 見出しを引くとページが 441px 動く
+NG assoc_group 393 書く画面: 下へ送ると見出しが 126px 動く
+NG assoc_group 393 書く画面: 下へ送るとページが 126px 動く
+NG assoc_group 393 書く画面: ページが画面より 1134px 長い
+NG assoc_group 393 書く画面: 一番下で見出しが 15 → -1119
+NG choice 393 書く画面: 上へ送ると見出しが 506px 動く
+NG choice 393 書く画面: 上へ送るとページが 506px 動く
+NG choice 393 書く画面: 見出しを引くと見出しが 441px 動く
+NG choice 393 書く画面: 見出しを引くとページが 441px 動く
+NG choice 393 書く画面: 下へ送ると見出しが 108px 動く
+NG choice 393 書く画面: 下へ送るとページが 108px 動く
+NG choice 393 書く画面: ページが画面より 1214px 長い
+NG choice 393 書く画面: 一番下で見出しが 15 → -1199
+NG ほか 393 別のセットへ: 見出しが 16 → -1400
+NG free 393 書く画面: 見出しを押しても一番上へ戻らない（1457 → 675）
+NG assoc_group 393 一覧: 上へ送るとページが 342px 動く
+NG assoc_group 393 一覧: 見出しを引くとページが 342px 動く
+NG assoc_group 393 一覧: ページが画面より 683px 長い
+NG choice 393 一覧: 上へ送るとページが 559px 動く
+NG choice 393 一覧: 見出しを引くとページが 442px 動く
+NG choice 393 一覧: 下へ送るとページが 166px 動く
+NG choice 393 一覧: ページが画面より 683px 長い
+NG sort 393 書く画面: 上へ送ると見出しが 612px 動く
+NG sort 393 書く画面: 上へ送るとページが 612px 動く
+NG sort 393 書く画面: 見出しを引くと見出しが 419px 動く
+NG sort 393 書く画面: 見出しを引くとページが 419px 動く
+NG sort 393 書く画面: 下へ送ると見出しが 320px 動く
+NG sort 393 書く画面: 下へ送るとページが 320px 動く
+NG sort 393 書く画面: ページが画面より 1160px 長い
+NG sort 393 書く画面: 一番下で見出しが 15 → -1145
+NG free 393 一覧: 上へ送るとページが 496px 動く
+NG free 393 一覧: 見出しを引くとページが 432px 動く
+NG free 393 一覧: 下へ送るとページが 99px 動く
+NG free 393 一覧: ページが画面より 683px 長い
+NG panel_quiz 393 書く画面: 上へ送ると見出しが 464px 動く
+NG panel_quiz 393 書く画面: 上へ送るとページが 464px 動く
+NG panel_quiz 393 書く画面: 見出しを引くと見出しが 436px 動く
+NG panel_quiz 393 書く画面: 見出しを引くとページが 436px 動く
+NG panel_quiz 393 書く画面: 下へ送ると見出しが 67px 動く
+NG panel_quiz 393 書く画面: 下へ送るとページが 67px 動く
+NG panel_quiz 393 書く画面: ページが画面より 1027px 長い
+NG panel_genre 393 書く画面: 上へ送ると見出しが 342px 動く
+NG panel_genre 393 書く画面: 上へ送るとページが 342px 動く
+NG panel_genre 393 書く画面: 見出しを引くと見出しが 342px 動く
+NG panel_genre 393 書く画面: 見出しを引くとページが 342px 動く
+NG panel_quiz 393 書く画面: 一番下で見出しが 15 → -1012
+NG panel_genre 393 書く画面: ページが画面より 1154px 長い
+NG panel_genre 393 書く画面: 一番下で見出しが 15 → -1139
+NG sort 393 一覧: 上へ送るとページが 500px 動く
+NG sort 393 一覧: 見出しを引くとページが 455px 動く
+NG sort 393 一覧: 下へ送るとページが 83px 動く
+NG sort 393 一覧: ページが画面より 683px 長い
+NG panel_many 393 書く画面: 上へ送ると見出しが 467px 動く
+NG panel_many 393 書く画面: 上へ送るとページが 467px 動く
+NG panel_many 393 書く画面: 見出しを引くと見出しが 430px 動く
+NG panel_many 393 書く画面: 見出しを引くとページが 430px 動く
+NG panel_many 393 書く画面: 下へ送ると見出しが 63px 動く
+NG panel_many 393 書く画面: 下へ送るとページが 63px 動く
+NG panel_many 393 書く画面: ページが画面より 1027px 長い
+NG panel_many 393 書く画面: 一番下で見出しが 15 → -1012
+NG panel_quiz 393 一覧: 上へ送るとページが 490px 動く
+NG panel_quiz 393 一覧: 見出しを引くとページが 449px 動く
+NG panel_quiz 393 一覧: 下へ送るとページが 70px 動く
+NG panel_quiz 393 一覧: ページが画面より 683px 長い
+NG panel_genre 393 一覧: 上へ送ると見出しが 502px 動く
+NG panel_genre 393 一覧: 上へ送るとページが 502px 動く
+NG panel_genre 393 一覧: 見出しを引くと見出しが 433px 動く
+NG panel_genre 393 一覧: 見出しを引くとページが 433px 動く
+NG panel_genre 393 一覧: 下へ送ると見出しが 106px 動く
+NG panel_genre 393 一覧: 下へ送るとページが 106px 動く
+NG panel_genre 393 一覧: ページが画面より 586px 長い
+NG panel_genre 393 一覧: 一番下の物が下の帯に 11px 隠れる
+NG panel_genre 393 一覧: 一番下で見出しが 0 → -586
+NG card_game 393 書く画面: 上へ送ると見出しが 506px 動く
+NG card_game 393 書く画面: 上へ送るとページが 506px 動く
+NG card_game 393 書く画面: 見出しを引くと見出しが 404px 動く
+NG card_game 393 書く画面: 見出しを引くとページが 404px 動く
+NG card_game 393 書く画面: 下へ送ると見出しが 137px 動く
+NG card_game 393 書く画面: 下へ送るとページが 137px 動く
+NG card_game 393 書く画面: ページが画面より 1282px 長い
+NG card_game 393 書く画面: 一番下で見出しが 15 → -1267
+NG panel_many 393 一覧: 上へ送るとページが 500px 動く
+NG panel_many 393 一覧: 見出しを引くとページが 426px 動く
+NG panel_many 393 一覧: 下へ送るとページが 100px 動く
+NG panel_many 393 一覧: ページが画面より 683px 長い
+NG rank_pick 393 書く画面: 上へ送ると見出しが 476px 動く
+NG rank_pick 393 書く画面: 上へ送るとページが 476px 動く
+NG rank_pick 393 書く画面: 見出しを引くと見出しが 431px 動く
+NG rank_pick 393 書く画面: 見出しを引くとページが 431px 動く
+NG rank_pick 393 書く画面: 下へ送ると見出しが 95px 動く
+NG rank_pick 393 書く画面: 下へ送るとページが 95px 動く
+NG rank_pick 393 書く画面: ページが画面より 1544px 長い
+NG rank_pick 393 書く画面: 一番下で見出しが 15 → -1529
+NG card_sum 393 書く画面: 上へ送ると見出しが 464px 動く
+NG card_sum 393 書く画面: 上へ送るとページが 464px 動く
+NG card_sum 393 書く画面: 見出しを引くと見出しが 433px 動く
+NG card_sum 393 書く画面: 見出しを引くとページが 433px 動く
+NG card_sum 393 書く画面: 下へ送ると見出しが 86px 動く
+NG card_sum 393 書く画面: 下へ送るとページが 86px 動く
+NG card_sum 393 書く画面: ページが画面より 1228px 長い
+NG card_sum 393 書く画面: 一番下で見出しが 15 → -1213
+NG card_game 393 一覧: 上へ送るとページが 489px 動く
+NG card_game 393 一覧: 見出しを引くとページが 439px 動く
+NG card_game 393 一覧: 下へ送るとページが 82px 動く
+NG card_game 393 一覧: ページが画面より 683px 長い
+NG rank_rl 393 書く画面: 上へ送ると見出しが 425px 動く
+NG rank_rl 393 書く画面: 上へ送るとページが 425px 動く
+NG rank_rl 393 書く画面: 見出しを引くと見出しが 439px 動く
+NG rank_rl 393 書く画面: 見出しを引くとページが 439px 動く
+NG rank_rl 393 書く画面: 下へ送ると見出しが 45px 動く
+NG rank_rl 393 書く画面: 下へ送るとページが 45px 動く
+NG rank_rl 393 書く画面: ページが画面より 1144px 長い
+NG rank_rl 393 書く画面: 一番下で見出しが 15 → -1129
+NG card_sum 393 一覧: 上へ送るとページが 496px 動く
+NG card_sum 393 一覧: 見出しを引くとページが 440px 動く
+NG card_sum 393 一覧: 下へ送るとページが 90px 動く
+NG card_sum 393 一覧: ページが画面より 631px 長い
+NG rank_pick 393 一覧: 上へ送るとページが 497px 動く
+NG rank_pick 393 一覧: 見出しを引くとページが 429px 動く
+NG rank_pick 393 一覧: 下へ送るとページが 101px 動く
+NG rank_pick 393 一覧: ページが画面より 683px 長い
+NG rank_hb 393 書く画面: 上へ送ると見出しが 489px 動く
+NG rank_hb 393 書く画面: 上へ送るとページが 489px 動く
+NG rank_hb 393 書く画面: 見出しを引くと見出しが 458px 動く
+NG rank_hb 393 書く画面: 見出しを引くとページが 458px 動く
+NG rank_hb 393 書く画面: 下へ送ると見出しが 49px 動く
+NG rank_hb 393 書く画面: 下へ送るとページが 49px 動く
+NG rank_hb 393 書く画面: ページが画面より 1160px 長い
+NG rank_hb 393 書く画面: 一番下で見出しが 15 → -1145
+NG rank_rl 393 一覧: 上へ送るとページが 514px 動く
+NG rank_rl 393 一覧: 見出しを引くとページが 444px 動く
+NG rank_rl 393 一覧: 下へ送るとページが 105px 動く
+NG rank_rl 393 一覧: ページが画面より 631px 長い
+NG rank_hb 393 一覧: 上へ送るとページが 506px 動く
+NG rank_hb 393 一覧: 見出しを引くとページが 432px 動く
+NG rank_hb 393 一覧: 下へ送るとページが 109px 動く
+NG rank_hb 393 一覧: ページが画面より 683px 長い
+NG slide_flow 393 書く画面: 上へ送ると見出しが 511px 動く
+NG slide_flow 393 書く画面: 上へ送るとページが 511px 動く
+NG slide_flow 393 書く画面: 見出しを引くと見出しが 441px 動く
+NG slide_flow 393 書く画面: 見出しを引くとページが 441px 動く
+NG slide_flow 393 書く画面: 下へ送ると見出しが 89px 動く
+NG slide_flow 393 書く画面: 下へ送るとページが 89px 動く
+NG slide_flow 393 書く画面: ページが画面より 1160px 長い
+NG slide_flow 393 書く画面: 一番下で見出しが 15 → -1145
+NG num_group 393 書く画面: 見出しを押しても一番上へ戻らない（1511 → 638）
+NG slideshow 393 書く画面: 見出しを押しても一番上へ戻らない（1457 → 675）
+NG slide_two 393 書く画面: 上へ送ると見出しが 491px 動く
+NG slide_two 393 書く画面: 上へ送るとページが 491px 動く
+NG slide_two 393 書く画面: 見出しを引くと見出しが 428px 動く
+NG slide_two 393 書く画面: 見出しを引くとページが 428px 動く
+NG slide_two 393 書く画面: 下へ送ると見出しが 119px 動く
+NG slide_two 393 書く画面: 下へ送るとページが 119px 動く
+NG slide_two 393 書く画面: ページが画面より 1184px 長い
+NG slide_two 393 書く画面: 一番下で見出しが 15 → -1169
+NG slide_flow 393 一覧: 上へ送るとページが 505px 動く
+NG slide_flow 393 一覧: 見出しを引くとページが 439px 動く
+NG slide_flow 393 一覧: 下へ送るとページが 101px 動く
+NG num_group 393 一覧: 上へ送るとページが 496px 動く
+NG num_group 393 一覧: 見出しを引くとページが 443px 動く
+NG num_group 393 一覧: 下へ送るとページが 84px 動く
+NG slide_flow 393 一覧: ページが画面より 683px 長い
+NG num_group 393 一覧: ページが画面より 683px 長い
+NG slideshow 393 一覧: 上へ送るとページが 504px 動く
+NG slideshow 393 一覧: 見出しを引くとページが 453px 動く
+NG slideshow 393 一覧: 下へ送るとページが 81px 動く
+NG slideshow 393 一覧: ページが画面より 683px 長い
+NG slide_two 393 一覧: 上へ送るとページが 506px 動く
+NG slide_two 393 一覧: 見出しを引くとページが 422px 動く
+NG slide_two 393 一覧: 下へ送るとページが 127px 動く
+NG slide_two 393 一覧: ページが画面より 683px 長い
+NG ほか 375 他セットから追加: 見出しが 16 → -1392
+NG ほか 375 追加する問題: 見出しが 16 → -1466
+NG ほか 375 別のセットへ: 見出しが 16 → -1526
+NG assoc_group 375 書く画面: 上へ送ると見出しが 416px 動く
+NG assoc_group 375 書く画面: 上へ送るとページが 416px 動く
+NG assoc_group 375 書く画面: 見出しを引くと見出しが 362px 動く
+NG assoc_group 375 書く画面: 見出しを引くとページが 362px 動く
+NG assoc_group 375 書く画面: 下へ送ると見出しが 61px 動く
+NG assoc_group 375 書く画面: 下へ送るとページが 61px 動く
+NG assoc_group 375 書く画面: ページが画面より 1260px 長い
+NG assoc_group 375 書く画面: 一番下で見出しが 15 → -1245
+NG choice 375 書く画面: 上へ送ると見出しが 419px 動く
+NG choice 375 書く画面: 上へ送るとページが 419px 動く
+NG choice 375 書く画面: 見出しを引くと見出しが 354px 動く
+NG choice 375 書く画面: 見出しを引くとページが 354px 動く
+NG choice 375 書く画面: 下へ送ると見出しが 72px 動く
+NG choice 375 書く画面: 下へ送るとページが 72px 動く
+NG choice 375 書く画面: ページが画面より 1340px 長い
+NG choice 375 書く画面: 一番下で見出しが 15 → -1325
+NG free 375 書く画面: 見出しを押しても一番上へ戻らない（1457 → 525）
+NG sort 375 書く画面: 上へ送ると見出しが 417px 動く
+NG sort 375 書く画面: 上へ送るとページが 417px 動く
+NG sort 375 書く画面: 見出しを引くと見出しが 363px 動く
+NG sort 375 書く画面: 見出しを引くとページが 363px 動く
+NG sort 375 書く画面: 下へ送ると見出しが 63px 動く
+NG sort 375 書く画面: 下へ送るとページが 63px 動く
+NG sort 375 書く画面: ページが画面より 1286px 長い
+NG sort 375 書く画面: 一番下で見出しが 15 → -1271
+NG free 375 一覧: 上へ送るとページが 426px 動く
+NG free 375 一覧: 見出しを引くとページが 359px 動く
+NG free 375 一覧: 下へ送るとページが 76px 動く
+NG free 375 一覧: ページが画面より 809px 長い
+NG assoc_group 375 一覧: 上へ送るとページが 414px 動く
+NG assoc_group 375 一覧: 見出しを引くとページが 354px 動く
+NG assoc_group 375 一覧: 下へ送るとページが 71px 動く
+NG assoc_group 375 一覧: ページが画面より 809px 長い
+NG choice 375 一覧: 上へ送るとページが 416px 動く
+NG choice 375 一覧: 見出しを引くとページが 368px 動く
+NG choice 375 一覧: 下へ送るとページが 56px 動く
+NG choice 375 一覧: ページが画面より 809px 長い
+NG sort 375 一覧: 上へ送るとページが 418px 動く
+NG sort 375 一覧: 見出しを引くとページが 355px 動く
+NG sort 375 一覧: 下へ送るとページが 70px 動く
+NG sort 375 一覧: ページが画面より 809px 長い
+NG panel_quiz 375 書く画面: 上へ送ると見出しが 409px 動く
+NG panel_quiz 375 書く画面: 上へ送るとページが 409px 動く
+NG panel_quiz 375 書く画面: 見出しを引くと見出しが 336px 動く
+NG panel_quiz 375 書く画面: 見出しを引くとページが 336px 動く
+NG panel_quiz 375 書く画面: 下へ送ると見出しが 83px 動く
+NG panel_quiz 375 書く画面: 下へ送るとページが 83px 動く
+NG panel_quiz 375 書く画面: ページが画面より 1146px 長い
+NG panel_quiz 375 書く画面: 一番下で見出しが 15 → -1131
+NG panel_genre 375 書く画面: 上へ送ると見出しが 415px 動く
+NG panel_genre 375 書く画面: 上へ送るとページが 415px 動く
+NG panel_genre 375 書く画面: 見出しを引くと見出しが 361px 動く
+NG panel_genre 375 書く画面: 見出しを引くとページが 361px 動く
+NG panel_genre 375 書く画面: 下へ送ると見出しが 61px 動く
+NG panel_genre 375 書く画面: 下へ送るとページが 61px 動く
+NG panel_genre 375 書く画面: ページが画面より 1280px 長い
+NG panel_genre 375 書く画面: 一番下で見出しが 15 → -1265
+NG panel_many 375 書く画面: 上へ送ると見出しが 400px 動く
+NG panel_many 375 書く画面: 上へ送るとページが 400px 動く
+NG panel_many 375 書く画面: 見出しを引くと見出しが 349px 動く
+NG panel_many 375 書く画面: 見出しを引くとページが 349px 動く
+NG panel_many 375 書く画面: 下へ送ると見出しが 57px 動く
+NG panel_many 375 書く画面: 下へ送るとページが 57px 動く
+NG panel_many 375 書く画面: ページが画面より 1146px 長い
+NG panel_many 375 書く画面: 一番下で見出しが 15 → -1131
+NG panel_quiz 375 一覧: 上へ送るとページが 408px 動く
+NG panel_quiz 375 一覧: 見出しを引くとページが 356px 動く
+NG panel_quiz 375 一覧: 下へ送るとページが 60px 動く
+NG panel_quiz 375 一覧: ページが画面より 809px 長い
+NG card_game 375 書く画面: 上へ送ると見出しが 419px 動く
+NG card_game 375 書く画面: 上へ送るとページが 419px 動く
+NG card_game 375 書く画面: 見出しを引くと見出しが 349px 動く
+NG card_game 375 書く画面: 見出しを引くとページが 349px 動く
+NG card_game 375 書く画面: 下へ送ると見出しが 81px 動く
+NG card_game 375 書く画面: 下へ送るとページが 81px 動く
+NG card_game 375 書く画面: ページが画面より 1393px 長い
+NG card_game 375 書く画面: 一番下で見出しが 15 → -1378
+NG panel_genre 375 一覧: 上へ送ると見出しが 442px 動く
+NG panel_genre 375 一覧: 上へ送るとページが 442px 動く
+NG panel_genre 375 一覧: 見出しを引くと見出しが 363px 動く
+NG panel_genre 375 一覧: 見出しを引くとページが 363px 動く
+NG panel_genre 375 一覧: 下へ送ると見出しが 93px 動く
+NG panel_genre 375 一覧: 下へ送るとページが 93px 動く
+NG panel_genre 375 一覧: ページが画面より 712px 長い
+NG panel_genre 375 一覧: 一番下の物が下の帯に 11px 隠れる
+NG panel_genre 375 一覧: 一番下で見出しが 0 → -712
+NG panel_many 375 一覧: 上へ送るとページが 407px 動く
+NG panel_many 375 一覧: 見出しを引くとページが 357px 動く
+NG panel_many 375 一覧: 下へ送るとページが 57px 動く
+NG panel_many 375 一覧: ページが画面より 809px 長い
+NG card_sum 375 書く画面: 上へ送ると見出しが 425px 動く
+NG card_sum 375 書く画面: 上へ送るとページが 425px 動く
+NG card_sum 375 書く画面: 見出しを引くと見出しが 349px 動く
+NG card_sum 375 書く画面: 見出しを引くとページが 349px 動く
+NG card_sum 375 書く画面: 下へ送ると見出しが 87px 動く
+NG card_sum 375 書く画面: 下へ送るとページが 87px 動く
+NG card_sum 375 書く画面: ページが画面より 1339px 長い
+NG card_sum 375 書く画面: 一番下で見出しが 15 → -1324
+NG card_game 375 一覧: 上へ送るとページが 420px 動く
+NG card_game 375 一覧: 見出しを引くとページが 365px 動く
+NG card_game 375 一覧: 下へ送るとページが 65px 動く
+NG card_game 375 一覧: ページが画面より 809px 長い
+NG rank_pick 375 書く画面: 上へ送ると見出しが 389px 動く
+NG rank_pick 375 書く画面: 上へ送るとページが 389px 動く
+NG rank_pick 375 書く画面: 見出しを引くと見出しが 353px 動く
+NG rank_pick 375 書く画面: 見出しを引くとページが 353px 動く
+NG rank_pick 375 書く画面: 下へ送ると見出しが 40px 動く
+NG rank_pick 375 書く画面: 下へ送るとページが 40px 動く
+NG rank_pick 375 書く画面: ページが画面より 1670px 長い
+NG rank_pick 375 書く画面: 一番下で見出しが 15 → -1655
+NG card_sum 375 書く画面 欄「ng-unit」: 下に 209px 隠れる
+NG rank_rl 375 書く画面: 上へ送ると見出しが 401px 動く
+NG rank_rl 375 書く画面: 上へ送るとページが 401px 動く
+NG rank_rl 375 書く画面: 見出しを引くと見出しが 359px 動く
+NG rank_rl 375 書く画面: 見出しを引くとページが 359px 動く
+NG rank_rl 375 書く画面: 下へ送ると見出しが 56px 動く
+NG rank_rl 375 書く画面: 下へ送るとページが 56px 動く
+NG rank_rl 375 書く画面: ページが画面より 1270px 長い
+NG rank_rl 375 書く画面: 一番下で見出しが 15 → -1255
+NG rank_hb 375 書く画面: 上へ送ると見出しが 420px 動く
+NG rank_hb 375 書く画面: 上へ送るとページが 420px 動く
+NG rank_hb 375 書く画面: 見出しを引くと見出しが 362px 動く
+NG rank_hb 375 書く画面: 見出しを引くとページが 362px 動く
+NG rank_hb 375 書く画面: 下へ送ると見出しが 67px 動く
+NG rank_hb 375 書く画面: 下へ送るとページが 67px 動く
+NG rank_hb 375 書く画面: ページが画面より 1286px 長い
+NG rank_hb 375 書く画面: 一番下で見出しが 15 → -1271
+NG card_sum 375 一覧: 上へ送るとページが 401px 動く
+NG card_sum 375 一覧: 見出しを引くとページが 334px 動く
+NG card_sum 375 一覧: 下へ送るとページが 75px 動く
+NG card_sum 375 一覧: ページが画面より 757px 長い
+NG rank_rl 375 一覧: 上へ送るとページが 392px 動く
+NG rank_rl 375 一覧: 見出しを引くとページが 368px 動く
+NG rank_rl 375 一覧: 下へ送るとページが 28px 動く
+NG rank_rl 375 一覧: ページが画面より 757px 長い
+NG rank_pick 375 書く画面 欄「sort-text-input row-input grow-ta row-in-more」: 下に 35px 隠れる（cs-pop）
+NG rank_pick 375 書く画面 欄「sort-text-input row-input grow-ta row-in-more」: 下に 85px 隠れる（cs-pop）
+NG rank_hb 375 一覧: 上へ送るとページが 417px 動く
+NG rank_hb 375 一覧: 見出しを引くとページが 359px 動く
+NG rank_hb 375 一覧: 下へ送るとページが 68px 動く
+NG rank_hb 375 一覧: ページが画面より 809px 長い
+NG rank_pick 375 一覧: 見出しの所に中身が見える 30,1 qd-ov sh-rise sh-ov / 188,1 qd-ov sh-rise sh-ov / 315,1 qd-ov sh-rise sh-ov
+NG num_group 375 書く画面: 見出しを押しても一番上へ戻らない（1511 → 502）
+NG rank_pick 375 一覧: 上へ送るとページが 410px 動く
+NG rank_pick 375 一覧: 見出しを引くとページが 358px 動く
+NG rank_pick 375 一覧: 下へ送るとページが 70px 動く
+NG rank_pick 375 一覧: ページが画面より 809px 長い
+NG slideshow 375 書く画面: 見出しを押しても一番上へ戻らない（1457 → 518）
+NG slide_flow 375 書く画面: 上へ送ると見出しが 415px 動く
+NG slide_flow 375 書く画面: 上へ送るとページが 415px 動く
+NG slide_flow 375 書く画面: 見出しを引くと見出しが 360px 動く
+NG slide_flow 375 書く画面: 見出しを引くとページが 360px 動く
+NG slide_flow 375 書く画面: 下へ送ると見出しが 64px 動く
+NG slide_flow 375 書く画面: 下へ送るとページが 64px 動く
+NG slide_flow 375 書く画面: ページが画面より 1286px 長い
+NG slide_flow 375 書く画面: 一番下で見出しが 15 → -1271
+NG num_group 375 一覧: 上へ送るとページが 419px 動く
+NG num_group 375 一覧: 見出しを引くとページが 364px 動く
+NG num_group 375 一覧: 下へ送るとページが 63px 動く
+NG num_group 375 一覧: ページが画面より 809px 長い
+NG slide_two 375 書く画面: 上へ送ると見出しが 393px 動く
+NG slide_two 375 書く画面: 上へ送るとページが 393px 動く
+NG slide_two 375 書く画面: 見出しを引くと見出しが 362px 動く
+NG slide_two 375 書く画面: 見出しを引くとページが 362px 動く
+NG slide_two 375 書く画面: 下へ送ると見出しが 35px 動く
+NG slide_two 375 書く画面: 下へ送るとページが 35px 動く
+NG slide_two 375 書く画面: ページが画面より 1310px 長い
+NG slide_two 375 書く画面: 一番下で見出しが 15 → -1295
+NG slideshow 375 一覧: 上へ送るとページが 411px 動く
+NG slideshow 375 一覧: 見出しを引くとページが 356px 動く
+NG slideshow 375 一覧: 下へ送るとページが 65px 動く
+NG slideshow 375 一覧: ページが画面より 809px 長い
+NG slide_flow 375 一覧: 上へ送るとページが 413px 動く
+NG slide_flow 375 一覧: 見出しを引くとページが 356px 動く
+NG slide_flow 375 一覧: 下へ送るとページが 66px 動く
+NG slide_flow 375 一覧: ページが画面より 809px 長い
+NG slide_two 375 一覧: 上へ送るとページが 423px 動く
+NG slide_two 375 一覧: 見出しを引くとページが 362px 動く
+NG slide_two 375 一覧: 下へ送るとページが 69px 動く
+NG slide_two 375 一覧: ページが画面より 809px 長い
+形式 17・画面 64・キーボードで見た欄 56・中の画面 52・だめな所 359
