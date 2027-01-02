@@ -48,10 +48,10 @@ final class T: XCTestCase {
     rec("\(k) 書く画面 下へ", E.0, E.1) { drag(H*0.3, H*0.75) }
     rec("\(k) 書く画面 一番上で下へ", E.0, E.1) { drag(H*0.3, H*0.75) }
     rec("\(k) 書く画面 見出しを引く", E.0, E.1) { drag(top + 36, H*0.5) }
-    js("const b=document.getElementById('cm-edit-body'); if(b) b.scrollTop=99999; scrollTo(0,99999); return 1")
-    rec("\(k) 書く画面 見出しを押す", E.0, E.1) { pt(125, top + 36).tap(); usleep(800_000) }
-    if full { js("scrollTo(0,0); return 1"); rec("\(k) 書く画面 見出しを上へ引く", E.0, E.1) { drag(top + 36, 5) }; shot("\(k)-head-up") }
-    if full { app.terminate(); return }
+    js("const b=document.getElementById('cm-edit-body'); if(b) b.scrollTop=99999; return 1")
+    rec("\(k) 書く画面 見出しを押す", E.0, E.1) { pt(125, top + 36).press(forDuration: 0.06); usleep(800_000) }
+    if full { rec("\(k) 書く画面 見出しを上へ引く", E.0, E.1) { drag(top + 36, 5) }; shot("\(k)-head-up") }
+    if !full {
     // シート
     for s in ["rules", "design"] {
       js("App.CreatorMobile.openSheet('\(s)'); await new Promise(r=>setTimeout(r,700)); document.querySelectorAll('#cm-sheet .fold-h, #cm-sheet [aria-expanded=false]').forEach(e=>e.click()); await new Promise(r=>setTimeout(r,500)); return 1")
@@ -60,26 +60,31 @@ final class T: XCTestCase {
       rec("\(k) シート\(s) 一番下で上へ", ".cm-sheet-head", "#cm-sheet-body > *") { drag(H*0.85, H*0.5) }; shot("\(k)-sheet-\(s)")
       js("App.CreatorMobile.closeSheet(); return 1")
     }
-    // キーボード: 書く画面の問題文（カウントアップは欄に直に書く）・一問一答の正解
-    js("document.querySelector('#cm-back-btn').click(); await new Promise(r=>setTimeout(r,900)); App.Creator.hasUnsavedWork=()=>false; App.Ui.showView('select-type-view'); await new Promise(r=>setTimeout(r,600)); document.querySelector('.type-select-card[data-type=card_sum]').click(); await new Promise(r=>setTimeout(r,1000)); return 1")
-    for (n, q, h) in [("カウントアップの問題文", "#question-text", "#cm-edit-head"), ("一問一答の正解", "#cs-screen .cs-a", ".cs-ehead")] {
-      if n.hasPrefix("一問") { js("App.Ui.showView('select-type-view'); await new Promise(r=>setTimeout(r,600)); document.querySelector('.type-select-card[data-type=free]').click(); await new Promise(r=>setTimeout(r,1000)); return 1") }
+    }
+    // キーボード
+    js("document.querySelector('#cm-back-btn').click(); await new Promise(r=>setTimeout(r,900)); return 1")
+    let info = "const a=document.activeElement,r=a.getBoundingClientRect(),v=visualViewport; return JSON.stringify({act:a.id||a.className,field:[Math.round(r.top-v.offsetTop),Math.round(r.bottom-v.offsetTop)],vv:[Math.round(v.height),Math.round(v.offsetTop)],ih:innerHeight,y:scrollY,cls:document.body.className})"
+    for (i, t, q, h) in [(1, "card_sum", "#question-text", "#cm-edit-head"), (2, "free", "#cs-screen .cs-a", ".cs-ehead"), (3, "assoc_group", "#cs-pop textarea", ".csp-head")] {
+      js("App.Creator.hasUnsavedWork=()=>false; App.Ui.showView('select-type-view'); await new Promise(r=>setTimeout(r,600)); document.querySelector('.type-select-card[data-type=\(t)]').click(); await new Promise(r=>setTimeout(r,1000)); return 1")
+      if i == 3 { js("document.querySelector('#question-text').click(); await new Promise(r=>setTimeout(r,500)); if(!document.querySelector('#cs-pop')) App.CreatorScript.popEdit({kind:'hint',k:0}); await new Promise(r=>setTimeout(r,500)); return 1") }
       let y = js("const r=document.querySelector('\(q)').getBoundingClientRect(); return String(r.top+r.height/2)")
-      rec("\(k) \(n) キーボードを出す", h, q) { pt(120, top + CGFloat(Double(y) ?? 100)).tap(); sleep(3) }
-      lines.append("\(k) \(n) 押した後: " + js("const a=document.activeElement,v=visualViewport; return JSON.stringify([a.tagName,a.id||a.className,v.height,v.offsetTop,scrollY])") + " キーボード \(app.keyboards.count)")
-      if js("return String(document.activeElement===document.body)").contains("true") { let f = app.webViews.textViews.count > 0 ? app.webViews.textViews.firstMatch : app.webViews.textFields.firstMatch; if f.exists { f.tap(); sleep(3) }
-        lines.append("\(k) \(n) もう一度: " + js("const a=document.activeElement,v=visualViewport; return JSON.stringify([a.tagName,a.id||a.className,v.height,v.offsetTop,scrollY])") + " キーボード \(app.keyboards.count)") }
-      shot("\(k)-kb-\(q == "#question-text" ? 1 : 2)")
-      rec("\(k) \(n) 出したまま上へ", h, q) { drag(H*0.45, H*0.25) }; shot("\(k)-kb-\(q == "#question-text" ? 1 : 2)b")
-      lines.append("\(k) \(n): " + js("const a=document.activeElement,r=a.getBoundingClientRect(),v=visualViewport,h=document.querySelector('\(h)').getBoundingClientRect(); return JSON.stringify({act:a.id||a.className,field:[Math.round(r.top-v.offsetTop),Math.round(r.bottom-v.offsetTop)],head:[Math.round(h.top-v.offsetTop),Math.round(h.bottom-v.offsetTop)],vv:[Math.round(v.height),Math.round(v.offsetTop)],cls:document.body.className})"))
-      js("document.activeElement.blur(); await new Promise(r=>setTimeout(r,1200)); return 1"); shot("\(k)-kb-\(q == "#question-text" ? 1 : 2)c")
-      lines.append("\(k) \(n) 閉じた後: " + js("const v=visualViewport,V=document.getElementById('creator-view').getBoundingClientRect(),h=document.querySelector('\(h)').getBoundingClientRect(); return JSON.stringify({view:[V.top,V.height],head:h.top,vv:[v.height,v.offsetTop],y:scrollY,cls:document.body.className})"))
+      rec("\(k) \(t) キーボードを出す", h, q) { pt(120, top + CGFloat(Double(y) ?? 100)).press(forDuration: 0.06); sleep(3)
+        if app.keyboards.count == 0, app.webViews.textViews.count > 0 { app.webViews.textViews.element(boundBy: i == 2 ? 1 : 0).tap(); sleep(3) }
+        let c = app.buttons["Continue"]; if c.exists { c.tap(); sleep(1) } }
+      lines.append("\(k) \(t) 出した後: " + js(info) + " キーボード \(app.keyboards.count)"); shot("\(k)-kb-\(i)")
+      rec("\(k) \(t) 出したまま上へ", h, q) { drag(H*0.42, H*0.22) }; shot("\(k)-kb-\(i)b")
+      rec("\(k) \(t) 出したまま下へ", h, q) { drag(H*0.25, H*0.45) }
+      rec("\(k) \(t) 出したまま見出しを上へ引く", h, q) { drag(top + 36, 8) }
+      rec("\(k) \(t) 出したまま下の方から上へ", h, q) { drag(top + 385, H*0.25) }; shot("\(k)-kb-\(i)c")
+      lines.append("\(k) \(t) 引いた後: " + js(info))
+      js("document.activeElement.blur(); await new Promise(r=>setTimeout(r,1200)); const c=document.getElementById('cs-pop'); c&&c._close&&c._close(); await new Promise(r=>setTimeout(r,500)); return 1"); shot("\(k)-kb-\(i)d")
+      lines.append("\(k) \(t) 閉じた後: " + js("const v=visualViewport,V=document.getElementById('creator-view').getBoundingClientRect(); return JSON.stringify({view:[V.top,V.height],vv:[v.height,v.offsetTop],y:scrollY,cls:document.body.className})"))
     }
     app.terminate()
   }
   func testAll() {
     continueAfterFailure = true
-    run("a", full: true); run("a", full: false)
+    run("a", full: false); run("a", full: true)
     lines.append("終わり")
   }
 }
