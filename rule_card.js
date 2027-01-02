@@ -50,8 +50,7 @@ App.RuleCard = {
             miss = false;
         } else if (isDobon) {
             gain.push(['セーフ', pt(pts())]);
-            const hit = c.cdHit || (Number(c.wrongDeduct) > 0 ? 'deduct' : 'zero');
-            gain.push(['ドボンした人', hit === 'out' ? '脱落' : hit === 'zero' ? '持ち点0' : down(RE.wrongLoss(c, q))]);
+            gain.push(['ドボンした人', RE.dobonHitText(c)]);
             miss = false;
         } else if (RE.flowKind(c, q) === 'two') {
             gain.push(['正解1つ', pt(RE.onePt(c))]);
@@ -224,7 +223,7 @@ App.RuleCard = {
             if (!end && (c.buzzRequeue === 'reset' || c.buzzPenalty === 'reset_all')) add('ほかの人', '全員押し直し');
             if (ctx.wbContinue) add('正解後', parseInt(c.wbWinCount) ? `${parseInt(c.wbWinCount)}人正解まで続ける` : '正解者は抜けて続ける');
         } else if (mode === 'turn') add('誤答後', RE.afterWrong(c, ctx));
-        else if (mode === 'nominate' && ctx.isMulti && c.multiKeep) add('指名した人', '時間内は何個でも');
+        else if (RE.keepOn(c, q)) add('指名した人', '時間内は何個でも');
         else if (mode === 'nominate' && !k.isPanel && !ctx.isMulti) add('外したら', c.stealOnMiss ? '早押しで横取り' : '次の指名');
         if (k.isPanel) {
             if (['buzz', 'nominate'].includes(mode) && !q.panelSay && (c.panelPick || q.panelPick) === 'winner') add('次のパネル', '直前の正解者');

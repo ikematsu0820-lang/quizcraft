@@ -400,7 +400,7 @@ function loseMessageHtml(p, again) {
     // 多答を順番・指名で答える時は、外れてもまた答えられる — それだけは札で伝える
     const multiTurn = !!(currentQuestion && /^(multi|ranking)/.test(currentQuestion.type || '') && ['turn', 'nominate'].includes(mode));
     const rest = mode === 'buzz' && roomConfig.buzzPenalty === 'rest' ? `次の${parseInt(roomConfig.buzzRestCount) || 1}問は休み`
-        : multiTurn && mode === 'nominate' && !roomConfig.multiKeep ? '次の指名で再挑戦'
+        : multiTurn && mode === 'nominate' && !window.App.RuleEngine.keepOn(roomConfig, currentQuestion) ? '次の指名で再挑戦'
         // 判定の直後は解答権がまだ自分のままに見えるので、「もう一度あなたの番」は自分1人の時だけ（前は次の人の番なのに出ていた 2026-12-26 朝）
         : multiTurn ? ((localStatus && (localStatus.turnOrderNames || []).length === 1) ? 'もう一度あなたの番' : '次の番で再挑戦') : '';
     if (p && Number(p.partialHits) > 0) return `<div class="pl-res">${PL.stamp('part')}${PL.verdict(plMost() ? `${Number(p.partialHits)}個正解` : '部分点', 'part')}${PL.gain(p) || (plMost() ? PL.zero() : '')}</div>`;

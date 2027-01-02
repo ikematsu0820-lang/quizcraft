@@ -1077,9 +1077,9 @@ window.App.Creator = {
         const rp = (type === 'sort' && this.rankPick) || undefined;
         const bets = rp === 'bet' ? (this.rankBets || ['tri']).slice() : undefined; // 予想で選べる券種（ルールに出す点の欄）
         const rlBoard = rp === 'rl' && !this._rlOld ? {} : undefined; // ルーレットの新しい盤（ルールの点の欄）
-        const panelSay = (panel && PB.sayQ) || undefined; // 1対多（手書きなのに、口頭と同じ解答権が選べていた）
+        const marks = panel ? PB.marks() : {}; // パネルの形の印（保存する問題と同じ所から。手書きの多答・ジャンル×点で、ルールの欄が変わる）
         const sides = this.twoOn() ? ['', ''] : undefined; // 流れる2択（問題が無い間も、択一のセットと混ぜない）
-        return [{ type, mode, panel, panelSay, rp, bets, rlBoard, sides }, ...real];
+        return [{ type, mode, panel, ...marks, rp, bets, rlBoard, sides }, ...real];
     },
 
     renderRulesSection: function () {

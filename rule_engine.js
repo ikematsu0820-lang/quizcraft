@@ -358,6 +358,11 @@ App.RuleEngine = {
             ok: (ctx, conf) => (conf || {}).gameType !== 'timerace',
             why: '',
         },
+        // 指名の多答「時間内は何個でも」— パネルは、答えを開けていく形（多答）だけ。マスを選んで答える形（パネル埋め・ジャンル×点）は1マスに答えが1つ
+        multiKeep: {
+            ok: (ctx) => ctx.mode === 'nominate' && ctx.isMulti && (!ctx.isPanel || ctx.panelSay),
+            why: '',
+        },
         // 解答者の持ち時間（押してから／順番が来てから◯秒）
         answerSec: {
             ok: (ctx) => ['buzz', 'turn', 'nominate'].includes(ctx.mode) && !ctx.isBlackjack && !(ctx.wbQueue && !ctx.wbPushFirst),
@@ -371,6 +376,15 @@ App.RuleEngine = {
         return { ok: !!f.ok(ctx, conf || {}), why: f.why || '' };
     },
 
+    // その問題で「時間内は何個でも」が効くか（本番。前に値だけ残ったジャンル×点・パネル埋めでは効かない）
+    keepOn: function (conf, q) { return !!(conf && conf.multiKeep && q) && this.can('multiKeep', this.context(conf, [q])).ok; },
+    // ドボンした人がどうなるか（deduct 減点／zero 持ち点0／out 脱落）。決めていないセットは、減点が入っていれば減点、無ければ持ち点0（2026-12-24 確認 6）
+    dobonHit: function (conf) { const c = conf || {}; return c.cdHit || (Number(c.wrongDeduct) > 0 ? 'deduct' : 'zero'); },
+    // その言葉 — 「？」（rule_card.js）とスマホの設定の一覧（creator_mobile.js）が同じ物を見る
+    dobonHitText: function (conf) {
+        const hit = this.dobonHit(conf), n = Number((conf || {}).wrongDeduct) || 0;
+        return hit === 'out' ? '脱落' : hit === 'zero' ? '持ち点0' : n > 0 ? `−${n}点` : '0点';
+    },
     // 使えなくなった設定を既定に戻す。戻したものの説明を返す（画面で知らせる）。
     // 順番で外した時に次の人へ回すか。決めていないセットは、連想だけ次の人へ（2026-12-19 持ち主の通し試し R3）
     turnWrongNext: function (conf, qType) {
