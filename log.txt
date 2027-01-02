@@ -1,0 +1,51 @@
+== dev rule_effect exit 1 77s
+ERR 正解2つ 前に選んだ印: []（決まりは [1,2]）
+ERR 順番 残ったタップで確定オフ: [false,true]（決まりは [null,false]）
+ERR 正解2つ 送り直せる: false（決まりは true）
+ERR 正解2つ 送り直した答え: [1,2]（決まりは [1,3]）
+ERR 変更_正解2つ 止まった: frame.evaluate: TypeError: Failed to execute 'getComputedStyle' on 'Window': parameter 1 is not of type 'Element'.
+    at eval (eval at evaluate (:311:30), <anonymous>:1:7)
+    at UtilityScript.evalua
+ERR オフ 送り直せる: false（決まりは true）
+ERR オフ 送り直した答え: 2（決まりは 1）
+ERR 手書き 2回目を送れる: false（決まりは true）
+ERR 手書き 2回目が届く: false（決まりは true）
+ERR すぐ〇に付け直した後: undefined（決まりは "win"）
+ERR キーボード 2回目を送れる: false（決まりは true）
+ERR キーボード 2回目が届く: false（決まりは true）
+ERR ✕のすぐ後に正解を出した: undefined（決まりは "lose"）
+ERR panel_quiz 部屋に入らない: ["buzzWrongAction","buzzPenalty","buzzRequeue"]（決まりは []）
+ERR 連想 ✕の後は空に戻る: ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWYAAAC0CAYAAACnp4aGAAALNklEQVR4AezcYahW9R0H8J+hvZlTX44GjnoZKCkYiEIKmwPRMBhbAxdXKQYKrTahpe1FrFsLFGmQIMGsEKQYq6Eo4kIaQlDkatLrwrHYu2xrbzS53XPzXp5Hr/c+57nnnOd//ucjde9znud//uf/+/wevsTfP90x4Q8BAgQIJCVwR/hDgAABAkkJCOak2mExBAgMLZDRjYI5o2YqhQCBPAQEcx59VAUBAhkJCOaMmqkUAuUF3JGigGBOsSvWRIBApwUEc6fbr3gCBFIUEMwpdsWaUhewPgK1CgjmWnlNToAAgfICgrm8mTsIECBQq4BgrpXX5L0CXhMgMJiAYB7MySgCBAg0JiCYG6P2IAIECAwmIJgHcxrdKE8mQKBzAoK5cy1XMAECqQsI5tQ7ZH0ECHROINN
+ERR panel_genre 部屋に入らない: ["buzzWrongAction","buzzPenalty","buzzRequeue"]（決まりは []）
+ERR panel_many 部屋に入らない: ["buzzWrongAction","buzzPenalty","buzzRequeue"]（決まりは []）
+ERR rank_pick 部屋は得点制: ["timerace","time"]（決まりは ["score","none"]）
+ERR rank_rl 部屋は得点制: ["timerace","time"]（決まりは ["score","none"]）
+ERR rank_hb 部屋は得点制: ["timerace","time"]（決まりは ["score","none"]）
+ERR 択一 全員が答えたら締め切り: ["multiple","reveal_q"]（決まりは ["single","closed"]）
+ERR rank_pick モニターは点: [false,true]（決まりは [true,false]）
+ERR rank_pick 手元も点: true（決まりは false）
+ERR rank_rl モニターは点: [false,true]（決まりは [true,false]）
+ERR rank_rl 手元も点: true（決まりは false）
+ERR rank_hb モニターは点: [false,true]（決まりは [true,false]）
+ERR rank_hb 手元も点: true（決まりは false）
+ERR ヒット＆ブロー one: [["りんご/いちご/みかん",""],["","まもなく"],["",""]]（決まりは [["//みかん","発表中"],["/いちご/みかん","発表中"],["りんご/いちご/みかん",""]]）
+ERR ヒット＆ブロー順番 one: [["りんご/いちご/みかん",""],["","まもなく"],["",""]]（決まりは [["//みかん","発表中"],["/いちご/みかん","発表中"],["りんご/いちご/みかん",""]]）
+NG 29
+== dev rule_fields exit 1 41s
+ERR スマホ  止まった: page.evaluate: TypeError: RE.live is not a function
+    at eval (eval at evaluate (:311:30), <anonymous>:4:112)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<an
+ERR PC  止まった: page.evaluate: TypeError: RE.live is not a function
+    at eval (eval at evaluate (:311:30), <anonymous>:4:112)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<an
+ERR PC  止まった: page.evaluate: TypeError: RE.live is not a function
+    at eval (eval at evaluate (:311:30), <anonymous>:4:112)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<an
+ERR スマホ  止まった: page.evaluate: TypeError: RE.live is not a function
+    at eval (eval at evaluate (:311:30), <anonymous>:4:112)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<an
+NG 4
