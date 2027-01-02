@@ -1,0 +1,30 @@
+name: Setting names audit
+on:
+  push:
+    branches: ['claude/audit-setting-names']
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - env: { PLAYWRIGHT: "${{ github.workspace }}/node_modules/playwright", OUTD: /tmp/shots }
+        run: |
+          set +e
+          mkdir -p /tmp/shots
+          git worktree add /tmp/before 8250b9694b -f >/dev/null
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          (cd /tmp/before && python3 -m http.server 8766 >/dev/null 2>&1 &)
+          sleep 1
+          P=''
+                    for t in setting_rows rule_fields card_rules design_words place_stage score_view; do [ -f dev/tests/$t.js ] || continue; (SHARD=1/24 LIST=1 timeout 600 node dev/tests/$t.js > /tmp/shots/t-$t.txt 2>&1; echo "code $?" >> /tmp/shots/t-$t.txt) & P="$P $!"; done; wait $P
+          tail -n 12 /tmp/shots/*.txt
+          cd /tmp/shots && git init -q . && git checkout -q -b out && git add -A && git -c user.name=ci -c user.email=ci@example.com commit -qm shots && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" out:claude/out-setting-names
