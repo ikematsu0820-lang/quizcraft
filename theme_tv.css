@@ -401,6 +401,7 @@
 .tvk-led .qskin-tv .q-area { --dots: var(--f) var(--f) var(--f) calc(var(--tag) + var(--f)); }
 .tvk-led .qskin-tv .q-area > .qimg-slot { position: relative; z-index: 1; }
 .tvr-led .tv-row > .tv-name { position: relative; }
+.tvr-led .c-cards > .tv-row > .tv-name::after { content: none; } /* ドボンの札は字の所だけに粒が付いて、板の上のしみに見えるので付けない */
 .tvr-led .c-area:not([style*="grid"]) { gap: 0.9cqh; }
 .tvr-led .c-area:not([style*="grid"]) > .cs-item.tv-row > .tv-no.tv-no { min-width: 2.5em; }
 .tvr-led .c-area:not([style*="grid"]) > .cs-item > .tv-no.tv-no::after { content: '番線'; margin-left: 0.3em; font-size: 0.44em; }

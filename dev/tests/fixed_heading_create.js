@@ -7,6 +7,7 @@
 //   作る画面の中から開く物（ルール・デザイン・まとめ作成のシート、マスを書く画面、他セットから追加）も、中を一番下まで動かして見出しが動かない
 //   使い方: node dev/tests/fixed_heading_create.js（ONLY=形式の名前、SHOT=フォルダ で写真も残す、PRE=1 は直す前も測れるように落とさない）
 const path = require('path'); const fs = require('fs');
+const L = require('./scene_real_lib');
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 const OUT = process.env.SHOT || ''; if (OUT) fs.mkdirSync(OUT, { recursive: true });
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
@@ -140,7 +141,7 @@ const PAGE = () => {
   };
   const format = async (t, size) => {
     const o = await open(...size, t), { p } = o, n = `${t} ${size[0]}`, big = size[0] === SIZES[0][0];
-    await p.evaluate((t) => document.querySelector(`#select-type-view .type-select-card[data-type="${t}"]`).click(), t); await p.waitForTimeout(700);
+    await L.start(p, t); await p.waitForTimeout(700);
     if (t === 'deck') { // フリーは1枚の画面（動くのは欄の中だけ）
       await inner(o, `${n} フリー`, '#deck-ed', '.de-h', '.de-p'); const g = await p.evaluate(() => window.__page()); if (g.over > 0) bad.push(`${n}: ページが長い`); await o.ctx.close(); return;
     }
@@ -175,7 +176,7 @@ const PAGE = () => {
     await inner(o, `${n} 別のセットへ`, '#sm-overlay', '.ps-head');
     await o.ctx.close();
   };
-  const o0 = await open(393, 793, '形式'); const types = await o0.p.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]:not(.disabled, .hidden)')].map(c => c.dataset.type)); await o0.ctx.close();
+  const o0 = await open(393, 793, '形式'); const types = await L.types(o0.p); await o0.ctx.close();
   if (types.length < 10) bad.push(`形式が ${types.length} しか見つからない`);
   const only = process.env.ONLY;
   const jobs = SIZES.flatMap(s => [['ほか', () => others(s)], ...types.map(t => [t, () => format(t, s)])]).filter(([n]) => !only || n === only);

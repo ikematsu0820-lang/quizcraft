@@ -2,6 +2,7 @@
 //   「新しいセット」に並ぶ全部の形式（足せば自動で見る） × 問題一覧・書く画面 × スマホ・小さいスマホ・PC。帯の高さは形式で違う（1段・2段・なし）
 //   出力: 全部よければ「toast seat ok」。SHOT=フォルダ で写真も
 const path = require('path'); const fs = require('fs');
+const L = require('./scene_real_lib');
 const ROOT = path.resolve(__dirname, '../..'), OUT = process.env.SHOT || ''; if (OUT) fs.mkdirSync(OUT, { recursive: true });
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 const bad = []; let n = 0;
@@ -34,7 +35,7 @@ const bad = []; let n = 0;
     if (r.length) bad.push(`${tag}: ${r.join('・')}`);
     if (OUT) await p.screenshot({ path: `${OUT}/${tag.replace(/[ /]/g, '-')}.png` });
   };
-  const p0 = await open(390, 844), types = await p0.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]:not(.disabled)')].map(c => c.dataset.type)); await p0.context().close();
+  const p0 = await open(390, 844), types = await L.types(p0); await p0.context().close();
   if (types.length < 10) bad.push(`形式が ${types.length} しか見つからない`);
   const jobs = []; for (const s of [[390, 844], [375, 667], [1280, 800]]) for (const t of types) jobs.push([s, t]);
   await Promise.all(Array.from({ length: 3 }, async () => { const pages = {}; for (let j; (j = jobs.shift());) {
@@ -42,7 +43,7 @@ const bad = []; let n = 0;
     try {
       const p = pages[w] = pages[w] || await open(w, h);
       await p.evaluate(() => { App.Creator.hasUnsavedWork = () => false; App.Ui.showView('select-type-view'); }); await p.waitForTimeout(420);
-      await press(p, `#select-type-view .type-select-card[data-type="${t}"]`); await p.waitForTimeout(500);
+      if (L.OLD.includes(t)) await L.start(p, t); else await press(p, `#select-type-view .type-select-card[data-type="${t}"]`); await p.waitForTimeout(500);
       await look(p, `${w} ${t} 開いた時`); // スマホは書く画面、PCは全部
       if (w < 768) { await press(p, '.cs-eback, #cm-back-btn'); await p.waitForTimeout(450); await look(p, `${w} ${t} 一覧`); }
     } catch (e) { bad.push(`${w} ${t}: 止まった ${e.message.split('\n')[0]}`); }
