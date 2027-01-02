@@ -1,0 +1,31 @@
+name: Mon align audit
+on:
+  push:
+    branches: ['claude/audit-mon-align']
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { side: [after, before] } }
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - env: { PLAYWRIGHT: "${{ github.workspace }}/node_modules/playwright", OUTD: /tmp/shots, SIDE: "${{ matrix.side }}" }
+        run: |
+          set +e
+          mkdir -p /tmp/shots
+          git worktree add /tmp/before fc89e689 -f >/dev/null
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          (cd /tmp/before && python3 -m http.server 8766 >/dev/null 2>&1 &)
+          sleep 1
+          [ "$SIDE" = before ] && export APP_URL=http://127.0.0.1:8766/index.html
+          export ONLY="$(cat dev/tests/zz_only.txt 2>/dev/null)"
+          timeout 1200 node dev/tests/zz_audit.js > /tmp/shots/log.txt 2>&1; echo "code $?" >> /tmp/shots/log.txt; cat /tmp/shots/log.txt
+          cd /tmp/shots && git init -q . && git checkout -q -b out && git add -A && git -c user.name=ci -c user.email=ci@example.com commit -qm shots && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" out:claude/out-mon-align-$SIDE
