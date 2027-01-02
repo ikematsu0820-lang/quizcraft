@@ -14,8 +14,9 @@ const TIME = { timerKind: 'per_q', timeLimitEnabled: 'on', timeLimitSeconds: 60 
     ...[['択一', { mode: 'normal', ...TIME }, CH, '解答受付中'], ['流れる4択', { mode: 'normal', slideshow: true, slideKind: 'pick', flowSec: 5, ...TIME }, CH, '解答受付中'], ['早押し', { mode: 'buzz', buzzV: 2, ...TIME }, OR, '早押し受付中']].map(async ([name, conf, q, open]) => {
       const p = await host(b, 1280, 800, conf, [q, q]); await goStep(p, 2); await p.waitForTimeout(500);
       ok(`${name} 受付中`, await ph(p) === open, await ph(p));
-      await p.evaluate(() => App.Studio._onTimerExpire()); await p.waitForTimeout(400); ok(`${name} 締め切り`, await ph(p) === '締め切り', await ph(p));
-      await upd(p, 'p0', { periodScore: 1, totalScore: 1 }); await p.waitForTimeout(500); ok(`${name} 点を足した後`, await ph(p) === '締め切り', await ph(p));
+      // 流れる問題は締め切りの約1秒後に自分で先へ進むので、画面の中で続けて見る（外から1つずつ聞くと、混んでいる台では進んだ後を見ていた）
+      const [t1, t2] = await p.evaluate(async () => { const w = (n) => new Promise(r => setTimeout(r, n)), ph = () => (document.querySelector('#studio-q-number-large .hc-phase') || {}).textContent; App.Studio._onTimerExpire(); await w(250); const a = ph(); window.__fakeDb.ref(`rooms/${App.State.currentRoomId}/players/p0`).update({ periodScore: 1, totalScore: 1 }); await w(300); return [a, ph()]; });
+      ok(`${name} 締め切り`, t1 === '締め切り', t1); ok(`${name} 点を足した後`, t2 === '締め切り', t2);
       if (conf.slideshow) { await p.context().close(); return; } // 流れる問題は、締め切りの後は自分で解答オープンへ進む
       if (q === CH) { for (const i of [0, 1]) await upd(p, 'p' + i, { lastAnswer: 1 }); await p.waitForTimeout(500); ok(`${name} 答えが届いた後`, await ph(p) === '締め切り', await ph(p)); await upd(p, 'p0', { lastAnswer: null }); }
       await p.evaluate(() => { App.Studio.extendTimer(10); App.Studio.resumeTimer(); }); await p.waitForTimeout(400); ok(`${name} 再開`, await ph(p) === open, await ph(p));

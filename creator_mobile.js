@@ -709,7 +709,7 @@ App.CreatorMobile = {
         if (ctx.isDobon) wrong = `ドボン・${RE.dobonHitText(conf)}`;
         else if (RE && RE.hasRankLoss(conf) && !['survival', 'timerace'].includes(conf.gameType)) wrong += `・1位 −${RE.rankLoss(conf, 0)}点`;
         else if (loss > 0) wrong += `・−${loss}点`;
-        rows.push({ key: 'wrong', label: '誤答時', value: wrong });
+        rows.push({ key: 'wrong', label: RE.AFTER_WRONG_NAME, value: wrong });
         const WIN = {
             score: '得点制',
             survival: `サバイバル（${conf.survivalLives || 1}回ミスで脱落）`,

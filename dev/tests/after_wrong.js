@@ -1,6 +1,6 @@
 // 見張り: ルールの「誤答後」（誤答したら問題をどうするか）の言葉が、出る所全部で同じか（2027-01-01 持ち主「問題続行と問題終了にしてほしい」）
 //   言葉の元は rule_engine.js の AFTER_WRONG だけ。早押し（問題続行／問題終了）と順番（問題終了／次の人へ）を、スマホ2つとPCで動かして
-//   1. ルールの選択肢・今の値（スマホの切り替え、PCの行と、押して出る一覧）  2. スマホの設定の一覧の「誤答時」  3. 司会の「？」と待合室の「配点とルール」 を比べる
+//   1. ルールの選択肢・今の値（スマホの切り替え、PCの行と、押して出る一覧）  2. スマホの設定の一覧（名前も、ルールと同じ「誤答後」）  3. 司会の「？」と待合室の「配点とルール」 を比べる
 //   4. 元の言葉だけを仮の言葉に替えて同じ所を見る — どこかが自分で言葉を書いていると、そこだけ替わらずに落ちる
 //   5. 保存する値（next／end）と最初の値は前と同じ。言葉が折れない・切れない・はみ出さない
 //   SHOT=出力先 で写真も撮る。APP_URL=別の場所の index.html
@@ -72,10 +72,11 @@ let bad = 0; const check = (name, ok, got) => { if (ok) console.log('ok  ' + nam
       const got = await val(); check(`${T} 保存する値は ${v}`, got === v || v === K.first && got === undefined, got);
       const c = await cut(p, `${ROW} button:not(.rp-pick), ${ROW} .rp-pick span, ${ROW} .rp-tile-label`); check(`${T} ルールで折れ・切れなし`, !c.length, c);
       if (W === WORDS) { await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center' }), ROW); await p.waitForTimeout(150); await snap(p, `${kind}-${w}-${v}`); }
-      if (sp) { // 設定の一覧の「誤答時」
+      if (sp) { // 設定の一覧
         await p.evaluate(() => { App.CreatorMobile.closeSheet(); App.CreatorMobile.openSheet('menu'); }); await p.waitForTimeout(500);
         const m = await p.evaluate(() => document.querySelector('#cm-sheet-menu .cm-set-row[data-set-key="wrong"] .cm-set-value')?.textContent.trim() || '');
         check(`${T} 設定の一覧`, m.split('・')[0] === word(v), m);
+        const nm = await p.evaluate(() => document.querySelector('#cm-sheet-menu .cm-set-row[data-set-key="wrong"] .cm-set-label')?.textContent.trim()); check(`${T} 設定の一覧の名前`, nm === '誤答後', nm);
         const c = await cut(p, '#cm-sheet-menu .cm-set-row[data-set-key="wrong"] .cm-set-value'); check(`${T} 設定の一覧で折れ・切れなし`, !c.length, c);
         if (W === WORDS) await snap(p, `menu-${kind}-${w}-${v}`);
         await p.evaluate(() => App.CreatorMobile.closeSheet()); await p.waitForTimeout(200); await show();
