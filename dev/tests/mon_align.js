@@ -27,7 +27,7 @@ const { launch, open } = require('./open_lib.js');
       const W = ['長野', '群馬', '千葉', '岐阜', '山梨', '滋賀', '奈良', '栃木', '埼玉', '神奈川', '鹿児島', '北海道', '和歌山', '東京', '大阪', '京都', '福島', '広島', '徳島', '福岡'];
       const IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#468"/></svg>');
       for (const t of themes) {
-        const at = t || 'テーマなし';
+        const at = t || 'テーマなし'; if (t) { T.ensureFont(T.get(t).font); await wait(300); await document.fonts.ready; }
         // ---- サドンデス ----
         for (const c of [4, 7]) for (const win of [0, c === 7 ? 6 : 1]) {
           const k = `${at} サドンデス ${c}人 ${N[win]}`; n++;
@@ -46,14 +46,14 @@ const { launch, open } = require('./open_lib.js');
           Object.values(col).forEach(l => { if (Math.max(...l) - Math.min(...l) > 1.5) say(`${k}: 点の右端がそろわない（${l.map(x => x.toFixed(0))}）`); });
         }
         // ---- カードのドボン ----
-        for (const [name, c, more] of [['20枚・1枚だけ字', W.map((_, i) => (i === 1 ? 'りんご' : '')), {}], ['20枚・全部字', W, {}], ['8枚・長い字', ['レオナルド・ダ・ヴィンチ', 'ゴッホ', 'ピカソ', 'クロード・モネ', '葛飾北斎', '東洲斎写楽の役者絵', 'ムンク', 'フェルメール'], {}], ['4枚', W.slice(0, 4), {}], ['20枚・縦4×横5', W, { gridRows: 4, gridCols: 5 }], ['36枚', Array.from({ length: 36 }, (_, i) => W[i % 20]), {}], ['20枚・写真', W, { img: 1 }], ['20枚・問題文は左', W, { layout: 'left' }]]) {
+        for (const [name, c, more] of [['20枚・1枚だけ字', W.map((_, i) => (i === 1 ? 'りんご' : '')), {}], ['20枚・全部字', W, {}], ['8枚・長い字', ['レオナルド・ダ・ヴィンチ', 'ヴィンセント・ヴァン・ゴッホ', 'ピカソ', 'クロード・モネ', '葛飾北斎', '東洲斎写楽の役者絵の連作', 'ムンク', 'フェルメール'], {}], ['4枚', W.slice(0, 4), {}], ['20枚・縦4×横5', W, { gridRows: 4, gridCols: 5 }], ['36枚', Array.from({ length: 36 }, (_, i) => W[i % 20]), {}], ['20枚・写真', W, { img: 1 }], ['20枚・問題文は左', W, { layout: 'left' }]]) {
           const k = `${at} ドボン ${name}`; n++;
           begin({ type: 'choice', mode: 'dobon', multi: true, q: 'ドボンを避けて選べ', c, correct: [2], shuffle: false, ...(more.img ? { image: IMG } : {}), ...(more.layout ? { layout: more.layout } : {}) }, des(t, more), { mode: 'turn', cdEnd: 'dobon' });
           const read = () => [...M.querySelectorAll('.c-area > .choice-item')].map(e => {
             const no = e.querySelector('.choice-prefix'), tx = e.querySelector('.c-card-t'), tag = e.querySelector('.dt-side, .dt-tag'), R = e.getBoundingClientRect(), r = (x) => x && (({ left, right, top, bottom }) => ({ left: left - R.left, right: right - R.left, top: top - R.top, bottom: bottom - R.top }))(x);
             return { w: R.width, h: R.height, x: Math.round(R.left), y: R.top, no: r(no && no.getBoundingClientRect()), nt: r(no && box(no)), fs: no && getComputedStyle(no).fontSize, tx: r(tx && box(tx)), tag: r(tag && tag.getBoundingClientRect()), b: R.bottom };
           });
-          await go({ step: 'answering', takenChoices: [] }, '.c-cards .choice-prefix');
+          await go({ step: 'answering', takenChoices: [] }, '.c-cards .choice-prefix'); await document.fonts.ready; await wait(120); // 書体が届くと、字の大きさを測り直す
           const a = read(), cols = new Set(a.map(x => x.x)).size, want = Math.min(more.gridCols || Math.max(4, Math.ceil(c.length / 5)), c.length), low = !!M.querySelector('.c-low');
           if (!a.length || a.some(x => !x.no)) { say(`${k}: 番号の無い札がある`); continue; }
           if (cols !== want) say(`${k}: ${cols}列（ほしい ${want}列）`);

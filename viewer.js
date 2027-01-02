@@ -2397,7 +2397,7 @@ window.App.Viewer = {
                 const fill = App.HasItemImg(q) && !isOx && !isMultiQ; // 画像のある選択肢は、残りの高さいっぱいに
                 const cards = App.isDobonQ(q); // カードのドボンは、番号の下に字の札（style_viewer.css .c-cards）
                 const fitStyle = `${isRow ? 'flex:none; min-height:0;' : photoQ ? 'flex:0 1 auto; min-height:0;' : 'flex:1 1 auto; min-height:0;'}${gridStyle ? (fill || cards || d.stage ? ' grid-auto-rows:minmax(0, 1fr);' : ' grid-auto-rows:minmax(0, max-content);') : ''}`;
-                html += `<div class="c-area${isOx ? ' c-ox' : ''}${isOx || isMultiQ ? '' : ' c-fit'}${fill ? ' c-stretch' : ''}${cards ? ` c-cards${Math.ceil(q.c.length / App.StageCols(q)) > (photoQ ? 2 : 4) ? ' c-low' : ''}` : ''}" style="${isOx ? oxAreaStyle : isMultiQ ? multiAreaStyle : `${cards ? gridStyle.replace(' gap:2vh;', '') : gridStyle} ${cAreaStyle} ${fitStyle}`}">`;
+                html += `<div class="c-area${isOx ? ' c-ox' : ''}${isOx || isMultiQ ? '' : ' c-fit'}${fill ? ' c-stretch' : ''}${cards ? ` c-cards${Math.ceil(q.c.length / App.StageCols(q)) > (isRow ? 6 : photoQ ? 2 : 4) ? ' c-low' : ''}` : ''}" style="${isOx ? oxAreaStyle : isMultiQ ? multiAreaStyle : `${cards ? gridStyle.replace(' gap:2vh;', '') : gridStyle} ${cAreaStyle} ${fitStyle}`}">`;
                 q.c.forEach((c, i) => {
                     if (isOx) {
                         html += `<div class="choice-item" style="justify-content:center; align-items:center; font-size:${photoQ ? '20cqh' : '30vh'}; font-weight:900; line-height:1; color:${i === 0 ? '#22c55e' : '#ef4444'}; ${d.cBgColor ? `background:${d.cBgColor};` : ''} ${d.cBorderColor ? `border:1px solid ${d.cBorderColor};` : ''} transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
@@ -2548,7 +2548,7 @@ window.App.Viewer = {
         set(1);
         const done = () => requestAnimationFrame(() => [qa, ...items].forEach((e, i) => { e.style.transition = trans[i]; }));
         const over = () => box.scrollHeight > box.clientHeight + 1 || area.scrollHeight > area.clientHeight + 1
-            || items.some(e => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1 || this.imgSquashed(e))
+            || items.some(e => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1 || this.imgSquashed(e) || this.cardTight(e))
             || qa.scrollWidth > qa.clientWidth + 1;
         area.classList.remove('kv-tight');
         if (over()) area.classList.add('kv-tight'); // 行の最低の高さが、枠に入る数を超えた時は外す（12択の最後の行が下に切れていた）
@@ -2573,6 +2573,13 @@ window.App.Viewer = {
         set(ok);
         done();
         box.dataset.grow = ok.toFixed(2);
+    },
+
+    // カードのドボンの札で、番号か字が上下の余白に入ったか（下の余白には、引いた人の名前が重なる。余白の中は「はみ出し」に数えられない）
+    cardTight: function (item) {
+        if (!item.parentElement.classList.contains('c-cards') || item.classList.contains('has-c-img')) return false;
+        const s = getComputedStyle(item), top = parseFloat(s.paddingTop), low = item.clientHeight - parseFloat(s.paddingBottom);
+        return [...item.children].some(c => c.offsetHeight && (c.offsetTop < top - 1 || c.offsetTop + c.offsetHeight > low + 1));
     },
 
     // 画像付きの選択肢で、長い文字に押されて画像が枠の高さの3分の1より小さくなったか
@@ -2629,7 +2636,7 @@ window.App.Viewer = {
             const bottom = box.clientHeight - (parseFloat(getComputedStyle(box).paddingBottom) || 0) + 1;
             const top = this.topIn(box, title || qa);
             const kids = [qa, ...items, inline, strip && strip.classList.contains('rv-flow') ? strip : null].filter(Boolean);
-            return top < -1 || kids.some(e => this.topIn(box, e) + e.offsetHeight > bottom) || !fits(qa) || items.some(e => !fits(e) || this.imgSquashed(e))
+            return top < -1 || kids.some(e => this.topIn(box, e) + e.offsetHeight > bottom) || !fits(qa) || items.some(e => !fits(e) || this.imgSquashed(e) || this.cardTight(e))
                 || (band && items.some(e => e.clientHeight < stage.clientHeight * 0.036)); // 帯の上のヒントの行は枠に合わせて縮むので、読める高さが残ったかで見る
         };
         box.classList.add('kv-measure'); // 名前のスタンプは測る間だけ外す（はみ出しに数えない）
