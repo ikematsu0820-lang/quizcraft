@@ -2180,7 +2180,7 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
     #player-game-view .player-choice-list.pcl-cards { grid-template-columns: repeat(auto-fill, minmax(max(72px, calc((100% - (var(--pcl-n, 4) - 1) * 8px) / var(--pcl-n, 4) - 0.5px)), 1fr)); gap: 8px; }
     #player-game-view .player-choice-list.pcl-cards .answer-btn { container-type: size; flex-flow: row wrap; align-content: center; gap: 4px 8px; }
     #player-game-view .player-choice-list.pcl-cards .answer-btn .choice-text { max-width: calc(100% - 34px); -webkit-line-clamp: 1; line-height: 1.15; }
-    #player-game-view .player-choice-list.pcl-cards .answer-btn.is-no .choice-text { font-size: 20px; line-height: 1; }
+    #player-game-view .player-choice-list.pcl-cards .answer-btn.is-no .choice-text { max-width: none; font-size: 20px; line-height: 1; }
     #player-game-view .player-choice-list.pcl-cards .btn-disabled-choice .choice-prefix { width: 18px; height: 18px; background-size: contain; }
     @container (min-height: 42px) {
         #player-game-view .player-choice-list.pcl-cards .answer-btn:not(.is-no) .choice-text { flex: 0 0 100%; max-width: 100%; }
