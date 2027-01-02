@@ -34,6 +34,13 @@ const QS = [{ type: 'free_oral', q: '一番高い山は？', correct: ['富士�
     await p.click('#console-participants-toggle'); await p.waitForTimeout(300); const f2 = await fin(), [board, , n] = f0.split(' ');
     if (board === 'なし' || f0 !== `${board} なし ${n}` || f2 !== f0 || !/^なし \d+,\d+ 3$/.test(f1) || (W >= 1100 && f1 !== `なし ${board} 3`)) out.push(`NG ${W} 最終結果の参加者 ${f0} → ${f1} → ${f2}`);
   }));
+  // 指名の遊び方: 「押して指名」は問題を出している間だけ。最終結果では、開いても点だけ（2027-01-02 持ち主「ほかも全部はい」。最後の問題の場面が残っていて出ていた）
+  await Promise.all([[1280, 800], [390, 844]].map(async ([W, H]) => {
+    const p = await host(b, W, H, { mode: 'nominate' }, [{ type: 'free_oral', q: 'Q', correct: ['a'] }]); await goStep(p, 2); await p.waitForTimeout(500);
+    const list = async () => { await p.evaluate(() => App.Studio.toggleParticipantsPage(true)); await p.waitForTimeout(200); const t = await p.evaluate(() => [[...document.querySelectorAll('#console-participants-grid .pp-meta')].map(e => e.textContent.trim()).join('/'), document.querySelectorAll('#console-participants-grid [data-nominate]').length].join(' ')); await p.evaluate(() => App.Studio.toggleParticipantsPage(false)); return t; };
+    const q = await list(); await p.evaluate(() => App.Studio._revealFinalRanking()); await p.waitForTimeout(300); const f = await list();
+    if (!/^(押して指名・\d+点\/?)+ [1-9]/.test(q)) out.push(`NG ${W} 問題の間の指名 ${q}`); if (!/^(\d+点\/?)+ 0$/.test(f)) out.push(`NG ${W} 最終結果の一覧 ${f}`);
+  }));
   // 見出しの番号（1枚だけのセットは「全1問」を付けない。続きの番号は第7問から）
   await Promise.all([[QS, 0], [QS, 6], [[pn({})], 0], [[pn({ panelSay: true })], 6]].map(async ([qs, base]) => {
     const p = await host(b, 1280, 800, { mode: 'turn', qNumBase: base }, qs);

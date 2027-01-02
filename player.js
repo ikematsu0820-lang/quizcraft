@@ -288,7 +288,7 @@ function gainText(p) {
     const bonus = RE && RE.streakBonusOf ? RE.streakBonusOf(roomConfig, streak) : 0;
     return bonus > 0 && bonus < gain ? `+${gain}点（連続${streak}問 +${bonus}）` : `+${gain}点`;
 }
-// 得点・入った点を出すか（デザインの「正解発表」の「解答者の画面」）
+// 得点・入った点を出すか（デザインの「解答者の画面」）
 const plScoreOn = () => window.App.Reveal.scoreView(roomConfig) !== 'none';
 
 // ---- 解答者画面の部品（2026-12-22 新しい型）----
@@ -1849,7 +1849,7 @@ function renderStateBanner(st, p) {
     }
 }
 
-// 上の帯の得点・順位 — デザインの「正解発表」の「解答者の画面」（reveal.js scoreView）
+// 上の帯の得点・順位 — デザインの「解答者の画面」（reveal.js scoreView）
 //   score（既定）… 得点だけ ／ score_rank … 得点と順位 ／ none … 出さない（会場の発表で盛り上げる時）
 function renderScoreHeader(p) {
     const area = document.getElementById('score-display-area');
@@ -2839,11 +2839,16 @@ function renderPlayerQuestion(q, roomId, playerId) {
         let pRows = pCols > 1 ? App.ChoiceRows(q, { noImg: playerImagesOff(q) }) : 0;
         // 縦持ちのスマホで横に4つ並ぶと細長い柱になるので、2×2のキーにする（2026-12-22 新しい型。持ち主が案を見て決めた）
         if (pCols === 4 && pRows === 1 && choices.length === 4 && window.matchMedia && window.matchMedia('(orientation: portrait)').matches) { pCols = 2; pRows = 2; }
-        //   行の数もモニターと同じ（--pcl-rows）。高さは行の数で分ける
+        //   行の数もモニターと同じ（style_player.css --pcl-rows）。高さは行の数で分ける
         if (pCols > 1) {
             choiceList.classList.add('pcl-grid');
-            choiceList.style.setProperty('--pcl-cols', pCols);
-            choiceList.style.setProperty('--pcl-rows', pRows);
+            choiceList.style.setProperty('--pcl-w', pCols);
+            choiceList.style.setProperty('--pcl-h', pRows);
+            // 縦持ちのスマホは横4つまで（style_player.css。5つからは字が2〜3文字ずつ折れた 2027-01-02 持ち主「ほかも全部はい」）
+            const few = Math.min(4, pCols);
+            choiceList.style.setProperty('--pcl-few', few);
+            choiceList.classList.toggle('pcl-slim', few === 4); // 横4つは細いので、記号を字の上に
+            choiceList.style.setProperty('--pcl-few-rows', few < pCols ? Math.ceil(choices.length / few) : pRows);
         }
         // 文字の無い選択肢（記号だけ・画像だけ）は大きな記号のキー
         if (isDobonMode) { // カード（ドボン）はトランプの形の札。横持ちの横の数は、3段までに収まるように（style_player.css）

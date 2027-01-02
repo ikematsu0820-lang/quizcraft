@@ -240,7 +240,7 @@ App.Config = {
                 </div>`;
             return `
                 <div style="display:flex; gap:8px; align-items:center; margin-bottom:6px;">
-                    ${rowHead('誤答後')}
+                    ${rowHead(window.App.RuleEngine.AFTER_WRONG_NAME)}
                     ${col(`<select id="config-buzz-wrong-action" class="btn-block config-select" style="margin:0; padding:4px;">
                         <option value="next" ${buzzAction === 'next' ? 'selected' : ''}>${window.App.RuleEngine.AFTER_WRONG.next}</option>
                         <option value="end" ${buzzAction === 'end' ? 'selected' : ''}>${window.App.RuleEngine.AFTER_WRONG.end}</option>
@@ -540,7 +540,7 @@ App.Config = {
                 const tie = conf.tieBreak || 'none';
                 const tieHtml = canTie.ok ? `
                     <div style="display:flex; align-items:center; gap:8px; margin-top:10px;">
-                        <span class="cfg-row-head cfg-row-head-mid">同点のとき</span>
+                        <span class="cfg-row-head">同点のとき</span>
                         <select id="conf-tie-break" style="${selStyle}">
                             <option value="none" ${tie === 'none' ? 'selected' : ''}>同じ順位にする</option>
                             <option value="time" ${tie === 'time' ? 'selected' : ''}>正解した問題の解答時間の合計が短い人が上</option>

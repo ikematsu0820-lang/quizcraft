@@ -153,6 +153,7 @@ App.CreatorMobile = {
             <button type="button" id="cm-next-btn" class="cm-bar-btn cm-primary">次の問題へ</button>
         `;
         view.appendChild(editBar);
+        window.App.edMore(editBar); // ルール・デザインの「…」は黄色いボタンの右横（creator_script.js の1つの作り）
 
         // 下から出るパネル
         const sheet = document.createElement('div');
@@ -708,7 +709,7 @@ App.CreatorMobile = {
         if (ctx.isDobon) wrong = `ドボン・${RE.dobonHitText(conf)}`;
         else if (RE && RE.hasRankLoss(conf) && !['survival', 'timerace'].includes(conf.gameType)) wrong += `・1位 −${RE.rankLoss(conf, 0)}点`;
         else if (loss > 0) wrong += `・−${loss}点`;
-        rows.push({ key: 'wrong', label: '誤答時', value: wrong });
+        rows.push({ key: 'wrong', label: RE.AFTER_WRONG_NAME, value: wrong });
         const WIN = {
             score: '得点制',
             survival: `サバイバル（${conf.survivalLives || 1}回ミスで脱落）`,

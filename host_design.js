@@ -248,19 +248,8 @@ App.Design = {
         let here = Keys.here(design); // 描き直すたびに見直す（renderBody）
         const shows = (key) => Keys.on(key, here); // 動かしても変わらない設定は出さない（design_keys.js）
         const only = (key, html) => shows(key) ? html : '';
-        let secSel = null; // PC: いま描いている区切り（問題文・選択肢・共通の背景）
-        const SEC_TITLES = () => ({ question: '問題文', qtitle: 'タイトル', choices: choicesLabel, background: '共通の背景', reveal: '正解発表' });
-        // 見出しと重なる言葉を削る（「問題文」の下の「問題枠」→「枠」、「選択肢」の下の「選択肢の高さ」→「高さ」）
-        const shortLabel = (label0) => {
-            // 呼び名を「文字」の行とそろえる（文字色→色、サイズ→大きさ）
-            const label = label0 === '文字色' ? '色' : String(label0).replace(/サイズ$/, '大きさ');
-            const t = secSel ? SEC_TITLES()[secSel] : '';
-            if (!t) return label;
-            for (const h of [t, t.replace(/文$/, '')]) {
-                if (h && label.startsWith(h) && label.length > h.length) return label.slice(h.length).replace(/^の/, '');
-            }
-            return label;
-        };
+        // 設定の名前。スマホとPCで同じ物を使う（すぐ上の見出し「問題文」「選択肢」と重なる言葉は入れない 2027-01-02 持ち主「ほかも全部はい」）
+        const N = { size: '大きさ', align: '揃え', valign: '上下', pos: '位置', dir: '向き', mark: '記号' };
         // PC: まとまりの中身は薄い面に（2026-12-31 持ち主「B 薄い面で分ける」）。スマホは今のまま
         const face = (h) => pcRows && h.trim() ? `<div class="ds-card">${h}</div>` : h;
         const dsRow = (label, inner) => `<div class="ds-row"><span class="ds-row-l">${label}</span><div class="ds-row-c">${inner}</div></div>`;
@@ -275,7 +264,7 @@ App.Design = {
             return (v ? (key === 'numColor' ? v.num : v.tag === 'transparent' ? v.qFrame : v.tag) : ({ wrongColor: '#dc2626', qTitleColor: '#ffd700', tfx_fill: design.qTextColor })[key]) || 'transparent';
         };
         const colorSwatch = (label, key, extraHtml = '') => !shows(key) ? '' : pcRows
-            ? dsRow(shortLabel(label), `<button type="button" class="ds-chip" data-color-swatch-key="${key}" data-color-swatch-label="${label}" title="${label}" aria-label="${label}" style="background:${shown(key)};"></button>${extraHtml}`)
+            ? dsRow(label, `<button type="button" class="ds-chip" data-color-swatch-key="${key}" data-color-swatch-label="${label}" title="${label}" aria-label="${label}" style="background:${shown(key)};"></button>${extraHtml}`)
             : `
             <div class="ds-swatch ds-cell" style="display:flex; flex-direction:column; align-items:center; gap:3px;">
                 <button type="button" data-color-swatch-key="${key}" data-color-swatch-label="${label}" title="${design[key] ?? ''}" style="
@@ -301,9 +290,9 @@ App.Design = {
             const cur = design[key] ?? def;
             const on = options.find(o => String(o.v) === String(cur)) || options[0];
             if (segFits(options)) {
-                return dsRow(shortLabel(label), `<div class="ds-seg" role="radiogroup" aria-label="${label}">${options.map(o => `<button type="button" role="radio" aria-checked="${o === on}" class="${o === on ? 'on' : ''}" data-ds-key="${key}" data-ds-val="${escAttr(o.v)}">${o.t}</button>`).join('')}</div>`);
+                return dsRow(label, `<div class="ds-seg" role="radiogroup" aria-label="${label}">${options.map(o => `<button type="button" role="radio" aria-checked="${o === on}" class="${o === on ? 'on' : ''}" data-ds-key="${key}" data-ds-val="${escAttr(o.v)}">${o.t}</button>`).join('')}</div>`);
             }
-            return dsRow(shortLabel(label), `<button type="button" class="ds-pick${on && /^(なし|表示なし|テーマ標準)$/.test(on.t) ? ' is-none' : ''}" data-ds-pick="${key}" data-ds-title="${escAttr(shortLabel(label))}" data-ds-opts="${escAttr(JSON.stringify(options.map(o => [String(o.v), String(o.t)])))}"><span>${on ? on.t : ''}</span>${chev}</button>`);
+            return dsRow(label, `<button type="button" class="ds-pick${on && /^(なし|表示なし|テーマ標準)$/.test(on.t) ? ' is-none' : ''}" data-ds-pick="${key}" data-ds-title="${escAttr(label)}" data-ds-opts="${escAttr(JSON.stringify(options.map(o => [String(o.v), String(o.t)])))}"><span>${on ? on.t : ''}</span>${chev}</button>`);
         };
         const miniSelectOld = (label, key, options, def = '') => `
             <div class="ds-mini ds-cell" style="display:flex; flex-direction:column; align-items:center; gap:3px;">
@@ -339,20 +328,10 @@ App.Design = {
         // 音量（D12）— BGMと効果音を別々に。空は100
         const VOL_OPTS = [{ v: '', t: '100' }, { v: '75', t: '75' }, { v: '50', t: '50' }, { v: '25', t: '25' }, { v: '0', t: '消す' }];
         const ALIGN_OPTS = [{ v: 'left', t: '左寄せ' }, { v: 'center', t: '中央' }, { v: 'right', t: '右寄せ' }];
-        // 問題文の文字サイズ — px の自由入力だと大きさを毎回手探りする
-        // ことになるので、Wordのフォントサイズのように選ぶだけのプリ
-        // セットにする。
-        // 文字の小/中/大は、問題文・選択肢・正解・タイトルで共通の大きさ
-        // （App.Design.FONT_SIZES）— 形式や部品によって意味が変わらないように
-        const Q_SIZE_OPTS = this.FONT_SIZES;
+        // 文字の大きさは、自由入力でなく選ぶだけ。小/中/大は、問題文・選択肢・正解・タイトルで共通の大きさ
+        // （App.Design.FONT_SIZES）— 形式や部品によって意味が変わらないように。正解の「自動」は正解の長さで決める
         // 問題文の上下位置（枠が文字より高い時だけ — 一問一答と、左右に置いた時）
         const V_ALIGN_OPTS = [{ v: '', t: '上' }, { v: 'middle', t: '中央' }, { v: 'bottom', t: '下' }];
-        // 一問一答のタイトル（問題文の上）の文字サイズ
-        const Q_TITLE_SIZE_OPTS = this.FONT_SIZES;
-        // 正解表示の文字サイズ — 自動＝正解の長さで決める（従来どおり）
-        const REVEAL_SIZE_OPTS = [{ v: '', t: '自動' }].concat(this.FONT_SIZES);
-        // 選択肢の文字サイズも同じ理由でプリセット化。
-        const C_SIZE_OPTS = this.FONT_SIZES;
         const gridSummary = () => {
             const r = parseInt(design.gridRows) || 0;
             const c = parseInt(design.gridCols) || 0;
@@ -373,7 +352,7 @@ App.Design = {
 
         const OBJECT_TITLES = { question: '問題文', qtitle: 'タイトル', choices: choicesLabel, reveal: '正解発表' };
         // 何を編集するかの切り替え（プレビューを押して選ぶのと同じ。スマホの下から出るパネルでも選べるように）
-        // PC: 問題文・選択肢をタブにせず、見出しつきで縦に並べる（secSel = いま描いている区切り）
+        // PC: 問題文・選択肢をタブにせず、見出しつきで縦に並べる
         //   背景は「テーマ」「背景」のタブにあるので、配置では選ばない
         // 並べ方は書く画面で決めるので、パネルで出す物が無い時は選ばせない（押すと空だった）
         const objList = () => {
@@ -391,39 +370,40 @@ App.Design = {
             return `<div class="ds-target" role="radiogroup">${objs.map(([k, t]) => `<button type="button" role="radio" aria-checked="${k === sel}" class="ds-obj${k === sel ? ' on' : ''}" data-select-object="${k}">${t}</button>`).join('')}</div>`;
         };
         const cellRow = (h) => h.trim() ? `<div class="ds-cells">${h}</div>` : '';
+        const cells = (h) => pcRows ? h : cellRow(h); // 配置: PCは1つずつ1行なので、囲まない
         const playerImg = () => only('playerImages', `<label class="ds-flag"><input type="checkbox" data-design-flag="playerImages" ${design.playerImages === 'off' ? '' : 'checked'}><span>解答者画面にも画像</span></label>`);
         const gridBtn = () => here.deck || document.querySelector('#ig-wrap, #pb-list, #pbq-board') ? '' /* 並べ方（縦×横）は書く画面の問題の下に移した（択一・並べ替え・パネル 2026-12-29 持ち主） */
             : pcRows ? dsRow('配置', `<button type="button" id="design-grid-config-btn" class="ds-pick"><span id="design-grid-summary">${gridSummary()}</span>${chev}</button>`)
             : `<button type="button" id="design-grid-config-btn" class="ds-wide"><span>${choicesLabel}の配置</span><span id="design-grid-summary">${gridSummary()}</span></button>`;
         // 配置 — 文字の大きさ・揃え・位置（色は「形と色」の「色」の1か所だけ 2027-01-01 持ち主「全部はい」）
+        //   1つの設定は field の1回で書く: 名前・最初の値はスマホとPCで同じで、変わるのは操作の形だけ（前は別々に書いていて、名前が違っていた）
+        const field = (name, key, sp, pc = sp, def = '') => pcRows ? only(key, dsRow(name, seg(name, key, pc, def))) : miniSelect(name, key, sp, def);
+        const DIR = [{ v: '', t: '横書き' }, { v: 'vertical', t: '縦書き' }], AUTO = [{ v: '', t: '自動' }];
         const placeOf = {
             question: () => {
                 const freeType = ((window.App.Creator && window.App.Creator.currentType) || '').startsWith('free');
-                const pos = miniSelect('問題文の位置', 'layout', [{ v: 'top', t: '上側' }, { v: 'left', t: '左側' }, { v: 'right', t: '右側' }, { v: 'bottom', t: '下側' }].concat(freeType ? [{ v: 'center', t: '中央' }] : []));
+                const size = field(N.size, 'qFontSize', this.FONT_SIZES, SIZE3), dir = field(N.dir, 'qWritingMode', DIR);
+                const pos = miniSelect(N.pos, 'layout', [{ v: 'top', t: '上側' }, { v: 'left', t: '左側' }, { v: 'right', t: '右側' }, { v: 'bottom', t: '下側' }].concat(freeType ? [{ v: 'center', t: '中央' }] : []));
                 const img = window.App.QuestionImage && window.App.QuestionImage.supports() && here.photo ? miniSelect('画像の置き方', 'qImgLayout', [{ v: '', t: '文字の上' }, { v: 'side', t: '文字の横' }]) + playerImg() : '';
-                if (pcRows) return only('qFontSize', dsRow('大きさ', seg('サイズ', 'qFontSize', SIZE3)))
-                    + only('qWritingMode', dsRow('向き', seg('向き', 'qWritingMode', [{ v: '', t: '横書き' }, { v: 'vertical', t: '縦書き' }])))
-                    + only('align', dsRow('揃え', seg('左右', 'align', H_ICONS, 'center') + only('qVAlign', seg('上下', 'qVAlign', V_ICONS, 'middle')))) + pos + img;
-                return cellRow(miniSelect('サイズ', 'qFontSize', Q_SIZE_OPTS) + miniSelect('左右', 'align', ALIGN_OPTS) + miniSelect('上下', 'qVAlign', V_ALIGN_OPTS, 'middle')
-                    + miniSelect('向き', 'qWritingMode', [{ v: '', t: '横書き' }, { v: 'vertical', t: '縦書き' }])) + cellRow(pos) + cellRow(img);
+                // PCは、左右と上下を「揃え」の1行に並べる
+                if (pcRows) return size + dir + only('align', dsRow(N.align, seg(N.align, 'align', H_ICONS, 'center') + only('qVAlign', seg(N.valign, 'qVAlign', V_ICONS, 'middle')))) + pos + img;
+                return cells(size + miniSelect(N.align, 'align', ALIGN_OPTS, 'center') + miniSelect(N.valign, 'qVAlign', V_ALIGN_OPTS, 'middle') + dir) + cells(pos) + cells(img);
             },
-            qtitle: () => pcRows ? dsRow('大きさ', seg('サイズ', 'qTitleFontSize', SIZE3)) + dsRow('揃え', seg('左右', 'qTitleAlign', H_ICONS, 'center'))
-                : cellRow(miniSelect('サイズ', 'qTitleFontSize', Q_TITLE_SIZE_OPTS) + miniSelect('左右', 'qTitleAlign', ALIGN_OPTS)),
+            qtitle: () => cells(field(N.size, 'qTitleFontSize', this.FONT_SIZES, SIZE3) + field(N.align, 'qTitleAlign', ALIGN_OPTS, H_ICONS, 'center')),
             choices: () => {
                 const C = window.App.Creator || {};
                 const prefix = here.deck || (C.currentType || '').startsWith('choice') && !C.oxMode && C.choiceSubtype !== 'multi';
                 const imgs = window.App.ItemImage && window.App.ItemImage.supports() && shows('cImgMode') ? miniSelect('画像の見せ方', 'cImgMode', [{ v: '', t: '画像と文字' }, { v: 'only', t: '画像だけ' }]) + playerImg() : '';
-                const PRE = [{ v: '', t: 'ABC' }, { v: 'lower', t: 'abc' }, { v: 'number', t: '123' }];
-                if (pcRows) return only('cFontSize', dsRow('大きさ', seg('サイズ', 'cFontSize', SIZE3))) + (isPanel ? '' : only('cAlign', dsRow('揃え', seg('左右', 'cAlign', H_ICONS, 'left'))))
-                    + (prefix ? only('cPrefixType', dsRow('記号', seg('記号の種類', 'cPrefixType', PRE))) : '') + gridBtn() + imgs;
-                return cellRow(miniSelect('サイズ', 'cFontSize', C_SIZE_OPTS) + (isPanel ? '' : miniSelect('左右', 'cAlign', ALIGN_OPTS)) + (prefix ? miniSelect('記号', 'cPrefixType', PRE) : '')) + gridBtn() + cellRow(imgs);
+                const rows = field(N.size, 'cFontSize', this.FONT_SIZES, SIZE3) + (isPanel ? '' : field(N.align, 'cAlign', ALIGN_OPTS, H_ICONS, 'left'))
+                    + (prefix ? field(N.mark, 'cPrefixType', [{ v: '', t: 'ABC' }, { v: 'lower', t: 'abc' }, { v: 'number', t: '123' }]) : '');
+                return cells(rows) + gridBtn() + cells(imgs);
             },
-            reveal: () => !this._revealColorApplies() ? '' : pcRows ? dsRow('大きさ', seg('サイズ', 'revealFontSize', [{ v: '', t: '自動' }].concat(SIZE3))) : cellRow(miniSelect('サイズ', 'revealFontSize', REVEAL_SIZE_OPTS)),
+            reveal: () => !this._revealColorApplies() ? '' : cells(field(N.size, 'revealFontSize', AUTO.concat(this.FONT_SIZES), AUTO.concat(SIZE3))),
         };
 
         const bodyHtml = {
             place: () => {
-                if (pcRows) return objList().map(([k, t]) => { secSel = k; let h = ''; try { h = placeOf[k](); } finally { secSel = null; } return `<section class="ds-sec"><div class="ds-sec-h">${t}</div>${face(h)}</section>`; }).join('');
+                if (pcRows) return objList().map(([k, t]) => `<section class="ds-sec"><div class="ds-sec-h">${t}</div>${face(placeOf[k]())}</section>`).join('');
                 const sel = curSel();
                 return sel ? selectionHeader(sel) + placeOf[sel]() : '';
             },
@@ -484,7 +464,7 @@ App.Design = {
                     width:100%; height:${CONTROL_HEIGHT}; min-height:${CONTROL_HEIGHT}; padding:0 8px; margin:0 0 8px; background:#1b1b20; border:1px solid #3a3a42;
                     border-radius:6px; color:#fff; box-sizing:border-box;
                 ">
-                ${cellRow(miniSelect('サイズ', 'bridgeFontSize', BRIDGE_SIZE_OPTS))}
+                ${cellRow(miniSelect(N.size, 'bridgeFontSize', BRIDGE_SIZE_OPTS))}
                 ${bgImageCheck('bridgeUseBgImage', !!design.bridgeUseBgImage)}`),
             colors: () => window.App.FreeBuild.head('第○問') + face(`<div class="lk-colors">${colorSwatch('背景', 'bridgeBgColor') + colorSwatch('文字', 'bridgeTextColor')}</div>`),
             sound: bodyHtml.sound,
@@ -506,7 +486,7 @@ App.Design = {
         };
         const resultBody = {
             place: () => face(`
-                ${cellRow(miniSelect('正解者のサイズ', 'resultNameSize', RESULT_SIZE_OPTS))}
+                ${cellRow(miniSelect(`正解者の${N.size}`, 'resultNameSize', RESULT_SIZE_OPTS))}
                 ${bgImageCheck('resultUseBgImage', design.resultUseBgImage !== false)}`),
             colors: () => window.App.FreeBuild.head('結果') + face(`<div class="lk-colors">${colorSwatch('背景', 'resultBgColor') + colorSwatch('見出し', 'resultLabelColor') + colorSwatch('正解者', 'resultNameColor')}</div>`),
             sound: bodyHtml.sound,
@@ -524,8 +504,8 @@ App.Design = {
                     width:100%; height:${CONTROL_HEIGHT}; min-height:${CONTROL_HEIGHT}; padding:0 8px; margin:0 0 8px; background:#1b1b20; border:1px solid #3a3a42;
                     border-radius:6px; color:#fff; box-sizing:border-box;
                 ">
-                ${cellRow(miniSelect('サイズ', 'titleFontSize', TITLE_SIZE_OPTS) + miniSelect('左右', 'titleAlign', [{ v: '', t: '中央' }, { v: 'left', t: '左寄せ' }, { v: 'right', t: '右寄せ' }])
-                    + miniSelect('上下', 'titleVAlign', [{ v: 'top', t: '上' }, { v: '', t: '中央' }, { v: 'bottom', t: '下' }]))}
+                ${cellRow(miniSelect(N.size, 'titleFontSize', TITLE_SIZE_OPTS) + miniSelect(N.align, 'titleAlign', [{ v: '', t: '中央' }, { v: 'left', t: '左寄せ' }, { v: 'right', t: '右寄せ' }])
+                    + miniSelect(N.valign, 'titleVAlign', [{ v: 'top', t: '上' }, { v: '', t: '中央' }, { v: 'bottom', t: '下' }]))}
                 ${bgImageCheck('titleUseBgImage', !!design.titleUseBgImage)}`),
             colors: () => window.App.FreeBuild.head('タイトル') + face(`<div class="lk-colors">${colorSwatch('背景', 'titleBgColor') + colorSwatch('文字', 'titleColor')}</div>`),
             sound: bodyHtml.sound,
@@ -752,12 +732,17 @@ App.Design = {
         };
         if (!activeBody.timer) activeBody.timer = timerBody;
         // 正解表示 — 判定演出・正解の出し方・併せて表示（reveal.js）
-        if (slide !== 'bridge' && slide !== 'result' && slide !== 'title' && window.App.Reveal) activeBody.reveal = () => '<div id="ds-reveal" class="ds-card"></div>';
+        // 解答者の画面 — 正解発表の時だけの物ではないので、どの形式でも別の見出し（2027-01-02 持ち主「ほかも全部はい」）
+        if (slide !== 'bridge' && slide !== 'result' && slide !== 'title' && window.App.Reveal) {
+            if (window.App.Reveal.hasDesign()) activeBody.reveal = () => '<div id="ds-reveal" class="ds-card"></div>';
+            activeBody.player = () => '<div id="ds-player" class="ds-card"></div>';
+        }
 
         // スマホのセット設定では「見た目」と「音・演出」を別の行から開く（_tabsMode）
         const allTabs = [
             ...window.App.FreeBuild.TABS[free ? 'on' : 'off'].map(([key, label]) => ({ key, label, g: 'look' })),
-            { key: 'reveal', label: window.App.Reveal.tabName(), g: 'look' },
+            { key: 'reveal', label: '正解発表', g: 'look' },
+            { key: 'player', label: '解答者の画面', g: 'look' },
             { key: 'sound', label: 'サウンド', g: 'fx' },
             { key: 'timer', label: '演出', g: 'fx' },
         ];
@@ -778,8 +763,10 @@ App.Design = {
         };
         const wireBody = (body, onChange = changed(body)) => {
             body.querySelector('#design-grid-config-btn')?.addEventListener('click', () => this._openGridModal(design, onChange));
-            const rvBox = body.querySelector('#ds-reveal');
-            if (rvBox) window.App.Reveal.renderDesign(rvBox, window.App.Data.currentConfig || {}, () => { if (onChange) onChange(); });
+            [['#ds-reveal', 'renderDesign'], ['#ds-player', 'renderPlayer']].forEach(([id, draw]) => {
+                const box = body.querySelector(id);
+                if (box) window.App.Reveal[draw](box, window.App.Data.currentConfig || {}, () => { if (onChange) onChange(); });
+            });
             body.querySelectorAll('input[type="text"][data-key], input[type="number"][data-key]').forEach(inp => {
                 inp.oninput = () => {
                     design[inp.dataset.key] = inp.value;

@@ -50,9 +50,10 @@ App.ItemGrid = {
         return r > 0 && c > 0 ? { rows: r, cols: c } : { rows: 0, cols: 0 };
     },
     // 「縦・横・個数」の数字 — どの形式も同じ部品。いつも今見えている数（2026-12-31 持ち主）
-    sizeHtml: function (id, maxN, name) {
+    //   names … 行と列が決まった物の時の呼び名（ジャンル×点は「得点レベル・ジャンル数」— panel_board.js genreSize）
+    sizeHtml: function (id, maxN, name, names) {
         const f = (t, k, max) => this.countHtml(t, `${id}-${k}`, { max });
-        return `${f('縦', 'rows', 10)}${f('横', 'cols', 10)}${maxN ? f(name || 'マス', 'n', maxN) : ''}`;
+        return `${f((names || {}).rows || '縦', 'rows', 10)}${f((names || {}).cols || '横', 'cols', 10)}${maxN ? f(name || 'マス', 'n', maxN) : ''}`;
     },
     // 名前つきの「− 数 ＋」1つ。どの形式の書く画面でも使う（class="pbg-size" の中に並べる）。変わったら欄に change が届く。減らすと中身が消える時に確かめるのは使う側
     countHtml: function (name, id, opt) {
@@ -160,19 +161,18 @@ App.ItemGrid = {
         const wrap = document.getElementById('ig-wrap');
         if (!wrap) return;
         this.sync();
-        const k = this.kind(C);
-        if (!k) return;
+        const k = this.kind(C), G = window.App.CardGrid;
+        if (!k) { if (G && G.kind(C)) G.render(C, G.kind(C)); return; } // カードの盤は card_grid.js が描く（横だけを変えると枚数が同じで、前は古い列のままだった）
         const rows = this.rows(k);
         const n = rows.length;
         const sz = this.size();
         const grid = wrap.querySelector('.ig-grid');
         // 1列（縦に並ぶだけ）の時は盤を出さない — 行の並びがそのまま場所
         const cols = sz.cols || 0;
-        if (cols < 2 || n < 2) { grid.innerHTML = ''; grid.hidden = true; return; }
+        if (cols < 2 || n < 2) { grid.innerHTML = ''; grid.hidden = true; wrap.querySelector('.pb-map')?.remove(); return; }
         grid.hidden = false;
         this._sel = Math.max(0, Math.min(this._sel, n - 1));
         const total = Math.max(n, sz.rows * sz.cols);
-        grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, ${this.phone() ? '1fr' : '104px'}))`;
         let html = '';
         for (let i = 0; i < total; i++) {
             const r = rows[i];
@@ -181,7 +181,8 @@ App.ItemGrid = {
             html += `<button type="button" class="pbg-cell${txt ? ' has' : ''}${i === this._sel ? ' on' : ''}" data-i="${i}"><b>${this.esc(k.no(r, i))}</b><span>${this.esc(txt.slice(0, 24))}</span></button>`;
         }
         grid.innerHTML = html;
-        if (window.App.PanelBoard && window.App.PanelBoard.fitCells) window.App.PanelBoard.fitCells(grid);
+        window.App.PanelBoard.halfGrid(grid, cols, Array.from({ length: total }, (_, i) => ({ c: i !== this._sel && rows[i] && this.written(k, rows[i]) ? 'var(--qc-sub)' : '', on: i === this._sel })));
+        window.App.PanelBoard.fitCells(grid);
         grid.querySelectorAll('.pbg-cell[data-i]').forEach(b => {
             b.onclick = () => {
                 const i = Number(b.dataset.i);
