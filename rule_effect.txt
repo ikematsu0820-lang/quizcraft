@@ -1,0 +1,2 @@
+== mine rule_effect exit 0 75s
+rule effect ok

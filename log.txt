@@ -1,0 +1,43 @@
+== mine rule_effect exit 0 75s
+rule effect ok
+== mine rule_fields exit 1 38s
+ERR PC choice turn 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR スマホ choice nominate 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR PC sort normal 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":true,"タイムレース":true}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":true,"タイムレース":true}）
+ERR PC choice nominate 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR PC sort turn 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR スマホ sort normal 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":true,"タイムレース":true}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":true,"タイムレース":true}）
+ERR PC sort nominate 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR スマホ sort turn 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR スマホ sort nominate 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR スマホ panel_quiz turn 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR PC panel_genre turn 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR PC panel_quiz turn 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR スマホ panel_quiz nominate 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR PC panel_genre nominate 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR PC panel_quiz nominate 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR スマホ panel_genre turn 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR スマホ panel_genre nominate 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR スマホ panel_many turn 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR スマホ panel_many nominate 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR PC panel_many turn 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR スマホ card_game turn 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR PC panel_many nominate 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR PC card_game turn 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR スマホ card_sum turn 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR PC card_sum turn 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR スマホ rank_pick normal 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR PC rank_pick normal 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR PC rank_rl normal 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR スマホ rank_rl normal 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR PC rank_hb normal 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR スマホ rank_hb normal 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR PC num_group normal 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR スマホ num_group normal 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true,"合計時間":false,"タイムレース":false}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false,"合計時間":false,"タイムレース":false}）
+ERR PC slideshow normal 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false}）
+ERR スマホ slideshow normal 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false}）
+ERR PC slide_flow normal 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false}）
+ERR PC slide_two normal 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false}）
+ERR スマホ slide_flow normal 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false}）
+ERR スマホ slide_two normal 部屋の設定: {"解答回数":false,"タップで確定":false,"誤答後":true}（決まりは {"解答回数":false,"タップで確定":false,"誤答後":false}）
+NG 54
