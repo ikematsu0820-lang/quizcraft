@@ -324,7 +324,7 @@ const groups = {
       const me = await p.evaluate((room) => Object.keys(window.__fakeDb._get(`rooms/${room}/players`)).find(k => k !== 'z1'), room);
       await run(p, 'pl-dead', '脱落・勝ち抜けの知らせ', { box: '#player-dead-overlay' }, async (p) => { await p.evaluate(([room, me]) => window.__fakeDb.ref(`rooms/${room}/players/${me}`).update({ isAlive: false }), [room, me]); }, {}, { ...O, ms: 4200 });
       await p.evaluate(([room, me]) => window.__fakeDb.ref(`rooms/${room}/players/${me}`).update({ isAlive: true }), [room, me]); await W(p, 500);
-      await run(p, 'pl-rank', '最終結果', { box: '#player-ranking-overlay' }, async (p) => { await st({ step: 'final_ranking', finalTop: 0, finalReveal: 0 }); }, {}, { ...O, ms: 1500 });
+      await run(p, 'pl-rank', '最終結果', { box: '#player-ranking-overlay' }, async (p) => { await st({ step: 'final_ranking', finalFrom: 0 }); }, {}, { ...O, ms: 1500 });
       await run(p, 'pl-ended', '「クイズは終了しました」', { box: '#player-ended .pe-card', bg: '#player-ended' }, () => { showRoomEnded(false); }, {}, O);
       await p.context().close();
     }

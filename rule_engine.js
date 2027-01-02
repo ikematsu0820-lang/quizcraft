@@ -526,7 +526,8 @@ App.RuleEngine = {
     // 司会者がその場で入れる点（2026-12-28 持ち主「その場で点を与えるを選んでおけば、余計なボタンが出題者画面に出ない」）
     //   点は、遊んでいる時に司会者が数字で打つ（2027-01-01 持ち主「点の札も入力式にするから、ここになくてもいい」）。ルールで決めるのは 出す／なし（conf.hostPts: false）だけ。
     //   配点「司会が決める」（scoreType 'host'）は、「なし」でも出す。サドンデスの間（sudden.js）は点が動かないので出さない。出さない時は null
-    //   own  … 前のセットで自分で書いた札の点（conf.hostPts の並び。消さずに、そのままの並びで出す）
+    //   own  … 前のセットで自分で書いた札の点（conf.hostPts の並び。消さずに、そのままの並びで持つ）
+    //   more … own のうち、下のボタン（pair）に無い点。司会者の画面に出すのはこれ（2027-01-02 前は「+1 −1」と書いたセットで、同じ札が2段に並んだ）
     //   base … 打っていない間の [足す点, 引く点]。auto() は今の配点（rule_card.js chipPts が「？」と同じ中身から出す。出せない時は null → 一律の点）
     //   pair … ボタンに出す [足す点, 引く点]。打った数（typed）があれば、その数の ＋と−
     // ---------------------------------------------------------
@@ -537,7 +538,8 @@ App.RuleEngine = {
         if (c.gameType === 'timerace' || c.sudden || (c.hostPts === false && !host)) return null;
         const u = Math.max(1, Math.abs(parseInt(c.uniformPts)) || 1), n = this.hostNum(typed);
         const base = (!host && auto && auto()) || [u, -u];
-        return { own: this.cleanChips(Array.isArray(c.hostPts) ? c.hostPts : []), base, pair: n ? [n, -n] : base };
+        const own = this.cleanChips(Array.isArray(c.hostPts) ? c.hostPts : []), pair = n ? [n, -n] : base;
+        return { own, more: own.filter(x => !pair.includes(x)), base, pair };
     },
     // 札の点をそろえる — 0 と同じ点は除き、多くて6つ（並びは入れた順のまま）
     cleanChips: function (list) {
@@ -1090,6 +1092,28 @@ App.RuleEngine = {
         const out = [];
         sorted.forEach((p, i) => { out.push(i > 0 && cmp(sorted[i - 1], p) === 0 ? out[i - 1] : i + 1); });
         return out;
+    },
+
+    // 順位の画面（途中経過・最終結果）に並べる人 — 司会者・モニター・解答者は、みなこれを今の点から作る（2027-01-02 前は3つの画面が別々に数え、伏せる人数を控えていた）
+    //   from … 何位まで発表したか（status.finalFrom。3位まで発表したら 3、まだなら FINAL_TOP + 1、全部見せてよい時は 0 か無し）。
+    //          人数でなく順位で持つので、発表の途中で点が変わって入れ替わっても同点になっても、まだ発表していない順位は伏せたまま
+    //   rows … [{ id, p, rank, out, hide }]。脱落した人は順位なし（rank: null）で一番後ろ
+    //   next … 次に発表する順位と人数（{ rank, n }。同じ順位はまとめて）。もう無ければ null
+    FINAL_TOP: 3,
+    standings: function (players, conf, from) {
+        const all = Object.entries(players || {}).filter(([, p]) => p && p.name).map(([id, p]) => ({ id, p }));
+        const cmp = this.comparator(conf, 'periodScore');
+        const sorted = all.sort((a, b) => cmp(a.p, b.p));
+        const alive = sorted.filter(x => x.p.isAlive !== false), rks = this.ranksOf(alive.map(x => x.p), conf, 'periodScore');
+        const rows = alive.map((x, i) => ({ ...x, rank: rks[i], out: false, hide: rks[i] < (Number(from) || 0) }))
+            .concat(sorted.filter(x => x.p.isAlive === false).map(x => ({ ...x, rank: null, out: true, hide: false })));
+        const wait = rows.filter(r => r.hide), rank = Math.max(...wait.map(r => r.rank));
+        return { rows, next: wait.length ? { rank, n: wait.filter(r => r.rank === rank).length } : null };
+    },
+    // 最終結果の始まり — 2人以上なら1位まで全部伏せて、3位から発表する
+    finalStart: function (players, conf) {
+        const n = this.standings(players, conf).rows.filter(r => !r.out).length;
+        return n > 1 ? this.FINAL_TOP + 1 : n;
     },
 
     // ---------------------------------------------------------

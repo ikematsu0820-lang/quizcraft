@@ -78,10 +78,12 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   }
   {
     const look = () => { const e = document.getElementById('hc-pts'); return !e || e.classList.contains('hidden') ? '出ない' : [...e.querySelectorAll('[data-d]')].map(x => x.textContent).join(' '); };
-    for (const [name, extra] of [['何もなし', {}], ['なし', { hostPts: false }]]) {
+    // 前に書いた札が配点と同じなら、出すのは1つだけ（2027-01-02 前は同じ「+3 −3」が2段に並んだ）。違う点の札は残り、ほかの数を打っている間は全部出る。セットに入っている札は消えない
+    for (const [name, extra] of [['何もなし', {}], ['なし', { hostPts: false }], ['同じ札', { hostPts: [3, -3] }], ['1つだけ同じ', { hostPts: [3, 5] }]]) {
       const p = await page(390, 844);
       await start(p, { mode: 'nominate', scoreType: 'uniform', uniformPts: 3, ...extra }, { type: 'free_oral', q: 'Q', correct: ['a'] });
-      out.push(`${name}=${await p.evaluate(look)}`);
+      const first = await p.evaluate(look); await p.evaluate(() => window.App.HostConsole.typePts(7));
+      out.push(`${name}=${first}${extra.hostPts ? `>${await p.evaluate(look)}>${await p.evaluate(() => JSON.stringify(window.App.Data.currentConfig.hostPts))}` : ''}`);
       if (name === '何もなし') await p.screenshot({ path: `${OUT}/host-pts-default.png` });
       await p.close();
     }

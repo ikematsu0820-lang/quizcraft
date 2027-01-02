@@ -34,8 +34,8 @@ const DRIVE = {
   seTick: [base, { ...base, timer: { ms: 4, now: 1 } }],
   seTimeUp: [base, { ...base, timer: { ms: 0.2, now: 1 } }],
   seResult: [base, { step: 'reveal_player', qIndex: 1 }],
-  seDrumroll: [{ step: 'final_ranking', qIndex: 0, finalTop: 2, finalReveal: 0 }, { step: 'final_ranking', qIndex: 0, finalTop: 2, finalReveal: 1 }],
-  seFanfare: [{ step: 'final_ranking', qIndex: 0, finalTop: 2, finalReveal: 1 }, { step: 'final_ranking', qIndex: 0, finalTop: 2, finalReveal: 2 }],
+  seDrumroll: [{ step: 'final_ranking', qIndex: 0, finalFrom: 4 }, { step: 'final_ranking', qIndex: 0, finalFrom: 2 }],
+  seFanfare: [{ step: 'final_ranking', qIndex: 0, finalFrom: 2 }, { step: 'final_ranking', qIndex: 0, finalFrom: 1 }],
 };
 (async () => {
   const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');

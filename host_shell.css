@@ -390,8 +390,11 @@
 /* 参加者を開いている間（host_studio.js toggleParticipantsPage）。1列の画面は参加者だけのページに。
    PCの2列は、右の列の解答者が参加者に替わるだけで、問題・小さな並び・下の帯は動かさない（前は左が空になり、「閉じる」が左へ飛んだ 2027-01-01 持ち主） */
 #host-control-view.show-participants .tos { display: none; } /* 順番を決める欄は、参加者と同じ場所 */
+/* 最終結果では、順位の一覧が参加者に替わる（2027-01-02 前は「閉じる」に変わるだけで、一覧が出なかった） */
+#host-control-view.hf-final.show-participants #host-final-board { display: none; }
+#host-control-view.hf-final #console-participants-page { order: -4; }
 @media (max-width: 1099px) {
-    #host-control-view.show-participants:not(.hf-final) :is(.simple-studio-main > :not(#console-participants-page), .hc-row, .studio-bottom-bar) { display: none; } /* 最終結果は順位が出たまま */
+    #host-control-view.show-participants :is(.simple-studio-main > :not(#console-participants-page), .hc-row, .studio-bottom-bar) { display: none; }
 }
 #host-control-view #console-participants-title { min-height: 24px; margin: 0; padding: 0; border: none; color: var(--qc-sub); font-size: var(--fs-xs); }
 #host-control-view #console-participants-grid { display: flex; flex-direction: column; gap: 4px; }
@@ -708,6 +711,11 @@
     #host-control-view.hf-final .simple-studio-main > *,
     #host-control-view.hf-final .simple-studio-main > .console-card-wrapper > * { grid-column: 1 / -1; grid-row: auto; justify-self: center; width: 100%; max-width: 608px; }
     #host-control-view.hf-final .simple-studio-main > :is(.simple-player-section, #console-participants-page) { grid-column: 1 / -1; grid-row: auto; position: static; max-height: none; overflow: visible; }
+    /* 最終結果の参加者は、順位の一覧と同じ高さ（見出しと1人1行）。替わっても下のモニターが動かない */
+    #host-control-view.hf-final #console-participants-page { gap: 8px; }
+    #host-control-view.hf-final #console-participants-title { min-height: 0; color: var(--qc-text); font-size: var(--fs-lg); font-weight: 500; }
+    #host-control-view.hf-final #console-participants-grid > .pp-row { grid-template-columns: minmax(0, 1fr) auto 280px; min-height: 48px; padding: 2px 6px 2px 12px; }
+    #host-control-view.hf-final .pp-row > .hc-score { grid-column: 3; grid-row: 1; }
     #host-control-view.hf-final .studio-bottom-bar {
         position: sticky; left: auto; right: auto; width: 100%; padding: 12px 16px calc(12px + var(--bb-safe, env(safe-area-inset-bottom, 0px))); border-radius: 20px 20px 0 0;
     }

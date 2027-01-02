@@ -212,6 +212,7 @@ function addLeaveButton() {
 // 司会者がクイズを終えた時の画面（moved … 同じ人が別の端末で入り直した時、前の端末に出す）
 function showRoomEnded(moved) {
     PlayerSession.clear();
+    watchFinalOff();
     if (document.getElementById('player-ended')) return;
     const box = document.createElement('div');
     box.id = 'player-ended';
@@ -1194,6 +1195,7 @@ function updateUI() {
     waitMsg.classList.add('hidden');
     resultOverlay.classList.add('hidden');
     rankingOverlay.classList.add('hidden');
+    if (st.step !== 'final_ranking') watchFinalOff();
     buzzArea.classList.add('hidden'); // ★追加: 毎回隠して、必要な時だけ出す
     window.App.LetterPick.hidePlayer();
 
@@ -2550,40 +2552,36 @@ function renderResultScreen(p) {
     document.getElementById('player-quiz-area').classList.remove('hidden');
 }
 
+// 最終結果。出している間だけ全員の点を受け取り、司会者が点を直したらすぐ変える（2027-01-02 前は開いた時に1回読むだけで、ほかの人の点は前のままだった）
+const _final = { ref: null, cb: null, room: null, players: null };
+function watchFinal(roomId, paint) {
+    if (_final.ref && _final.room !== roomId) watchFinalOff();
+    if (_final.ref) { _final.paint = paint; if (_final.players) paint(); return; }
+    _final.room = roomId; _final.paint = paint;
+    _final.ref = window.db.ref(`rooms/${roomId}/players`);
+    // 外す時は自分の受け取り口だけ（watchLobbyRoster と同じ）
+    _final.cb = _final.ref.on('value', snap => { _final.players = snap.val() || {}; _final.paint(); });
+}
+function watchFinalOff() {
+    if (!_final.ref) return;
+    _final.ref.off('value', _final.cb);
+    _final.ref = _final.players = null;
+}
 function showFinalResult(roomId, myId, st) {
     const overlay = document.getElementById('player-ranking-overlay');
     overlay.classList.remove('hidden');
 
-    window.db.ref(`rooms/${roomId}/players`).once('value', snap => {
-        const players = snap.val() || {};
-        // 並べ方・順位は司会者・モニターと同じ（ルールの同点の扱い・脱落した人は順位を付けず後ろへ）
-        //   前は点だけで並べていて、サバイバルで脱落した人が「2位 0点」のように出ていた
-        const RE = window.App && window.App.RuleEngine;
-        const all = Object.keys(players).map(k => ({ id: k, ...players[k] })).filter(p => p.name);
-        const sorted = RE ? RE.sortPlayers(all, roomConfig, 'periodScore') : all.sort((a, b) => (b.periodScore || 0) - (a.periodScore || 0));
-        const aliveSorted = sorted.filter(p => p.isAlive !== false);
-        const rks = RE && RE.ranksOf ? RE.ranksOf(aliveSorted, roomConfig, 'periodScore') : null;
-        const arr = sorted.map(p => ({ id: p.id, name: p.name, score: p.periodScore || 0, out: p.isAlive === false }));
-        let ai = 0;
-        arr.forEach((p, i) => {
-            if (p.out) return;
-            const b = arr[i - 1];
-            p.rank = rks ? rks[ai] : ((b && !b.out && b.score === p.score) ? b.rank : ai + 1);
-            ai++;
-        });
+    watchFinal(roomId, () => {
+        // 並べ方・順位・伏せる人は、司会者・モニターと同じ1か所から（rule_engine.js standings）
+        const arr = window.App.RuleEngine.standings(_final.players, roomConfig, st && st.finalFrom).rows
+            .map(({ id, p, rank, out, hide }) => ({ id, name: p.name, score: p.periodScore || 0, rank, out, hide }));
         const surv = roomConfig.gameType === 'survival';
         const outWord = roomConfig.gameType === 'winthrough' ? '失格' : '脱落';
         const unit = roomConfig.gameType === 'timerace' ? '問正解' : '点';
 
-        const myRankIdx = arr.findIndex(p => p.id === myId);
-        const myData = arr[myRankIdx];
-        // 上位は 3位 → 2位 → 1位 と司会者が1人ずつ発表する — まだの人は伏せる（モニターと同じ）
-        const fTop = st && typeof st.finalTop === 'number' ? st.finalTop : 0;
-        const fRev = st && typeof st.finalReveal === 'number' ? st.finalReveal : fTop;
-        const hiddenN = Math.max(0, fTop - fRev);
-
+        const myData = arr.find(p => p.id === myId);
         if (myData) {
-            const mine = myRankIdx < hiddenN;
+            const mine = myData.hide; // 上位は 3位 → 2位 → 1位 と司会者が1人ずつ発表する — まだの人は伏せる（モニターと同じ）
             // 自分の順位は金のメダル（2026-12-22 新しい型）。発表前は伏せる
             document.getElementById('player-my-rank').innerHTML = mine ? '<div class="pl-medal is-hidden"><b>？</b></div>' : myData.out ? outWord : PL.medal(myData.rank);
             document.getElementById('player-my-score').textContent = mine ? 'まもなく発表' : surv ? (myData.out ? `${myData.score}${unit}` : '勝ち残り') : `${myData.score}${unit}`;
@@ -2591,17 +2589,10 @@ function showFinalResult(roomId, myId, st) {
 
         const list = document.getElementById('player-leaderboard');
         list.innerHTML = '';
-        arr.slice(0, 5).forEach((p, i) => {
+        arr.slice(0, 5).forEach((p) => {
             const div = document.createElement('div');
-            div.style.display = 'flex';
-            div.style.justifyContent = 'space-between';
-            div.style.padding = '8px';
-            div.style.borderBottom = '1px solid #444';
-            div.style.color = (p.id === myId) ? 'var(--color-primary)' : 'var(--color-text)';
-            div.style.fontWeight = (p.id === myId) ? 'bold' : 'normal';
-
-            div.className = "lb-row" + (p.id === myId ? " me" : ""); div.removeAttribute("style");
-            div.innerHTML = i < hiddenN
+            div.className = "lb-row" + (p.id === myId ? " me" : "");
+            div.innerHTML = p.hide
                 ? `<span class="lb-rank">${p.out ? '—' : p.rank}</span><span class="lb-name">？？？</span><span class="lb-score">—</span>`
                 : `<span class="lb-rank">${p.out ? '—' : p.rank}</span><span class="lb-name">${String(p.name || "").replace(/</g, "&lt;")}</span><span class="lb-score">${p.out ? outWord : surv ? '勝ち残り' : `${p.score}${unit}`}</span>`;
             list.appendChild(div);
@@ -2637,11 +2628,9 @@ function unlockChoices() {
 
 // 最終結果を1人ずつ開く時の音 — 開く前はドラムロール、1位でファンファーレ（モニターと同じ）
 function playFinalSfx(st, prev) {
-    if (!st || st.step !== 'final_ranking' || typeof st.finalTop !== 'number' || !st.finalTop) return;
-    const rev = st.finalReveal || 0;
-    const prevRev = prev && prev.step === 'final_ranking' ? (prev.finalReveal || 0) : -1;
-    if (rev === prevRev) return;
-    playerScene(rev >= st.finalTop ? 'seFanfare' : 'seDrumroll');
+    if (!st || st.step !== 'final_ranking' || !st.finalFrom) return;
+    if (prev && prev.step === 'final_ranking' && prev.finalFrom === st.finalFrom) return;
+    playerScene(st.finalFrom === 1 ? 'seFanfare' : 'seDrumroll');
 }
 
 // 遊ぶ場所（司会者が待合室で選ぶ）— スマホだけ（モニター無し）か

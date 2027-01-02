@@ -18,7 +18,7 @@ const G = '#00ff00';
       const l = [...M.querySelectorAll(sel)].map(e => { const s = getComputedStyle(e); return s.backgroundColor + ' ' + s.color; });
       return l.length ? l.join('|') : 'なし';
     };
-    const fin = [{ step: 'final_ranking', finalTop: 3, finalReveal: 3 }, '.th-rank-no'];
+    const fin = [{ step: 'final_ranking', finalFrom: 1 }, '.th-rank-no'];
     const S = { 最終結果: [[pick], ...fin], 途中経過: [[pick], { step: 'intermediate_ranking' }, '.th-rank-no'], '第◯問': [[pick], { step: 'reveal_q_num' }, '.bv-tv-no'], '5つの選択肢': [[five], { step: 'reveal_q' }, '.tv-row .choice-prefix'], '最後が〇✕の問題': [[ox, pick], ...fin] };
     for (const t of T.list.filter(t => t.tv)) for (const [name, [qs, st, sel]] of Object.entries(S)) {
       const of = (o) => draw(qs, { ...T.apply({}, t.id), cSkin: 'tv', ...o }, st, sel), mine = { numColor: G };
