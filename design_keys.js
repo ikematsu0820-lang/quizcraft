@@ -50,7 +50,7 @@ App.DesignKeys = {
             cFontSize: items, cPrefixType: items,
             cAlign: (c) => items(c) && !c.allItemImg, // 画像の下の字は、いつも真ん中
             cPrefixColor: (c) => items(c) && !c.d.stage,
-            numColor: (c) => items(c) && !c.board && !!c.d.stage && !(c.pick && c.d.cPalette === 'four'), // 記号の札の色（4色の時は決まった4色）
+            numColor: (c) => items(c) && !c.board && !!c.d.stage && !App.DesignKeys.four(c.pick, c.d), // 記号の札の色
             tagColor: (c) => !!c.d.stage, // 「第1問」と番組名の札
             cSkin: (c) => c.pick || c.card, cPalette: (c) => c.pick || (c.card && c.few), arrange: (c) => c.pick,
             cImgMode: (c) => c.itemImg,
@@ -79,6 +79,14 @@ App.DesignKeys = {
     // その設定を出すか（c は here() の答え）
     on: function (key, c) { const f = this.KEYS[key]; c = c || this.here(); return !f || (c.deck ? this.DECK.includes(key) && (key !== 'numColor' || c.d.cPalette !== 'four') : !!f(c)); },
     DECK: ['qSkin', 'cSkin', 'cPalette', 'numColor', 'tagColor', 'cPrefixType'], // フリー（deck.js）が使う物
+
+    // 4色の択一: 記号は決まった4色なので、「記号の色」は欄に出さず、描く時も使わない（最終結果の順位の番号は、テーマの色）。欄（KEYS.numColor）も描く側（worn）もここを見る
+    four: (pick, d) => !!pick && d.cPalette === 'four',
+    // モニターに着せるデザイン。1色の時に選んだ色は消さずに残るので、ここで外す（1色に戻すと、また効く 2027-01-02 持ち主）。qs … セットの問題
+    worn: function (d, qs) {
+        if (!d || !d.numColor || !this.four((qs || []).some(q => q && q.type === 'choice' && !q.ox && !q.sides && !q.dk && !App.isDobonQ(q)), d)) return d;
+        return { ...App.Themes.fresh(d), numColor: '' };
+    },
 
     // シートの上の見本の場面: 「正解発表」は正解の画面（無い形式は盤・問題のまま）
     scene: function () {

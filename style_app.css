@@ -947,7 +947,6 @@ body.cs-kb #cs-screen .cs-newbar { display: none; }
 .cs-epage .cs-ebar { background: rgba(10, 12, 18, 0.96); border-top-color: #2a2f3a; }
 
 /* 下からのパネルの上の行: 地と同じ色、「閉じる」は文字だけ（ほかの画面の戻ると同じ軽さ） */
-#cm-sheet .cm-sheet-head { background: var(--qc-s1); }
 #cm-sheet .cm-sheet-head .cm-ghost-btn { border: none; padding: 0 4px; color: var(--qc-sub, #8b8b95); }
 
 /* まとめて貼り付け: 説明は1行、書く欄は枠なしで広く、下に金のボタン1つ */

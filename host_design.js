@@ -589,7 +589,8 @@ App.Design = {
             const QI = window.App.QuestionImage, qb = QI ? (QI.bg || '') : '';
             const qbBtns = QI ? `<button type="button" data-qbg-pick class="ds-qbg-pick${qb ? ' has' : ''}" style="${qb ? `background:center/cover no-repeat url(${qb});` : ''}">${qb ? '' : `${window.App.Icons.svg('image', 14)}<span>画像を選ぶ</span>`}</button>
                             ${qb ? '<button type="button" data-qbg-clear class="ds-qbg-clear" title="削除">×</button>' : ''}` : '';
-            const only1 = !QI || here.deck ? '' : pcRows ? face(dsRow('この問題だけ', qbBtns)) : `<div class="ds-qbg"><span class="ds-qbg-label">この問題だけの背景</span>${qbBtns}</div>`;
+            const ONLY1 = 'この問題だけ'; // すぐ上が「背景」の見出しなので、背景とは書かない。スマホもPCも同じ名前（2027-01-02 持ち主）
+            const only1 = !QI || here.deck ? '' : pcRows ? face(dsRow(ONLY1, qbBtns)) : `<div class="ds-qbg"><span class="ds-qbg-label">${ONLY1}</span>${qbBtns}</div>`;
             // 段の見出し
             const head = FB.head, mine = FB.mineHtml(design);
             const chipBase = 'min-width:0; padding:var(--ds-chip-p, 8px 4px); border-radius:6px; cursor:pointer; text-align:center; box-sizing:border-box;';

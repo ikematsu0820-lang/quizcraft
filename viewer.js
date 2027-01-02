@@ -743,7 +743,7 @@ window.App.Viewer = {
         const deck = window.App.Deck.monitor(this, viewContainer, st);
         if (window.App.Themes) {
             const themeQ = this.questions[st.qIndex] || this.questions[0] || {};
-            window.App.Themes.applyToElement(viewContainer, themeQ.design);
+            window.App.Themes.applyToElement(viewContainer, window.App.DesignKeys.worn(themeQ.design, this.questions));
             this.renderDecor(viewContainer, deck ? null : themeQ.design, st); // フリーの画面には、自分で置いた物だけを映す
         }
         // 陣取りパネル: 盤面全体は territory.js が上に重ねて出す（すみの小さな盤面は使わない）

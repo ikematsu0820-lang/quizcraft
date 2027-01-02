@@ -170,8 +170,6 @@
     height: var(--rp-num-h, 42px) !important; min-height: 0 !important; width: var(--rp-step-w, 36px) !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important;
     background: transparent; border: none !important; box-shadow: none !important; color: var(--sw-sub); font-size: var(--fs-md) !important;
 }
-/* 下から出るパネルの見出しも、パネルと同じ地に */
-.cm-sheet-panel:has(#creator-inline-rules) .cm-sheet-head { background: var(--sw-bg) !important; }
 /* オン/オフのスイッチはアンバー */
 #cm-sheet-body :is(#creator-inline-rules, #ds-reveal) input[type="checkbox"] { background: #2a2a31 !important; }
 #cm-sheet-body :is(#creator-inline-rules, #ds-reveal) input[type="checkbox"]:checked { background: var(--sw-led) !important; }

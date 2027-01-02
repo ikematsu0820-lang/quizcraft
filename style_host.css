@@ -4505,7 +4505,8 @@ body.cs-on #creator-view, .landing-view { --view-foot: 0px; }
     max-height: 90vh;
     max-height: 90dvh;
     overflow-y: auto;
-    padding: 0 16px calc(20px + env(safe-area-inset-bottom));
+    --sheet-x: 16px;
+    padding: 0 var(--sheet-x) calc(20px + env(safe-area-inset-bottom));
     background: #111114;
     border-radius: 18px 18px 0 0;
     box-sizing: border-box;
@@ -4528,7 +4529,6 @@ body.cs-on #creator-view, .landing-view { --view-foot: 0px; }
     align-items: center;
     justify-content: space-between;
     padding: 12px 0 10px;
-    background: #111114;
     color: #f2f2f4;
     font-weight: 400;
 }
@@ -4537,8 +4537,9 @@ body.cs-on #creator-view, .landing-view { --view-foot: 0px; }
     top: 62px;
     z-index: 2;
     padding-bottom: 12px;
-    background: #111114;
 }
+/* 上に留める帯は、シートの端から端まで・シートと同じ地。中身の幅だけだと、下を通る物の選んだ印（枠は外へ4px）が横に出る（2027-01-02 持ち主） */
+.cm-sheet-head, #cm-sheet-stage-wrap { margin-inline: calc(-1 * var(--sheet-x)); padding-inline: var(--sheet-x); background: inherit; }
 #cm-sheet-body select,
 #cm-sheet-body input[type="text"] {
     min-height: 42px !important;
