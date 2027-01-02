@@ -1,0 +1,44 @@
+ERR スマホ panel_genre nominate の欄: ["rp-multi-keep"]（決まりは ["rp-pb-pick","rp-pb-wrong"]）
+ERR スマホ panel_genre nominate の「？」: ["次のパネル","誤答のパネル","指名した人"]（決まりは ["次のパネル","誤答のパネル"]）
+ERR PC panel_genre nominate の欄: ["rp-multi-keep"]（決まりは ["rp-pb-pick","rp-pb-wrong"]）
+ERR PC panel_genre nominate の「？」: ["次のパネル","誤答のパネル","指名した人"]（決まりは ["次のパネル","誤答のパネル"]）
+ERR スマホ ドボン 最初: {"hit":"zero","pts":null,"field":"","card":"持ち点0","list":"問題終了"}（決まりは {"hit":"zero","pts":null,"field":"","card":"持ち点0","list":"ドボン・持ち点0"}）
+ERR スマホ 前のセット 0点の減点: {"hit":"deduct","pts":0,"field":"なし","card":"0点","list":"問題終了"}（決まりは {"hit":"deduct","pts":0,"field":"なし","card":"0点","list":"ドボン・0点"}）
+ERR スマホ panel_genre buzz の欄: []（決まりは ["rp-pb-pick","rp-pb-wrong"]）
+ERR スマホ 前のセット 0点の減点 同じ物を押す: {"hit":"deduct","pts":0,"field":"なし","card":"0点","list":"問題終了"}（決まりは {"hit":"deduct","pts":0,"field":"なし","card":"0点","list":"ドボン・0点"}）
+ERR PC panel_genre buzz の欄: []（決まりは ["rp-pb-pick","rp-pb-wrong"]）
+ERR スマホ ドボン 減点を選んだだけ: {"hit":"deduct","pts":null,"field":"なし","card":"0点","list":"問題終了"}（決まりは {"hit":"deduct","pts":1,"field":"1","card":"−1点","list":"ドボン・−1点"}）
+ERR PC ドボン 減点を選んだだけ: {"hit":"deduct","pts":null,"field":"なし","card":"0点","list":""}（決まりは {"hit":"deduct","pts":1,"field":"1","card":"−1点","list":""}）
+ERR PC panel_genre turn の欄: []（決まりは ["rp-pb-wrong"]）
+ERR スマホ panel_genre turn の欄: []（決まりは ["rp-pb-wrong"]）
+ERR PC ドボン セーフ3点: 0（決まりは 3）
+ERR PC ドボン 下げて1点まで: 0（決まりは 1）
+ERR PC panel_genre ルールが見る形と書いた問題の形: ["panelSay true→false","panelBoard false→true"]（決まりは []）
+ERR スマホ ドボン 脱落: {"hit":"out","pts":0,"field":"","card":"脱落","list":"問題終了"}（決まりは {"hit":"out","pts":0,"field":"","card":"脱落","list":"ドボン・脱落"}）
+ERR PC ドボン セーフ0点: 0（決まりは 1）
+ERR スマホ panel_genre ルールが見る形と書いた問題の形: ["panelSay true→false","panelBoard false→true"]（決まりは []）
+ERR スマホ ドボン セーフ3点: 0（決まりは 3）
+ERR スマホ ドボン 下げて1点まで: 0（決まりは 1）
+ERR スマホ ドボン セーフ0点: 0（決まりは 1）
+ERR スマホ 前のセット 決めていない: {"hit":"zero","pts":null,"field":"","card":"持ち点0","list":"問題終了"}（決まりは {"hit":"zero","pts":null,"field":"","card":"持ち点0","list":"ドボン・持ち点0"}）
+ERR スマホ 前のセット 決めていない 同じ物を押す: {"hit":"zero","pts":0,"field":"","card":"持ち点0","list":"問題終了"}（決まりは {"hit":"zero","pts":null,"field":"","card":"持ち点0","list":"ドボン・持ち点0"}）
+ERR PC panel_genre nominate の欄: ["rp-multi-keep"]（決まりは ["rp-pb-pick","rp-pb-wrong"]）
+ERR PC panel_genre nominate の「？」: ["次のパネル","誤答のパネル","指名した人"]（決まりは ["次のパネル","誤答のパネル"]）
+ERR PC 前のセット 決めていない 同じ物を押す: {"hit":"zero","pts":0,"field":"","card":"持ち点0","list":""}（決まりは {"hit":"zero","pts":null,"field":"","card":"持ち点0","list":""}）
+ERR PC panel_genre buzz の欄: []（決まりは ["rp-pb-pick","rp-pb-wrong"]）
+ERR PC panel_genre turn の欄: []（決まりは ["rp-pb-wrong"]）
+ERR スマホ panel_genre nominate の欄: ["rp-multi-keep"]（決まりは ["rp-pb-pick","rp-pb-wrong"]）
+ERR スマホ panel_genre nominate の「？」: ["次のパネル","誤答のパネル","指名した人"]（決まりは ["次のパネル","誤答のパネル"]）
+ERR スマホ panel_genre buzz の欄: []（決まりは ["rp-pb-pick","rp-pb-wrong"]）
+ERR PC panel_quiz nominate の「？」: ["次のパネル","誤答のパネル","指名した人"]（決まりは ["次のパネル","誤答のパネル"]）
+ERR スマホ 本番で引かれる点: 0（決まりは -1）
+ERR スマホ 前のセット 2点の減点: {"hit":"deduct","pts":2,"field":"2","card":"−2点","list":"問題終了・−2点"}（決まりは {"hit":"deduct","pts":2,"field":"2","card":"−2点","list":"ドボン・−2点"}）
+ERR スマホ 前のセット 2点の減点 同じ物を押す: {"hit":"deduct","pts":2,"field":"2","card":"−2点","list":"問題終了・−2点"}（決まりは {"hit":"deduct","pts":2,"field":"2","card":"−2点","list":"ドボン・−2点"}）
+ERR スマホ panel_genre turn の欄: []（決まりは ["rp-pb-wrong"]）
+ERR PC 本番で引かれる点: 0（決まりは -1）
+ERR スマホ panel_quiz nominate の「？」: ["次のパネル","誤答のパネル","指名した人"]（決まりは ["次のパネル","誤答のパネル"]）
+ERR PC panel_genre ルールが見る形と書いた問題の形: ["panelSay true→false","panelBoard false→true"]（決まりは []）
+ERR スマホ panel_genre ルールが見る形と書いた問題の形: ["panelSay true→false","panelBoard false→true"]（決まりは []）
+ERR PC panel_genre ルールが見る形と書いた問題の形: ["panelSay true→false","panelBoard false→true"]（決まりは []）
+ERR スマホ panel_genre ルールが見る形と書いた問題の形: ["panelSay true→false","panelBoard false→true"]（決まりは []）
+NG 43
