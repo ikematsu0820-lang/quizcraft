@@ -1,0 +1,10 @@
+スマホ panel_quiz: 欄 true・見本の時計 false
+PC panel_quiz: 欄 true・見本の時計 false
+PC panel_genre: 欄 true・見本の時計 false
+スマホ panel_genre: 欄 true・見本の時計 false
+スマホ panel_many: 欄 true・見本の時計 false
+PC panel_many: 欄 true・見本の時計 false
+スマホ card_sum: 欄 true・見本の時計 false
+PC card_sum: 欄 true・見本の時計 false
+timer sample ok（24か所・時計の形 14）
+code 0
