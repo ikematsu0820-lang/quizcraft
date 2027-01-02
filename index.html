@@ -161,7 +161,8 @@
         </div>
         <div class="view-body ts-wrap">
             <!-- 括りは形式ごと（2026-12-31 持ち主 — 前は「ゲーム」に4つ）。中の遊び方を直接選ぶ。どの形式がどの括りかは、ここ1か所だけ（スマホもPCも同じ並び。列と札の大きさはどの括りも同じ — style_app.css）。
-                 数字予想は「予想」に（2027-01-01 持ち主）。並べる所だけで、仕組みは一問一答の手書き（conf.nearPin）のまま -->
+                 数字予想は「予想」に（2027-01-01 持ち主）。並べる所だけで、仕組みは一問一答の手書き（conf.nearPin）のまま。
+                 位置や重なりを自由に決めるのは問題の中のデザインなので、形式として並べない（2027-01-02 持ち主「問題としてあるのがそもそもおかしい」。前に作った「フリー」のセットは、保存したセットから今までどおり開ける） -->
             <section class="ts-sec">
                 <div class="type-group-head">問題の形式</div>
                 <div class="ts-grid">
@@ -201,12 +202,6 @@
                     <button class="type-select-card" data-type="slideshow" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="m10.5 7.5 4 2.5-4 2.5Z" class="ts-fill"/><path d="M3 20h18"/><path d="M3 20h9" class="ts-hl"/></svg><span class="ts-txt"><span class="ts-name">一問一答</span></span></button>
                     <button class="type-select-card" data-type="slide_flow" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="11" height="4" rx="1"/><rect x="3" y="10" width="11" height="4" rx="1" class="ts-hl"/><rect x="3" y="16" width="11" height="4" rx="1"/><path d="M19 5v14M16.5 16.5 19 19l2.5-2.5" class="ts-hl"/></svg><span class="ts-txt"><span class="ts-name">流れる4択</span></span></button>
                     <button class="type-select-card" data-type="slide_two" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="4.5" rx="1" class="ts-hl"/><path d="M10 10.5 6 14M14 10.5l4 3.5" class="ts-hl"/><rect x="2.5" y="16.5" width="8" height="4.5" rx="1"/><rect x="13.5" y="16.5" width="8" height="4.5" rx="1"/></svg><span class="ts-txt"><span class="ts-name">流れる2択</span></span></button>
-                </div>
-            </section>
-            <section class="ts-sec">
-                <div class="type-group-head">自由に組む</div>
-                <div class="ts-grid">
-                    <button class="type-select-card" data-type="deck" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="14" rx="1.5"/><path d="M6 8h6M6 11h4"/><circle cx="16" cy="12.5" r="2.5"/><path d="M12 18v3M8 21h8"/></svg><span class="ts-txt"><span class="ts-name">フリー</span></span></button>
                 </div>
             </section>
         </div>
@@ -746,7 +741,7 @@
     <script src="qc_sfx.js?v=8"></script>
     <script src="dialog.js?v=24"></script>
     <script src="numpad.js?v=10"></script>
-    <script src="host_core.js?v=410"></script>
+    <script src="host_core.js?v=411"></script>
     <script src="sound_scenes.js?v=10"></script>
     <script src="qc_shell.js?v=11"></script>
     <script src="rule_engine.js?v=99"></script>
@@ -769,7 +764,7 @@
     <script src="free_build.js?v=3"></script>
     <script src="host_design.js?v=362"></script>
     <script>qcHost("set_save_diff.js?v=1")</script>
-    <script>qcHost("host_creator.js?v=461")</script>
+    <script>qcHost("host_creator.js?v=462")</script>
     <script>qcHost("host_config.js?v=300")</script>
     <script>qcHost("host_prog_config.js?v=245")</script>
     <script>qcHost("host_studio.js?v=464")</script>

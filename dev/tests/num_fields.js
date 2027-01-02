@@ -7,6 +7,7 @@
 //   3. 数字予想の正解: 大きい数・小数・マイナスを盤で打てる。前に作った正解は、開いて「決定」しても変わらない。PCはキーボードのまま
 //   4. 数の並び（1人プレイの段）: 押した数だけ直す・足す・消す。司会者が遊ぶ時に打つ「その場の点」は host_pts.js が見る
 const path = require('path'); const fs = require('fs');
+const L = require('./scene_real_lib');
 const ROOT = path.resolve(__dirname, '../..'), OUT = path.join(__dirname, 'out', 'num_fields'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.join(ROOT, 'index.html');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
@@ -66,7 +67,7 @@ for (const f of files) {
     return p;
   };
   const start = async (p, t) => {
-    await p.click(`#select-type-view .type-select-card[data-type="${t}"]`); await p.waitForTimeout(600);
+    if (L.OLD.includes(t)) await L.start(p, t); else await p.click(`#select-type-view .type-select-card[data-type="${t}"]`); await p.waitForTimeout(600);
     await p.evaluate(() => document.querySelector('#ps-overlay .ps-go')?.click()); await p.waitForTimeout(300);
   };
   const write = async (p) => { await p.evaluate(() => [...document.querySelectorAll('button')].find(x => x.offsetParent && x.textContent.trim() === '問題作成')?.click()); await p.waitForTimeout(500); };
@@ -91,7 +92,7 @@ for (const f of files) {
     }
   };
   const p0 = await open(390, 844);
-  const types = await p0.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card:not(.disabled)')].map(e => e.dataset.type));
+  const types = await L.types(p0);
   await p0.context().close();
   const jobs = [], HALF = process.env.HALF; // 2つに分けて流す（0 … スマホの全部の形式、1 … タブレットの全部の形式と、打ち方）
   for (const [w, h] of [[390, 844], [820, 1180]].filter((x, i) => !HALF || Number(HALF) === i)) for (const t of types) jobs.push(async () => {

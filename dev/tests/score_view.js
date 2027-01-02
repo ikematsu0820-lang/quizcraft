@@ -47,8 +47,8 @@ if (direct.length) bad.push(`値を直に読んでいる: ${direct}`);
       for (const side of ['off', 'on']) { const s = await open(side); if (s.length !== 1 || s[0].k !== 'player' || s[0].name !== '解答者の画面' || s[0].now !== '得点のみ' || s[0].out || s[0].wrap) ng(`${t} ${side === 'on' ? '形と色' : 'テーマ'}: ${JSON.stringify(s)}`); }
       if (await val() !== undefined) ng(`${t}: 開いただけで値が入る（${await val()}）`);
     }
-    // フリー: 作る画面の中のデザインの欄にも、同じ見出し
-    await p.evaluate(() => { App.Ui.showView(App.Ui.views.selectType); document.querySelector('#select-type-view .type-select-card[data-type="deck"]').click(); }); await p.waitForTimeout(700);
+    // フリー（前に作ったセット）: 作る画面の中のデザインの欄にも、同じ見出し
+    await p.evaluate(() => App.Ui.showView(App.Ui.views.selectType)); await L.start(p, 'deck'); await p.waitForTimeout(700);
     await p.evaluate(() => document.querySelector('#deck-ed [data-a="tab"][data-v="design"]').click()); await p.waitForTimeout(400); forms++;
     for (const side of ['off', 'on']) { const s = await open(side); if (s.length !== 1 || s[0].k !== 'player' || s[0].name !== '解答者の画面' || s[0].out || s[0].wrap) ng(`フリー ${side}: ${JSON.stringify(s)}`); }
     // 2. 一斉にすると「解答」に出る
