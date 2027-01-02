@@ -24,7 +24,7 @@ const rules = async (p, sp) => {
 };
 const ruleNow = (p) => p.evaluate(() => {
   const w = document.getElementById('creator-rules-sub-correct'), see = (e) => e.getClientRects().length, old = [...w.querySelectorAll('.lk-old')].filter(see);
-  return { tiles: [...w.querySelectorAll('[data-rp="pbScore"]')].filter(see).map(x => x.textContent.trim() + (x.classList.contains('on') ? '*' : '')).join('/'),
+  return { tiles: [...w.querySelectorAll('[data-rp="pbScore"]')].map(x => x.textContent.trim() + (x.classList.contains('on') ? '*' : '')).join('/'),
     row: ((w.querySelector('#rp-uniform') || { closest: () => null }).closest('.rp-row') || { querySelector: () => ({}) }).querySelector('.rp-row-label').textContent || '', old: old.map(x => x.querySelector('span').textContent).join('|'),
     cut: old.some(x => { const r = x.getBoundingClientRect(), b = x.querySelector('button').getBoundingClientRect(), s = x.querySelector('span'); return r.right > innerWidth || b.height < 44 || s.scrollWidth > s.clientWidth + 1; }) };
 });
@@ -53,6 +53,7 @@ const reopen = (p, title) => p.evaluate(async (title) => { const C = App.Creator
     let p = await open(b, w, h); await p.evaluate(() => { App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.selectType); document.querySelector('[data-type="panel_quiz"]').scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(400); await shot(p, '新しいセット'); await p.context().close();
     p = await start(b, w, h, 'panel_quiz');
     is(`${W} 新しい: 点`, await seen(p), { in: 0, cell: '', row: '' });
+    await p.evaluate(() => { window.__n = 0; const r = App.PanelBoard.renderNumGrid; App.PanelBoard.renderNumGrid = function (l) { window.__n++; return r.call(this, l); }; }); await p.waitForTimeout(400); is(`${W} 触らない間の描き直し`, await p.evaluate(() => window.__n), 0);
     if (sp) { const f = await faces(p, 9); is(`${W} 新しい: 書く面`, f, { f: '見出し・問題文・正解', even: true, old: '' }); await shot(p, '新しいパネル埋め-書く'); await done(p); } else await shot(p, '新しいパネル埋め-書く');
     await p.evaluate(() => { App.PanelBoard.openPaste(document.getElementById('pb-list')); const t = document.getElementById('pb-paste-text'); if (/\t\d+(\n|$)/.test(t.placeholder)) console.log('ERR 貼り付けの見本に点がある'); t.value = '川\t世界一長い川は？\tナイル川\t7\n山\t日本一高い山は？\t富士山'; document.getElementById('pb-paste-ok').click(); }); await p.waitForTimeout(500);
     is(`${W} 貼り付けの点`, await p.evaluate(() => `${App.PanelBoard.readPanels(false).filter(x => !x.blank).map(x => `${x.answer}${x.pts}`).join()} ${[...document.querySelectorAll('.toast, #toast, [class*="toast"]')].some(x => /点は一律/.test(x.textContent))}`), 'ナイル川,富士山 true');

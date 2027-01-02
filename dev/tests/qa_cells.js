@@ -156,11 +156,11 @@ const seed = () => {
     let f = Object.values(await db('saved_sets/S/full/questions'));
     ok('埋まった盤は新しい盤に', f.length === 2 && norm(f[0].panels) === '[["","A？","a","",0],["","B？","b","",0]]' && f[1].panels[0].pq === '日本でいちばん長い川は？' && f[1].panelFront === 'a' && f[1].design.gridCols === 2 && (await db('saved_sets_meta/S/full/bad')) === 0, f);
 
-    // まとめて貼り付けも同じ入れ方（書いてあるマスはそのまま、空きから）
+    // まとめて貼り付けも同じ入れ方（書いてあるマスはそのまま、空きから。4つ目の点は入らない — パネル埋めの点は一律）
     await E(seed); await load('one'); if (mob) await E(() => App.CreatorMobile.showEdit(0)); else await E(() => App.Creator.edit(0)); await W8(500);
     await E(() => { const t = document.getElementById('pb-paste-btn'); if (t) t.click(); else App.PanelBoard.openPaste(document.getElementById('pb-list')); }); await W8(300);
     await p.fill('#pb-paste-text', '花\t国花は？\t桜\t3'); await E(() => { document.getElementById('pb-paste-replace').checked = false; document.getElementById('pb-paste-ok').click(); }); await W8(500);
-    ok('貼り付け: 空きの1つ目へ', (await cells())[1] === '花/国花は？/桜/3' && (await cells())[0] === '川/世界一長い川は？/ナイル/' && (await cells()).length === 6, (await cells()).join());
+    ok('貼り付け: 空きの1つ目へ', (await cells())[1] === '花/国花は？/桜/' && (await cells())[0] === '川/世界一長い川は？/ナイル/' && (await cells()).length === 6, (await cells()).join());
     await E(seed); await load('board'); if (mob) await E(() => App.CreatorMobile.showEdit(0)); else await E(() => App.Creator.edit(0)); await W8(500);
     await E(() => App.PanelBoard.openBoardPaste(document.getElementById('pbq-board'))); await W8(300);
     await p.fill('#pb-paste-text', '理科\t10\t水は？\tH2O\n音楽\t10\t第九の作曲者は？\tベートーベン'); await E(() => { document.getElementById('pb-paste-replace').checked = false; document.getElementById('pb-paste-ok').click(); }); await W8(500);
