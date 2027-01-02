@@ -5,7 +5,8 @@
 .ds-seg.lk-mode { display: flex; width: 100%; margin: 0 0 8px; padding: 3px; border-radius: 10px; box-sizing: border-box; }
 .ds-seg.lk-mode button { flex: 1 1 0; height: 36px; border-radius: 8px; font-size: var(--fs-sm); }
 #creator-view.cp-on #cp-right .ds-seg.lk-mode { display: flex; }
-#creator-view.cp-on #cp-right .ds-seg.lk-mode button[data-free] { flex: 1 1 0; height: 28px; }
+#creator-view.cp-on #cp-right .ds-seg.lk-mode button:is([data-free], [data-put]) { flex: 1 1 0; height: 28px; }
+:is(#creator-view, #cm-sheet) .ds-wide[data-put-move] { margin: 0 0 12px; }
 .lk-h { margin: 16px 0 8px; color: #8b8b95; font-size: var(--fs-sm); font-weight: 400; }
 .ds-body > .lk > .lk-h:first-child { margin-top: 4px; }
 

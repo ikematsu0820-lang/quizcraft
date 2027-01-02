@@ -20,8 +20,10 @@ App.ItemGrid = {
     spec: function (C) {
         const t = (C && C.currentType) || '', list = document.getElementById(t === 'numgame' ? 'ng-items-list' : 'creator-choices-list');
         if (!list || document.getElementById('pb-list') || document.getElementById('pbq-board')) return null;
+        // 「配置 › 自由」で置いてある間は、縦・横は効かないので個数だけ（place.js）
+        const put = ((window.App.Data.currentDesign || {}).put || {}).on && window.App.Place.fits({ type: /^choice/.test(t) ? 'choice' : t, multi: C.choiceSubtype === 'multi', sides: C.twoOn && C.twoOn(), rp: C.rankPick }, window.App.Data.currentConfig);
         const letter = (r, k) => String.fromCharCode(65 + k), num = (r, k) => String(k + 1);
-        const f = (o) => ({ list, min: 2, max: 20, shape: true, name: '個数', no: letter, ...o });
+        const f = (o) => ({ list, min: 2, max: 20, shape: true, name: '個数', no: letter, ...o, ...(put ? { shape: false } : {}) });
         if (/^choice/.test(t)) {
             if (C.oxMode) return null;
             const card = C.choiceSubtype === 'multi', two = C.twoOn(); // 流れる2択の言葉は並べずに1つずつ流す
