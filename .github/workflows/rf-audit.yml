@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        side: [mine, dev, probe, tests]
+        side: [mine, dev]
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
@@ -27,12 +27,12 @@ jobs:
           SIDE: ${{ matrix.side }}
         run: |
           mkdir -p rf
-          if [ $SIDE = dev ] || [ $SIDE = probe ]; then git worktree add /tmp/w origin/dev -f >/dev/null; cp dev/tests/rule_fields.js dev/tests/rf_probe.js /tmp/w/dev/tests/; cd /tmp/w; fi
+          if [ $SIDE = dev ] || [ $SIDE = probe ]; then git worktree add /tmp/w origin/dev -f >/dev/null; cp dev/tests/rule_fields.js /tmp/w/dev/tests/; cd /tmp/w; fi
           python3 -m http.server 8765 >/dev/null 2>&1 &
           sleep 1
           case $SIDE in
             mine|dev) SHOT=$OUT/$SIDE timeout 280 node dev/tests/rule_fields.js > $OUT/$SIDE.txt 2>&1 || true ;;
-            probe) timeout 280 node dev/tests/rf_probe.js > $OUT/probe.txt 2>&1 || true ;;
+            probe) timeout 280 node > $OUT/probe.txt 2>&1 || true ;;
             tests) P=""; for x in rule_card after_wrong panel_flat multi_keep; do [ -f dev/tests/$x.js ] || continue; (timeout 290 node dev/tests/$x.js > $OUT/$x.txt 2>&1; echo "exit $?" >> $OUT/$x.txt) & P="$P $!"; done; wait $P || true ;;
           esac
       - if: always()

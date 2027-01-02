@@ -83,7 +83,7 @@ const loss = (p, sp) => p.evaluate((sp) => {
     const old = async () => {
       for (const [n, c, want] of [['0点の減点', { cdHit: 'deduct', wrongDeduct: 0, buzzDeduct: 0 }, { hit: 'deduct', pts: 0, field: 'なし', card: '0点', list: sp ? 'ドボン・0点' : '' }], ['決めていない', {}, { hit: 'zero', pts: null, field: '', card: '持ち点0', list: sp ? 'ドボン・持ち点0' : '' }], ['2点の減点', { wrongDeduct: 2, buzzDeduct: 2 }, { hit: 'deduct', pts: 2, field: '2', card: '−2点', list: sp ? 'ドボン・−2点' : '' }]]) {
         const p = await open(b, w, h);
-        await p.evaluate(async ([c]) => { App.State.currentShowId = 'S'; const k = window.db.ref('saved_sets/S').push().key, s = { title: 'T', createdAt: 1, config: { mode: 'turn', scoreType: 'uniform', uniformPts: 4, gameType: 'score', ...c }, design: {}, questions: [{ type: 'choice', mode: 'dobon', q: 'Q', c: ['a', 'b', 'c', 'd'], correct: [3] }] }; await window.db.ref(`saved_sets/S/${k}`).set(s); App.Creator.loadSet(k, { ...JSON.parse(JSON.stringify(s)), key: k }); }, [c]); await p.waitForTimeout(900);
+        await p.evaluate(async ([c]) => { App.State.currentShowId = 'S'; const k = window.db.ref('saved_sets/S').push().key, s = { title: 'T', createdAt: 1, config: { mode: 'turn', scoreType: 'uniform', uniformPts: 4, gameType: 'score', ...c }, design: {}, questions: [{ type: 'choice', mode: 'multi', multi: true, q: 'Q', c: ['a', 'b', 'c', 'd'], correct: [3] }] }; await window.db.ref(`saved_sets/S/${k}`).set(s); App.Creator.loadSet(k, { ...JSON.parse(JSON.stringify(s)), key: k }); }, [c]); await p.waitForTimeout(900);
         await p.evaluate((sp) => { if (sp) App.CreatorMobile.showEdit(0); else App.Creator.edit(0); }, sp); await p.waitForTimeout(700); await rules(p, sp);
         is(`${W} 前のセット ${n}`, await loss(p, sp), want);
         await hit(p, want.hit); is(`${W} 前のセット ${n} 同じ物を押す`, await loss(p, sp), want);
@@ -99,7 +99,7 @@ const loss = (p, sp) => p.evaluate((sp) => {
       await p.context().close();
     };
     if (look) { await Promise.all([panel(), dobon()]); return; }
-    await Promise.all([forms(), panel(), dobon(), old(), play()]);
+    await Promise.all([forms, panel, dobon, old, play].map((f) => f().catch((e) => bad.push(`${W} ${f.name} 止まった: ${e.message.slice(0, 200)}`)))); // 1つ止まっても、ほかは最後まで見る
   }));
   await b.close();
   bad.forEach(x => console.log('ERR ' + x));
