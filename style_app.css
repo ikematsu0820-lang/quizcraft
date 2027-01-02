@@ -196,7 +196,7 @@
 #cs-screen { display: none; }
 body.cs-on #cs-screen { display: flex; }
 /* 今までのスマホの作成画面（一覧・入力・下のバー）は隠す。入力欄は裏で使うので消さない */
-body.cs-on #creator-view > :not(#cs-screen) { display: none !important; }
+body.cs-on #creator-view > :not(#cs-screen, #deck-ed) { display: none !important; }
 body.cs-on #cm-edit-bar, body.cs-on #cm-list-bar { display: none !important; }
 body.cs-on #creator-view.view-fixed { background: var(--cs-bg); }
 /* スマホの作る画面の余白（箱の作りは style_common.css の .view-fixed）。--cm-foot は下に固定した帯の分 */
