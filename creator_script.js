@@ -1185,8 +1185,12 @@ App.CreatorScript = {
             }
         };
         const vv = window.visualViewport;
-        // キーボードが出ても、浮いた表は見えている所に収める
-        const fit = () => { ov.style.setProperty('--csp-vh', ((vv ? vv.height : window.innerHeight) | 0) + 'px'); ov.style.top = ((vv ? vv.offsetTop : 0) | 0) + 'px'; };
+        // キーボードが出ても、浮いた表は見えている所に収める。縮んだ時は、書いている行が表の中で見える所へ
+        const fit = (e) => {
+            ov.style.setProperty('--csp-vh', ((vv ? vv.height : window.innerHeight) | 0) + 'px'); ov.style.top = ((vv ? vv.offsetTop : 0) | 0) + 'px';
+            const a = document.activeElement;
+            if (e && e.type === 'resize' && ov.contains(a)) a.scrollIntoView({ block: 'nearest' });
+        };
         const close = () => {
             if (ov._closing) return;
             ov._closing = true;
