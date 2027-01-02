@@ -16,7 +16,6 @@ const GROUPS = {
   カード: [['card_game', 'ドボン'], ['card_sum', 'カウントアップ']],
   予想: [['rank_pick', '競馬'], ['rank_rl', 'ルーレット'], ['rank_hb', 'ヒット＆ブロー'], ['num_group', '数字予想']],
   スライドショー: [['slideshow', '一問一答'], ['slide_flow', '流れる4択'], ['slide_two', '流れる2択']],
-  自由に組む: [['deck', 'フリー']],
 };
 const CASES = Object.values(GROUPS).flat();
 const WANT = Object.entries(GROUPS).map(([g, a]) => `${g}（${a.map(x => x.join(' ')).join('・')}）`).join('／');

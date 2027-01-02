@@ -6,7 +6,7 @@
 //   使い方: node dev/tests/dev_badge.js（SHOT=フォルダ で写真も残す。ONLY=司会 で名前の合う物だけ、HALF=0/1 で分けて）
 const path = require('path'); const fs = require('fs');
 const ROOT = path.resolve(__dirname, '../..');
-const { FIX, IMG } = require('./scene_real_lib');
+const { FIX, IMG, start } = require('./scene_real_lib');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 const OUT = process.env.SHOT || ''; if (OUT) fs.mkdirSync(OUT, { recursive: true });
 const HOST = 'http://127.0.0.1:8765', DEV = HOST + '/quizcraft/dev/index.html', PROD = HOST + '/quizcraft/index.html';
@@ -114,7 +114,7 @@ const bad = []; const seen = new Set(); let looks = 0;
   // 作る画面: 形式選びに並ぶ形式を全部
   for (const t of Object.keys(FIX)) job(['choice', 'panel_quiz'].includes(t) ? ALL : [SP, PC], '作る ' + t, async (o) => {
     const { p } = o; const sp = await p.evaluate(() => innerWidth < 768);
-    await p.evaluate((t) => { App.Ui.showView('select-type-view'); document.querySelector(`#select-type-view .type-select-card[data-type="${t}"]`).click(); }, t); await p.waitForTimeout(500);
+    await p.evaluate(() => App.Ui.showView('select-type-view')); await start(p, t); await p.waitForTimeout(500);
     if (await p.evaluate(() => !!document.querySelector('#ps-overlay .ps-go'))) { if (t === 'free') await look(o, '作る ' + t + ' 始め'); await p.evaluate(() => document.querySelector('#ps-overlay .ps-go').click()); await p.waitForTimeout(500); }
     await look(o, '作る ' + t);
     if (['choice', 'panel_quiz'].includes(t)) for (const k of ['rules', 'design']) { await p.evaluate(([k, sp]) => { if (sp) App.CreatorMobile.openSheet(k); else App.Creator.toggleInlinePanel(k); }, [k, sp]); await p.waitForTimeout(400); await look(o, `作る ${t} ${k}`); }
