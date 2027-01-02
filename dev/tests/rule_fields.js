@@ -103,9 +103,9 @@ const loss = (p, sp) => p.evaluate((sp) => {
     // ---- 5 ----
     const WANT = (t, m) => ({ 解答回数: m === 'normal' && ['free', 'assoc_group'].includes(t), タップで確定: m === 'normal' && t === 'choice', 誤答後: m === 'buzz' && ['free', 'assoc_group'].includes(t), 合計時間: m === 'normal' && ['choice', 'sort'].includes(t), タイムレース: m === 'normal' && ['choice', 'sort'].includes(t) });
     const effect = async (part) => {
-      const p = await open(b, w, h), types = (await p.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]')].map(x => x.dataset.type))).filter((_, i) => i % 2 === part);
+      const p = await open(b, w, h), types = (await p.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]:not(.disabled, .hidden)')].map(x => x.dataset.type))).filter((_, i) => i % 2 === part);
       for (const t of types) {
-        await start(p, t); await rules(p, sp);
+        await start(p, t); await p.evaluate(() => document.querySelector('#ps-overlay .ps-go')?.click()); await p.waitForTimeout(200); await rules(p, sp).catch((e) => { throw new Error(`${t} ${e.message}`); });
         const modes = await p.evaluate(() => [...new Set([...document.querySelectorAll('#creator-inline-rules [data-rp="mode"]')].map(x => x.dataset.val))]);
         for (const m of modes.length ? modes : ['']) {
           if (m) { await p.evaluate((m) => document.querySelector(`#creator-inline-rules [data-rp="mode"][data-val="${m}"]`).click(), m); await p.waitForTimeout(350); }

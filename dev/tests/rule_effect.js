@@ -88,7 +88,7 @@ const room = async (b, tag, conf, q, run) => {
   // ---- 4 ----
   for (const turn of [false, true]) for (const rv of ['one', 'all']) add(4, `ヒット＆ブロー${turn ? '順番' : ''}_${rv}`, { mode: 'normal', rpReveal: rv, ...(turn ? { rpHbTurn: 'turn' } : {}) }, FIX.rank_hb, async (g) => {
     const n = `ヒット＆ブロー${turn ? '順番' : ''} ${rv}`, seen = () => g.M.evaluate(() => [...document.querySelectorAll('#viewer-content .sa-t')].map(e => { let o = 1; for (let x = e; x && x.nodeType === 1; x = x.parentElement) o *= Number(getComputedStyle(x).opacity); return o > 0.6 ? e.textContent.trim() : ''; }));
-    const phone = () => g.P[1].evaluate(() => (document.querySelector('.psb:not(.hidden)') || {}).textContent?.trim() || '');
+    const phone = () => g.P[1].evaluate(() => ([...document.querySelectorAll('.psb:not(.hidden)')].find(e => e.getClientRects().length) || {}).textContent?.trim() || '');
     await g.to(2); if (!turn) await bet(g, 0, 'rank_hb'); for (let i = 0; i < 8 && await g.step() < 5; i++) await g.main(600); await g.wait(3800); // 押さずに待っても進まない
     const log = []; for (let i = 0; i < 3; i++) { log.push([(await seen()).join('/'), await phone()]); await g.shot('re-m', `${i + 1}回目`); if (i < 2 && rv === 'one') await g.main(1500); else break; }
     is(n, log, rv === 'one' ? [['//みかん', '発表中'], ['/いちご/みかん', '発表中'], ['りんご/いちご/みかん', '']] : [['りんご/いちご/みかん', '']]);
