@@ -1,0 +1,19 @@
+DIV.q-area qimg-top qimg-text 32,72,1536,450 
+SPAN.qs-num 45,85,148,423 
+SPAN. 63,274,113,45 
+DIV.qimg-slot 221,102,1311,273 
+IMG.q-photo 634,102,485,273 
+SPAN.qs-text 221,393,1311,100 日本一大きい湖は？
+DIV.c-area c-fit 32,540,1536,261 
+DIV.choice-item tv-row cs-item cs-dim 32,540,758,135 
+SPAN.choice-prefix tv-no cs-badge 45,561,92,92 A
+SPAN.tv-name tv-keep cs-label 158,558,605,100 霞ヶ浦
+DIV.choice-item tv-row cs-item cs-correct 799,538,781,139 
+SPAN.choice-prefix tv-no cs-badge 811,560,95,95 B
+SPAN.tv-name tv-keep cs-label 929,556,623,102 琵琶湖
+DIV.choice-item tv-row cs-item cs-dim 32,680,758,135 
+SPAN.choice-prefix tv-no cs-badge 45,702,92,92 C
+SPAN.tv-name tv-keep cs-label 158,698,605,100 浜名湖
+DIV.choice-item tv-row cs-item cs-dim 810,680,758,135 
+SPAN.choice-prefix tv-no cs-badge 822,702,92,92 D
+SPAN.tv-name tv-keep cs-label 936,698,605,100 宍道湖
