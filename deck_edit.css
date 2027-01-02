@@ -6,6 +6,15 @@
 #creator-view.view.deck-on > :not(#deck-ed, #cm-draft-banner) { display: none; visibility: hidden; }
 #deck-ed { position: fixed; inset: 0; z-index: 20; display: grid; grid-template: 52px auto 48px minmax(0, 1fr) auto / minmax(0, 1fr); grid-template-areas: 'h' 'm' 't' 'p' 's'; background: var(--qc-bg); color: var(--qc-text); font-size: var(--fs-sm); overflow: hidden; overscroll-behavior: none; touch-action: pan-x pan-y; -webkit-tap-highlight-color: transparent; }
 #deck-ed .hidden { display: none; }
+/* デザインの「配置 › 自由」で使う時（deck_edit.js place）: 今のシートの上に重ねる。帯は「配置・元に戻す・完了」だけ、画面の並びの代わりに、どの問題に使うか */
+#deck-ed.pl { z-index: 1000; grid-template: 52px auto auto 48px minmax(0, 1fr) / minmax(0, 1fr); grid-template-areas: 'h' 'c' 'm' 't' 'p'; }
+#creator-view #deck-ed.pl :is(.de-name, .de-strip, [data-a="close"], [data-a="play"], [data-a="rehearse"], [data-a="save"]), #creator-view #deck-ed:not(.pl) :is(.de-ttl, .de-sc, .de-fin) { display: none; }
+body.pl-on #cm-sheet { visibility: hidden; }
+#deck-ed .de .de-ttl { margin: 0 0 0 12px; font-size: var(--fs-md); font-weight: 500; color: var(--qc-text); }
+#deck-ed .de .de-fin { color: var(--qc-accent); font-size: var(--fs-md); }
+.de-sc { grid-area: c; display: flex; align-items: center; justify-content: center; gap: 2px; padding: 0 8px 8px; }
+.de-sc > b { min-width: 52px; font-weight: 500; text-align: center; white-space: nowrap; }
+.de-sc > .de-seg { margin-left: 10px; }
 #creator-view.deck-on #cm-draft-banner { position: fixed; top: calc(60px + env(safe-area-inset-top)); left: 12px; right: 12px; z-index: 21; margin: 0 auto; max-width: 560px; background: var(--qc-s2); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
 .de, .de * { box-sizing: border-box; min-width: 0; }
 #creator-view .de button { min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 8px; background: none; box-shadow: none; color: inherit; font-size: inherit; font-weight: 400; cursor: pointer; touch-action: manipulation; }
@@ -156,6 +165,7 @@ body:has(#creator-view.deck-on:not(.hidden)) #toast-container { top: calc(60px +
     #creator-view .de .de-add { width: 100%; height: 48px; }
     .de-gr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .de-gr.de-lk { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    #deck-ed.pl { grid-template: 56px 52px minmax(0, 1fr) / minmax(0, 1fr) 340px; grid-template-areas: 'h h' 'c t' 'm p'; }
     .qd-box.de-kt { max-width: 760px; padding: 24px; }
     .de-kt .de-gr { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .de-sl s { width: 24px; height: 24px; margin: -12px; }
@@ -163,6 +173,7 @@ body:has(#creator-view.deck-on:not(.hidden)) #toast-container { top: calc(60px +
 }
 @media (min-width: 568px) and (max-height: 500px) {
     #deck-ed { grid-template: 44px 44px minmax(0, 1fr) 62px / minmax(0, 1fr) 300px; grid-template-areas: 'h h' 'm t' 'm p' 's p'; }
+    #deck-ed.pl { grid-template: 44px 46px minmax(0, 1fr) / minmax(0, 1fr) 300px; grid-template-areas: 'h h' 'c t' 'm p'; }
     .de-mid { height: auto; }
     .de-strip { flex-direction: row; align-items: center; padding: 4px 12px; }
     .de-ls { flex-direction: row; gap: 8px; }

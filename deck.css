@@ -5,10 +5,12 @@
 .dk-stage, .dk-stage * { box-sizing: border-box; min-width: 0; }
 .dk-stage { position: relative; overflow: hidden; container-type: size; aspect-ratio: 16/9; width: 100%; user-select: none; -webkit-user-select: none; --dk-edge: inset 0 0 0 0.45cqh var(--tv-rim), 0 0.9cqh 0 var(--tv-depth); }
 #viewer-deck { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; z-index: 30; }
+#viewer-main-text > #viewer-put { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; z-index: 1; margin: 0; } /* 「配置 › 自由」（place.js）。正解の帯はこの上に重なる */
 .dk-fit { position: absolute; left: -9999px; top: 0; visibility: hidden; white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: balance; line-height: 1.22; font-weight: 900; text-align: center; }
 .dk-it { position: absolute; transform-origin: 50% 50%; }
 .dk-bd { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; border-radius: var(--tv-radius); color: var(--c); line-height: 1.22; font-weight: 900; }
 /* 書体は --theme-font（style_common.css .theme-font と同じ値）。物ごとに選んだ書体は、字の所でこの値を替える */
+.dk-stage .dk-tx.one { white-space: nowrap; } /* 1行で入る字（deck.js fit） */
 .dk-stage .dk-tx { font-family: var(--theme-font); white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: balance; line-height: 1.22; font-weight: 900; color: inherit; }
 .dk-al-l { justify-content: flex-start; text-align: left; }
 .dk-al-r { justify-content: flex-end; text-align: right; }
@@ -28,6 +30,19 @@
 .dk-choice > .dk-tx { flex: 1; padding-left: 1.6cqh; text-align: center; }
 .tvr-ball .dk-choice > b { align-self: center; width: 1.42em; height: 1.42em; min-width: 0; margin: 0 0.1em 0 0.26em; border-radius: 50%; box-shadow: 0 0 0 0.4cqh #ffffff; }
 .tvr-slant .dk-choice > b { border-radius: 0; font-style: italic; clip-path: polygon(0 0, 100% 0, calc(100% - 2.4cqh) 100%, 0 100%); padding-right: 1.6cqh; }
+/* 長い記号（ヒント1）・記号なし・〇✕・画像のある選択肢 */
+.dk-choice.dk-lg > b { align-self: stretch; width: auto; height: auto; min-width: var(--nw); margin: 0; border-radius: var(--tv-radius) 0 0 var(--tv-radius); box-shadow: none; white-space: nowrap; }
+.dk-choice.dk-nl { padding-left: 2.8cqh; }
+.dk-choice.dk-nl > .dk-tx { padding-left: 0; }
+.dk-ox { flex: 1; height: 84%; min-width: 0; }
+.dk-ox .ln { fill: none; stroke: #e0141e; stroke-width: 13; stroke-linecap: round; }
+.dk-ox .ln.w { stroke: #ffffff; stroke-width: 21; }
+.dk-ox path.ln:not(.w) { stroke: #1560d8; }
+.dk-ci { flex-direction: column; justify-content: center; gap: 0.8cqh; padding: 1.2cqh 1.6cqh; }
+.dk-ci > img { flex: 1; min-height: 0; max-width: 100%; object-fit: contain; -webkit-user-drag: none; }
+.dk-ci > .dk-tx { flex: none; padding-left: 0; }
+.dk-ci > b { position: absolute; left: 0; top: 0; align-self: auto; min-width: 0; margin: 0; padding: 0.25em 0.45em; border-radius: var(--tv-radius) 0 var(--tv-radius) 0; z-index: 1; }
+.dk-choice.lit { box-shadow: 0 0 0 0.9cqh var(--tv-good), 0 0.9cqh 0 0.9cqh var(--tv-depth); } /* 1人が答えている間の、押した選択肢 */
 .dk-choice.on { color: var(--tv-good-text); background: var(--tv-good); box-shadow: inset 0 0 0 0.45cqh var(--tv-rim), 0 0 0 0.9cqh #ffffff, 0 1cqh 0 0.9cqh var(--tv-depth); }
 .dk-choice.dim > * { opacity: 0.45; }
 .dk-choice.dim { filter: brightness(0.55) saturate(0.6); }

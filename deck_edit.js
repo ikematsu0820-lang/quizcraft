@@ -7,6 +7,10 @@
  *   開いている間は、問題を1問ずつ書く今までの画面（行・プレビュー・一覧の描き直し）を動かさない（一番下の差し込み）。
  * どの操作も、終わりに done() を1回呼ぶ。数をそろえる（選択肢と札）・元に戻すの記録・描き直し・下書きは、みなここから。
  * デザインの欄は、ほかの形式と同じ host_design.js の欄をそのまま借りる（borrow）。
+ *
+ * 同じ画面を、ふつうの形式のデザイン「配置 › 自由」（place.js）でも使う: App.DeckEdit.place()。違うのは pl がある間だけの次の所
+ *   ・画面は今の1問だけ（並び・再生・保存は出さない）。組んだ物は design.put（全部の問題）か Place.own（この問題だけ）に、そのまま入る
+ *   ・問題文・選択肢・写真・正解・番号は、場所と見た目だけ（中身は書く画面）。見出しは PT、足す物は PBODY.add
  * =======================================================*/
 window.App = window.App || {};
 (function () {
@@ -88,12 +92,25 @@ const dropItem = (q, it) => {
 // ---------- 今の様子と「元に戻す」。写真の文字列は写さず、同じ物を指す ----------
 const copy = (v) => (Array.isArray(v) ? v.map(copy) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, copy(x)])) : v);
 let cur = 0, sel = null, past = [], next = [], now = null, lastKey = null, clip = null, root = null;
+let pl = null; // 「配置 › 自由」で組んでいる間: { qs 全部の問題, at 見せている問題, draft 書いている途中の問題の番号（無ければ -1）, add その問題はこれから足す物か, conf, decor, q, kind, num, s deck.js に渡す形 }
+const Place = App.Place, FREE = ['text', 'img', 'shape', 'score', 'name']; // 足した物（複製・コピーができる）
+// 「この問題だけ」の形の置き場: 書いている途中の問題は Place.own（追加・更新の時に問題へ入る）、ほかは問題そのもの
+const real = (i) => (pl.add && i > pl.draft ? i - 1 : i);
+const own = (i) => (i === pl.draft ? Place.own : (Q()[real(i)] || {}).put) || null;
+const setOwn = (i, v) => { if (i === pl.draft) Place.own = v; else if (Q()[real(i)]) { if (v) Q()[real(i)].put = v; else delete Q()[real(i)].put; } };
+const src = () => own(pl.at) || design().put;
+const usable = (i) => !!pl.qs[i] && !!Place.fits(pl.qs[i], pl.conf);
+const bind = (i = pl.at) => { // 足りない物は空いた所に見せておく（動かした時に、組んだ形へ入る）
+    pl.at = i; pl.q = App.MonitorStage.prepare(pl.qs[i], pl.conf); pl.kind = Place.fits(pl.q, pl.conf); pl.num = `第${App.RuleEngine.qNo(i, pl.conf.qNumBase)}問`;
+    const s = src(); pl.s = Place.slide(pl.q, pl.kind, Place.whole(arr(s.items).filter(Boolean), pl.q, pl.kind, arr(s.no)));
+};
 const tab = { none: 'add', text: 'text', img: 'img', shape: 'shape', choice: 'text', name: 'put', score: 'put' };
-const Q = () => App.Data.createdQuestions, slide = () => Q()[cur], design = () => App.Data.currentDesign, item = () => (slide() ? slide().dk.items.find(i => i.id === sel) || null : null);
-const snap = () => ({ q: copy(Q()), d: copy(design()), cur });
+const Q = () => App.Data.createdQuestions, slide = () => (pl ? pl.s : Q()[cur]), design = () => App.Data.currentDesign, item = () => (slide() ? slide().dk.items.find(i => i.id === sel) || null : null);
+const snap = () => (pl ? { put: copy(design().put), own: pl.qs.map((_, i) => copy(own(i))), at: pl.at } : { q: copy(Q()), d: copy(design()), cur });
 const go = (a, b, back) => {
     if (!a.length) return;
     const from = now; b.push(now); now = a.pop(); lastKey = null;
+    if (pl) { design().put = copy(now.put); now.own.forEach((v, i) => setOwn(i, copy(v))); bind((back ? from : now).at); if (!item()) sel = null; all(); return; }
     App.Data.createdQuestions = copy(now.q);
     cur = Math.min((back ? from : now).cur, Q().length - 1); // 変わった画面を見せる。選んでいる物は、残っていれば選んだまま
     if (!item()) sel = null;
@@ -102,37 +119,39 @@ const go = (a, b, back) => {
 };
 // 変えた後に1回。key が前と同じ間は、続けて打った・続けて押したとして1回分にまとめる
 const done = (key, o = {}) => {
-    tidy(slide());
+    if (pl) src().items = pl.s.dk.items; else tidy(slide());
     if (!key || key !== lastKey) { past.push(now); if (past.length > 100) past.shift(); }
     next = []; lastKey = key || null; now = snap(); E.rev++;
     if (o.all) { all(); return; }
-    stage(); thumb(cur); if (o.panel === false) tools(); else panel();
+    stage(); if (!pl) thumb(cur); if (o.panel === false) tools(); else panel();
     App.CreatorDraft.saveSoon();
 };
 
 // ---------- 画面 ----------
-let st, ov, pn, tabsEl, ls, pad, cv, ds, file;
+let st, ov, pn, tabsEl, ls, pad, cv, ds, sc, file;
 const build = () => {
     root = document.createElement('div'); root.id = 'deck-ed';
-    root.innerHTML = `<header class="de de-h"><button type="button" class="de-ib" data-a="close" aria-label="戻る">${ic('chevron')}</button><button type="button" class="de-name" data-a="name"></button><span class="de-sp"></span>
+    root.innerHTML = `<header class="de de-h"><button type="button" class="de-ib" data-a="close" aria-label="戻る">${ic('chevron')}</button><button type="button" class="de-name" data-a="name"></button><h3 class="de-ttl">配置</h3><span class="de-sp"></span>
         <button type="button" class="de-ib" data-a="undo" aria-label="元に戻す">${ic('undo')}</button><button type="button" class="de-ib de-redo" data-a="redo" aria-label="やり直す">${ic('undo')}</button>
-        <button type="button" class="de-tx" data-a="play" aria-label="再生">${ic('play', 20)}<span>再生</span></button><button type="button" class="de-tx de-wide" data-a="rehearse">リハーサル</button><button type="button" class="de-save" data-a="save">保存</button></header>
+        <button type="button" class="de-tx" data-a="play" aria-label="再生">${ic('play', 20)}<span>再生</span></button><button type="button" class="de-tx de-wide" data-a="rehearse">リハーサル</button><button type="button" class="de-save" data-a="save">保存</button><button type="button" class="de-tx de-fin" data-a="fin">完了</button></header>
+        <div class="de de-sc"></div>
         <div class="de de-mid" data-noswipe><div class="de-pad"><div class="de-cv"><div class="de-st"></div><div class="de-ov"></div></div></div></div>
         <div class="de de-tabs" role="tablist"></div><div class="de de-pn"></div><div class="de-ds hidden"></div>
         <nav class="de de-strip" data-noswipe><div class="de-ls"></div><button type="button" class="de-add" data-a="newslide" aria-label="画面を追加">${ic('plus')}</button></nav>
         <input type="file" accept="image/*" class="hidden">`;
     document.getElementById('creator-view').append(root);
-    [st, ov, pn, tabsEl, ls, pad, cv, ds] = ['st', 'ov', 'pn', 'tabs', 'ls', 'pad', 'cv', 'ds'].map(c => $('.de-' + c, root));
+    [st, ov, pn, tabsEl, ls, pad, cv, ds, sc] = ['st', 'ov', 'pn', 'tabs', 'ls', 'pad', 'cv', 'ds', 'sc'].map(c => $('.de-' + c, root));
     file = $('input[type=file]', root);
     wire();
 };
-const look = (o) => ({ design: design(), edit: true, ...o });
+const look = (o) => ({ design: design(), edit: true, ...(pl ? { conf: pl.conf, num: pl.num } : {}), ...o });
 const fitStage = () => {
     const b = $('.de-mid', root).getBoundingClientRect(), p = innerHeight > innerWidth ? 12 : 24, w = Math.min(b.width - p * 2, (b.height - p * 2) * 16 / 9);
     if (w > 0) { cv.style.width = w + 'px'; cv.style.height = w * 9 / 16 + 'px'; }
 };
 const z = () => cv.clientWidth / W;
-const stage = () => { Deck.draw(st, slide(), look()); marks(); };
+const show = () => Deck.draw(st, slide(), look(pl ? { decor: pl.decor } : {}));
+const stage = () => { show(); marks(); };
 const badge = (v) => (v === 'ans' ? '正解' : String(v));
 const marks = (guides = []) => {
     const it = item(), k = z(), seen = {}; let h = '';
@@ -157,7 +176,13 @@ const reveal = () => { const d = ls.children[cur]; if (d) ls.scrollTo({ left: d.
 const kind = () => (item() ? item().k : 'none');
 const PUT = ['put', '配置'], ON = ['on', '順番'];
 const TABS = { none: [['add', '追加'], ['ans', '解答'], ['design', 'デザイン']], text: [['text', '文字'], PUT, ON], img: [['img', '画像'], PUT, ON], shape: [['shape', '図形'], PUT, ON], choice: [['text', '文字'], PUT, ON], name: [PUT], score: [PUT, ON] };
-const tabOf = () => { const l = TABS[kind()].map(t => t[0]); return l.includes(tab[kind()]) ? tab[kind()] : l[0]; };
+// 「配置 › 自由」の見出し。足した物が出るのは「最初から」と「正解の時」の2つだけ（2027-01-02 持ち主「はい」）
+const WORD = ['text', '文字'], LATE = ['on', '出る時'];
+const PT = { none: [['add', '追加']], text: [WORD, PUT, LATE], img: [['img', '画像'], PUT, LATE], shape: [['shape', '図形'], PUT, LATE], name: [PUT], score: [PUT, LATE], q: [PUT, WORD], title: [PUT, WORD], num: [PUT, WORD], ans: [PUT, WORD, ['on', '動き']], choice: [PUT, WORD], photo: [PUT, ['img', '画像']] };
+const ptab = {};
+const tabsNow = () => (pl ? PT : TABS)[kind()], tabMem = () => (pl ? ptab : tab);
+const tabOf = () => { const l = tabsNow().map(t => t[0]), t = tabMem()[kind()]; return l.includes(t) ? t : l[0]; };
+const canWrite = (k) => (pl ? k === 'text' : ['text', 'choice'].includes(k));
 
 // ---------- 下（PCは右）の欄 ----------
 const btn = (a, v, inner, o = {}) => `<button type="button" data-a="${a}"${v !== undefined ? ` data-v="${esc(v)}"` : ''}${o.cls || o.on ? ` class="${o.cls || ''}${o.on ? ' on' : ''}"` : ''}${o.l ? ` aria-label="${o.l}"` : ''}${o.on !== undefined ? ` aria-pressed="${!!o.on}"` : ''}${o.st ? ` style="${o.st}"` : ''}${o.off ? ' disabled' : ''}>${inner}</button>`;
@@ -176,6 +201,11 @@ const half = (it, w, h) => ({ ...it, x: (W - w * 2) / 2, y: (H - h * 2) / 2, w: 
 const LK = { ink: [500, 200], plate: [640, 260], row: [560, 180], tag: [420, 170], band: [560, 170], ball: [230, 230] };
 const say = (look, t, o) => ({ ...T('', look), t, ...o });
 const shapes = (a, v) => Object.entries(SHAPE).map(([k, x]) => tile(a, k, x[0], half(S(k), ...(k === 'line' ? [400, 40] : [260, 260])), v ? v === k : undefined)).join('');
+// 文字の見た目（al … 揃えがあるか、bg … 地があるか）・画像の見た目
+const WORDS = (it, al, bg) => `${row('大きさ', step('fs', 6, `<b>${it.fs ? Math.round(it.fs) : '自動'}</b>`) + (it.fs ? btn('fs', 0, '自動', { cls: 'de-auto' }) : ''))}${al ? row('揃え', seg('al', [['l', ic('al'), '左寄せ'], ['c', ic('ac'), '中央'], ['r', ic('ar'), '右寄せ']], it.al || 'c')) : ''}
+            ${row('文字の色', sw('col', it.col, true, '文字の色'))}${bg ? row('地の色', sw('bg', it.bg, true, '地の色')) : ''}
+            <h4>書体</h4><div class="de-ft">${btn('font', '', 'テーマ', { on: !it.font })}${Object.entries(App.Themes.FONTS).filter(([f]) => f).map(([f, v]) => { App.Themes.previewFont(f); return btn('font', f, v.name, { on: it.font === f, st: `font-family:${(App.Themes.fontCss(f) || 'inherit').replace(/"/g, "'")}` }); }).join('')}</div>`;
+const FRAME = (it) => `${row('形', seg('shape', [['rect', '四角'], ['round', '角丸'], ['circle', '丸']], it.shape || 'rect'))}${row('収め方', seg('fit', [['cover', 'いっぱい'], ['contain', '全体']], it.fit || 'cover'))}${row('枠', tg('frame', it.frame, '枠'))}`;
 const BODY = {
     add: (q) => `<div class="de-gr">${Object.entries(LOOK).map(([l, n]) => tile('addtext', l, n, half(say(l, { ball: '1', plate: '問題' }[l] || 'あいう'), ...LK[l]))).join('')}
         ${btn('addimg', undefined, `<div class="de-mn de-ic">${ic('image', 30)}</div><span>画像</span>`)}${shapes('addshape')}
@@ -190,13 +220,11 @@ const BODY = {
     text: (q, it) => {
         const ch = it.k === 'choice';
         const h = `<textarea id="de-t" data-in="t" rows="2" aria-label="文字" placeholder="${esc(ch ? `選択肢${App.ChoiceLabel(it.i, design().cPrefixType)}` : it.ph || '文字')}">${esc(ch ? q.c[it.i] : it.t)}</textarea>`;
-        if (ch) return h + row('正解', tg('ok', q.correctIndex === it.i, '正解', it.i));
+        if (ch && !pl) return h + row('正解', tg('ok', q.correctIndex === it.i, '正解', it.i));
         return h + `<div class="de-gr de-lk">${Object.entries(LOOK).map(([l, n]) => tile('look', l, n, half(say(l, 'あ'), l === 'ball' ? 220 : 360, 220), it.look === l)).join('')}</div>
-            ${row('大きさ', step('fs', 6, `<b>${it.fs ? Math.round(it.fs) : '自動'}</b>`) + (it.fs ? btn('fs', 0, '自動', { cls: 'de-auto' }) : ''))}${row('揃え', seg('al', [['l', ic('al'), '左寄せ'], ['c', ic('ac'), '中央'], ['r', ic('ar'), '右寄せ']], it.al || 'c'))}
-            ${row('文字の色', sw('col', it.col, true, '文字の色'))}${it.look !== 'ink' ? row('地の色', sw('bg', it.bg, true, '地の色')) : ''}
-            <h4>書体</h4><div class="de-ft">${btn('font', '', 'テーマ', { on: !it.font })}${Object.entries(App.Themes.FONTS).filter(([f]) => f).map(([f, v]) => { App.Themes.previewFont(f); return btn('font', f, v.name, { on: it.font === f, st: `font-family:${(App.Themes.fontCss(f) || 'inherit').replace(/"/g, "'")}` }); }).join('')}</div>`;
+            ${WORDS(it, true, it.look !== 'ink')}`;
     },
-    img: (q, it) => `${row('', btn('chimg', undefined, it.src ? '画像を変える' : '画像を選ぶ', { cls: 'de-bt' }) + btn('fullimg', undefined, '画面いっぱい', { cls: 'de-bt' }))}${row('形', seg('shape', [['rect', '四角'], ['round', '角丸'], ['circle', '丸']], it.shape || 'rect'))}${row('収め方', seg('fit', [['cover', 'いっぱい'], ['contain', '全体']], it.fit || 'cover'))}${row('枠', tg('frame', it.frame, '枠'))}`,
+    img: (q, it) => `${row('', btn('chimg', undefined, it.src ? '画像を変える' : '画像を選ぶ', { cls: 'de-bt' }) + btn('fullimg', undefined, '画面いっぱい', { cls: 'de-bt' }))}${FRAME(it)}`,
     shape: (q, it) => `${row('色', sw('col', it.col || SHAPE[it.s][2] || 'key', false, '色'))}<div class="de-gr de-lk">${shapes('chshape', it.s)}</div>`,
     put: (q, it) => `<div class="de-pt"><div class="de-ag">${[['l', '左に'], ['c', '左右の中央に'], ['r', '右に'], ['t', '上に'], ['m', '上下の中央に'], ['b', '下に']].map(([a, n]) => btn('align', a, ic(a), { l: n })).join('')}</div><div class="de-np">${[['0,-4', 'up', '上へ'], ['-4,0', 'lf', '左へ'], ['4,0', 'rt', '右へ'], ['0,4', 'dn', '下へ']].map(([v, n, l]) => btn('nudge', v, ic(n), { l })).join('')}</div></div>
         ${row('重なり', btn('z', 1, `${ic('front', 20)}前へ`, { cls: 'de-bt' }) + btn('z', -1, `${ic('rear', 20)}後ろへ`, { cls: 'de-bt' }))}${row('傾き', step('rot', 5, `<b>${Math.round(it.r || 0)}°</b>`))}`,
@@ -205,21 +233,48 @@ const BODY = {
         return `<h4>出る</h4>${seg('on', [[0, '最初'], ...l, ...ans], it.on || 0)}<h4>消える</h4>${seg('off', [['', 'なし'], ...l, ...ans], it.off || '')}<h4>動き</h4>${seg('fx', Object.entries(Deck.FX), it.fx || 'none')}`;
     },
 };
+// 「配置 › 自由」だけの欄。無い物は BODY のまま
+const MODE = ['buzz', 'turn', 'nominate', 'solo'];
+const PBODY = {
+    add: () => {
+        const has = (k) => pl.s.dk.items.some(i => i.k === k), mini = (k, n, it) => tile('addkeep', k, n, half(it, 540, 170));
+        return `<div class="de-gr">${!has('ans') && Place.answerOk(pl.q, pl.conf) ? mini('ans', '正解', say('row', '正解', { bg: 'good' })) : ''}${!has('num') ? mini('num', '番号', say('tag', '第1問')) : ''}${!has('photo') && pl.q.image ? btn('addkeep', 'photo', `<div class="de-mn de-ic">${ic('image', 30)}</div><span>写真</span>`) : ''}
+        ${Object.entries(LOOK).map(([l, n]) => tile('addtext', l, l === 'plate' ? '大きい板' : n, half(say(l, l === 'ball' ? '1' : 'あいう'), ...LK[l]))).join('')}
+        ${btn('addimg', undefined, `<div class="de-mn de-ic">${ic('image', 30)}</div><span>画像</span>`)}${shapes('addshape')}
+        ${tile('addpart', 'score', '得点', half(put('score'), 440, 390))}${MODE.includes(pl.conf.mode) && !has('name') ? tile('addpart', 'name', '押した人', half(say('row', 'さくら', { bg: 'good' }), 540, 170)) : ''}</div>
+        ${btn('restart', undefined, '最初の並びに戻す', { cls: 'de-more' })}`;
+    },
+    text: (q, it) => { // 問題の中身: 見た目だけ
+        const lookNow = it.look || { q: 'plate', num: 'tag', title: 'band', ans: 'row' }[it.k], f = it.k !== 'choice';
+        return `${f ? `<div class="de-gr de-lk">${Object.entries(LOOK).map(([l, n]) => tile('look', l, l === 'plate' ? '大きい板' : n, half(say(l, 'あ'), l === 'ball' ? 220 : 360, 220), lookNow === l)).join('')}</div>` : ''}${WORDS(it, f, lookNow !== 'ink')}`;
+    },
+    img: (q, it) => `${row('', btn('fullimg', undefined, '画面いっぱい', { cls: 'de-bt' }))}${FRAME(it)}`,
+    on: (q, it) => `${it.k !== 'ans' && Place.answerOk(pl.q, pl.conf) ? `<h4>出る時</h4>${seg('on', [[0, '最初から'], ['ans', '正解の時']], it.on || 0)}` : ''}<h4>動き</h4>${seg('fx', Object.entries(Deck.FX), it.fx || 'none')}`,
+};
+const body = (t, it) => (pl && PBODY[t] && !(it && FREE.includes(it.k) && t !== 'on') ? PBODY[t] : BODY[t])(slide(), it);
+// どの問題を見ているか（前後に送れる）と、組んだ形を使う問題。1問だけのセットでは出さない
+const next1 = (d) => { for (let i = pl.at + d; i >= 0 && i < pl.qs.length; i += d) if (usable(i)) return i; return -1; };
+const scope = () => {
+    const to = (d, n, l) => { const i = next1(d); return btn('goq', i, ic(n), { cls: 'de-ib', l, off: i < 0 }); };
+    sc.innerHTML = pl.qs.length > 1 ? `${to(-1, 'lf', '前の問題')}<b>${pl.num}</b>${to(1, 'rt', '次の問題')}${seg('scope', [['all', '全部の問題'], ['one', 'この問題だけ']], own(pl.at) ? 'one' : 'all')}` : '';
+    sc.classList.toggle('hidden', pl.qs.length < 2);
+};
 const tools = () => { $('[data-a=undo]', root).disabled = !past.length; $('[data-a=redo]', root).disabled = !next.length; };
 const minis = (box) => $$('[data-mini]', box).forEach(e => Deck.draw(e, { type: 'slide', dk: { items: [JSON.parse(e.dataset.mini)] } }, look()));
 const panel = () => {
     const it = item(), t = tabOf(), key = kind() + t, same = pn.dataset.t === key, top = pn.scrollTop, left = same ? $$('.de-sw, .de-seg', pn).map(x => x.scrollLeft) : [], wide = t === 'design';
-    tabsEl.innerHTML = TABS[kind()].map(([v, n]) => `<button type="button" role="tab" data-a="tab" data-v="${v}" aria-selected="${v === t}" class="${v === t ? 'on' : ''}">${n}</button>`).join('') + '<span class="de-sp"></span>'
-        + (it ? btn('dup', undefined, ic('copy', 20), { cls: 'de-ib', l: '複製' }) + btn('del', undefined, ic('trash', 20), { cls: 'de-ib', l: '消す' }) : btn('dupslide', undefined, ic('copy', 20), { cls: 'de-ib', l: 'この画面を複製' }) + btn('delslide', undefined, ic('trash', 20), { cls: 'de-ib', l: 'この画面を消す' }));
+    tabsEl.innerHTML = tabsNow().map(([v, n]) => `<button type="button" role="tab" data-a="tab" data-v="${v}" aria-selected="${v === t}" class="${v === t ? 'on' : ''}">${n}</button>`).join('') + '<span class="de-sp"></span>'
+        + (pl ? (it && FREE.includes(it.k) ? btn('dup', undefined, ic('copy', 20), { cls: 'de-ib', l: '複製' }) : '') + (it && !Place.STAY.includes(it.k) ? btn('del', undefined, ic('trash', 20), { cls: 'de-ib', l: '消す' }) : '')
+            : it ? btn('dup', undefined, ic('copy', 20), { cls: 'de-ib', l: '複製' }) + btn('del', undefined, ic('trash', 20), { cls: 'de-ib', l: '消す' }) : btn('dupslide', undefined, ic('copy', 20), { cls: 'de-ib', l: 'この画面を複製' }) + btn('delslide', undefined, ic('trash', 20), { cls: 'de-ib', l: 'この画面を消す' }));
     pn.classList.toggle('hidden', wide); ds.classList.toggle('hidden', !wide);
-    borrow(wide);
+    if (!pl) borrow(wide);
     if (!wide) Deck.vars(pn, design());
-    pn.innerHTML = wide ? '' : BODY[t](slide(), it);
+    pn.innerHTML = wide ? '' : body(t, it);
     pn.dataset.t = key; pn.scrollTop = same ? top : 0;
     if (same) $$('.de-sw, .de-seg', pn).forEach((x, i) => { x.scrollLeft = left[i] || 0; });
     minis(pn); tools();
 };
-const all = () => { tidy(slide()); stage(); panel(); strip(); App.CreatorDraft.saveSoon(); };
+const all = () => { if (!pl) tidy(slide()); stage(); panel(); if (pl) scope(); else strip(); App.CreatorDraft.saveSoon(); };
 const pick = (i) => { if (sel === i) return; sel = i; lastKey = null; marks(); panel(); };
 const toSlide = (i) => { cur = Math.max(0, Math.min(Q().length - 1, i)); sel = null; lastKey = null; all(); reveal(); };
 
@@ -303,7 +358,7 @@ const drag = (e) => {
             if (!o.r && !keep && !e.altKey) gs = snapTo(it, g.m);
         }
     }
-    cancelAnimationFrame(g.raf); g.raf = requestAnimationFrame(() => { Deck.draw(st, slide(), look()); marks(gs); });
+    cancelAnimationFrame(g.raf); g.raf = requestAnimationFrame(() => { show(); marks(gs); });
 };
 const up = (e) => {
     if (!P.has(e.pointerId)) return;
@@ -316,9 +371,9 @@ const up = (e) => {
     if (!q.t) { pick(null); return; }
     if (q.t.k === 'img' && !q.t.src) { want = 'img'; return; } // まだ画像の無い枠は、押すと選ぶ
     if (!q.was) return;
-    if (['text', 'choice'].includes(q.t.k)) { if (e.pointerType !== 'mouse') want = 'text'; } else pick((hit(q.x, q.y, q.t) || q.t).id); // もう一度押すと、下に重なっている物
+    if (canWrite(q.t.k)) { if (e.pointerType !== 'mouse') want = 'text'; } else pick((hit(q.x, q.y, q.t) || q.t).id); // もう一度押すと、下に重なっている物
 };
-const write = () => { if (tabOf() !== 'text') { tab[kind()] = 'text'; panel(); marks(); } const t = $('#de-t'); if (t) { t.focus({ preventScroll: true }); t.select(); } };
+const write = () => { if (tabOf() !== 'text') { tabMem()[kind()] = 'text'; panel(); marks(); } const t = $('#de-t'); if (t) { t.focus({ preventScroll: true }); t.select(); } };
 
 // ---------- 画面の並び: 長押し（マウスはそのまま）でつまんで並べ替え ----------
 let m = null;
@@ -352,13 +407,14 @@ const takeImg = async (f) => {
     const im = new Image(); im.src = src; await im.decode().catch(() => {});
     onImg(src, (im.naturalWidth || 16) / (im.naturalHeight || 9));
 };
-const add = (it) => { const q = slide(), n = q.dk.items.filter(i => Math.abs(i.x - it.x) < 9 && Math.abs(i.y - it.y) < 9).length; it.x += n * 40; it.y += n * 40; q.dk.items.push(it); sel = it.id; if (it.k === 'text') tab.text = 'text'; done(null, { all: true }); };
+const add = (it) => { const q = slide(), n = q.dk.items.filter(i => Math.abs(i.x - it.x) < 9 && Math.abs(i.y - it.y) < 9).length; it.x += n * 40; it.y += n * 40; q.dk.items.push(it); sel = it.id; if (it.k === 'text') tabMem().text = 'text'; done(null, { all: true }); };
 const newImg = (src, r) => { const h = Math.min(560, 1100 / r), w = Math.round(h * r); add(I((W - w) / 2, (H - h) / 2, w, h, { src })); };
 const giveImg = (src) => set({ src });
 
 // ---------- 押した時 ----------
 const set = (o, key) => { const it = item(); if (!it) return; Object.entries(o).forEach(([k, v]) => { if (v === null || v === undefined || v === '') delete it[k]; else it[k] = v; }); done(key); };
 const paste = (it) => {
+    if (pl && !FREE.includes(it.k)) return;
     const q = slide(), n = { ...copy(it), id: id(), x: it.x + 40, y: it.y + 40 };
     if (it.k === 'choice') { if (Deck.kind(q) !== 'choice' || q.c.length >= 6) return; q.c.push(it.t !== undefined ? it.t : q.c[it.i]); n.i = q.c.length - 1; delete n.t; }
     q.dk.items.push(n); sel = n.id; done(null, { all: true });
@@ -366,7 +422,17 @@ const paste = (it) => {
 const A = {
     close: () => document.getElementById('creator-back-btn').click(), name: () => App.Creator.editSetTitle(), save: () => App.Creator.save(),
     undo: () => go(past, next, true), redo: () => go(next, past), play: () => App.Trial.openDeck(cur), rehearse: () => App.CreatorDesktop.rehearse(),
-    tab: (v) => { tab[kind()] = v; marks(); panel(); },
+    tab: (v) => { tabMem()[kind()] = v; marks(); panel(); },
+    // 「配置 › 自由」だけ
+    fin: () => E.leave(),
+    scope: (v) => {
+        if ((v === 'one') === !!own(pl.at)) return;
+        setOwn(pl.at, v === 'one' ? copy({ items: pl.s.dk.items, no: design().put.no || [] }) : null);
+        bind(); if (!item()) sel = null; done(null, { all: true });
+    },
+    goq: (i) => { bind(+i); if (!item()) sel = null; lastKey = null; stage(); panel(); scope(); },
+    addkeep: (k) => { const s = src(); s.no = (s.no || []).filter(x => x !== k); add({ ans: put('ans', 400, 560, 800, 150, { look: 'row', fx: 'pop' }), num: put('num', 32, 28, 190, 62, { look: 'tag' }), photo: put('photo', 480, 250, 640, 400, { fit: 'contain' }) }[k]); },
+    restart: () => { const s = src(); s.items = Place.start(pl.q, pl.conf, !own(pl.at) && pl.qs.some(x => x && x.image)); s.no = []; bind(); sel = null; done(null, { all: true }); },
     addtext: (v) => add(T({ plate: '問題文', ball: '1' }[v] || '文字', v, ...mid(v))), addshape: (v) => add(S(v, ...mid(NEW[v] ? v : 'shape'))), addpart: (v) => add(v === 'score' ? put('score', 1080, 240, ...NEW.score) : put('name', ...mid('name'))),
     addimg: () => { onImg = newImg; file.click(); }, chimg: () => { onImg = giveImg; file.click(); }, fullimg: () => set({ x: 0, y: 0, w: W, h: H, r: null, fit: null, shape: null, frame: null }),
     look: (v) => set({ look: v, col: null, bg: null }),
@@ -377,7 +443,7 @@ const A = {
     align: (v) => { const i = item(); set({ l: { x: 80 }, c: { x: Math.round((W - i.w) / 2) }, r: { x: W - 80 - i.w }, t: { y: 50 }, m: { y: Math.round((H - i.h) / 2) }, b: { y: H - 50 - i.h } }[v]); },
     nudge: (v) => { const [x, y] = v.split(',').map(Number), i = item(); set({ x: i.x + x, y: i.y + y }, 'n' + sel); }, rot: (v) => set({ r: (((item().r || 0) + +v + 540) % 360) - 180 || null }, 'r' + sel),
     z: (v) => { const l = slide().dk.items, i = l.findIndex(x => x.id === sel), j = i + +v; if (j < 0 || j >= l.length) return; l.splice(j, 0, l.splice(i, 1)[0]); done('z' + sel); },
-    dup: () => paste(item()), del: () => { dropItem(slide(), item()); sel = null; done(null, { all: true }); },
+    dup: () => { if (!pl || FREE.includes(kind())) paste(item()); }, del: () => { const it = item(); if (pl && Place.STAY.includes(it.k)) return; if (pl && it.k === 'photo') src().no = [...(src().no || []), 'photo']; dropItem(slide(), it); sel = null; done(null, { all: true }); },
     dupslide: () => { const n = copy(slide()); n.dk.items.forEach(i => { i.id = id(); }); Q().splice(cur + 1, 0, n); cur++; done(null, { all: true }); reveal(); },
     delslide: () => { Q().splice(cur, 1); if (!Q().length) Q().push(KATA[0][1]()); cur = Math.min(cur, Q().length - 1); done(null, { all: true }); reveal(); },
     newslide: () => {
@@ -394,29 +460,30 @@ const A = {
     fx: (v) => { set({ fx: v === 'none' ? null : v }); const e = $(`[data-id="${sel}"]`, st), b = e && e.firstElementChild; if (b && v !== 'none') { b.classList.remove('dk-fx-fade', 'dk-fx-pop', 'dk-fx-slide'); void b.getBoundingClientRect(); b.classList.add('dk-fx-' + v); } },
 };
 
-const live = () => { const v = document.getElementById('creator-view'); return E.on && !v.classList.contains('hidden') && !App.Sheet.top() && !App.Trial.ov; };
+const live = () => { const v = document.getElementById('creator-view'), top = App.Sheet.top(); return (pl ? top === root : E.on && !top) && !v.classList.contains('hidden') && !App.Trial.ov; };
 const typing = (t) => /^(INPUT|TEXTAREA|SELECT)$/.test((t || {}).tagName || '');
 const keys = (e) => {
     if (!live() || e.isComposing) return;
     const cmd = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
-    if (cmd && k === 's') { e.preventDefault(); A.save(); return; }
+    if (cmd && k === 's') { e.preventDefault(); if (pl) A.fin(); else A.save(); return; }
     if (e.key === 'Escape') { if (typing(e.target)) e.target.blur(); else pick(null); return; }
     if (typing(e.target)) return;
     if (cmd && k === 'z') { e.preventDefault(); A[e.shiftKey ? 'redo' : 'undo'](); return; }
     if (cmd && k === 'y') { e.preventDefault(); A.redo(); return; }
     const it = item();
+    if (!it && pl) return;
     if (!it) { if (/^Page(Down|Up)$/.test(e.key)) { e.preventDefault(); toSlide(cur + (e.key === 'PageDown' ? 1 : -1)); } return; }
     if (cmd && k === 'd') { e.preventDefault(); A.dup(); return; }
     if (cmd) return;
     if (/^(Delete|Backspace)$/.test(e.key)) { e.preventDefault(); A.del(); }
     else if (/^Arrow/.test(e.key)) { e.preventDefault(); const d = e.shiftKey ? 20 : 4; A.nudge({ ArrowUp: [0, -d], ArrowDown: [0, d], ArrowLeft: [-d, 0], ArrowRight: [d, 0] }[e.key].join(',')); }
-    else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON' && ['text', 'choice'].includes(it.k)) { e.preventDefault(); write(); }
+    else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON' && canWrite(it.k)) { e.preventDefault(); write(); }
 };
 const wire = () => {
     [['pointerdown', down], ['pointermove', drag], ['pointerup', up], ['pointercancel', up]].forEach(([n, f]) => pad.addEventListener(n, f));
     // iPhone は「押した」の中で書く欄を選ばないと、キーボードが出ない（画像を選ぶ窓も同じ）
     pad.addEventListener('click', () => { const w = want; want = false; if (w === 'text') write(); if (w === 'img') A.chimg(); });
-    pad.addEventListener('dblclick', () => { if (['text', 'choice'].includes(kind())) write(); });
+    pad.addEventListener('dblclick', () => { if (canWrite(kind())) write(); });
     wireStrip();
     root.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (b && !b.closest('.de-ds')) A[b.dataset.a](b.dataset.v, b); });
     root.addEventListener('input', (e) => {
@@ -429,12 +496,12 @@ const wire = () => {
     // PC: 画像を貼り付ける・落とす、物のコピーと貼り付け
     const pic = (l) => [...(l || [])].find(x => /^image\//.test(x.type));
     document.addEventListener('paste', (e) => { if (!live() || typing(e.target)) return; const f = pic(e.clipboardData && e.clipboardData.files); if (f) { e.preventDefault(); onImg = newImg; takeImg(f); } else if (clip) { e.preventDefault(); paste(clip); } });
-    ['copy', 'cut'].forEach(n => document.addEventListener(n, (e) => { const it = item(); if (!live() || typing(e.target) || !it) return; e.preventDefault(); clip = { ...copy(it), ...(it.k === 'choice' ? { t: slide().c[it.i] } : {}) }; e.clipboardData.setData('text/plain', clip.t || ''); if (n === 'cut') A.del(); }));
+    ['copy', 'cut'].forEach(n => document.addEventListener(n, (e) => { const it = item(); if (!live() || typing(e.target) || !it || (pl && !FREE.includes(it.k))) return; e.preventDefault(); clip = { ...copy(it), ...(it.k === 'choice' ? { t: slide().c[it.i] } : {}) }; e.clipboardData.setData('text/plain', clip.t || ''); if (n === 'cut') A.del(); }));
     root.addEventListener('dragover', (e) => e.preventDefault());
     root.addEventListener('drop', (e) => { e.preventDefault(); const f = pic(e.dataTransfer.files); if (f) { onImg = newImg; takeImg(f); } });
     document.addEventListener('keydown', keys);
     let w = innerWidth;
-    addEventListener('resize', () => { if (!E.on || (typing(document.activeElement) && innerWidth === w)) return; w = innerWidth; fitStage(); stage(); panel(); }); // キーボードが出ただけの時は、組み直さない
+    addEventListener('resize', () => { if (!(E.on || pl) || (typing(document.activeElement) && innerWidth === w)) return; w = innerWidth; fitStage(); stage(); panel(); }); // キーボードが出ただけの時は、組み直さない
 };
 
 // ---------- 開く・しまう ----------
@@ -464,6 +531,40 @@ const E = App.DeckEdit = {
         root.classList.add('hidden');
     },
     title: function () { if (!root) return; const t = (App.Creator.editingTitle || '').trim(), b = $('.de-name', root); b.textContent = t || 'セット名'; b.classList.toggle('empty', !t); },
+    // デザインの「配置 › 自由」の「置き場所を動かす」（host_design.js）。then … 閉じた後
+    place: function (then) {
+        const was = App.MonitorStage.sourceNow(), d = design(), C = App.Creator;
+        if (!was || pl || !this.turn(true)) return;
+        if (!root) { build(); root.classList.add('hidden'); }
+        const writing = App.CreatorMobile.writing();
+        pl = { qs: was.questions, conf: was.conf, draft: writing ? was.at : -1, add: writing && (C.editingIndex === null || C.editingIndex === undefined), then, decor: App.Viewer.decorAll(Deck.look(d), was.title) };
+        bind(was.at);
+        root.classList.add('pl'); document.body.classList.add('pl-on');
+        cur = 0; sel = null; past = []; next = []; lastKey = null; now = snap();
+        Deck.fonts(pl.s); App.Themes.ensureFont(d.fontFamily);
+        App.Sheet.show(root, () => { if (typing(document.activeElement)) document.activeElement.blur(); else if (sel) pick(null); else this.leave(); }, { full: true });
+        fitStage(); all();
+        const again = () => { if (pl) { fitStage(); stage(); } };
+        requestAnimationFrame(again); setTimeout(again, 400);
+    },
+    // 「自動／自由」を切り替える。自由にした時に組んだ形がまだ無ければ、今の並びに近い形から。使えない形式なら false
+    turn: function (on) {
+        const d = design(), was = on && App.MonitorStage.sourceNow(), q = was && App.MonitorStage.prepare(was.questions[was.at], was.conf);
+        if (on && !Place.fits(q, was.conf)) return false;
+        d.put = { ...(d.put || {}), on: !!on };
+        if (on && !arr(d.put.items).length) d.put.items = Place.start(q, was.conf, was.questions.some(x => x && x.image));
+        return true;
+    },
+    leave: function () {
+        if (!pl) return;
+        const then = pl.then; pl = null; sel = null;
+        document.body.classList.remove('pl-on');
+        App.Sheet.hide(root, { keep: true });
+        setTimeout(() => { if (!pl) root.classList.remove('pl'); }, 300); // しまう動きの間は、今の形のまま
+        st.replaceChildren(); st._dk = null;
+        if (then) then();
+    },
+    placing: () => !!pl,
     // デザインの欄で何か変わった時（Creator.applyDesignToPreview から）
     restyle: function () {
         if (JSON.stringify(design()) === JSON.stringify(now.d)) return;

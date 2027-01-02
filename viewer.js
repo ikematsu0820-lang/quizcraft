@@ -246,6 +246,7 @@ window.App.Viewer = {
             if (Array.isArray(q.cImg) && q.cImg.some(v => SI.refIndex(v) >= 0)) out = { ...out, cImg: q.cImg.map(val) };
             if (Array.isArray(q.panels) && q.panels.some(p => p && SI.refIndex(p.img) >= 0)) out = { ...out, panels: q.panels.map(p => (p && p.img ? { ...p, img: val(p.img) } : p)) };
             if (q.dk) out = { ...out, dk: window.App.Deck.mapSrc(q.dk, val) };
+            out = { ...out, ...window.App.Place.mapSrc(out, val) };
             return out;
         });
     },
@@ -259,6 +260,7 @@ window.App.Viewer = {
         (Array.isArray(q.cImg) ? q.cImg : []).forEach(add);
         (Array.isArray(q.panels) ? q.panels : []).forEach(p => p && add(p.img));
         window.App.Deck.items(q).forEach(i => i && add(i.src));
+        window.App.Place.srcs(q).forEach(add);
         return out;
     },
 
@@ -524,7 +526,7 @@ window.App.Viewer = {
             tw.pauses += now() - tw.pausedAt;
             tw.pausedAt = null; tw.pid = null;
         }
-        const area = document.querySelector('#viewer-main-text .q-area');
+        const area = document.querySelector('#viewer-main-text .q-area, #viewer-put [data-k="q"] .dk-tx');
         if (!area) return;
         if (!area.dataset.twFull) area.dataset.twFull = area.textContent;
         area.classList.add('tw-on');
@@ -573,7 +575,8 @@ window.App.Viewer = {
         let chip = document.getElementById('viewer-answerer-chip');
         // 順番・指名（リレーも）でも、今だれの番かを大きく（右下の小さな時計だけだった — テスター70・95）
         //   フリーの画面に「押した人」を置いてある時は、そこに名前が出るので重ねない（deck.js）
-        const spot = window.App.Deck.live((this.questions || [])[st && st.qIndex]).some(i => i.k === 'name');
+        const nowQ = (this.questions || [])[st && st.qIndex], put = window.App.Place.of(nowQ, this.config);
+        const spot = (put ? put.items : window.App.Deck.live(nowQ)).some(i => i.k === 'name');
         const live = ['buzz', 'turn', 'nominate'].includes(mode) && name && !spot && ['question', 'answering', 'reveal_q', 'closed'].includes(st.step);
         // 多答・カードは盤が画面いっぱいなので、名前の帯は出さず右下の札だけ（前は帯が盤の最後の行に重なった 2026-12-28 持ち主）
         //   札の分の下の余白は、解答権のあるセットでは札が無い間も空けておく（出るたびに盤が縮んでいた 2027-01-01 持ち主 はい。高さは style_viewer.css の --vchip-h）
@@ -597,7 +600,7 @@ window.App.Viewer = {
         if (!chip) { chip = document.createElement('div'); chip.id = 'viewer-answerer-chip'; stage.appendChild(chip); }
         // 一問一答は問題の下が空くので、解答中の人を問題の下に大きく（F13）。選択肢などが下にある形式は右上に小さく
         const q = (this.questions || [])[st.qIndex] || {};
-        chip.classList.toggle('vw-chip-big', /^free/.test(q.type || '') && !q.dk);
+        chip.classList.toggle('vw-chip-big', /^free/.test(q.type || '') && !q.dk && !put); // 自由に置いた画面は、問題の下が空いているとは限らない
         const cc = this.playerColor(st.currentAnswerer, name);
         if (cc) chip.style.setProperty('--pc', cc); else chip.style.removeProperty('--pc');
         chip.innerHTML = `<span>解答中</span><i></i><b>${esc(name)}</b>`;
@@ -987,10 +990,12 @@ window.App.Viewer = {
             }
 
             // 一斉: 解答を表示したあとの正解は、解答のカードの並びに重ねて発表（カードが消えて正解だけになっていた 2026-12-23 持ち主）
-            if (this.revealOnWall(mainText, q, st, prevSt)) return;
+            //   「配置 › 自由」で正解を置いた問題は、置いた場所に出す（place.js）
+            const Put = window.App.Place, put = Put.of(q, this.config), putAns = Put.hasAns(q, this.config), late = Put.late(put);
+            if (!late && this.revealOnWall(mainText, q, st, prevSt)) return;
             // 解答のカードを先に出したあとの正解は、途中から開いたモニター（リハーサルのモニターのタブなど）でも同じ形に
             //   （前は小窓はカードの並び＋「+10」、モニターのタブは選択肢の一覧で食い違った 2026-12-26 朝 #40）
-            if (st.wallQ === st.qIndex && st.displayMode !== 'distribution' && this._wallSkip !== st.qIndex && (this.config || {}).mode === 'normal' && q.type !== 'choice') {
+            if (!late && st.wallQ === st.qIndex && st.displayMode !== 'distribution' && this._wallSkip !== st.qIndex && (this.config || {}).mode === 'normal' && q.type !== 'choice') {
                 mainText.innerHTML = '';
                 mainText.style.flexDirection = 'column';
                 mainText.style.justifyContent = 'center';
@@ -1017,6 +1022,7 @@ window.App.Viewer = {
                 if (window.App.Reveal) {
                     this.renderQuestionLayout(viewContainer, mainText, q, st);
                     if (window.App.Reveal.holding(mainText, q, st, q.design || {})) return;
+                    if (put && Put.shown(mainText)) { window.App.Reveal.choiceExtras(mainText, q, st, q.design || {}); return; } // 置いた場所のまま入れ替わる
                 }
                 // 競馬は伏せた板を下の順位からめくる（keiba_board.js — 2026-12-29 持ち主）
                 if (window.App.KeibaBoard && window.App.KeibaBoard.applies(q)) { window.App.KeibaBoard.render(this, mainText, q, st); return; }
@@ -1031,6 +1037,12 @@ window.App.Viewer = {
             // 読み上げ: 問題文の代わりに得点の一覧を出したまま、正解を重ねて発表
             if (this.readAloud(q)) this.renderScoreBoard(mainText, st);
             else this.renderQuestionLayout(viewContainer, mainText, q, st, st.revealedMulti);
+            if (put && Put.shown(mainText)) { // 択一・正解を置いた問題は、置いた物だけで発表済み。ほかは「正解発表」の形を上に重ねる
+                const R = window.App.Reveal;
+                if (R.holding(mainText, q, st, q.design || {})) return;
+                if (put.kind === 'choice' || putAns) R.choiceExtras(mainText, q, st, q.design || {}); else R.render(mainText, q, st, q.design || {});
+                return;
+            }
             if (window.App.VarietyFrame && window.App.VarietyFrame.applies(q)) return; // 枠の中で発表済み
             // ためてから（ルール › 発表）: 「正解は…」をはさむ間は正解を描かない
             const rvKind = window.App.Reveal ? window.App.Reveal.kindOf(q.type) : '';
@@ -2210,6 +2222,8 @@ window.App.Viewer = {
     },
 
     renderQuestionLayout: function (container, contentBox, q, st = {}, revealedMulti = {}) {
+        // デザインの「配置 › 自由」で組んだ形（place.js）
+        if (window.App.Place.draw(this, contentBox, q, st, revealedMulti)) { this.applyDefaultDesign(container, q.design || {}); return; }
         // バラエティ枠（variety_frame.js）— 択一で、デザインの画面型が「枠」の時
         if (window.App.VarietyFrame && window.App.VarietyFrame.applies(q)) {
             const phase = (st.step === 'reveal_correct' || st.step === 'answer') ? 'answer' : 'question';
@@ -3029,19 +3043,22 @@ window.App.Viewer = {
         if (d.cornerText) l.push({ cls: 'th-corner', pos: d.cornerPos || 'tl', html: String(d.cornerText).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') });
         return l;
     },
+    // 右上に番組名の札を出すデザインか・札も入れた全部（作る画面の「配置」も同じ物を重ねる）
+    nameTag: (d) => !!d.stage && !d.cornerText && !(d.logoImage && (d.logoPos || 'tr') === 'tr'),
+    decorAll: function (d, name) {
+        return [...(name && this.nameTag(d) ? [{ cls: 'th-corner', pos: 'tr', html: String(name).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }] : []), ...this.decorOf(d)];
+    },
     renderDecor: function (stage, d, st) {
         if (!stage) return;
         d = d || {};
-        const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const want = [];
         const hide = st && (st.step === 'standby' || st.step === 'host_ended');
         // 番組のテーマ: 番組名（セットの題名）の札を右上にいつも出す（2027-01-01 持ち主 はい）。すみの文字を自分で決めたセットはその文字、ロゴが右上にある時はロゴだけ
         //   札の分の高さは theme_tv.css .th-named が、どの場面でも同じだけ空ける
-        const name = d.stage && !d.cornerText && !(d.logoImage && (d.logoPos || 'tr') === 'tr') ? this.setName(d, st) : '';
+        const name = this.nameTag(d) ? this.setName(d, st) : '';
         const top = !hide && d.stage && (name || (d.cornerText && !/^b/.test(d.cornerPos || 'tl')));
         stage.classList.toggle('th-named', !!top);
-        if (!hide && name) want.push({ cls: 'th-corner', pos: 'tr', html: esc(name) });
-        if (!hide) want.push(...this.decorOf(d));
+        if (!hide) want.push(...this.decorAll(d, name));
         const key = JSON.stringify(want);
         if (this._decorKey === key && stage.querySelector(':scope > .th-decor')) return;
         this._decorKey = key;

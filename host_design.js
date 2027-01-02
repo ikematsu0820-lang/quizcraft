@@ -379,7 +379,7 @@ App.Design = {
         const objList = () => {
             const c = window.App.Creator;
             const objs = [['question', OBJECT_TITLES.question]];
-            if (c && c.titleEnabled && (c.currentType || '').startsWith('free')) objs.push(['qtitle', OBJECT_TITLES.qtitle]);
+            if (c && c.titleEnabled && (c.currentType || '').startsWith('free') && !here.put) objs.push(['qtitle', OBJECT_TITLES.qtitle]);
             if (this._hasChoicesObject()) objs.push(['choices', OBJECT_TITLES.choices]);
             if (this._normalizedSelection() === 'reveal') objs.push(['reveal', OBJECT_TITLES.reveal]);
             return objs.filter(([k]) => placeOf[k]().trim());
@@ -423,15 +423,17 @@ App.Design = {
 
         const bodyHtml = {
             place: () => {
-                if (pcRows) return objList().map(([k, t]) => { secSel = k; let h = ''; try { h = placeOf[k](); } finally { secSel = null; } return `<section class="ds-sec"><div class="ds-sec-h">${t}</div>${face(h)}</section>`; }).join('');
+                //   一番上に「自動／自由」（place.js。使える形式だけ）。自由の間、字の大きさや位置は置いた物ごとに決めるので、下に残るのは記号などだけ
+                const P = window.App.Place, top = here.fit ? P.modeHtml(!!here.put) : '';
+                if (pcRows) return top + objList().map(([k, t]) => { secSel = k; let h = ''; try { h = placeOf[k](); } finally { secSel = null; } return `<section class="ds-sec"><div class="ds-sec-h">${t}</div>${face(h)}</section>`; }).join('');
                 const sel = curSel();
-                return sel ? selectionHeader(sel) + placeOf[sel]() : '';
+                return top + (sel ? selectionHeader(sel) + placeOf[sel]() : '');
             },
             // 色 — この場面の色（共通の背景・主の色は free_build.js）
             colors: () => {
                 const C = window.App.Creator || {}, B = window.App.FreeBuild, tv = !!design.stage;
                 const g = (t, h) => h.trim() ? `${B.head(t)}${face(`<div class="lk-colors">${h}</div>`)}` : '';
-                const ask = shows('layout') || here.deck;
+                const ask = shows('layout') || here.deck || here.put;
                 const rows = (l) => l.map(([t, k]) => colorSwatch(t, k)).join('');
                 return (ask ? g('問題文', rows([['板', 'qBgColor'], ['文字', 'qTextColor'], ['枠', 'qBorderColor']])) : '')
                     + (C.titleEnabled && (C.currentType || '').startsWith('free') ? g('タイトル', rows([['板', 'qTitleBgColor'], ['文字', 'qTitleColor'], ['枠', 'qTitleBorderColor']])) : '')
@@ -777,6 +779,10 @@ App.Design = {
             requestAnimationFrame(() => { if (stale && body.isConnected) drawOpen(body); stale = false; });
         };
         const wireBody = (body, onChange = changed(body)) => {
+            body.querySelectorAll('[data-put]').forEach(b => {
+                b.onclick = () => { if ((b.dataset.put === 'on') === !!here.put) return; window.App.DeckEdit.turn(b.dataset.put === 'on'); if (onChange) onChange(); renderBody(); };
+            });
+            body.querySelector('[data-put-move]')?.addEventListener('click', () => window.App.DeckEdit.place(() => { if (onChange) onChange(); renderBody(); }));
             body.querySelector('#design-grid-config-btn')?.addEventListener('click', () => this._openGridModal(design, onChange));
             const rvBox = body.querySelector('#ds-reveal');
             if (rvBox) window.App.Reveal.renderDesign(rvBox, window.App.Data.currentConfig || {}, () => { if (onChange) onChange(); });
