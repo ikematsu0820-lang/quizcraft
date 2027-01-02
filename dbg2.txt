@@ -1,0 +1,4 @@
+HIT cPrefixType lower question 
+HIT cPalette  question 
+slide_flow: 設定 68
+design keys ok
