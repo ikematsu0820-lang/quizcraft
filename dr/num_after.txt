@@ -1,0 +1,2 @@
+four num ok（45通り）
+exit 0

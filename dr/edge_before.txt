@@ -1,0 +1,42 @@
+NG 390 free デザイン look off theme: cm-sheet-head がシートの端まで無い（左 16・右 16）
+NG 390 free デザイン look off theme: cm-sheet-stage-wrap がシートの端まで無い（左 16・右 16）
+NG 390 free デザイン look off theme: cm-sheet-stage-wrap の地がシートと違う（rgb(17, 17, 20)）
+NG 390 free デザイン look off place: cm-sheet-head がシートの端まで無い（左 16・右 16）
+NG 390 free デザイン look off place: cm-sheet-stage-wrap がシートの端まで無い（左 16・右 16）
+NG 390 free デザイン look off place: cm-sheet-stage-wrap の地がシートと違う（rgb(17, 17, 20)）
+NG 390 free デザイン look off reveal: cm-sheet-head がシートの端まで無い（左 16・右 16）
+NG 390 free デザイン look off reveal: cm-sheet-stage-wrap がシートの端まで無い（左 16・右 16）
+NG 390 free デザイン look off reveal: cm-sheet-stage-wrap の地がシートと違う（rgb(17, 17, 20)）
+NG 390 free デザイン look on shape: cm-sheet-head がシートの端まで無い（左 16・右 16）
+NG 390 free デザイン look on shape: cm-sheet-stage-wrap がシートの端まで無い（左 16・右 16）
+NG 390 free デザイン look on shape: cm-sheet-stage-wrap の地がシートと違う（rgb(17, 17, 20)）
+NG 390 free デザイン look on color: cm-sheet-head がシートの端まで無い（左 16・右 16）
+NG 390 free デザイン look on color: cm-sheet-stage-wrap がシートの端まで無い（左 16・右 16）
+NG 390 free デザイン look on color: cm-sheet-stage-wrap の地がシートと違う（rgb(17, 17, 20)）
+NG 390 free デザイン look on font: cm-sheet-head がシートの端まで無い（左 16・右 16）
+NG 390 free デザイン look on font: cm-sheet-stage-wrap がシートの端まで無い（左 16・右 16）
+NG 390 free デザイン look on font: cm-sheet-stage-wrap の地がシートと違う（rgb(17, 17, 20)）
+NG 390 free デザイン look on place: cm-sheet-head がシートの端まで無い（左 16・右 16）
+NG 390 free デザイン look on place: cm-sheet-stage-wrap がシートの端まで無い（左 16・右 16）
+NG 390 free デザイン look on place: cm-sheet-stage-wrap の地がシートと違う（rgb(17, 17, 20)）
+NG 390 free デザイン look on back: cm-sheet-head がシートの端まで無い（左 16・右 16）
+NG 390 free デザイン look on back: cm-sheet-stage-wrap がシートの端まで無い（左 16・右 16）
+NG 390 free デザイン look on back: cm-sheet-stage-wrap の地がシートと違う（rgb(17, 17, 20)）
+NG 390 free デザイン look on reveal: cm-sheet-head がシートの端まで無い（左 16・右 16）
+NG 390 free デザイン look on reveal: cm-sheet-stage-wrap がシートの端まで無い（左 16・右 16）
+NG 390 free デザイン look on reveal: cm-sheet-stage-wrap の地がシートと違う（rgb(17, 17, 20)）
+NG 390 free デザイン fx  sound: cm-sheet-head がシートの端まで無い（左 16・右 16）
+NG 390 free デザイン fx  sound: cm-sheet-stage-wrap がシートの端まで無い（左 16・右 16）
+NG 390 free デザイン fx  sound: cm-sheet-stage-wrap の地がシートと違う（rgb(17, 17, 20)）
+NG 390 free デザイン fx  timer: cm-sheet-head がシートの端まで無い（左 16・右 16）
+NG 390 free デザイン fx  timer: cm-sheet-stage-wrap がシートの端まで無い（左 16・右 16）
+NG 390 free デザイン fx  timer: cm-sheet-stage-wrap の地がシートと違う（rgb(17, 17, 20)）
+NG 390 free rules: cm-sheet-head がシートの端まで無い（左 16・右 16）
+NG 390 free bulk: cm-sheet-head がシートの端まで無い（左 16・右 16）
+NG 390 free menu: cm-sheet-head がシートの端まで無い（左 16・右 16）
+NG 390 assoc_group デザイン look off theme: cm-sheet-head がシートの端まで無い（左 16・右 16）
+NG 390 assoc_group デザイン look off theme: cm-sheet-stage-wrap がシートの端まで無い（左 16・右 16）
+NG 390 assoc_group デザイン look off theme: cm-sheet-stage-wrap の地がシートと違う（rgb(17, 17, 20)）
+NG 390 assoc_group デザイン look off place: cm-sheet-head がシートの端まで無い（左 16・右 16）
+sheet edge: 合わない所 672
+exit 1

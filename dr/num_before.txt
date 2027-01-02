@@ -1,0 +1,13 @@
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: TypeError: App.DesignKeys.worn is not a function
+    at eval (eval at evaluate (:311:30), <anonymous>:24:95)
+    at async <anonymous>:337:30
+    at /home/runner/work/quizcraft/quizcraft/dev/tests/four_num.js:8:21 {
+  log: []
+}
+
+Node.js v20.20.2
+exit 1
