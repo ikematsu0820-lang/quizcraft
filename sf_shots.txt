@@ -1,0 +1,4 @@
+== mine sf_shots (0)
+欄 ig-rows,ig-cols,ig-n
+[["三日前のセット","検証"],["一つ目","検証"],["二つ目（続けて）","検証"]]
+shots done
